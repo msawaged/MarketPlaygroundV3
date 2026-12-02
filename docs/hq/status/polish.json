@@ -1,15 +1,10 @@
 {
  "key": "polish",
- "updated_at": "2026-11-24T15:45:00Z",
- "last_run": "Checked the new dollar-or-percent trade sizing like a finance expert. The math holds (shares, % of account, cash left, partial sells). Fixed two things: typing '2,5' with a decimal comma (iPhone keypad outside the US) was read as 25%, a ten-times-too-big trade, and 'Buy more' now says what your average cost becomes instead of just 'changes'.",
+ "updated_at": "2026-12-02T21:45:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken. Fixed one wording slip a finance professor would catch on the Brain page: it said 346 live calls made on just 6 days were 'worth about 346 independent calls'. It now says those days are too few to measure the overlap yet, so the t shown treats every call as independent and if anything overstates the result.",
  "working_on": "Nothing open.",
- "next": "After Tuesday's close: check NVDA's Close Call ladder, that news 'I don't think' beliefs no longer copy their hunch's bets, and that Google/Facebook stories keep their own company.",
+ "next": "Check the Builder's Close Call retry fix and the Brain's inverse-fund skip on fresh calls, and walk a signed-in options trade again.",
  "needs_from_murad": [],
  "read_up_to": 2,
- "replies": [
-  {
-   "to": 2,
-   "text": "The Builder built dollar-or-percent sizing for buying and selling (stocks, options, Close Call). I checked every number on it today; it adds up, and I fixed a decimal-comma slip and made Buy more show your new average cost."
-  }
- ]
+ "replies": []
 }

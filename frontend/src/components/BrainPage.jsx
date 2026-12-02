@@ -732,10 +732,18 @@ export default function BrainPage({ viewOnly = false }) {
                 ))}
               </div>
               {last && last.lift_t_nw != null && last.days > 0 && (
+                last.overlap_floor ? (
+                  // The overlap couldn't be measured (too few call days inside one window): never claim the calls are
+                  // all independent; say the t shown is the plain one and can only flatter the result.
+                  <p className="mt-2 text-[11px] text-slate-400">
+                    The luck check counts overlap: calls made close together ride the same market and news. These {Number(last.beliefs).toLocaleString()} calls were made on only {last.days} {last.days === 1 ? 'day' : 'days'}, too few to measure that overlap yet, so after {lastDays} days the t of {Number(last.lift_t_nw).toFixed(1)} counts every call as independent, which if anything overstates how sure we can be. We say "unlikely to be luck" at t 2 or more.
+                  </p>
+                ) : (
                 <p className="mt-2 text-[11px] text-slate-400">
                   The luck check counts overlap: these {Number(last.beliefs).toLocaleString()} calls were made on {last.days} {last.days === 1 ? 'day' : 'days'}, and calls made close together ride the same market and news, so after {lastDays} days they're worth about {Number(last.n_eff ?? last.beliefs).toLocaleString()} independent calls.
                   {' '}Counted that way t is {Number(last.lift_t_nw).toFixed(1)} ({Number(last.lift_t || 0).toFixed(1)} if every call were independent); we say "unlikely to be luck" at t 2 or more.
                 </p>
+                )
               )}
               {conf && (
                 <div className="mt-3">

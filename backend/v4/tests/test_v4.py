@@ -3527,6 +3527,7 @@ def test_brain_forward_luck_check_counts_same_day_calls_once():
     assert r["lift_t"] > 3                        # counted as 40 independent calls it looks clear of luck
     assert 0 < r["lift_t_nw"] < 2 < r["lift_t"]   # counted honestly (4 call days) it isn't
     assert r["n_eff"] < 10
+    assert r["overlap_floor"] is False             # measured, so the page may say "worth about N independent calls"
 
 
 def test_brain_forward_overlap_t_is_never_surer_than_the_plain_t():
@@ -3551,6 +3552,9 @@ def test_brain_forward_overlap_t_is_never_surer_than_the_plain_t():
     assert r["days"] == 3 and r["beliefs"] == 90
     assert abs(r["lift_t_nw"]) <= abs(r["lift_t"]) + 0.01
     assert r["n_eff"] <= r["beliefs"]
+    # The floor bit, so the overlap wasn't measured: flagged, and the page must not say these 90 calls made on 3
+    # days are "worth about 90 independent calls" (the live page said that of 346 calls made on 6 days, Dec 2).
+    assert r["overlap_floor"] is True and r["n_eff"] == r["beliefs"]
 
 
 def test_time_shifted_practice_calls_are_training_only(monkeypatch):

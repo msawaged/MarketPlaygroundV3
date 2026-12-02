@@ -2481,3 +2481,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   "neural net (screened inputs)" (Dec 1 refit +0.68% vs the unscreened net's +1.50%).
 - Test: test_inverse_fund_bet_the_views_own_way_is_skipped. Files: backend/v4/market.py, backend/v4/engine.py,
   backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/brain.json.
+
+## 2026-12-02 ~21:45 UTC (daily Polish, key `polish`): forward test no longer says 346 calls on 6 days are "worth 346 independent calls"
+- /live forward test text claimed n_eff = n whenever brain._forward's overlap-error floor bit (too few call days in one
+  window). brain._forward summaries now carry `overlap_floor`; BrainPage says the overlap couldn't be measured yet and
+  the t counts every call as independent. Reporting only: no gates, ranking, grading or real-money paths touched; the
+  floor itself (Nov 17) is unchanged.
+- Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/BrainPage.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

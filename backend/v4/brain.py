@@ -303,6 +303,9 @@ def _forward() -> dict:
             # fall inside one window, the date sums nearly cancel (residuals sum to zero) and _se_overlap comes
             # out far too small: on Nov 17 the 'high' group (97 calls, 3 days) read t -3.5 against a plain -0.1.
             # So the overlap-honest error is never smaller than the plain one.
+            # When the floor bites, the overlap couldn't be measured: n_eff = n would claim every call is
+            # independent (346 calls made on 6 days "worth about 346 independent calls"), so the page says so instead.
+            out_["overlap_floor"] = bool(se_h < se_p)
             se_h = max(se_h, se_p)
             out_["lift_t_nw"] = round(mean / se_h, 2) if se_h > 0 else 0.0
             out_["n_eff"] = int(round(min(n, n * (se_p / se_h) ** 2))) if se_h > 0 else n

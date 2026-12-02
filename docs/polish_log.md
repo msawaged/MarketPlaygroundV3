@@ -2021,3 +2021,26 @@ Changed (frontend only):
 - Buy more: "Your average cost goes from $170.00 to about $177.50." / "stays $58.00." ((13.5135 x 170 + 2,500) /
   27.027 = 177.50, the server's own blend in paper_trading.py).
 - Verified locally at 390 (portfolio avg patched to $170 to see a change).
+
+## 2026-12-02 (~21:30 UTC = Wed 4:30 PM ET, after the close)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new
+HQ messages from Murad (latest is #2, already answered). Checked like an expert:
+- Moving now: "S&P 500 0.0% today" is SPY -0.04% (API benchmark -0.0004, Dec 2); GM -4.37% -> "-4.3 pts vs S&P",
+  MU -2.07% -> -2.0 pts; stories 1-2h old during the session say "partly before this news". Holds.
+- Found on /live (Brain), live forward test: "these 346 calls were made on 6 days, and calls made close together ride
+  the same market and news, so after 30 days they're worth about 346 independent calls. Counted that way t is -0.9
+  (-0.9 if every call were independent)". Contradicts itself: 346 calls on 6 days are nowhere near 346 independent
+  calls. Cause: brain._forward floors the overlap error at the plain one when 6 call days sit inside one 30-day
+  window (the Nov 17 fix), and n_eff then came out as n. API: by_days.30 = {beliefs 346, days 6, lift_t -0.94,
+  lift_t_nw -0.94, n_eff 346}. Checked the confidence split's "Clear of luck so far: low ahead (t 2.5)" the same way
+  (low's overlap t was also floored): averaging per call day instead (18 days) gives t 2.2, still over 2, so left as is.
+
+Changed:
+- brain._forward summary adds overlap_floor (True when the floor bit, i.e. the overlap couldn't be measured).
+- BrainPage: when overlap_floor, the line says "These 346 calls were made on only 6 days, too few to measure that
+  overlap yet, so after 30 days the t of -0.9 counts every call as independent, which if anything overstates how sure
+  we can be." The measured case keeps "worth about N independent calls". Tests extended:
+  test_brain_forward_luck_check_counts_same_day_calls_once (flag False), test_brain_forward_overlap_t_is_never_surer_
+  than_the_plain_t (flag True, n_eff == n). Verified locally at 390 against the live API (flag injected).
