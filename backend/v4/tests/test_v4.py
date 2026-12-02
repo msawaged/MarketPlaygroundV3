@@ -4354,6 +4354,13 @@ def test_yesno_uneven_strikes_still_centre_the_spread_on_the_line(monkeypatch):
     assert yesno.strikes_around([182.5, 185, 187.5], 185) == (182.5, 187.5)
     assert yesno.strikes_around([99, 100, 110], 100) == (99, 110)    # nothing centred within 2x: nearest pair
     assert yesno.strikes_around([90, 99, 100, 101.5, 110], 100) == (99, 101.5)  # $90/$110 is over 2x as wide
+    # live NVDA Dec 4 (Dec 2): $1 strikes up to $150, $2.50 above, nothing centred on $150 within 2x of $149/$152.50
+    nvda = [144.0, 145.0, 146.0, 147.0, 148.0, 149.0, 150.0, 152.5, 155.0, 157.5]
+    assert yesno.strikes_around(nvda, 150) == (148, 152.5)          # bets on a close above $150.25, not $150.75
+    assert yesno.strikes_around(nvda, 151) == (150, 152.5)          # between two strikes: those two
+    assert yesno.strikes_around(nvda, 152.5) == (150, 155)          # centred
+    assert yesno.strikes_around(nvda, 149) == (148, 150)            # centred on a $1 strike
+    assert "close above $150.25" in yesno.spread_note("NVDA", 148, 152.5, 450, 150)
     note = yesno.spread_note("SPY", 699, 705, 600, 700)
     assert "$1.00 below and $5.00 above the $700.00 line" in note and "close above $702.00" in note
     assert "either side" in yesno.spread_note("SPY", 695, 705, 1000, 700)

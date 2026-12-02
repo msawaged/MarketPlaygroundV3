@@ -2489,3 +2489,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   floor itself (Nov 17) is unchanged.
 - Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/BrainPage.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-02 ~23:45 UTC (Builder, key `builder`): Close Call on an uneven strike grid picks the best-centred pair
+- Found live (after the close, public quote endpoint): NVDA Dec 4/7/9, line $150 (a default ladder line). NVDA lists
+  $1 strikes up to $150 and $2.50 above it, and no pair is centred on $150 within 2x the nearest pair, so
+  strikes_around fell back to the nearest pair $149/$152.50, a bet on a close above $150.75: YES cost 52.2% of its
+  payout beside "Market's odds 55.4%" (Dec 7 2.7 pts, Dec 9 2.3 pts apart). Yesterday's NVDA Dec 4 $150 gap (62.6% vs
+  59.8%) was the same thing. A scan of 13 tickers' first three dates found no other off-centre ladder line.
+- yesno.strikes_around: for a line ON a listed strike with no centred pair, take the pair whose middle is closest to
+  the line (no wider than 2x the nearest pair, narrower on a tie): $148/$152.50 (close above $150.25, ~1 pt gap).
+  A line BETWEEN two strikes still takes those two; centred pairs win first as before; nothing else changed.
+- YesNoPage: the smile pricing sentence says "YES costs about the odds shown" only when the strikes are centred; else
+  "about the odds of a close above $X, the middle of the strikes" (matches spread_note).
+- Test: added to test_yesno_uneven_strikes_still_centre_the_spread_on_the_line. No gates, grading, auth or real-money
+  paths touched. Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/components/YesNoPage.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

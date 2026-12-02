@@ -838,7 +838,11 @@ def strikes_around(strikes: list[float], level: float) -> Optional[tuple[float, 
     the nearest strikes either side of $700 were $699/$705, a bet on a close above $702 that cost 41% of its payout
     beside "Market's odds 43%", with both breakevens above the line. So first look for two listed strikes the SAME
     distance either side of the line ($695/$705 there), no wider than twice the nearest pair; only when there is
-    none does it take the nearest pair (and the spread note says which close it really bets on)."""
+    none does it take the nearest pair, or, for a line on a strike, the pair whose middle sits closest to the line
+    (no wider than 2x the nearest pair, the narrower on a tie); the spread note says which close it really bets on.
+    Live Wed Dec 2, NVDA Dec 4 listed $1 strikes up to $150 and $2.50 above it, with no pair centred on $150 within
+    2x: the nearest pair $149/$152.50 bet on a close above $150.75 and cost 52.2% of its payout beside "Market's odds
+    55.4%"; $148/$152.50 bets on a close above $150.25."""
     ks = sorted(set(k for k in strikes if k > 0))
     below = [k for k in ks if k < level - 1e-9]
     above = [k for k in ks if k > level + 1e-9]
@@ -855,7 +859,10 @@ def strikes_around(strikes: list[float], level: float) -> Optional[tuple[float, 
         k2 = next((k for k in above if abs(k - (2 * level - k1)) <= 1e-6), None)
         if k2 is not None:
             return k1, k2
-    return near
+    if not on:
+        return near
+    pairs = [(a, b) for a in below for b in above if b - a <= cap]
+    return min(pairs, key=lambda ab: (round(abs((ab[0] + ab[1]) / 2 - level), 6), round(ab[1] - ab[0], 6)))
 
 
 def spread_noise(calls: list[dict], k1: float, k2: float) -> Optional[float]:

@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-02T20:40:00Z",
- "last_run": "Close Call could tell people a date had no options when the quote feed was only busy. Live today, asking a few questions quickly, it said \"No listed BA options expire on that date\" for BA Dec 4 lines right after pricing other BA Dec 4 lines, and the same for COIN and SOFI Dec 18. Asked again one at a time, they all priced. Now a busy answer from the feed is retried once, and if it still fails the page says live prices didn't load, with a Try again button, instead of saying nothing is listed. Also checked today's live ladders (SPY, NVDA, PLTR, HOOD, COIN): odds fall line by line and YES costs the odds. What's new on the welcome page is updated to Dec 2. Practice money only.",
+ "updated_at": "2026-12-02T23:45:00Z",
+ "last_run": "Close Call's $150 line for NVDA (one of the default lines) cost a few points less than the odds it showed: \"Market's odds 55.4%\" but YES cost 52.2% of the payout on Dec 4 (2-3 points on Dec 7 and 9 too). NVDA lists $1 strikes up to $150 and $2.50 strikes above, so the trade was a $149/$152.50 spread, really a bet on a close above $150.75. Now a line sitting on a strike takes the pair whose middle is closest to it ($148/$152.50, a close above $150.25, about 1 point off), and the small print only says 'YES costs about the odds shown' when that's true. Checked 13 stocks' ladders tonight: no other line was off-centre. Practice money only; grading unchanged.",
  "working_on": "Nothing open.",
- "next": "Look at NVDA Dec 4 $150 in market hours: odds 62.6% but YES cost 59.8% of the payout, the one line today more than 2 points apart. Then phone-width checks of the newest screens.",
+ "next": "Phone-width walk of the newest screens (Close Call sizing, Brain page, Agent HQ) and recheck the NVDA $150 line live in market hours.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Close Call's $150 line for NVDA (one of the default lines) cost a few points less than the odds it showed: \"Market's odds 55.4%\" but YES cost 52.2% of the payout on Dec 4 (2-3 points on Dec 7 and 9 too). NVDA lists $1 strikes up to $150 and $2.50 strikes above, so the trade was a $149/$152.50 spread, really a bet on a close above $150.75. Now a line sitting on a strike takes the pair whose middle is closest to it ($148/$152.50, a close above $150.25, about 1 point off), and the small print only says 'YES costs about the odds shown' when that's true. Checked 13 stocks' ladders tonight: no other line was off-centre. Practice money only; grading unchanged.",
+   "at": "2026-12-02T23:45:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Close Call could tell people a date had no options when the quote feed was only busy. Live today, asking a few questions quickly, it said \"No listed BA options expire on that date\" for BA Dec 4 lines right after pricing other BA Dec 4 lines, and the same for COIN and SOFI Dec 18. Asked again one at a time, they all priced. Now a busy answer from the feed is retried once, and if it still fails the page says live prices didn't load, with a Try again button, instead of saying nothing is listed. Also checked today's live ladders (SPY, NVDA, PLTR, HOOD, COIN): odds fall line by line and YES costs the odds. What's new on the welcome page is updated to Dec 2. Practice money only.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call's odds could go up as the line went up. Live this afternoon, AMD Dec 18 said 63.7% to close above $410 but 63.8% above $420, and Dec 11 said 31.1% above $480 but 35.5% above $490. Fixed part of it: the odds read from the option prices now come from one curve for each date, kept in order and built from the same prices for every line, and YES still costs about the odds shown. After market hours every line reads that curve, so tonight's ladders fall line by line. Still open in market hours: some lines are read a different way (one listed spread, or one volatility) and can sit a few points out of order (SPY Dec 4: 34.6% above $735 but 37.4% above $740). Next run I'll make every line use the ordered curve when it can be read. Practice money only; grading unchanged.",
    "at": "2026-11-23T20:30:00Z"
-  },
-  {
-   "re": "Make a reel of the new search feature (live chat)",
-   "body": "Promo v7 made and sent to you (34s). It opens on four real searches: a word (lithium), a question (why is nvidia up?), a company (Costco), a ticker (TSLA). Then a typo gets fixed, the AI story, who it moves, practice money, and the scorecard. While making it I found questions didn't work in search ('why is nvidia up' found nothing). Fixed: a question now searches its subject, and a company name or capitalised ticker anywhere in a sentence brings up that company.",
-   "at": "2026-11-23T19:20:00Z"
   }
  ]
 }
