@@ -2449,3 +2449,22 @@ and anything the others must know. Keep entries to a few lines; details go in th
   - PracticePage BuySheet: "Your average cost goes from $X to about $Y" / "stays $X" (same blend as the server).
 - Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/ui/SizeInput.jsx,
   frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-02 ~20:30 UTC (Builder, key `builder`): Close Call never says "nothing listed" when the options feed was only busy
+- Found live (market hours, public quote endpoint, a few quotes at once): Close Call answered "No listed BA options
+  expire on that date. Pick one of the dates shown." for BA Dec 4 at $175-$190 right after pricing $160-$170 on that
+  date; same for F Dec 4 $13, COIN / SOFI Dec 18 (every line). Asked again one at a time, all priced. Cause: a busy /
+  failed Alpaca snapshots page returned None, option_chain_near returned [], and yesno.quote read [] as "not listed".
+- market._snapshot_page: one retry after OPTION_RETRY_WAIT (0.5s, Retry-After honoured up to 2s) on 429 / 5xx /
+  timeout; 4xx refusals aren't retried. market.option_feed_failed() (thread-local, set by _option_snapshots when the
+  first page fails after the retry; yesno._chain clears it before its fetch). yesno.quote: empty chain + feed failed ->
+  MarketDataError -> the router's "Live prices didn't load just now ... Try again in a minute." An answered-but-empty
+  chain still says "No listed X options expire on that date".
+- YesNoPage: a "Try again" button on errors that say "try again" (reloads the dates if they failed, else the odds).
+- WhatsNew: bumped to Dec 2 (sizing by $ / %, home-screen card, this fix).
+- Test: test_yesno_busy_options_feed_is_retried_and_never_read_as_nothing_listed. No gates, grading, auth or
+  real-money paths touched. Files: backend/v4/market.py, backend/v4/yesno.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/YesNoPage.jsx, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.
+- Checked live the same run: SPY, NVDA, PLTR, HOOD, COIN ladders fall line by line and YES costs the odds (NVDA Dec 4
+  $150: odds 62.6% vs YES 59.8% of payout, the one >2 pt gap seen).

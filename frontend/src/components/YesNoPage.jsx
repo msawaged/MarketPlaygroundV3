@@ -246,6 +246,8 @@ export default function YesNoPage() {
   const [q, setQ] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [retryExp, setRetryExp] = useState(0);   // "Try again" after a busy quote feed: reload the dates, or the odds
+  const [retryQ, setRetryQ] = useState(0);
   const [toast, setToast] = useState('');
   // Size: a contract count, or dollars / % of the account at risk per answer (whole contracts that fit each side).
   const [sizeMode, setSizeMode] = useState('n');
@@ -274,7 +276,7 @@ export default function YesNoPage() {
       setExp(r.expirations.find((e) => (new Date(`${e}T21:00:00Z`) - t0) / 86400000 >= 5) || r.expirations[0]);
       setLevel(String(r.lines[Math.floor(r.lines.length / 2)]));
     }).catch((e) => setErr(e.message));
-  }, [ticker]);
+  }, [ticker, retryExp]);
 
   useEffect(() => {
     if (!setup || !exp || !level) return;
@@ -285,7 +287,7 @@ export default function YesNoPage() {
       }).catch((e) => setErr(e.message)).finally(() => setBusy(false));
     }, 350);
     return () => clearTimeout(id);
-  }, [setup, ticker, exp, level]);
+  }, [setup, ticker, exp, level, retryQ]);
 
   const answer = async (side, trade) => {
     setBusy(true);
@@ -315,7 +317,18 @@ export default function YesNoPage() {
         </div>
       </Card>
 
-      {err && <Card className="mt-4 text-sm text-amber-200 border-amber-500/40">{err}</Card>}
+      {err && (
+        <Card className="mt-4 text-sm text-amber-200 border-amber-500/40">
+          {err}
+          {/try again/i.test(err) && (
+            <button type="button" disabled={busy}
+              onClick={() => { setErr(''); if (setup) setRetryQ((n) => n + 1); else setRetryExp((n) => n + 1); }}
+              className="mt-2 block rounded-lg border border-amber-400/50 px-3 py-1.5 text-xs font-semibold text-amber-100 disabled:opacity-50">
+              Try again
+            </button>
+          )}
+        </Card>
+      )}
       {!setup && !err && <div className="mt-4 h-40 rounded-3xl bg-slate-800/50 animate-pulse" />}
 
       {setup && (

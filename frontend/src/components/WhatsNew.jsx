@@ -2,8 +2,11 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Nov 22';
+export const UPDATED = 'Dec 2';
 export const UPDATES = [
+  "Fixed: when the options feed is busy, Close Call retries and offers Try again, instead of saying nothing is listed on a date it had just priced",
+  "New: size any practice trade in dollars or % of your account, and sell part of a position or buy more by % or dollars",
+  "New: add MarketPlayground to your phone's home screen from Home, after your first call",
   "New: Close Call's brain record lists its latest graded questions, right and wrong, with the close, not just the ones still open",
   "New: the Brain page's luck check asks whether picking the best-looking research rule on half the history would have picked a winner on the other half (probability of backtest overfitting)",
   "New: Share on My beliefs gives each call its own link: the preview shows its 7, 30 and 90-day checks against the S&P 500, misses included, and anything not graded yet says so",

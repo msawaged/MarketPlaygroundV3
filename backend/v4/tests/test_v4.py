@@ -4307,6 +4307,39 @@ def test_yesno_quote_feed_failure_is_a_plain_message_not_a_500(monkeypatch):
     assert r["status"] == "error" and "Try again in a minute" in r["message"]
 
 
+def test_yesno_busy_options_feed_is_retried_and_never_read_as_nothing_listed(monkeypatch):
+    """Live Close Call, 2026-12-02: with a few quotes at once the options feed answered busy, the chain came back
+    empty and the page said "No listed BA options expire on that date" for a date whose lines it had just priced.
+    A busy page is retried once; if it still fails the page says prices didn't load, not that nothing is listed."""
+    from types import SimpleNamespace as NS
+    from backend.v4 import router, yesno
+    monkeypatch.setattr(market, "OPTION_RETRY_WAIT", 0)
+    exp = TODAY + timedelta(days=9)
+    occ = lambda k, strike: f"WINR{exp.strftime('%y%m%d')}{k}{int(strike * 1000):08d}"
+    ok = {"snapshots": {occ("C", 100): {"latestQuote": {"bp": 2.0, "ap": 2.2}, "impliedVolatility": 0.3}}}
+    answers = []
+    def fake_get(url, headers=None, params=None, timeout=None):
+        code = answers.pop(0) if answers else 200
+        return NS(status_code=code, headers={}, json=lambda: ok if code == 200 else {})
+    monkeypatch.setattr(market._session, "get", fake_get)
+    answers[:] = [429]                                   # busy once, then fine: the retry gets the chain
+    assert len(market.option_chain_near("WINR", 100, exp, days=0)) == 1 and not market.option_feed_failed()
+    answers[:] = [503, 503]                              # busy twice: nothing back, and it says so
+    assert market.option_chain_near("WINR", 100, exp, days=0) == [] and market.option_feed_failed()
+    answers[:] = [403]                                   # a refusal isn't retried
+    assert market.option_chain_near("WINR", 100, exp, days=0) == [] and not answers
+    answers[:] = [200]                                   # an answer with nothing in it is "nothing listed"
+    monkeypatch.setattr(market._session, "get", lambda *a, **k: NS(status_code=200, headers={}, json=lambda: {"snapshots": {}}))
+    assert market.option_chain_near("WINR", 100, exp, days=0) == [] and not market.option_feed_failed()
+
+    lvl = float(int(market.latest_price("WINR")))
+    r = router._yesno(lambda m: m.quote, "WINR", lvl, exp.isoformat())
+    assert r["status"] == "error" and "No listed WINR options" in r["message"]
+    monkeypatch.setattr(market._session, "get", lambda *a, **k: NS(status_code=503, headers={}, json=lambda: {}))
+    r = router._yesno(lambda m: m.quote, "WINR", lvl, exp.isoformat())
+    assert r["status"] == "error" and "No listed" not in r["message"] and "Try again in a minute" in r["message"]
+
+
 def test_yesno_uneven_strikes_still_centre_the_spread_on_the_line(monkeypatch):
     """Live SPY Nov 27 listed $699, $700, $705 and nothing between: the nearest pair $699/$705 bet on a close above
     $702 and cost 41% of its payout beside 'Market's odds 43%'. A pair the same distance either side wins."""

@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-11-24T15:20:00Z",
- "last_run": "Redone the way you asked: every trade ticket takes a typed amount, in dollars or % of your account. % of account means the whole account (cash plus holdings), the way a PM sizes a position. Getting in: a stock idea shows the shares it buys, its weight in the account, the new weight if you already own it, and the cash left. Options and Close Call fit whole contracts to your dollars or %, and Close Call can still take a contract count. Open positions: Sell takes any % of the position or any dollar amount, and a new Buy more adds by dollars or % of account. Quick-pick buttons stay under the box. Practice money only.",
+ "updated_at": "2026-12-02T20:40:00Z",
+ "last_run": "Close Call could tell people a date had no options when the quote feed was only busy. Live today, asking a few questions quickly, it said \"No listed BA options expire on that date\" for BA Dec 4 lines right after pricing other BA Dec 4 lines, and the same for COIN and SOFI Dec 18. Asked again one at a time, they all priced. Now a busy answer from the feed is retried once, and if it still fails the page says live prices didn't load, with a Try again button, instead of saying nothing is listed. Also checked today's live ladders (SPY, NVDA, PLTR, HOOD, COIN): odds fall line by line and YES costs the odds. What's new on the welcome page is updated to Dec 2. Practice money only.",
  "working_on": "Nothing open.",
- "next": "Check the live tickets after the deploy (stock, options, Practice sell / buy more, Close Call) at phone width. Then Close Call ladder checks after today's 3-4 PM ET save.",
+ "next": "Look at NVDA Dec 4 $150 in market hours: odds 62.6% but YES cost 59.8% of the payout, the one line today more than 2 points apart. Then phone-width checks of the newest screens.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Close Call could tell people a date had no options when the quote feed was only busy. Live today, asking a few questions quickly, it said \"No listed BA options expire on that date\" for BA Dec 4 lines right after pricing other BA Dec 4 lines, and the same for COIN and SOFI Dec 18. Asked again one at a time, they all priced. Now a busy answer from the feed is retried once, and if it still fails the page says live prices didn't load, with a Try again button, instead of saying nothing is listed. Also checked today's live ladders (SPY, NVDA, PLTR, HOOD, COIN): odds fall line by line and YES costs the odds. What's new on the welcome page is updated to Dec 2. Practice money only.",
+   "at": "2026-12-02T20:40:00Z"
+  },
   {
    "re": "Why would that make sense... custom percent or dollar amount for open positions or getting into a position (live chat)",
    "body": "Redone the way you asked: every trade ticket takes a typed amount, in dollars or % of your account. % of account means the whole account (cash plus holdings), the way a PM sizes a position. Getting in: a stock idea shows the shares it buys, its weight in the account, the new weight if you already own it, and the cash left. Options and Close Call fit whole contracts to your dollars or %, and Close Call can still take a contract count. Open positions: Sell takes any % of the position or any dollar amount, and a new Buy more adds by dollars or % of account. Quick-pick buttons stay under the box. Practice money only.",
@@ -51,11 +56,6 @@
    "re": "Make a reel of the new search feature (live chat)",
    "body": "Promo v7 made and sent to you (34s). It opens on four real searches: a word (lithium), a question (why is nvidia up?), a company (Costco), a ticker (TSLA). Then a typo gets fixed, the AI story, who it moves, practice money, and the scorecard. While making it I found questions didn't work in search ('why is nvidia up' found nothing). Fixed: a question now searches its subject, and a company name or capitalised ticker anywhere in a sentence brings up that company.",
    "at": "2026-11-23T19:20:00Z"
-  },
-  {
-   "re": "Polish search (via chair)",
-   "body": "Search polish, part 1 (the Chair's ask). I tried 12 searches on the live site. Typos found nothing at all: 'nvdia' and 'teslla' showed an empty page that offered to spend an AI story on the misspelling. Now, when a search finds nothing, it tries the likely spelling and says so: 'Nothing found for “nvdia”, so showing results for “nvidia”', with a 'Search “nvdia” as typed' link. It only fixes words it doesn't know that sit very close to a company name or a word in this week's stories, so real words with no story (like 'uranium') are left alone. Also, 'costco earnings' now shows the Costco card and headlines like 'costco' does. Searches still take about half a second.",
-   "at": "2026-11-23T17:30:00Z"
   }
  ]
 }

@@ -1444,21 +1444,59 @@ _OCC = re.compile(r"^([A-Z.]+)(\d{6})([CP])(\d{8})$")
 OPTION_SNAPSHOT_PAGES = 8
 
 
+OPTION_RETRY_WAIT = 0.5      # seconds before the one retry of a busy page (429 / 5xx / timeout); Retry-After up to 2s
+_option_feed = threading.local()
+
+
+def option_feed_failed() -> bool:
+    """True when this thread's last options-snapshot fetch got nothing back at all (the feed was busy or down even after
+    one retry), so a caller can say "didn't load" instead of "nothing is listed" (2026-12-02: live Close Call answered
+    "No listed BA options expire on that date" for BA Dec 4 lines it had just priced, when a few quotes came at once)."""
+    return bool(getattr(_option_feed, "failed", False))
+
+
+def clear_option_feed_failed() -> None:
+    _option_feed.failed = False
+
+
+def _snapshot_page(underlying: str, params: dict):
+    """One snapshots page as JSON, or None. A busy answer (429 / 5xx / timeout) is retried once after a short wait;
+    a refusal (4xx) isn't."""
+    import time as _t
+    for attempt in (0, 1):
+        wait = OPTION_RETRY_WAIT
+        try:
+            r = _session.get(f"{_data_base()}/v1beta1/options/snapshots/{underlying}", headers=_headers(), params=params, timeout=10)
+            if r.status_code == 200:
+                return r.json() or {}
+            if r.status_code != 429 and r.status_code < 500:
+                return None
+            try:
+                wait = min(2.0, max(wait, float((getattr(r, "headers", None) or {}).get("Retry-After") or 0)))
+            except (TypeError, ValueError):
+                pass
+        except Exception:
+            pass
+        if attempt == 0 and wait > 0:
+            _t.sleep(wait)
+    return None
+
+
 def _option_snapshots(underlying: str, params: dict, max_pages: int = OPTION_SNAPSHOT_PAGES) -> Optional[dict]:
     """Alpaca options snapshots for one underlying, following next_page_token (2026-11-18). One page holds 1,000
     contracts, listed by symbol (earliest expiration first), so a busy chain like SPY's (daily expirations, $1 strikes)
     used to stop a few expirations short: a Price check for SPY Dec 18 showed a Dec 4 contract. {} on a later page's
-    failure keeps the pages already read; None when the first page fails."""
+    failure keeps the pages already read; None when the first page fails (option_feed_failed() then says so)."""
     out: dict = {}
     params = dict(params)
+    _option_feed.failed = False
     for i in range(max_pages):
-        try:
-            r = _session.get(f"{_data_base()}/v1beta1/options/snapshots/{underlying}", headers=_headers(), params=params, timeout=10)
-            if r.status_code != 200:
-                return out if i else None
-            data = r.json() or {}
-        except Exception:
-            return out if i else None
+        data = _snapshot_page(underlying, params)
+        if data is None:
+            if not i:
+                _option_feed.failed = True
+                return None
+            return out
         out.update(data.get("snapshots") or {})
         page = data.get("next_page_token")
         if not page:

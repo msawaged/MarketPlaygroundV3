@@ -913,6 +913,7 @@ def _chain(u: str, level: float, exp: date, spot: Optional[float] = None) -> lis
     """This expiration's listed options. Lines within 12% of the price all read the same strikes (CHAIN_BAND around
     the price), so the ordered smile curve is built from the same quotes for every line of the ladder: fetched
     around each line, $410 and $420 saw different strike sets and read 64.8% and 64.9% (live AMD Dec 18, Nov 23)."""
+    market.clear_option_feed_failed()   # only this fetch decides "didn't load" vs "nothing listed"
     if spot and abs(level / spot - 1) <= CHAIN_BAND - SKEW_REACH:
         return market.option_chain_near(u, spot, exp, days=0, band=CHAIN_BAND)
     return market.option_chain_near(u, level, exp, days=0, band=0.12)
@@ -1012,6 +1013,8 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
         raise YesNoError(f"Pick a price within 50% of where {u} is now (${spot:,.2f}).")
     chain = [r for r in _chain(u, level, exp, spot) if r["expiration"] == exp]
     if not chain:
+        if market.option_feed_failed():   # the feed didn't answer: not the same as nothing listed on that date
+            raise market.MarketDataError(f"{u} options didn't load")
         raise YesNoError(f"No listed {u} options expire on that date. Pick one of the dates shown.")
     pair = strikes_around([r["strike"] for r in chain if r["type"] == "call"], level)
     if not pair:
