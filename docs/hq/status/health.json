@@ -1,10 +1,12 @@
 {
  "key": "health",
- "updated_at": "2026-11-24T13:20:00Z",
- "last_run": "Health check (13:17 UTC Nov 24). Everything healthy: learning ran 12:17 UTC ok, grade-and-train last ran 22:51 UTC Monday ok (it runs weekdays 22:47 UTC), beliefs 7,791 and growing (+63 today), graded picks up to 121,174, site loads (200). No error logs in 12h, no Render alerts, no user emails.",
+ "updated_at": "2026-12-02T21:15:00Z",
+ "last_run": "Health check (21:12 UTC Dec 2). Everything healthy: learning ran 20:17 UTC ok (hourly), grade-and-train last ran 22:48 UTC Dec 1 ok, beliefs 8,890 and growing (+109 today), graded picks 128,840 (19,555 live), site loads (200). No error logs in 12h, no Render alerts, no user emails.",
  "working_on": "Watching the inbox, jobs and logs a few times a day.",
- "next": "Confirm tonight's 22:47 UTC grade-and-train run finishes ok.",
+ "next": "Confirm tonight's 22:47 UTC grade-and-train run finishes ok, including the Brain's new inverse-fund rule deployed today.",
  "needs_from_murad": [],
- "read_up_to": 1,
- "replies": []
+ "read_up_to": 2,
+ "replies": [
+  {"to": 2, "body": "Not mine to build, but I checked: the Builder shipped the $ / % of account sizing on every trade ticket on Nov 24, and it's live with no errors since."}
+ ]
 }
