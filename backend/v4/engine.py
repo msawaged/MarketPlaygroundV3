@@ -262,10 +262,19 @@ def process_belief(
                     "reason": "Every idea bet the opposite way to the story's own read of these companies."}
     valid: list[dict] = []
     name_mismatch: list[dict] = []  # ticker isn't the company the idea names (reused ticker or a misread)
+    inverse: list[str] = []  # short/bear funds bet the view's own way: see the note below
     for rank, c in enumerate(cands):
         try:
             info = market.asset_info(c["ticker"])
             if not info:
+                continue
+            # An inverse fund flips the idea's sign: "bearish SOXS" on a chips-down view bets chips UP, and as a
+            # same-direction pick it LEADS the belief (see _leads below). Real-time calls to Dec 2 2026: shown inverse
+            # funds bet the same way as their view won 0 of 12 (7-day vs S&P avg -6.2%, 6 of them the #1),
+            # while the rest (e.g. bullish SH on "stocks will crash") won 8 of 13 (+1.9%). Those stay.
+            if interp.get("direction") in ("bullish", "bearish") and c.get("direction") == interp.get("direction") \
+                    and market.is_inverse_fund(info.get("name", "")):
+                inverse.append(c["ticker"])
                 continue
             if not names.same_company(c.get("name", ""), info.get("name", ""), c["ticker"]):
                 name_mismatch.append({"ticker": c["ticker"], "meant": c.get("name", ""), "is": info.get("name", "")})
@@ -278,6 +287,8 @@ def process_belief(
         except market.MarketDataError:
             continue
         valid.append({**c, "rank": rank, "info": info, "entry_date": entry_date, "price": price, "mkt": feats})
+    if inverse:
+        base["inverse_skipped"] = inverse
     if name_mismatch:
         base["name_mismatch"] = name_mismatch
         print(f"[engine] name_mismatch: {name_mismatch}")

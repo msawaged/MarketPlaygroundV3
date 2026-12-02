@@ -255,6 +255,22 @@ def _looks_like_etf(name: str) -> bool:
     return any(k in n for k in (" etf", "trust", "fund", "ishares", "spdr", "vaneck", "invesco", "proshares"))
 
 
+# Bond-fund wording that says "short" without betting against anything ("Short-Term", "Ultra-Short Income").
+_NOT_INVERSE = re.compile(r"ultra[- ]short\b|short[- ](term|duration|maturity|treasury|dated)\b", re.I)
+_INVERSE_WORD = re.compile(r"\b(short|bear|inverse|ultrashort)\b", re.I)
+_FUND_WORD = re.compile(r"\betf\b|\bshares\b|proshares|direxion|\btrust\b|\bfund\b|\b[123]x\b", re.I)
+
+
+def is_inverse_fund(name: str) -> bool:
+    """A fund that rises when its underlying falls (ProShares Short S&P500, Direxion Semiconductor Bear 3X,
+    UltraShort 20+ Year Treasury). Bond funds that are merely short-dated and companies with "bear" in the name
+    (Build-A-Bear Workshop) are not."""
+    n = name or ""
+    if not _FUND_WORD.search(n):
+        return False
+    return bool(_INVERSE_WORD.search(_NOT_INVERSE.sub(" ", n)))
+
+
 def daily_closes(symbol: str) -> tuple[list[str], list[float]]:
     """(dates ascending as 'YYYY-MM-DD', closes). Cached per process."""
     symbol = symbol.upper()

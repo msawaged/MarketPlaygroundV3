@@ -2468,3 +2468,16 @@ and anything the others must know. Keep entries to a few lines; details go in th
   docs/hq/status/builder.json.
 - Checked live the same run: SPY, NVDA, PLTR, HOOD, COIN ladders fall line by line and YES costs the odds (NVDA Dec 4
   $150: odds 62.6% vs YES 59.8% of payout, the one >2 pt gap seen).
+
+## 2026-12-02 ~21:30 UTC (weekly Brain upgrade, key `brain`): an inverse fund bet the view's own way is skipped
+- Real-time calls: shown inverse funds carrying their belief's own direction (bearish SOXS/SCO/PSQ/TSLS/SPXU/TBT/SVXY
+  on bearish views) won 0 of 12 at 7 days (avg -6.2% vs S&P; 6 were the #1, led there by `_leads`); 9 of 12 came from
+  "I don't think ..." news opposites. Inverse funds bet against the view (bullish SH on "stocks will crash") won 8/13.
+- `market.is_inverse_fund(name)` (fund-name words + short/bear/inverse/ultrashort, ignoring "Short-Term"/"Short
+  Maturity"/"Short Treasury"/"Ultra-Short Income"); `engine.process_belief` skips a candidate that is an inverse fund
+  AND has the belief's own bullish/bearish direction, reported as `inverse_skipped`. Neutral/volatile views and
+  inverse funds bet the other way are unchanged. Stored picks/grades untouched.
+- No gates touched (`_passes`, MIN_LIFT, MIN_T, embargo, live veto, NN criteria). Next weekly run: decide on removing
+  "neural net (screened inputs)" (Dec 1 refit +0.68% vs the unscreened net's +1.50%).
+- Test: test_inverse_fund_bet_the_views_own_way_is_skipped. Files: backend/v4/market.py, backend/v4/engine.py,
+  backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/brain.json.

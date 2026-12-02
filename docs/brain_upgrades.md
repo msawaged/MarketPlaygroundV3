@@ -831,3 +831,42 @@ new scout inputs join (the unscreened net swung 0.5 points on Nov 22). Best case
 (risk-matched beat >= the stored #1's, ~54.2%) and then the live veto once 300+ real-time 30-day calls exist (~Dec 2).
 A loss: it trails the unscreened net for a week of refits; then the next weekly run removes it (it still counts as a
 try on the luck bar).
+
+## 2026-12-02 ~21:00 UTC (weekly) — An inverse fund bet the view's own way is no longer picked
+
+**Checked.** Health OK (learning 20:17 UTC, grading Dec 2 05:26 UTC). HQ: Murad's #2 (trade sizing by $ / %) was
+for everyone and the Builder shipped it Nov 24; answered in the status file. No brain-side "proposed" items in
+docs/feature_ideas.md. Ranker v2 is off (Dec 1 23:05 refit; shown model ridge +0.94%, t 2.89, vs the stored app #1
++1.49%). The lone-ranker live check has **217 of the 300** real-time 30-day calls it needs. "Neural net (learned)" is
+back to **+1.50% (t 4.64)**, risk-matched beat 54.1% vs the stored #1's 54.3% (fails `_passes` by 0.1 point). Last
+week's "neural net (screened inputs)" trails it: **+0.68% (t 2.11)**, risk-matched beat 53.4%. One refit is not the
+week of refits I set as the bar for removing it; next week's run decides. The shadow net in `nn.py` still trains on the
+same 11,408 rows (90-day labels; real-time calls reach 90 days from late January), as explained Nov 22.
+
+**Problem (real numbers, read-only SQL).** Real-time calls since Oct 28, 7-day grades: shown picks that are **inverse
+funds bet the same way as their view** (bearish SOXS / SCO / PSQ / TSLS / SPXU / TBT / SVXY on bearish views) **won 0 of 12, avg
+-6.2% vs the S&P** (worst -11.4%); with unshown ones 1 of 17. A bearish pick on a fund that rises when its market falls
+is a bet the market RISES, the opposite of the view. And because its label matches the view, the engine's
+"user's direction leads" rule (`_leads`) put it first: 6 of those 12 were the **#1 pick**. 9 of the 12 came from news
+opposites ("I don't think memory chip shortages will keep lifting prices" → bearish SOXS, -7.9%), where the double
+negative trips the interpreter. Inverse funds bet the OTHER way (bullish SH on "stocks will crash", bullish TBT on
+"bonds keep struggling") were fine: **8 of 13 won, +1.9%**. Small in count (~2 per week), but each was a sure-sign
+error at the very top of what users see, and it also feeds wrong-way labels to every model.
+
+**Change (pick validation only; no gate touched).** New `market.is_inverse_fund(name)`: a fund name (ETF / Shares /
+ProShares / Direxion / Trust / Fund / 1-3X) with "short", "bear", "inverse" or "ultrashort", ignoring bond-fund wording
+("Short-Term", "Short Maturity", "Short Treasury", "Ultra-Short Income"); Build-A-Bear and other companies don't match.
+`engine.process_belief` skips a candidate that is an inverse fund **and** carries the belief's own bullish/bearish
+direction, and reports it as `inverse_skipped`. Inverse funds bet against the view, and any pick on neutral / volatile
+views, are unchanged. Applies to new calls (live and practice); stored picks and grades are not touched. `_passes`,
+`MIN_LIFT`, `MIN_T`, the embargo, the live veto and the NN criteria are unchanged. Memory: none.
+
+**Checks.** New `test_inverse_fund_bet_the_views_own_way_is_skipped` (name cases incl. short-term bond funds and
+Build-A-Bear; skipped + reported on a same-direction pick; kept when bet the other way or on a volatile view). Full
+backend suite: 266 passed (fresh venv). Commit: see git log ("Picks: an inverse fund bet the view's own way").
+
+**What counts as a win.** From Dec 3: zero new shown picks where an inverse fund carries its belief's direction (SQL:
+picks on SOXS/SQQQ/SH/PSQ/SPXU/SCO/TSLS/BITI with `p.direction = b.direction`, beliefs created after the deploy → 0
+rows), and the engine log shows `inverse_skipped` on news opposites. Real-time #1 7-day bearish lift should lose its
+-6% tail from these. A loss: a good same-direction inverse idea that the rule removed (none seen in the 17 so far), or
+a non-inverse fund caught by the name rule (check the skipped tickers in the log).

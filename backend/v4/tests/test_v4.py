@@ -7109,3 +7109,38 @@ def test_movers_keeps_a_tagged_company_the_story_names_by_its_everyday_name():
     assert movers._names_company({"name": "Meta Platforms, Inc."}, "META", {"headline": "Facebook fined in EU"})
     # a foreign tag for a different US company is still dropped (Centrica's London "CNA" is CNA Financial)
     assert not movers._names_company({"name": "CNA Financial Corp"}, "CNA", {"headline": "Centrica raises outlook"})
+
+
+def test_inverse_fund_bet_the_views_own_way_is_skipped(monkeypatch):
+    """'Bearish SOXS' on a chips-down view bets chips UP, and a same-direction pick leads the belief. Live Nov 2026:
+    0 of 12 such shown picks beat the S&P at 7 days. Skipped; an inverse fund bet the other way stays."""
+    is_inv = market.is_inverse_fund
+    for name in ("ProShares Short S&P500", "Direxion Daily Semiconductor Bear 3X Shares", "ProShares UltraShort QQQ",
+                 "ProShares UltraPro Short QQQ", "ProShares Short VIX Short-Term Futures ETF",
+                 "Direxion Daily TSLA Bear 1X Shares", "ProShares UltraShort 20+ Year Treasury",
+                 "AdvisorShares Ranger Equity Bear ETF", "MicroSectors FANG+ Index -3X Inverse Leveraged ETNs Fund"):
+        assert is_inv(name), name
+    for name in ("iShares Short Treasury Bond ETF", "Vanguard Short-Term Corporate Bond Index Fund ETF Shares",
+                 "JPMorgan Ultra-Short Income ETF", "iShares Short Maturity Bond ETF", "Build-A-Bear Workshop, Inc.",
+                 "Direxion Daily Semiconductor Bull 3X Shares", "SPDR S&P 500 ETF Trust", "Short Brothers Holdings Inc",
+                 "PIMCO Enhanced Short Maturity Active ETF", ""):
+        assert not is_inv(name), name
+
+    base_info = market.asset_info
+    monkeypatch.setattr(market, "asset_info", lambda s: (
+        {"symbol": s, "name": "Direxion Daily Plumbing Bear 3X Shares", "is_etf": True, "tradable": True}
+        if s == "LOSR" else base_info(s)))
+    # bullish view, LOSR (an inverse fund) bullish: the same way as the view -> skipped and reported
+    r = engine.process_belief("plumbing demand is going to be high", "u-inv", "moderate", claude_client=FakeClaude())
+    assert r["valid"] and "LOSR" not in {p["ticker"] for p in r["picks"]}
+    assert r["inverse_skipped"] == ["LOSR"]
+    # the same fund bet against the view (bearish on a bullish view) is a coherent hedge-style idea: kept
+    payload = default_interp("plumbing")
+    payload["candidates"][1]["direction"] = "bearish"
+    r = engine.process_belief("plumbing demand is going to stay high", "u-inv2", "moderate", claude_client=FakeClaude(payload))
+    assert "LOSR" in {p["ticker"] for p in r["picks"]} and "inverse_skipped" not in r
+    # a volatile view has no side to contradict: kept
+    payload = default_interp("plumbing")
+    payload["direction"] = "volatile"
+    r = engine.process_belief("plumbing stocks will swing a lot", "u-inv3", "moderate", claude_client=FakeClaude(payload))
+    assert "LOSR" in {p["ticker"] for p in r["picks"]}

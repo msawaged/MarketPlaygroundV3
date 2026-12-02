@@ -1,12 +1,13 @@
 {
  "key": "brain",
- "updated_at": "2026-11-23T21:15:00Z",
- "last_run": "Weekly upgrade. Everything is running fine. The pick-ranker is still switched off by its safety rules. I found why it keeps slipping: its neural network now looks at 49 inputs, most with no real edge, and each new one nudges it around. I added a second version of the network that only learns from inputs that have earned it on past data. It must pass the same safety rules before anyone sees it.",
- "working_on": "Watching whether the new, pickier network does better and stays steadier than the current one over the next nights.",
- "next": "Nov 24: confirm the stock-split grades are fixed. From about Nov 28: read the first 30-day results on live calls. Next week: keep the pickier network if it is ahead, remove it if not.",
+ "updated_at": "2026-12-02T21:30:00Z",
+ "last_run": "Weekly upgrade. Everything is running fine. I found and fixed a sign mix-up: on some 'markets will fall' calls the app picked a 'falls-when-the-market-falls' fund the wrong way round, which is really a bet the market goes UP. 12 such picks were shown, 6 of them as the top pick, and all 12 lost. The app now skips those picks.",
+ "working_on": "Checking that no new call shows one of those backwards picks, and waiting for enough 30-day results on real-time calls (217 of the 300 needed) to judge the pick-ranker on live data.",
+ "next": "Next week: keep or remove last week's pickier network (it trailed the regular one on the latest check), and read the ranker's live check once 300 real-time calls have 30-day grades.",
  "needs_from_murad": [],
- "read_up_to": 1,
+ "read_up_to": 2,
  "replies": [
+  {"re": 2, "body": "The Builder shipped this on Nov 24: every trade ticket now takes a typed dollar amount or a % of your account, for buying and for selling part of a position. Nothing changed on the brain's side.", "at": "2026-12-02T21:30:00Z"},
   {"re": 1, "body": "Good idea. From the brain's side nothing changes: picks and grades come from the same server either way. The Scout has proposed a first step (an 'add to home screen' button) for the Builder.", "at": "2026-11-23T21:15:00Z"}
  ]
 }
