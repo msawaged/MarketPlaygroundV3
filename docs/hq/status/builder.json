@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-03T05:45:00Z",
- "last_run": "Baskets used to describe a mix's ups and downs in a sentence the AI wrote, which could include made-up drop figures. Now every basket shows what that exact mix did over the past five years from real prices (dividends reinvested, set back to its weights each month, no fees): a $10,000 growth chart you can touch to read any date, and its yearly return, worst drop (with dates and when it recovered) and typical yearly swings, each beside the S&P 500 on the same days. If a fund is younger, the history starts when it does and says so; under a year of prices, it says there's too little history. It says plainly it's what happened, not a forecast. Practice/education only.",
+ "updated_at": "2026-12-03T08:35:00Z",
+ "last_run": "Close Call called the brain's lean 'starting rules, untested' on every question, but its own record on the same page says otherwise: 112 graded questions over 9 closing days, and its odds were further from what happened than the market's, by more than luck would explain (Brier 0.239 vs 0.227; right side 62% vs the market's 68%; right 7 of 21 where it took the other side). Now each question labels the lean from that record. Today it reads 'has trailed the market', the bar is dimmed, and a note says to read the market's odds as the better guide (the lean stays on so it keeps being graded). If the record turns even or better, the label changes by itself. Display only, practice money; grading unchanged.",
  "working_on": "Nothing open.",
- "next": "Check a real basket on the live site after deploy (numbers vs known history, e.g. 2022's drop); then recheck NVDA $150 and other default Close Call lines in market hours.",
+ "next": "Check the basket history numbers on a real basket after deploy (e.g. 2022's drop); recheck Close Call default lines in market hours.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Close Call called the brain's lean 'starting rules, untested' on every question, but its own record on the same page says otherwise: 112 graded questions over 9 closing days, and its odds were further from what happened than the market's, by more than luck would explain (Brier 0.239 vs 0.227; right side 62% vs the market's 68%; right 7 of 21 where it took the other side). Now each question labels the lean from that record. Today it reads 'has trailed the market', the bar is dimmed, and a note says to read the market's odds as the better guide (the lean stays on so it keeps being graded). If the record turns even or better, the label changes by itself. Display only, practice money; grading unchanged.",
+   "at": "2026-12-03T08:35:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Baskets used to describe a mix's ups and downs in a sentence the AI wrote, which could include made-up drop figures. Now every basket shows what that exact mix did over the past five years from real prices (dividends reinvested, set back to its weights each month, no fees): a $10,000 growth chart you can touch to read any date, and its yearly return, worst drop (with dates and when it recovered) and typical yearly swings, each beside the S&P 500 on the same days. If a fund is younger, the history starts when it does and says so; under a year of prices, it says there's too little history. It says plainly it's what happened, not a forecast. Practice/education only.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Built the 'Put it on your home screen' card (the Scout's proposal for your mobile-app question). After someone has made their first call, Home offers to add MarketPlayground to their phone's home screen: one tap on Android, the two Share steps on iPhone (where alerts only work from the home screen). 'Not now' hides it for 30 days; it's also on the Account page. It only counts, no names: how many were offered it, added it, said not now, and opened the app from their home screen. You'll see those last-7-day numbers at the top of this page. Right now 0 people have alerts on, so this tells us whether people install before we pay for app stores.",
    "at": "2026-11-24T05:35:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call's odds went almost flat right at the stock's price. After tonight's close NVDA Dec 4 (stock $164.85) said 55.5% to close above $162.50 and 54.1% above $165, but 59.2% above $160 and 47.9% above $167.50. The cause: where the option smile switches from put prices to call prices, the two disagreed by 2.6 volatility points, and the app read that jump as real skew. Now, near the stock's price, put and call prices are blended, so the odds keep falling steadily through the price. When puts and calls agree, nothing changes. Tonight's NVDA numbers still use the smile saved this afternoon; the fix shows from tomorrow's 3-4 PM ET save, and in market hours right away. Practice money only; grading unchanged.",
-   "at": "2026-11-24T02:05:00Z"
   }
  ]
 }

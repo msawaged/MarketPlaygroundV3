@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 3';
 export const UPDATES = [
+  "Fixed: Close Call no longer calls the brain's lean \"untested\": each question says what its graded record shows (as of Dec 3, its odds had trailed the market's)",
   "New: Baskets show what the exact mix did over the past five years from real prices (yearly return, worst drop, yearly swings) beside the S&P 500, instead of a written guess",
   "Fixed: when the options feed is busy, Close Call retries and offers Try again, instead of saying nothing is listed on a date it had just priced",
   "New: size any practice trade in dollars or % of your account, and sell part of a position or buy more by % or dollars",

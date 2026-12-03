@@ -2563,3 +2563,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - PracticePage: float dust reads "+$0.00 (+0.00%)", not "+<0.01%" / "−$0.00".
 - Files: frontend/src/components/BrainPage.jsx, frontend/src/components/PracticePage.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-03 ~08:30 UTC (Builder, key `builder`): Close Call labels the brain's lean by its graded record, not "untested"
+- Every Close Call question labelled the lean "Brain's lean (starting rules, untested)" and said its track record was
+  only on 90-day ideas, while the page's own record (live /v4/yesno/scorecard) had 112 graded questions over 9 closing
+  days with verdict "worse": Brier 0.2394 vs the market's 0.2271 (gain -0.0123, clustered se 0.0051), right side 62% vs
+  the market's 68%, right 7 of 21 where it took the other side. An expert would call "untested" misleading.
+- New frontend/src/lib/lean.js `leanText(brain_model, scorecard)`: label + note from record_verdict (worse / better /
+  about_same / too early / nothing graded); learned lean keeps its old wording. On "worse" the bar is dimmed and the
+  note (amber) says the market's odds are the better guide and the lean stays on so it keeps being graded.
+- Display only: yesno.py, lean(), record_verdict, grading, gates and real-money paths untouched. Verified locally at
+  390/375 with the live NVDA Dec 9 $150 quote + live scorecard JSON (no overflow). What's new updated.
+- Test: frontend/src/lib/lean.test.mjs (added to npm test). Files: frontend/src/lib/lean.js,
+  frontend/src/lib/lean.test.mjs, frontend/package.json, frontend/src/components/YesNoPage.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

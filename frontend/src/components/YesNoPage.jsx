@@ -6,6 +6,7 @@ import Page, { Card } from './ui/Page';
 import { yesnoExpirations, yesnoQuote, yesnoCall, yesnoMine, yesnoMyRecord, yesnoScorecard } from '../lib/api';
 import SizeInput, { useBook } from './ui/SizeInput';
 import { toDollars, contractsFor, parseAmount, weightTxt } from '../lib/sizing';
+import { leanText } from '../lib/lean';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A strike as the market lists it: $185, $182.50 (not $182.5).
@@ -319,6 +320,7 @@ export default function YesNoPage() {
     finally { setBusy(false); setTimeout(() => setToast(''), 5000); }
   };
 
+  const lean = leanText(q?.brain_model, score);
   const go = (e) => { e.preventDefault(); const t = typed.trim().toUpperCase(); if (t) { setTicker(t); setTyped(''); } };
 
   return (
@@ -381,14 +383,12 @@ export default function YesNoPage() {
           <div className="mt-4 space-y-3">
             <OddsBar label="Market's odds (risk-neutral)" p={q.market_p} tone="bg-slate-400" />
             {q.odds_source && <div className="-mt-1 text-[11px] text-slate-500">From {q.odds_source}.</div>}
-            <OddsBar label={q.brain_model === 'learned' ? "Brain's lean (learned)" : "Brain's lean (starting rules, untested)"} p={q.brain_p} tone="bg-blue-500" />
+            <OddsBar label={lean.label} p={q.brain_p} tone={lean.trailing ? 'bg-blue-500/40' : 'bg-blue-500'} />
           </div>
           <MoveRange m={q.move} spot={q.spot} level={q.level} />
           <ul className="mt-3 text-xs text-slate-400 space-y-1">
             {q.reasons.map((r) => <li key={r}>• {r}</li>)}
-            <li>• {q.brain_model === 'learned'
-              ? "This lean went live only after beating the market's odds on graded questions it hadn't seen. Every answer is graded."
-              : "The brain's track record is on 90-day stock ideas, not short yes/no questions. Until a learned lean beats the market's odds on graded questions it hasn't seen, fixed starting rules move the odds a few points at most. Every answer is graded."}</li>
+            <li className={lean.trailing ? 'text-amber-200/90' : ''}>• {lean.note}</li>
           </ul>
 
           <div className="mt-5">
