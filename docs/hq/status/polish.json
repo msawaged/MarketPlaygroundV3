@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-03T00:50:00Z",
- "last_run": "Walked every public page on a phone: nothing broken, Close Call odds and prices add up. Signed in locally and found that a Careful user with a bearish idea who asked options to 'Earn income' was steered toward insurance for shares they don't own (a Protective Put) and never told income wasn't available. Now they get a Bear Put Spread and the card says plainly why the income trade isn't offered at Careful.",
+ "updated_at": "2026-12-03T03:50:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken, and the Builder's Close Call fix holds on fresh NVDA quotes (YES costs 54.2% vs market odds 54.9%). Signed in locally: shares and options numbers all add up. Fixed two bits of wording on every stock card: 'Range low/high' now says it's where 70% of trading happened (not the 6-month low and high) and that these levels aren't a forecast, and the shares footnote no longer calls exact gains 'estimates'.",
  "working_on": "Nothing open.",
- "next": "Walk Shares cards and Baskets at 375px, and re-check the Builder's Close Call strike fix on fresh quotes after the open.",
+ "next": "Walk Portfolio (sell part, buy more) and My beliefs at 375px with a few days of trades, and check the stock card's key levels against real prices on the live site.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

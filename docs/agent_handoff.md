@@ -2528,3 +2528,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Files: frontend/src/components/YesNoPage.jsx, frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs,
   frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/PracticePage.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-03 ~03:45 UTC (daily Polish, key `polish`): stock card wording: what "Range low/high" means; shares footnote
+- StrategyCard KeyLevels now says the range is the 70%-of-volume band (not the 6-month low/high) and that the levels
+  aren't a forecast (dropped "Useful for entries, stops and targets"). Shares scenario footnote no longer reads
+  "Price moves at any point you sell. Estimates" (shares P/L for a % move is exact). Wording only; no gates, ranking,
+  grading, auth or real-money paths touched.
+- Files: frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

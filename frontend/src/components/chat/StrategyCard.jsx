@@ -127,7 +127,7 @@ function KeyLevels({ lv }) {
         <span className="text-center">Most traded<br /><b className="text-amber-200">${lv.poc.toFixed(2)}</b></span>
         <span className="text-right">Range high<br /><b className="text-slate-200">${lv.vah.toFixed(2)}</b></span>
       </div>
-      <p className="mt-2 text-[11px] text-slate-500">Where most shares changed hands over the last ~6 months. Useful for entries, stops and targets{lv.rvol >= 1.5 ? `; volume lately is ${lv.rvol.toFixed(1)}x normal` : ''}.</p>
+      <p className="mt-2 text-[11px] text-slate-500">Over the last ~6 months, 70% of the shares traded changed hands between the range low and high (not its 6-month low and high){lv.rvol >= 1.5 ? `; volume lately is ${lv.rvol.toFixed(1)}x normal` : ''}. Traders watch these levels; they aren't a forecast.</p>
     </div>
   );
 }
@@ -611,7 +611,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-slate-500 -mt-2">{isOptions ? `At expiration. ${volNote(pick.trade)}` : 'Price moves at any point you sell.'} Estimates, before fees and bid/ask.</p>
+              <p className="text-[11px] text-slate-500 -mt-2">{isOptions ? `At expiration. ${volNote(pick.trade)} Estimates, before fees and bid/ask.` : 'Shares have no end date, so these hold on whatever day you sell, before fees and bid/ask.'}</p>
               {isOptions && pick.trade?.greeks && <GreeksPanel g={pick.trade.greeks} n={contracts} ticker={pick.ticker} vols={strikeVols(pick.trade)} />}
               {isOptions && pick.trade?.exercise?.length > 0 && (
                 <details className="group rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 -mt-1">

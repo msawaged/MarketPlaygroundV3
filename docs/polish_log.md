@@ -2072,3 +2072,27 @@ Changed:
   Spread instead." / "... no options trade does that for a big-move-either-way call (income trades win when the price
   stays put), so this is a Long Strangle instead."
 - Test: test_a_goal_that_cant_be_met_is_said_plainly_and_share_hedges_never_lead_a_view. Verified locally at 390.
+
+## 2026-12-03 (~03:30 UTC = Wed 10:30 PM ET, after the close)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey (390) and
+/basket-builder, /learning, /yes-no, /select-tool (375) on the live site: no page errors, no 4xx/5xx (except /v4/learning's
+owner-only 403, by design), no horizontal overflow. No new HQ messages from Murad (latest is #2). Live Close Call NVDA $150
+Dec 11 (the Builder's uneven-grid fix): $148/$152.50, YES $243.76 of $450 = 54.2% vs market odds 54.9% (centre $150.25),
+YES + NO = $449.56, both breakevens $150.44. Holds. Signed in locally at 375 (offline server, throwaway SQLite): NVDA
+shares $1,000 (5.4054 sh, +/-20% -> +/-$200, 1.0% of account), the "a year ago" check ((104.3 - 11.4 + 61.7) / 3 =
+51.5%), DAL Bear Put Spread x3 ($2.08 - $0.65 = $143, max gain $257, breakeven $56.57, falls 20% -> +$771 = +180%): all
+add up.
+
+Found (wording an expert would trip on, on every stock card):
+- Key price levels: "Range low $120.31 / Range high $153.19" beside "Trading above its usual range" read as the 6-month
+  low and high, but they are the band holding 70% of the volume (value area). And "Useful for entries, stops and
+  targets" sold a technical-analysis claim as fact.
+- Shares scenarios footnote: "Price moves at any point you sell. Estimates, before fees and bid/ask." (garbled; and a
+  20% move on $1,000 of shares is exactly $200, not an estimate).
+
+Changed (frontend only, StrategyCard.jsx):
+- KeyLevels: "Over the last ~6 months, 70% of the shares traded changed hands between the range low and high (not its
+  6-month low and high). Traders watch these levels; they aren't a forecast." (volume-spike note kept).
+- Shares: "Shares have no end date, so these hold on whatever day you sell, before fees and bid/ask." Options keep
+  "At expiration. <vol note> Estimates, before fees and bid/ask." Verified locally at 375.
