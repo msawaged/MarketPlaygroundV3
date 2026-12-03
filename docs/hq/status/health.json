@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-03T13:14:00Z",
- "last_run": "Health check (13:13 UTC Dec 3). Everything healthy: learning ran 12:18 UTC ok, grade-and-train ran 22:48 UTC Dec 2 ok, beliefs 8,996 (+67 today), graded picks 130,374 (21,041 live), site loads (200). No error logs since 05:00 UTC. Inbox: only a routine Render datastore maintenance notice and the app's own 'You called it' email to you; no user emails.",
+ "updated_at": "2026-12-03T17:14:00Z",
+ "last_run": "Health check (17:13 UTC Dec 3). Everything healthy: learning ran 16:17 UTC ok, grade-and-train ran 22:48 UTC Dec 2 ok, beliefs 9,014 (+85 today), graded picks 130,374 (21,041 live), site loads (200). No error logs since 13:00 UTC. Inbox: nothing new beyond the routine Render maintenance notice and the app's own 'You called it' email; no user emails.",
  "working_on": "Watching the inbox, jobs and logs a few times a day.",
- "next": "Confirm tonight's 22:47 UTC grade-and-train run finishes ok and today's deploys (news movers, GOLD/BYD ticker fixes, Close Call lean label) stay error-free.",
+ "next": "Confirm tonight's 22:47 UTC grade-and-train run finishes ok and today's Close Call deploys stay error-free.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
