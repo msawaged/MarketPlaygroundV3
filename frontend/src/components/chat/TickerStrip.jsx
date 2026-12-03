@@ -6,6 +6,14 @@ import { getTickerPrices, searchTickers } from '../../lib/api';
 const KEY = 'mp_elite_symbols';
 const DEFAULTS = ['SPY', 'QQQ', 'AAPL', 'NVDA', 'TSLA'];
 
+// "Fri" when the move shown is from an earlier session (weekend, holiday, before the open), nothing when it's today's.
+function dayLabel(d) {
+  if (!d) return '';
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  if (d >= today) return '';
+  return new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+}
+
 function loadSymbols() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -73,13 +81,13 @@ export default function TickerStrip() {
           {items.length ? (
             <div className="mp-marquee flex w-max gap-8 px-3 whitespace-nowrap" style={{ animation: `mp-marquee ${duration}s linear infinite` }}>
               {items.map((r, i) => {
-                const up = (r.change ?? 0) >= 0;
+                const up = (r.changePercent ?? 0) >= 0;
                 return (
                   <span key={`${r.symbol}-${i}`} className="inline-flex items-center gap-2 text-sm">
                     <span className="font-bold text-blue-400">{r.symbol}</span>
                     <span className="font-semibold">{r.price != null ? `$${Number(r.price).toLocaleString(undefined, { maximumFractionDigits: 2 })}` : '—'}</span>
                     {r.changePercent != null && (
-                      <span className={up ? 'text-green-400' : 'text-red-400'}>{up ? '▲' : '▼'} {Math.abs(Number(r.changePercent)).toFixed(2)}%</span>
+                      <span className={up ? 'text-green-400' : 'text-red-400'}>{up ? '▲' : '▼'} {Math.abs(Number(r.changePercent)).toFixed(2)}%{dayLabel(r.changeDay) && <span className="text-slate-500"> {dayLabel(r.changeDay)}</span>}</span>
                     )}
                   </span>
                 );

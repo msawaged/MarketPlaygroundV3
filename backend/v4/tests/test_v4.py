@@ -7408,3 +7408,21 @@ def test_inverse_fund_bet_the_views_own_way_is_skipped(monkeypatch):
     payload["direction"] = "volatile"
     r = engine.process_belief("plumbing stocks will swing a lot", "u-inv3", "moderate", claude_client=FakeClaude(payload))
     assert "LOSR" in {p["ticker"] for p in r["picks"]}
+
+
+def test_ticker_strip_prices_show_the_days_move_from_the_snapshot_not_zero(monkeypatch):
+    """The chat's price strip read a "snapshots" key Alpaca doesn't send, fell back to today's own bar as the
+    "previous close", and showed every stock at 0.00% all day. It now uses the news feed's snapshot reader, and a
+    move it can't check is left out (None), never shown as 0%."""
+    from backend.routes import market_ticker_router as tr
+    from backend.v4 import movers
+    monkeypatch.setattr(movers, "_snapshots", lambda syms: {
+        "NVDA": {"price": 150.0, "change": 0.0204, "change_day": "2026-12-03"},
+        "XYZ": {"price": 10.0, "change": None, "change_day": None},
+    })
+    monkeypatch.setattr(tr, "_single_symbol_prices", lambda s: {"symbol": s, "price": 5.0, "prevClose": 5.0})
+    rows = {r["symbol"]: r for r in tr.get_prices(tickers="NVDA,XYZ,ABC", debug=False)}
+    assert rows["NVDA"]["changePercent"] == 2.04
+    assert abs(rows["NVDA"]["prevClose"] - 150.0 / 1.0204) < 1e-3 and rows["NVDA"]["changeDay"] == "2026-12-03"
+    assert rows["XYZ"]["price"] == 10.0 and rows["XYZ"]["changePercent"] is None
+    assert rows["ABC"]["price"] == 5.0 and rows["ABC"]["changePercent"] is None and rows["ABC"]["prevClose"] is None

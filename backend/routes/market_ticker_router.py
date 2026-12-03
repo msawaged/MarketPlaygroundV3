@@ -81,48 +81,37 @@ def get_prices(
     results: List[Dict[str, Any]] = []
     debug_msgs: List[str] = []
 
-    # Try batch snapshots first (best-effort). If plan blocks it, we fall back.
+    # Batch snapshots through the same reader the news feed uses: Alpaca returns {SYM: snapshot} at the top level,
+    # and its change is only kept when the "previous" bar really is the session before today's (else None).
+    # Before Dec 2026 this read a "snapshots" key that isn't there, fell back to a 1-day bar for "previous close",
+    # and showed every stock as 0.00% all day.
     try:
-        batch = _get(f"{DATA_BASE}/v2/stocks/snapshots", {"symbols": ",".join(symbols), "feed": FEED})
-        snaps = batch.get("snapshots") or {}
+        from backend.v4 import movers
+        snaps = movers._snapshots(symbols)
     except Exception as e:
         snaps = {}
         if debug:
             debug_msgs.append(f"batch_error: {type(e).__name__}: {e}")
 
     for s in symbols:
-        price = None
-        prev = None
-
-        # Use snapshot if present
-        snap = snaps.get(s) if isinstance(snaps, dict) else None
-        if isinstance(snap, dict):
-            lt = (snap.get("latestTrade") or {}).get("p")
-            prev = (snap.get("prevDailyBar") or {}).get("c")
-            if lt is None:
-                q = snap.get("latestQuote") or {}
-                bid, ask = q.get("bp"), q.get("ap")
-                if bid is not None and ask is not None:
-                    lt = round((float(bid) + float(ask)) / 2.0, 4)
-            price = _safe_float(lt)
-            prev = _safe_float(prev)
-
-        # If snapshot missing/empty, get robust per-symbol data
-        if price is None and prev is None:
-            robust = _single_symbol_prices(s)
-            price = robust.get("price")
-            prev = robust.get("prevClose")
-
-        if price is not None or prev is not None:
-            change = None if (price is None or prev is None) else (price - prev)
-            change_pct = None if (price is None or prev in (None, 0)) else (change / prev * 100.0)
-            results.append({
-                "symbol": s,
-                "price": price,
-                "prevClose": prev,
-                "change": change,
-                "changePercent": change_pct
-            })
+        snap = snaps.get(s) or {}
+        price = _safe_float(snap.get("price"))
+        ch = _safe_float(snap.get("change"))
+        if price is None:
+            # price only: a day's move we can't check against the right previous close is left out, not shown as 0%
+            price = _single_symbol_prices(s).get("price")
+            ch = None
+        if price is None:
+            continue
+        prev = round(price / (1 + ch), 4) if ch is not None and ch > -1 else None
+        results.append({
+            "symbol": s,
+            "price": price,
+            "prevClose": prev,
+            "change": None if prev is None else round(price - prev, 4),
+            "changePercent": None if ch is None else round(ch * 100.0, 2),
+            "changeDay": snap.get("change_day") if ch is not None else None,
+        })
 
     if not results and debug:
         return [{"_debug": "no data for all symbols"},

@@ -2672,3 +2672,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Test: test_exponential_regression_momentum_rule_and_enrich_backfill. Files: backend/v4/market.py, backend/v4/nn.py,
   backend/v4/research.py, backend/v4/tests/test_v4.py, docs/research_ideas.md, docs/feature_ideas.md,
   docs/agent_handoff.md, docs/hq/status/scout.json.
+
+## 2026-12-03 ~18:45 UTC (daily Polish, key `polish`): chat price strip no longer shows every stock at 0.00%
+- /ticker/prices (backend/routes/market_ticker_router.py) read a "snapshots" key Alpaca doesn't send and used today's
+  own bar as the previous close, so the chat's price strip showed ▲ 0.00% for everything. It now uses
+  movers._snapshots; an unchecked move is null (hidden), never 0%. New field changeDay; TickerStrip labels a move from
+  an earlier session with its weekday. No gates, pricing, grading, auth or real-money paths touched.
+- Files: backend/routes/market_ticker_router.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/chat/TickerStrip.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

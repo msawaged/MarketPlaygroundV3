@@ -2201,3 +2201,27 @@ Changed (frontend only, YesNoPage.jsx):
 - askOdds(): when the two round alike it reads "NO 57%, about the same as at the practice price"; otherwise unchanged.
 - Header price uses the loaded quote's price for the same ticker, so it matches the range bar's "now".
 - "1 pt" singular. Verified locally at 375 with live NVDA quotes ("NVDA IS AT $148.34" / "now $148.34", "−1 pt").
+
+## 2026-12-03 (~18:30 UTC = Thu 1:30 PM ET, market open)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new HQ
+messages from Murad (latest is #2). Signed-in screens checked with the local frontend at 375/390 pointed at the live
+backend's public GETs and a client-side stand-in account (no login, no account created on the live site). Close Call
+SPY above $750 on Dec 8 adds up: YES $749/$751 call spread $31.60 = 15.8% of $200 vs 16% odds; breakevens 749 + 0.316
+= 751 − 1.684 = $749.32; band $727.07–$750.22 ≈ ±1.6%; odds table gaps 8/16/−1 pts and 68 − 57 = 11 match.
+
+Found:
+- The live price strip at the top of the chat showed every stock at "▲ 0.00%" in the middle of a trading day
+  (live /ticker/prices: SPY, NVDA, TSLA all "prevClose" = "price", "changePercent": 0.0). Cause: the old
+  market_ticker_router read a "snapshots" key Alpaca's multi-symbol snapshot response doesn't have, so it always fell
+  back to /bars?timeframe=1Day&limit=2 with no start date, which returns only today's bar, and used today's own close
+  as "previous close".
+
+Changed:
+- market_ticker_router.get_prices now uses movers._snapshots (the news feed's reader, which already checks the previous
+  bar is the session right before today's and drops >40% moves). A symbol without a trusted move gets price only
+  (changePercent null, hidden in the strip), never 0%. Adds changeDay.
+- TickerStrip: arrow colour follows changePercent; when the move is from an earlier session (weekend, before the open)
+  it says so ("▲ 1.25% Wed").
+- Test: test_ticker_strip_prices_show_the_days_move_from_the_snapshot_not_zero.
