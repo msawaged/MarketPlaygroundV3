@@ -7,7 +7,7 @@ import { yesnoExpirations, yesnoQuote, yesnoCall, yesnoMine, yesnoMyRecord, yesn
 import SizeInput, { useBook } from './ui/SizeInput';
 import { toDollars, contractsFor, parseAmount, weightTxt } from '../lib/sizing';
 import { leanText } from '../lib/lean';
-import { oddsCheckText } from '../lib/oddsCheck';
+import { oddsCheckText, swingText } from '../lib/oddsCheck';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A strike as the market lists it: $185, $182.50 (not $182.5).
@@ -101,8 +101,9 @@ function QuestionList({ title, note, rows, first }) {
 
 // Do the market's odds mean what they say? Graded questions read from the side the market favoured, in bands of
 // its odds: the odds given vs how often that side won. Each closing day counted once (backend yesno.odds_check).
-function OddsCheck({ check, minDays }) {
-  const t = oddsCheckText(check, minDays);
+function OddsCheck({ check, minDays, swing }) {
+  const t = oddsCheckText(check, minDays, swing);
+  const sw = swingText(swing, minDays);
   if (!t) return null;
   return (
     <div className="mt-4 pt-3 border-t border-slate-800">
@@ -137,6 +138,14 @@ function OddsCheck({ check, minDays }) {
       )}
       <p className={`mt-2 ${t.tone === 'notable' ? 'text-amber-200/90' : 'text-slate-300'}`}>{t.verdict}</p>
       <p className="mt-2 text-[11px] text-slate-500">Every graded question, the brain's and people's, each asked once. A 40% YES counts as a 60% NO. "Gap" is how often the favourite won minus the odds it was given.</p>
+      {sw && (
+        <div className="mt-3">
+          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Did the stocks swing as far as the options priced in?</div>
+          <p className="mt-2 text-slate-300">{sw.head}</p>
+          <p className={`mt-2 ${sw.tone === 'notable' ? 'text-amber-200/90' : 'text-slate-300'}`}>{sw.verdict}</p>
+          <p className="mt-2 text-[11px] text-slate-500">One move per stock, closing day and day asked, however many lines were asked on it, from its price when asked to its close. "Priced in" is the options' implied volatility over that time; the size compares moves up or down alike (root-mean-square).</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -523,7 +532,7 @@ export default function YesNoPage() {
             <p className="mt-2 text-slate-300">New. Every trading day the brain asks itself one question on each of 15 big stocks (skipping any it already has open); each is graded after its expiration. {score.brain_open ? `${score.brain_open} of its questions are waiting now.` : ''}</p>
           )}
           <BrainQuestions graded={score.graded_recent} recent={score.recent} />
-          {score.graded > 0 && <OddsCheck check={score.odds_check} minDays={score.min_days} />}
+          {score.graded > 0 && <OddsCheck check={score.odds_check} minDays={score.min_days} swing={score.swing_check} />}
         </Card>
       )}
     </Page>

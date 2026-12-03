@@ -2638,3 +2638,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
   the same as the practice price's (new askOdds helper). Header "X is at $…" uses the loaded quote's spot so it matches
   the range bar's "now". Odds check table says "1 pt". Display only; no gates, pricing, grading, auth or real money.
 - Files: frontend/src/components/YesNoPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-03 ~17:35 UTC (Builder, key `builder`): Close Call tests its own reason for the odds gap (did stocks swing as priced?)
+- The odds check said favourites won 68% at 57% odds and gave "a known reason: option prices usually build in bigger
+  swings than stocks then make", untested. Our own graded data says that reason doesn't fit: 48 stock moves (one per
+  ticker / closing day / day asked) over 9 closing days, priced-in move ±6.0% on average, realised moves 1.08× that
+  (root-mean-square), 65% of closes inside one priced-in swing vs 68% if priced right; mean(z²)−1 = +0.17, day-clustered
+  se 0.38, so "as priced". Within each closing day one direction's favourites won and the other's lost: the gap came
+  from which way stocks moved, not how far.
+- New `yesno.swing_check(rows)` + `_implied_sd` (z = ln(close/spot) / implied sd; old rows back sd out of dist_sd, only
+  where |ln(spot/level)| ≥ 0.01 and 0.05 ≤ |dist_sd| < 4). scorecard() returns `swing_check`. New questions store
+  `sd` in their stored features via `_stored_features(q)` (quote returns `implied_sd`); make_features and FEATS
+  unchanged, so the model's inputs are untouched.
+- Frontend: oddsCheck.js `swingText` + `oddsCheckText(check, minDays, swing)`: the favourites-won-more reason now
+  follows the swing verdict (smaller → fits the usual reason; as_priced/bigger → "doesn't fit here … which way, not how
+  far"; too early → "the swing check below tests that"). YesNoPage: "Did the stocks swing as far as the options priced
+  in?" block under the odds table. Checked at 390/375 with live scorecard + today's swing numbers: no overflow.
+- Display only: pricing, lean, grading, learning, gates and real-money paths untouched. Tests:
+  test_yesno_swing_check_compares_each_stock_move_with_the_move_the_options_priced_in, oddsCheck.test.mjs.
+  Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/lib/oddsCheck.js,
+  frontend/src/lib/oddsCheck.test.mjs, frontend/src/components/YesNoPage.jsx, frontend/src/components/WhatsNew.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

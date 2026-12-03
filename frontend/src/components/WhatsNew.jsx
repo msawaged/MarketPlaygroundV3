@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 3';
 export const UPDATES = [
+  "New: Close Call checks whether the stocks swung as far as the options priced in, so the record's reason for favourites winning more comes from the data, not a textbook line",
   "New: Close Call checks whether the market's odds mean what they say: how often the favourite won beside the odds it was given, each closing day counted once",
   "Fixed: Close Call no longer calls the brain's lean \"untested\": each question says what its graded record shows (as of Dec 3, its odds had trailed the market's)",
   "New: Baskets show what the exact mix did over the past five years from real prices (yearly return, worst drop, yearly swings) beside the S&P 500, instead of a written guess",

@@ -6,7 +6,7 @@ const pc = (p) => `${Math.round(Number(p || 0) * 100)}%`;
 const gapPts = (x) => Math.round(Number(x.won || 0) * 100) - Math.round(Number(x.odds || 0) * 100);
 const pts = (g) => `${Math.abs(g)} point${Math.abs(g) === 1 ? '' : 's'}`;
 
-export function oddsCheckText(check, minDays = 5) {
+export function oddsCheckText(check, minDays = 5, swing = null) {
   const o = check && check.overall;
   if (!o || !o.n) return null;
   const q = `${o.n.toLocaleString()} graded question${o.n === 1 ? '' : 's'}`;
@@ -20,7 +20,16 @@ export function oddsCheckText(check, minDays = 5) {
     verdict = 'That is within what luck would explain (each closing day counted once): so far the odds have meant about what they say.';
   } else if (o.verdict === 'favourites_won_more') {
     tone = 'notable';
-    verdict = `Favourites won ${pts(gapPts(o))} more often than their odds said, more than luck would explain even counting each closing day once. So the odds have been too close to 50/50. A known reason: option prices usually build in bigger swings than stocks then make (implied volatility above what follows), which pulls the odds toward 50/50. But ${o.days} days is a short record and a few strong market days can do this too, so it's a first look, not a rule to trade on.`;
+    const sv = swing && swing.verdict;
+    let why;
+    if (sv === 'smaller') {
+      why = 'The stocks also swung less than the options priced in (below), the usual reason odds sit too close to 50/50.';
+    } else if (sv === 'as_priced' || sv === 'bigger') {
+      why = `The usual reason, options pricing in bigger swings than stocks then make, doesn't fit here: the stocks moved ${sv === 'bigger' ? 'further than' : 'about as far as'} the options priced in (below). So the gap came from which way the stocks moved, not how far.`;
+    } else {
+      why = 'A usual reason is options pricing in bigger swings than stocks then make, which pulls the odds toward 50/50; the swing check below tests that.';
+    }
+    verdict = `Favourites won ${pts(gapPts(o))} more often than their odds said, more than luck would explain even counting each closing day once. So the odds have been too close to 50/50. ${why} But ${o.days} days is a short record and a few strong market days can do this too, so it's a first look, not a rule to trade on.`;
   } else if (o.verdict === 'favourites_won_less') {
     tone = 'notable';
     verdict = `Favourites won ${pts(gapPts(o))} less often than their odds said, more than luck would explain even counting each closing day once: the odds have been too sure. ${o.days} days is a short record, so it's a first look, not a rule to trade on.`;
@@ -34,4 +43,29 @@ export function oddsCheckText(check, minDays = 5) {
     luck: b.verdict === 'too_early' ? 'too few days' : b.verdict === 'fits' ? 'within luck' : 'past luck',
   }));
   return { head, verdict, tone, rows };
+}
+
+// "Did the stocks swing as far as the options priced in?" Words for the scorecard's swing_check (backend
+// yesno.swing_check): one move per stock, closing day and day asked; ratio is the root-mean-square move over the
+// priced-in one (1 = priced right), inside is the share of closes within one priced-in swing (~68% if right).
+export function swingText(swing, minDays = 5) {
+  if (!swing || !swing.n) return null;
+  const m = `${swing.n.toLocaleString()} stock move${swing.n === 1 ? '' : 's'}`;
+  const d = `${swing.days} closing day${swing.days === 1 ? '' : 's'}`;
+  const pin = `±${(Number(swing.priced_in || 0) * 100).toFixed(1)}%`;
+  const head = `On ${m} (${d}), the options priced in a typical swing of ${pin} by the close. The stocks' moves came out ${Number(swing.ratio).toFixed(2)} times that size, and ${pc(swing.inside)} of closes landed within one priced-in swing (about 68% would if the options had the size right).`;
+  let verdict;
+  let tone = 'neutral';
+  if (swing.verdict === 'too_early') {
+    verdict = `Too early to say: moves closing on the same day share one market, so each day counts once and the check waits for ${minDays} days (${swing.days} so far).`;
+  } else if (swing.verdict === 'as_priced') {
+    verdict = 'That is within what luck would explain (each closing day counted once): so far the options have priced the size of the moves about right.';
+  } else if (swing.verdict === 'smaller') {
+    tone = 'notable';
+    verdict = 'The stocks swung less than the options priced in, more than luck would explain even counting each closing day once. Pricing in too much movement pulls the odds toward 50/50.';
+  } else if (swing.verdict === 'bigger') {
+    tone = 'notable';
+    verdict = 'The stocks swung more than the options priced in, more than luck would explain even counting each closing day once. Pricing in too little movement makes the odds too sure.';
+  }
+  return { head, verdict, tone };
 }

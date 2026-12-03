@@ -1221,6 +1221,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     return {"ticker": u, "spot": spot, "level": level, "expiration": exp.isoformat(), "days": (exp - t).days,
             "question": f"Will {u} close above ${level:,.2f} on {exp.strftime('%a %b')} {exp.day}?",
             "market_p": round(m_p, 4), "brain_p": round(b_p, 4), "tilt": round(tilt, 3),
+            "implied_sd": round(max(1e-6, vol * math.sqrt(max(years, 1 / 365))), 6),
             "vol": round(vol, 4), "vol_source": vol_source, "strikes": [k1, k2],
             "odds_source": odds_source, "market_p_flat_vol": round(m_p_flat, 4),
             "market_p_smile": round(sk["p"], 4) if sk else None,
@@ -1331,7 +1332,7 @@ def make_call(user_id: str, ticker: str, level: float, expiration: str, side: st
                (cid, (user_id or "anonymous")[:80], q["ticker"], q["level"], q["expiration"], side, q["market_p"],
                 q["brain_p"], q["spot"], f"{q['strikes'][0]},{q['strikes'][1]}", q[side]["cost"], q[side]["payout"],
                 int(contracts or 1) if trade else 0, position_id, datetime.now(timezone.utc).isoformat(),
-                db.dumps(q["features"])))
+                db.dumps(_stored_features(q))))
     return {"status": "success", "id": cid, "message": msg, "position_id": position_id}
 
 
@@ -1348,7 +1349,7 @@ def log_brain(ticker: str, level: float, expiration: str) -> Optional[str]:
                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                (cid, "brain", q["ticker"], q["level"], q["expiration"], side, q["market_p"], q["brain_p"], q["spot"],
                 f"{q['strikes'][0]},{q['strikes'][1]}", None, None, 0, None, datetime.now(timezone.utc).isoformat(),
-                db.dumps(q["features"])))
+                db.dumps(_stored_features(q))))
     return cid
 
 
@@ -1540,6 +1541,76 @@ def odds_check(rows: list[dict]) -> dict:
     return {"overall": check(items), "bands": bands}
 
 
+def _implied_sd(f: dict, spot: float, level: float) -> Optional[float]:
+    """The move the options priced in from asking to the close (implied vol x sqrt(time), as a log move). Stored as
+    f['sd'] since Dec 3; older questions back it out of dist_sd = ln(spot/level) / sd, only where both are big
+    enough to divide cleanly (not clipped at +-4, line not on top of the price)."""
+    try:
+        if f.get("sd"):
+            return float(f["sd"])
+        d = float(f.get("dist_sd") or 0.0)
+        x = math.log(float(spot) / float(level))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+    if abs(x) >= 0.01 and 0.05 <= abs(d) < 4.0:
+        sd = x / d
+        return sd if sd > 0 else None
+    return None
+
+
+def swing_check(rows: list[dict]) -> Optional[dict]:
+    """Did the stocks swing as far as the options priced in? One stock move per (ticker, closing day, day asked),
+    however many lines were asked on it: z = ln(close / spot) / implied sd. If the options priced the size right,
+    z^2 averages 1 and about 68% of closes land within one priced-in swing. Questions closing on the same day share
+    one market move, so the error on mean(z^2) - 1 is clustered by closing day, like odds_check. Verdict 'smaller'
+    (implied vol above what followed, the usual reason odds sit too close to 50/50) / 'bigger' / 'as_priced', only
+    past 2 errors and with MIN_VERDICT_DAYS days, else 'too_early'. Information only: read by nothing else."""
+    moves: dict = {}
+    for r in rows:
+        if r.get("close_price") is None or not r.get("spot") or not r.get("level"):
+            continue
+        f = r.get("features")
+        f = db.loads(f, None) if isinstance(f, str) else f
+        sd = _implied_sd(f or {}, r["spot"], r["level"])
+        if not sd:
+            continue
+        key = (r.get("ticker"), str(r.get("expiration") or ""), str(r.get("created_at") or "")[:10])
+        m = moves.setdefault(key, {"sd": [], "spot": [], "close": float(r["close_price"])})
+        m["sd"].append(sd)
+        m["spot"].append(float(r["spot"]))
+    items = []
+    for (_, exp, _), m in moves.items():
+        sd = sum(m["sd"]) / len(m["sd"])
+        spot = sum(m["spot"]) / len(m["spot"])
+        if spot <= 0 or m["close"] <= 0:
+            continue
+        items.append((math.log(m["close"] / spot) / sd, exp, sd))
+    n = len(items)
+    if not n:
+        return None
+    z2 = sum(z * z for z, _, _ in items) / n
+    gap = z2 - 1.0
+    by_day: dict = {}
+    for z, d, _ in items:
+        by_day.setdefault(d, []).append(z * z - 1.0)
+    days = len(by_day)
+    se = None
+    if days >= 2:
+        resid = sum((sum(v) - len(v) * gap) ** 2 for v in by_day.values())
+        se = math.sqrt(resid * days / (days - 1)) / n
+    if days < MIN_VERDICT_DAYS or se is None:
+        verdict = "too_early"
+    elif gap > 2 * se:
+        verdict = "bigger"
+    elif gap < -2 * se:
+        verdict = "smaller"
+    else:
+        verdict = "as_priced"
+    return {"n": n, "days": days, "priced_in": round(sum(sd for _, _, sd in items) / n, 4),
+            "ratio": round(math.sqrt(z2), 2), "inside": round(sum(1 for z, _, _ in items if abs(z) < 1) / n, 3),
+            "se": round(se, 3) if se is not None else None, "verdict": verdict}
+
+
 MIN_MY_RECORD = 5   # graded answers before the user's record shows at all
 
 
@@ -1656,10 +1727,15 @@ def scorecard() -> dict:
                 "days": len({str(r.get("expiration") or "") for r in split})}
     st = model_status() or {}
     learning = {k: st.get(k) for k in ("active", "graded", "test_n", "brier_gain", "t", "note", "at")}
+    try:
+        swings = swing_check(db.query("SELECT ticker, level, expiration, created_at, spot, close_price, features "
+                                      "FROM yesno_calls WHERE graded_at IS NOT NULL AND features IS NOT NULL"))
+    except Exception:
+        swings = None
     return {"learning": learning, "graded": n, "recent": recent, "graded_recent": graded_recent, "disagree": disagree, "open": open_n, "brain_open": brain_open, "brier_market": round(bm, 4), "brier_brain": round(bb, 4),
             "brain_better": v["verdict"] == "better", "brain_side_right": round(lean_right, 3),
             "market_side_right": round(market_right, 3), "days": v["days"], "brier_gain": v["gain"], "brier_se": v["se"],
-            "verdict": v["verdict"], "min_days": MIN_VERDICT_DAYS, "odds_check": odds_check(rows),
+            "verdict": v["verdict"], "min_days": MIN_VERDICT_DAYS, "odds_check": odds_check(rows), "swing_check": swings,
             "people_graded": len(users),
             "people_right": round(sum(1 for r in users if (r["side"] == "yes") == bool(r["above"])) / len(users), 3) if users else None}
 
@@ -1714,6 +1790,15 @@ def make_features(market_p: float, sig: dict, spot: float, level: float, vol: fl
             "ideas": float(sig["ideas"]) if sig.get("ideas") is not None else 0.0,
             "crowd": float(sig["crowd"]) if sig.get("crowd") is not None else 0.0,
             "dist_sd": round(max(-4.0, min(4.0, math.log(spot / level) / sd)), 5)}
+
+
+def _stored_features(q: dict) -> dict:
+    """Features as stored with a question: the model's inputs plus 'sd', the move the options priced in (not a
+    model input; read by swing_check)."""
+    f = dict(q.get("features") or {})
+    if q.get("implied_sd"):
+        f["sd"] = q["implied_sd"]
+    return f
 
 
 def _x(f: dict) -> list[float]:

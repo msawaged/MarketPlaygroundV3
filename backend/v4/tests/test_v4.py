@@ -4658,6 +4658,47 @@ def test_yesno_odds_check_reads_each_question_from_the_favourite_and_counts_each
     assert yesno.odds_check([]) == {"overall": None, "bands": []}
 
 
+def test_yesno_swing_check_compares_each_stock_move_with_the_move_the_options_priced_in():
+    import math
+    from backend.v4 import yesno
+    # new questions store the priced-in move; make_features keeps it out of the model's inputs
+    f = yesno.make_features(0.55, {"trend": 1}, 102.0, 100.0, 0.5, 7 / 365)
+    stored = yesno._stored_features({"features": f, "implied_sd": 0.069})
+    assert stored["sd"] == 0.069 and "sd" not in f and "sd" not in yesno.FEATS
+    assert yesno._stored_features({"features": f}) == f
+    # older ones back it out of dist_sd; a line on top of the price can't be divided cleanly
+    assert abs(yesno._implied_sd({"dist_sd": 0.5}, 105.0, 100.0) - math.log(1.05) / 0.5) < 1e-9
+    assert yesno._implied_sd({"dist_sd": 0.01}, 100.2, 100.0) is None
+
+    def row(t, day, z, sd=0.05, levels=(95.0,)):
+        close = 100.0 * math.exp(z * sd)
+        return [{"ticker": t, "level": lv, "expiration": f"2026-12-{day:02d}", "created_at": "2026-11-30T15:13",
+                 "spot": 100.0, "close_price": close, "features": {"sd": sd}} for lv in levels]
+
+    # two lines on one stock move count once
+    one = yesno.swing_check(row("AAA", 1, 1.0, levels=(95.0, 105.0)))
+    assert one["n"] == 1 and one["ratio"] == 1.0 and one["verdict"] == "too_early"
+    # 6 days of moves the size priced in (z^2 averages 1, 2 of 3 inside one swing): as priced
+    zs = (0.5, -0.5, math.sqrt(2.5))
+    fair = [r for d in range(1, 7) for i, z in enumerate(zs) for r in row(f"S{i}", d, z if d % 2 else -z)]
+    r = yesno.swing_check(fair)
+    assert r["n"] == 18 and r["days"] == 6 and r["ratio"] == 1.0 and abs(r["inside"] - 0.667) < 1e-3
+    assert r["verdict"] == "as_priced" and abs(r["priced_in"] - 0.05) < 1e-9
+    # every move a third of the priced-in size: smaller (the usual reason odds sit too close to 50/50)
+    small = [r for d in range(1, 7) for i in range(3) for r in row(f"S{i}", d, 0.3 + 0.02 * i)]
+    assert yesno.swing_check(small)["verdict"] == "smaller"
+    big = [r for d in range(1, 7) for i in range(3) for r in row(f"S{i}", d, 2.5 + 0.1 * i)]
+    assert yesno.swing_check(big)["verdict"] == "bigger"
+    # one wild day can't make a verdict on its own
+    wild = [r for d in range(1, 7) for i in range(3) for r in row(f"S{i}", d, 4.0 if d == 1 else 0.6 + 0.1 * i)]
+    assert yesno.swing_check(wild)["verdict"] in ("as_priced", "too_early")
+    # stored JSON text works; ungraded or unusable rows are skipped
+    txt = [dict(x, features=json.dumps(x["features"])) for x in row("AAA", 1, 1.0)]
+    assert yesno.swing_check(txt)["n"] == 1
+    assert yesno.swing_check([dict(row("AAA", 1, 1.0)[0], close_price=None)]) is None
+    assert yesno.swing_check([]) is None
+
+
 def test_yesno_scorecard_lists_the_brains_questions_and_where_it_took_the_other_side():
     from backend.v4 import yesno
 
