@@ -2225,3 +2225,30 @@ Changed:
 - TickerStrip: arrow colour follows changePercent; when the move is from an earlier session (weekend, before the open)
   it says so ("▲ 1.25% Wed").
 - Test: test_ticker_strip_prices_show_the_days_move_from_the_snapshot_not_zero.
+
+## 2026-12-03 (~21:30 UTC = Thu 4:30 PM ET, after the close)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new
+HQ messages from Murad (latest is #2). Read the Brain page's new "Does it hold up in real time?" block (Builder, today)
+against /v4/brain like an expert would.
+
+Found (the same page contradicting itself, and a wording slip):
+- Forward test: "After 30 days 495 calls ... made on only 7 days"; the new block just above: "499 graded 30 days on ...
+  these calls were made on 6 days". Same calls. The forward test counted UTC calendar days of created_at, the research
+  block the call's market day (as_of_date). Live SQL on the 30-day #1s: as_of_date Oct 28 - Nov 2 = 6 days; created_at
+  spills into Oct 30, Oct 31, Nov 1, Nov 2, Nov 3 for every call made after 7 PM ET, 7 days. Market days are what
+  overlap, so as_of_date is the right count for the luck check too.
+- Dates: "The 90-day grades that match the practice test start around Jan 26, 2027" vs "The first live calls reach 90
+  days on Jan 27" further down. The grader grades when entry + 90 < today, so Jan 27 is right.
+- "Just learned": "I don't think Stricter rules will slow the growth of prediction market betting". seeder joined the
+  story's pieces with a space, so "... ForecastEx prediction contracts" + "Stricter rules could ..." looked like a
+  capital in mid-sentence and "Stricter" was kept as a name.
+- Seen, not changed: 495 vs 499 calls (forward needs 2+ ideas per call, research its own filters) and lift "vs our
+  average idea" vs "vs our other ideas" are different definitions; both are labelled. Left for the Builder.
+
+Changed:
+- brain._forward dates each call by beliefs.as_of_date (created_at fallback) for the day count and overlap t.
+- luck.js realtimeView next90 = from + 90 + 1 days (Jan 27), matching the forward test's date. Test updated.
+- seeder.news_beliefs joins the story context with " | ". Test:
+  test_news_opposite_doesnt_read_a_sentence_start_in_the_story_as_a_name (fails before, passes after).

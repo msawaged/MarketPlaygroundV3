@@ -124,7 +124,7 @@ assert.deepEqual(luckGlance({}).rows, []);
   assert.ok(Math.abs(v.rows[0].byDays[30].t - -0.42) < 1e-9);   // overlap-honest t when present
   assert.deepEqual(v.sameSign, { k: 3, m: 5 });                 // rskew and low vol flipped; amihud not scored
   assert.match(v.verdict, /^Too early to judge: these calls were made on 6 days/);
-  assert.match(v.verdict, /start around Jan 26, 2027\./);
+  assert.match(v.verdict, /start around Jan 27, 2027\./);
   assert.match(v.survivor, /23,279 practice picks .* all were graded/);
   rt.by_days[30].status = 'ok';
   Object.values(rt.by_days[30].rules).forEach((x, i) => { x.verdict = ['holds', 'unclear', 'reversed'][i % 3]; });

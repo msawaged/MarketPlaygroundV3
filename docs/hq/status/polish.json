@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-03T18:50:00Z",
- "last_run": "Walked every public page on a phone: nothing broken. Found the live price strip at the top of the chat showing every stock at 0.00% all day (it was comparing today's price with itself). Fixed it to show each stock's real move for the day, and to say which day when the market is closed.",
+ "updated_at": "2026-12-03T22:00:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken. On the Brain page, the new real-time block and the forward test described the same 30-day calls as made on 6 days and on 7 days, and gave two different dates (Jan 26 and Jan 27) for the first 90-day grades. Both now say 6 days and Jan 27. Also fixed a news belief reading \"I don't think Stricter rules ...\" with a stray capital.",
  "working_on": "Nothing open.",
  "next": "Options card in the chat and the practice portfolio with live prices.",
  "needs_from_murad": [],

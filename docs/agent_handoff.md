@@ -2707,3 +2707,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   ("not saved yet" on the page). And `_metrics` takes `window` (default DAYS, unchanged elsewhere) so real-time
   overlap errors use the checkpoint's own days; the page/verdict read `t` = the more cautious of plain and
   overlap-honest t (with 6-29 call dates the clustered t came out larger than the plain one: 5.2 vs 2.1).
+
+## 2026-12-03 ~22:00 UTC (daily Polish, key `polish`): Brain page agrees with itself on call days and the 90-day date
+- brain._forward counts call days by beliefs.as_of_date (was created_at's UTC date, so after-7-PM-ET calls landed on the
+  next day: "495 calls on 7 days" beside the real-time block's "6 days" for the same calls). Affects days / overlap t /
+  n_eff only; display only, no gate reads it.
+- luck.js realtimeView: first 90-day grades date = from + 91 days (grader grades when entry + 90 < today), matching the
+  forward test's "Jan 27".
+- seeder.news_beliefs: story context joined with " | " so a sentence start isn't read as a mid-sentence name
+  ("I don't think Stricter rules ..."). Builder: the 495 vs 499 count and "average idea" vs "other ideas" lift remain
+  two definitions on one page; consider unifying.
+- Files: backend/v4/brain.py, backend/v4/seeder.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
+  frontend/src/lib/luck.test.mjs, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

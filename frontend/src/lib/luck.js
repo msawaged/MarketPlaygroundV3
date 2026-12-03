@@ -164,7 +164,7 @@ export function realtimeView(rt, max = 5) {
   const withSign = Object.values(R).filter((r) => r.sign_holds != null);
   const sameSign = { k: withSign.filter((r) => r.sign_holds).length, m: withSign.length };
   const vd = Number(rt.verdict_dates || 20);
-  const next90 = main.d < Number(rt.practice_days || 90) && main.from ? addDays(main.from, Number(rt.practice_days || 90)) : null;
+  const next90 = main.d < Number(rt.practice_days || 90) && main.from ? addDays(main.from, Number(rt.practice_days || 90) + 1) : null;  // graded the day after day 90 (grader: entry + 90 < today), as the forward test's date says
   let verdict;
   if (main.status === 'ok') {
     const c = { holds: 0, unclear: 0, reversed: 0 };

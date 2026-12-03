@@ -263,7 +263,7 @@ def _forward() -> dict:
     This is the number to trust before real money; the walk-forward test is history, this is the future arriving."""
     import math
     rows = db.query(
-        """SELECT p.belief_id, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at
+        """SELECT p.belief_id, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at, b.as_of_date
            FROM outcomes o JOIN picks p ON p.id = o.pick_id JOIN beliefs b ON b.id = p.belief_id
            WHERE b.source <> 'seed_backfill' AND p.direction IN ('bullish', 'bearish')""")
     first = db.query_one("SELECT MIN(created_at) AS t FROM beliefs WHERE source <> 'seed_backfill'") or {}
@@ -286,7 +286,10 @@ def _forward() -> dict:
     made: dict = {}
     for r in rows:
         groups.setdefault((int(r["d"]), r["belief_id"]), []).append((r["final_rank"], float(r["ex"])))
-        made[r["belief_id"]] = str(r.get("created_at") or "")[:10]
+        # The call's market day (as_of_date), like the research scorecard's real-time block: a call written on a
+        # Saturday rides Monday's market, so counting UTC calendar days read "495 calls on 7 days" beside that
+        # block's "499 graded 30 days on ... made on 6 days" for the same calls.
+        made[r["belief_id"]] = str(r.get("as_of_date") or r.get("created_at") or "")[:10]
 
     def summary(tops: list[float], lifts: list[float], dates: list[str], window: int) -> dict:
         """lift_t counts every call as independent. Calls made the same day (or a few days apart) are graded over

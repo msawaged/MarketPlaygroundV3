@@ -1584,6 +1584,18 @@ def test_news_opposite_reads_as_english_and_still_pairs_with_its_hunch(monkeypat
     assert seen[got[1]] == {("IBIT", "bearish")}
 
 
+def test_news_opposite_doesnt_read_a_sentence_start_in_the_story_as_a_name(monkeypatch):
+    """Live Dec 3: "I don't think Stricter rules will slow ...". The story's pieces were joined by a space, so one
+    company's reason ending "... contracts" and the next starting "Stricter rules ..." read as a mid-sentence capital."""
+    from backend.v4 import movers, seeder
+    feed = {"items": [{"headline": "h", "hunch": "Stricter rules will slow the growth of prediction market betting.",
+                       "summary": "Stricter rules will slow the growth of prediction market betting.", "why": "",
+                       "companies": [{"why": "Tighter rules could curb volume in its ForecastEx prediction contracts"},
+                                     {"why": "Stricter rules could limit its prediction-style betting products"}]}]}
+    monkeypatch.setattr(movers, "feed", lambda client=None: feed)
+    assert seeder.news_beliefs(10)[1] == "I don't think stricter rules will slow the growth of prediction market betting"
+
+
 def test_news_opposite_learned_a_round_later_still_avoids_its_hunchs_picks(monkeypatch):
     """Live Nov 24: "Glass chip substrates will spread, boosting makers of chip manufacturing equipment" (AMAT, LRCX,
     KLAC up) was learned at 3:20 AM ET; its "I don't think ..." was cut off by the round's limit, ran alone an hour

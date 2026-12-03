@@ -177,7 +177,9 @@ def news_beliefs(limit: int) -> list[str]:
         h = (it.get("hunch") or "").strip().rstrip(".")
         if not h or h == it.get("headline"):
             continue  # no AI rewrite: a raw headline isn't a belief
-        context = " ".join([it.get("summary") or "", it.get("why") or ""] + [c.get("why") or "" for c in it.get("companies", [])])
+        # " | " keeps the pieces apart: joined by a space, "... prediction contracts" + "Stricter rules could ..." read as
+        # a mid-sentence capital, so "Stricter" counted as a name (live Dec 3: "I don't think Stricter rules will ...").
+        context = " | ".join([it.get("summary") or "", it.get("why") or ""] + [c.get("why") or "" for c in it.get("companies", [])])
         sides = [h] + ([_opposite(h, context)] if _negatable(h) else [])
         legacy = f"{OPPOSITE}{_lower_first(h, context)}".lower()  # opposites learned before the may -> will wording
         new = [b for b in sides if b.lower() not in used and b not in out and not (b is not h and legacy in used)]
