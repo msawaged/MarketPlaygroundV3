@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-03T02:30:00Z",
- "last_run": "Close Call on a phone asked about a date you couldn't see was chosen. It opens on a date about a week out (tonight Tue Dec 8), but at phone width only Thu, Fri and Mon fit in the date row, so the question said 'Tue Dec 8' while none of the visible buttons was highlighted. Now the row scrolls to the chosen date and fades at the edge when more dates are off-screen. Also, a small trade no longer says '0.0% of account' (a $32 SPY YES on a $100k account): it says 'under 0.1%', on Close Call, stock and options tickets and the Practice page. Practice money only.",
+ "updated_at": "2026-12-03T05:45:00Z",
+ "last_run": "Baskets used to describe a mix's ups and downs in a sentence the AI wrote, which could include made-up drop figures. Now every basket shows what that exact mix did over the past five years from real prices (dividends reinvested, set back to its weights each month, no fees): a $10,000 growth chart you can touch to read any date, and its yearly return, worst drop (with dates and when it recovered) and typical yearly swings, each beside the S&P 500 on the same days. If a fund is younger, the history starts when it does and says so; under a year of prices, it says there's too little history. It says plainly it's what happened, not a forecast. Practice/education only.",
  "working_on": "Nothing open.",
- "next": "Recheck NVDA $150 and other default Close Call lines live in market hours; tidy the Brain page family tree's clipped first label.",
+ "next": "Check a real basket on the live site after deploy (numbers vs known history, e.g. 2022's drop); then recheck NVDA $150 and other default Close Call lines in market hours.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Baskets used to describe a mix's ups and downs in a sentence the AI wrote, which could include made-up drop figures. Now every basket shows what that exact mix did over the past five years from real prices (dividends reinvested, set back to its weights each month, no fees): a $10,000 growth chart you can touch to read any date, and its yearly return, worst drop (with dates and when it recovered) and typical yearly swings, each beside the S&P 500 on the same days. If a fund is younger, the history starts when it does and says so; under a year of prices, it says there's too little history. It says plainly it's what happened, not a forecast. Practice/education only.",
+   "at": "2026-12-03T05:45:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Close Call on a phone asked about a date you couldn't see was chosen. It opens on a date about a week out (tonight Tue Dec 8), but at phone width only Thu, Fri and Mon fit in the date row, so the question said 'Tue Dec 8' while none of the visible buttons was highlighted. Now the row scrolls to the chosen date and fades at the edge when more dates are off-screen. Also, a small trade no longer says '0.0% of account' (a $32 SPY YES on a $100k account): it says 'under 0.1%', on Close Call, stock and options tickets and the Practice page. Practice money only.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call's odds went almost flat right at the stock's price. After tonight's close NVDA Dec 4 (stock $164.85) said 55.5% to close above $162.50 and 54.1% above $165, but 59.2% above $160 and 47.9% above $167.50. The cause: where the option smile switches from put prices to call prices, the two disagreed by 2.6 volatility points, and the app read that jump as real skew. Now, near the stock's price, put and call prices are blended, so the odds keep falling steadily through the price. When puts and calls agree, nothing changes. Tonight's NVDA numbers still use the smile saved this afternoon; the fix shows from tomorrow's 3-4 PM ET save, and in market hours right away. Practice money only; grading unchanged.",
    "at": "2026-11-24T02:05:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call's odds could still go up as the line went up during market hours, because some lines read one option spread, some one volatility and some the smoothed option curve. Live this afternoon SPY Dec 4 said 34.6% to close above $735 but 37.4% above $740. Now every line reads the same smoothed curve for its date whenever the option prices allow it, market open or closed, so a higher line never shows higher odds, and YES still costs about the odds shown. On clean prices the curve matches the listed spreads to within 0.1 points. One spread or one volatility is used only when the curve can't be read. Practice money only; grading unchanged.",
-   "at": "2026-11-23T22:30:00Z"
   }
  ]
 }

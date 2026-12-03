@@ -2,8 +2,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 2';
+export const UPDATED = 'Dec 3';
 export const UPDATES = [
+  "New: Baskets show what the exact mix did over the past five years from real prices (yearly return, worst drop, yearly swings) beside the S&P 500, instead of a written guess",
   "Fixed: when the options feed is busy, Close Call retries and offers Try again, instead of saying nothing is listed on a date it had just priced",
   "New: size any practice trade in dollars or % of your account, and sell part of a position or buy more by % or dollars",
   "New: add MarketPlayground to your phone's home screen from Home, after your first call",

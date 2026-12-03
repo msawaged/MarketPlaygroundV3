@@ -367,6 +367,56 @@ def test_basket_route_never_serves_a_canned_basket_when_the_builder_fails(monkey
         basket.generate("Safe house fund in 3 years", client=EmptyClaude())
 
 
+def test_basket_history_is_measured_from_real_prices_rebalanced_monthly(monkeypatch):
+    """The basket used to describe its ups and downs in a model-written sentence. Now the exact mix is run over
+    real daily closes: monthly back to target weights, worst drop with dates, beside SPY on the same days."""
+    from backend.v4 import basket, market
+
+    cal = []
+    d = date(2022, 1, 3)
+    while len(cal) < 320:
+        if d.weekday() < 5:
+            cal.append(d.isoformat())
+        d += timedelta(days=1)
+    feb1 = next(i for i, x in enumerate(cal) if x >= "2022-02-01")
+    series = {
+        "SPY": (cal, [100 * 1.001 ** i for i in range(len(cal))]),
+        "CASH": (cal, [100.0] * len(cal)),
+        # doubles in January, falls back in February after the month's rebalance
+        "UPDN": (cal, [100.0 if i < 5 else 200.0 if i < feb1 + 3 else 100.0 for i in range(len(cal))]),
+        # halves in one day and never gets back
+        "HALF": (cal, [100.0 if i < 100 else 50.0 for i in range(len(cal))]),
+        "LATE": (cal[30:], [100.0] * (len(cal) - 30)),
+        "NEW": (cal[200:], [100.0] * (len(cal) - 200)),
+        # thin trading: no bar on some days, the last close carries forward
+        "GAPS": ([x for i, x in enumerate(cal) if i % 7], [100.0 for i in range(len(cal)) if i % 7]),
+    }
+
+    def fake(t):
+        if t not in series:
+            raise market.MarketDataError("no bars")
+        return series[t]
+    monkeypatch.setattr(market, "daily_closes", fake)
+
+    h = basket.mix_history([("CASH", 50), ("UPDN", 50)])
+    assert h["mix"]["total_pct"] == 12.5  # 1.0 -> 1.5, rebalanced to 0.75/0.75, then 0.75 + 0.375
+    assert h["start"] == cal[0] and h["end"] == cal[-1] and h["limited_by"] is None and h["bench"] == "SPY"
+    assert h["points"][0][1] == 10000 and h["points"][-1][1] == 11250 and len(h["points"]) <= 330
+    assert h["sp500"]["worst_drop_pct"] == 0 and h["sp500"]["per_year_pct"] > 20
+
+    h = basket.mix_history([("CASH", 1), ("HALF", 1)])
+    m = h["mix"]
+    assert m["worst_drop_pct"] == -25.0 and m["worst_from"] == cal[99] and m["worst_to"] == cal[100]
+    assert m["back_by"] is None and m["swing_pct"] > 0
+
+    h = basket.mix_history([("CASH", 60), ("LATE", 40)])
+    assert h["limited_by"] == "LATE" and h["start"] == cal[30]
+    assert basket.mix_history([("CASH", 60), ("NEW", 40)]) == {"too_short": "NEW", "since": cal[200], "sessions": 120}
+    assert basket.mix_history([("CASH", 60), ("NOPE", 40)]) is None
+    g = basket.mix_history([("GAPS", 100)])["mix"]
+    assert g["total_pct"] == 0 and g["worst_drop_pct"] == 0 and g["swing_pct"] == 0
+
+
 def test_engine_switch_routes_to_v4_and_legacy_is_lazy(monkeypatch):
     import sys
     from backend import engine_switch

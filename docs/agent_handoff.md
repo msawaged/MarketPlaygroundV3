@@ -2536,3 +2536,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   grading, auth or real-money paths touched.
 - Files: frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-03 ~05:45 UTC (Builder, key `builder`): Baskets show what the exact mix did, measured from real prices
+- Baskets (/basket-builder, least-walked page: no polish-log entry since Nov 16) described a mix's ups and downs only in
+  a model-written `historical_note`, which could carry made-up drawdown figures. Now each basket carries
+  `history` from new `basket.mix_history`: the mix run over market.daily_closes (adjusted for splits and dividends,
+  up to MP_HISTORY_YEARS=5), back to target weights on the first session of each month, no fees/taxes, beside SPY on
+  the same days: per-year (CAGR), total, yearly swings (annualised vol of daily moves), worst drop with dates and when
+  it got back to its high, ~weekly growth-of-$10k points. SPY's calendar, gaps forward-filled; starts when the
+  youngest holding's prices start (`limited_by`); under 252 shared sessions -> `{"too_short": ticker}`; any holding
+  without prices -> None. A history failure never loses the basket.
+- The basket prompt's historical_note now asks for no numbers/dates/returns (what drives the mix only).
+- BasketBuilderPage: "What this exact mix did" card: growth-of-$10,000 chart (touch/hover readout), table mix vs
+  S&P 500, method footnote ("What happened, not a forecast"). Donut colours no longer put two blues side by side.
+  BasketResponse gains optional `history`. What's new updated to Dec 3.
+- Not research or picks: no gates, ranking, grading, auth or real-money paths touched. Test:
+  test_basket_history_is_measured_from_real_prices_rebalanced_monthly. Files: backend/v4/basket.py,
+  backend/routes/basket_router.py, backend/v4/tests/test_v4.py, frontend/src/BasketBuilderPage.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

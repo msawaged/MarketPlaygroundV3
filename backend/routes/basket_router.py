@@ -6,7 +6,7 @@ load_dotenv()
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Any, List, Optional
 from backend.engine_switch import generate_basket, engine_version
 
 router = APIRouter()
@@ -29,6 +29,8 @@ class BasketResponse(BaseModel):
     goal: Optional[str]
     estimated_return: Optional[str]
     risk_profile: Optional[str]
+    # What this exact mix did over the past years from real prices (v4 basket.mix_history); None when unavailable.
+    history: Optional[dict[str, Any]] = None
 
 # === 🎯 Basket Endpoint via AI Engine ===
 @router.post("/generate_basket", response_model=BasketResponse)
@@ -49,7 +51,8 @@ def route_generate_asset_basket(request: BasketRequest):
             basket=basket_items,
             goal=result.get("goal", request.goal),
             estimated_return=result.get("estimated_return", "unknown"),
-            risk_profile=result.get("risk_profile", "moderate")
+            risk_profile=result.get("risk_profile", "moderate"),
+            history=result.get("history"),
         )
 
     except Exception as e:
