@@ -2153,3 +2153,28 @@ Changed:
   ones settled at the stock's official close on expiration day." Zero gains neutral grey; open options use fmtPct.
 - Tests: frontend/src/lib/settle.test.mjs (in npm test); test_practice_options_open_value_close_and_expire checks the
   stored and looked-up settle price.
+
+## 2026-12-03 (~12:30 UTC = Thu 7:30 AM ET, pre-market)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey, /basket-builder on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest is #2).
+
+Found:
+- /trending, "Reports indicate Northern Star Resources considering rejecting increased bid from Gold Fields": GOLD
+  "▲ story helps / Rising takeover prices across gold miners lift its valuation", priced $38.07. Live
+  /v4/movers/search?q=GOLD: GOLD is "Gold.com, Inc." (the precious-metals dealer, formerly A-Mark); Barrick Gold moved
+  to ticker B in 2025. Claude meant Barrick, and names.same_company passed it because "Barrick Gold" and "Gold.com"
+  share the word "gold". Same trap in the idea engine: 4 picks on GOLD (2024-09-18, 2024-11-13, 2026-11-11 shown,
+  2026-11-14) whose rationale calls it "a major gold miner".
+- Seen, not changed: the news source sometimes links a headline to an unrelated article (the same Northern Star story
+  links to an avanza.se piece on BlackRock's Stockholm listing; two different stories share one avanza URL). Many
+  links are generic (businesswire.com/newsroom, moomoo quote pages), so a slug-vs-headline filter would be noisy.
+
+Changed:
+- names.py: NAMESAKES gains "GOLD": "gold.com"; same_company now requires the US company's own name in Claude's name
+  for a NAMESAKES ticker (the shared word is the trap), so engine picks and movers both drop Barrick-as-GOLD. movers
+  _fits_story already drops a NAMESAKES ticker unless the story names the US company, which also cleans today's stored
+  card on read. Movers prompt: "Barrick's US ticker is B; GOLD is Gold.com, a precious-metals dealer, not a miner."
+- Tests: test_ticker_must_still_be_the_company_the_idea_names (Barrick Gold/GOLD fails, Gold.com/GOLD and Boyd
+  Gaming/BYD pass, "BYD Company"/BYD fails); movers read-path test drops GOLD from the Gold Fields story.

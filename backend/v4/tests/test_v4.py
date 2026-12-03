@@ -1703,6 +1703,10 @@ def test_movers_drops_a_company_the_story_does_not_move_or_whose_ticker_is_anoth
            {"headline": "Boyd Gaming raises outlook", "summary": "", "hunch": "h", "created_at": "", "companies": [
                 {"ticker": "BYD", "direction": "up", "why": "Casino visits keep rising"}]}]
     assert [it["headline"] for it in movers._shown(old)] == ["Boyd Gaming raises outlook"]
+    gold = {"headline": "Reports indicate Northern Star Resources considering rejecting increased bid from Gold Fields",
+            "summary": "", "companies": [{"ticker": "NEM", "direction": "up", "why": "Pricier gold mine deals"},
+                                         {"ticker": "GOLD", "direction": "up", "why": "Rising takeover prices"}]}
+    assert [c["ticker"] for c in movers._shown([gold])[0]["companies"]] == ["NEM"]  # GOLD is Gold.com, not Barrick
     db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.ARCHIVE_KEY,))
     db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (movers.ARCHIVE_KEY, json.dumps(old), "x"))
     assert [it["headline"] for it in movers.archived()] == ["Boyd Gaming raises outlook"]
@@ -5771,6 +5775,10 @@ def test_ticker_must_still_be_the_company_the_idea_names():
     assert not same("Paramount Global", "Parabolic Technologies, Inc. Class A Common Stock", "PARA")
     assert not same("Philip Morris International", "Picard Medical, Inc.", "PMI")
     assert not same("BYD", "Boyd Gaming Corporation", "BYD")
+    assert not same("BYD Company", "Boyd Gaming Corporation", "BYD")
+    assert same("Boyd Gaming", "Boyd Gaming Corporation", "BYD")
+    assert not same("Barrick Gold", "Gold.com, Inc.", "GOLD")  # GOLD was Barrick until 2025 (now B); a shared word
+    assert same("Gold.com", "Gold.com, Inc.", "GOLD")
     assert not same("Cal-Maine Foods", "Caleres Inc", "CAL")
     assert not same("Intermex", "Invesco Intermediate Municipal ETF", "INTM")
     assert not same("Novozymes", "TrueShares Structured Outcome (November) ETF", "NOVZ")

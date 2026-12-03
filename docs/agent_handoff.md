@@ -2603,3 +2603,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - No gates, ranking, grading, auth or real-money paths touched. Test:
   test_movers_drops_a_company_the_story_does_not_move_or_whose_ticker_is_another_company. Files: backend/v4/movers.py,
   backend/v4/names.py, backend/v4/tests/test_v4.py, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-03 ~12:45 UTC (daily Polish, key `polish`): GOLD is Gold.com, not Barrick
+- Live /trending showed GOLD as a gold miner helped by the Gold Fields/Northern Star bid, priced as Gold.com, Inc.
+  (Barrick moved to ticker B in 2025). same_company passed "Barrick Gold" vs "Gold.com" on the shared word "gold";
+  4 engine picks on GOLD were also written as "a major gold miner".
+- names.NAMESAKES gains "GOLD": "gold.com"; same_company requires that name in Claude's name for NAMESAKES tickers
+  (engine + movers). movers._fits_story then also drops GOLD from stored stories that don't name Gold.com. Prompt line
+  added in movers.PROMPT. No gates, ranking, grading, auth or real-money paths touched; past picks untouched.
+- Files: backend/v4/names.py, backend/v4/movers.py, backend/v4/tests/test_v4.py, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

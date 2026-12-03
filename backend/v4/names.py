@@ -23,10 +23,13 @@ etf etfs fund funds trust index portfolio shs ii iii iv us usa
 ishares spdr vanguard invesco proshares direxion wisdomtree vaneck schwab state street first ark amplify
 """.split())
 
-# US tickers whose letters are also the everyday name of a different company that has no US listing of its own, with
-# the US company's name: "BYD" in a headline is the Chinese carmaker (OTC: BYDDY), but the ticker BYD is Boyd Gaming.
-# A headline spelling the ticker is no evidence for these; only the US company's own name is.
-NAMESAKES = {"BYD": "boyd"}
+# US tickers whose letters are also the everyday name of a different company (or a common word), with the US company's
+# own name: "BYD" in a headline is the Chinese carmaker (OTC: BYDDY), but the ticker BYD is Boyd Gaming; GOLD was
+# Barrick Gold until 2025 (now ticker B), and today it is Gold.com, a precious-metals dealer (formerly A-Mark), not a
+# miner. Live Dec 3, 2026: a Gold Fields bid story showed GOLD as a gold miner, priced as Gold.com, and 4 picks named
+# it "a major gold miner" because "Barrick Gold" and "Gold.com" share the word "gold". A headline or name spelling the
+# ticker is no evidence for these; only the US company's own name is.
+NAMESAKES = {"BYD": "boyd", "GOLD": "gold.com"}
 
 # Former / everyday names Claude still uses for a ticker whose official name changed (word overlap can't see these).
 ALIASES = {
@@ -60,6 +63,9 @@ def same_company(claude_name: str, alpaca_name: str, ticker: str = "") -> bool:
     cw, aw = _core(claude_name), _core(alpaca_name)
     if not cw or not aw:  # e.g. Claude just wrote "Inc." or only generic words: nothing to compare
         return True
+    namesake = NAMESAKES.get((ticker or "").upper())
+    if namesake:  # the shared word ("gold") is the trap: only the US company's own name counts
+        return namesake in (claude_name or "").lower()
     alias = ALIASES.get((ticker or "").upper())
     if alias and set(_core(alias)) & set(cw):
         return True

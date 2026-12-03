@@ -84,7 +84,8 @@ For each numbered headline:
   must agree with the direction (never "up" with a reason about pressure on it). Prefer the tagged tickers when they fit. Only real, currently listed tickers.
   Tags can be foreign tickers that belong to a different US company (Centrica's London ticker CNA is CNA Financial,
   an insurer, in the US): use a ticker only if it is the US listing of that very company; leave out companies with
-  no US listing (BYD the carmaker is not BYD in the US, which is Boyd Gaming). name: the company's own name, so the
+  no US listing (BYD the carmaker is not BYD in the US, which is Boyd Gaming). Barrick's US ticker is B; GOLD is
+  Gold.com, a precious-metals dealer, not a miner. name: the company's own name, so the
   app can check the ticker is that company. Only companies this news really moves: never list one just to fill a slot.
 
 Return every headline once, by its number."""

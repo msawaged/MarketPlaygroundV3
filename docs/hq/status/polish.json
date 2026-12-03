@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-03T09:50:00Z",
- "last_run": "Walked every public page on a phone: nothing broken. Signed in locally and took options trades and Close Calls through closing and expiry on the Portfolio: every number adds up. Fixed expired trades never saying what price they settled at (a losing Close Call YES showed money back with no reason), the footnote calling expired results estimates, and a green '+$0.00' for a trade that made nothing.",
+ "updated_at": "2026-12-03T12:50:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken. Fixed one misleading thing on Moving now: a gold-mining story listed GOLD as a gold miner, but GOLD today is Gold.com, a precious-metals dealer (Barrick moved to ticker B). The same mix-up had crept into a few ideas; both the news feed and the idea engine now drop it.",
  "working_on": "Nothing open.",
  "next": "Close Call and the options card on the live site while the market is open.",
  "needs_from_murad": [],
