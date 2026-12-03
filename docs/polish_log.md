@@ -2096,3 +2096,31 @@ Changed (frontend only, StrategyCard.jsx):
   6-month low and high). Traders watch these levels; they aren't a forecast." (volume-spike note kept).
 - Shares: "Shares have no end date, so these hold on whatever day you sell, before fees and bid/ask." Options keep
   "At expiration. <vol note> Estimates, before fees and bid/ask." Verified locally at 375.
+
+## 2026-12-03 (~06:30 UTC = Thu 1:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new
+HQ messages from Murad (latest is #2; its "dollars or % to buy or sell" is live). Signed in locally at 375 (offline
+server, throwaway SQLite, clock forced open so share trades fill), first walk of a partial sell and of Buy more by % of
+account: NVDA $1,000 = 5.4054 sh @ $185; sell 33% -> 1.7837 sh for $330 (329.98), 3.6217 sh left ($670), cash $99,330,
+Closed trades row "1.7837 shares · bought $185.00 · sold $185.00 · got $330"; Buy more 2.5% -> $2,500 = 13.5135 sh,
+NVDA to 3.2% (3,170 / 100,000), $96,830 cash left. My beliefs: one card, "ran this idea 3 times" (correct). All add up.
+
+Found:
+- /live and /brain, forward test "By the #1 pick's confidence": "Clear of luck so far: low ahead (t 2.3)". Live
+  /v4/brain: low has overlap_floor = true (lift_t_nw = lift_t = 2.28: the overlap couldn't be measured, so it's the
+  every-call-independent t), while the groups whose overlap was measured shrank (high 1.75 -> 0.76, all 2.51 -> 1.40).
+  The same card says a floored t "if anything overstates how sure we can be", and it's 1 of 3 groups at a t 2 bar.
+  An expert would call this a cherry-picked "clear of luck".
+- Portfolio after selling part at the buy price: "+$0.00 (+<0.01%) since you started" (total_return_pct 1e-14 float
+  dust); a -1e-11 total would have read "−$0.00".
+
+Changed (frontend only):
+- BrainPage forward test: a row or group with overlap_floor is never "unlikely to be luck" / "clear of luck"; its box
+  says "could still be luck (t 2.3 if every call were independent)" and the split says "Low reads t 2.3 only if every
+  call were independent: its overlap couldn't be measured yet, so that can overstate how sure we can be. With 3 groups,
+  one reaching t 2 by chance isn't rare either." Verified locally at 375 with the live /v4/brain JSON.
+- PracticePage fmtPct / signed: values that round to zero read "+$0.00 (+0.00%)". Verified locally.
+- Seen, not changed: practice share orders store naive local `datetime.now()` (paper_trading.py ~365/412) while the
+  S&P comparison reads bare times as UTC; harmless on Render (UTC), wrong on a non-UTC dev box.

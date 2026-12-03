@@ -710,7 +710,10 @@ export default function BrainPage({ viewOnly = false }) {
           // Luck is judged on the overlap-honest t (calls made the same days share the same market moves), the
           // same way the scorecard above counts overlap; lift_t (every call independent) is the fallback.
           const tv = (r) => Number(r.lift_t_nw ?? r.lift_t ?? 0);
-          const sure = (r) => Math.abs(tv(r)) >= 2;
+          // When the overlap couldn't be measured (overlap_floor), the t shown is the every-call-independent one, which
+          // can only flatter the result (see the note below the boxes), so it never earns "unlikely to be luck".
+          const floored = (r) => Boolean(r.overlap_floor) && Math.abs(tv(r)) >= 2;
+          const sure = (r) => Math.abs(tv(r)) >= 2 && !r.overlap_floor;
           const cols = { 1: 'grid-cols-1', 2: 'grid-cols-2' }[Object.keys(f.by_days).length] || 'grid-cols-3';
           const lastDays = Object.keys(f.by_days).map(Number).sort((x, y) => y - x)[0];
           const last = f.by_days[String(lastDays)];
@@ -727,7 +730,7 @@ export default function BrainPage({ viewOnly = false }) {
                     <div className="mt-1 text-lg font-extrabold tabular-nums">{Math.round(r.top_beat * 100)}%</div>
                     <div className="text-[11px] text-slate-400">#1 beat the S&P</div>
                     <div className={`text-xs font-bold tabular-nums mt-1 ${r.lift > 0 && sure(r) ? 'text-green-400' : 'text-slate-300'}`}>{pts(r.lift)} pts vs our average idea</div>
-                    <div className="text-[10px] text-slate-500">{sure(r) ? `unlikely to be luck (t ${tv(r).toFixed(1)})` : `could still be luck (t ${tv(r).toFixed(1)})`}</div>
+                    <div className="text-[10px] text-slate-500">{sure(r) ? `unlikely to be luck (t ${tv(r).toFixed(1)})` : floored(r) ? `could still be luck (t ${tv(r).toFixed(1)} if every call were independent)` : `could still be luck (t ${tv(r).toFixed(1)})`}</div>
                   </div>
                 ))}
               </div>
@@ -763,6 +766,10 @@ export default function BrainPage({ viewOnly = false }) {
                     const head = f.by_days[String(confDays)];
                     const groups = ['high', 'medium', 'low'].filter((k) => conf[k]);
                     const clear = groups.filter((k) => sure(conf[k]));
+                    const flat = groups.filter((k) => floored(conf[k]));
+                    // A group whose overlap couldn't be measured is named with its plain t, not called clear of luck.
+                    const flatTxt = flat.length === 0 ? ''
+                      : ` ${flat.map((k) => `${k[0].toUpperCase()}${k.slice(1)} reads t ${tv(conf[k]).toFixed(1)}`).join(', ')} only if every call were independent: ${flat.length === 1 ? 'its' : 'their'} overlap couldn't be measured yet, so that can overstate how sure we can be. ${groups.length > 1 ? ` With ${groups.length} groups, one reaching t 2 by chance isn't rare either.` : ''}`;
                     return (
                       <p className="mt-2 text-[11px] text-slate-400">
                         {head && conf.all.beliefs < head.beliefs
@@ -770,8 +777,8 @@ export default function BrainPage({ viewOnly = false }) {
                           : ''}
                         On those calls together the #1 did {pts(conf.all.lift)} pts vs our average idea{head && conf.all.beliefs < head.beliefs ? `, against ${pts(head.lift)} pts on all ${head.beliefs.toLocaleString()}` : ''}.
                         {' '}{clear.length === 0
-                          ? 'No group is clear of luck yet (each needs t 2 or more), so read the split as a first look.'
-                          : `Clear of luck so far: ${clear.map((k) => `${k} ${tv(conf[k]) > 0 ? 'ahead' : 'behind'} (t ${tv(conf[k]).toFixed(1)})`).join(', ')}${clear.length < groups.length ? '; the rest could still be luck' : ''}.`}
+                          ? `No group is clear of luck yet (each needs t 2 or more, with calls made the same days counted together), so read the split as a first look.${flatTxt}`
+                          : `Clear of luck so far: ${clear.map((k) => `${k} ${tv(conf[k]) > 0 ? 'ahead' : 'behind'} (t ${tv(conf[k]).toFixed(1)})`).join(', ')}${clear.length < groups.length ? '; the rest could still be luck' : ''}.${flatTxt}`}
                       </p>
                     );
                   })()}

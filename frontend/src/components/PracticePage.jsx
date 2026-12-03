@@ -11,11 +11,13 @@ import { sellPlan, buyPlan, toDollars, parseAmount, weightTxt } from '../lib/siz
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
-const signed = (v, d = 2) => `${v >= 0 ? '+' : '−'}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+// A value that rounds to zero at the shown precision reads "+$0.00", never "−$0.00".
+const signed = (v, d = 2) => { const r = Number((Number(v) || 0).toFixed(d)); return `${r >= 0 ? '+' : '−'}$${Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`; };
 
 // "+1.23%"; tiny moves read "<0.01%" instead of a misleading "-0.00%".
 function fmtPct(v) {
-  const x = Number(v) || 0;
+  // Float dust (a sale at the buy price leaves ~1e-14) is zero, not "+<0.01%".
+  const x = Math.abs(Number(v) || 0) < 1e-6 ? 0 : Number(v);
   if (x !== 0 && Math.abs(x) < 0.005) return `${x > 0 ? '+' : '−'}<0.01%`;
   return `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(2)}%`;
 }

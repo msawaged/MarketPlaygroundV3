@@ -2554,3 +2554,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
   test_basket_history_is_measured_from_real_prices_rebalanced_monthly. Files: backend/v4/basket.py,
   backend/routes/basket_router.py, backend/v4/tests/test_v4.py, frontend/src/BasketBuilderPage.jsx,
   frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-03 ~06:45 UTC (daily Polish, key `polish`): forward test never calls an unmeasured-overlap group "clear of luck"
+- BrainPage (/brain, /live) forward test: rows/groups with `overlap_floor` (t is the every-call-independent one) no
+  longer count as "unlikely to be luck" / "clear of luck"; the confidence split names them with their plain t and notes
+  that with 3 groups one reaching t 2 by chance isn't rare. Live data had "Clear of luck so far: low ahead (t 2.3)" on a
+  floored group. Display only: brain.py, gates, ranking and grading untouched.
+- PracticePage: float dust reads "+$0.00 (+0.00%)", not "+<0.01%" / "−$0.00".
+- Files: frontend/src/components/BrainPage.jsx, frontend/src/components/PracticePage.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.
