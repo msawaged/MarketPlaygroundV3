@@ -2719,3 +2719,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
   two definitions on one page; consider unifying.
 - Files: backend/v4/brain.py, backend/v4/seeder.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
   frontend/src/lib/luck.test.mjs, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+
+## 2026-12-03 ~21:30 UTC (weekly brain upgrade, key `brain`): screened neural net retired
+- Last week's candidate "neural net (screened inputs)" lost its pre-set test (+0.66% vs the unscreened net's +1.70%
+  tonight, +0.68% vs +1.50% Dec 1; 0 of 70 CSCV wins). Removed from research.run (row + 25% mix), fit_production
+  candidates (`mlp_scr`), LEARNED and the `screen` report; `screen_keys`/`SCREEN_*` deleted. `ScreenedModel` kept only
+  so an old stored blob unpickles. Its name stays in research:tries (luck bar still counts it). No gate changed.
+- Ranker v2 is live tonight (lone "neural net (learned)", passed the real-time check on 499 calls) — margin on
+  risk-matched beat is 0.07 point, so expect it to switch off on some nights; that's the gate, don't loosen it.
+- Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md,
+  docs/hq/status/brain.json.

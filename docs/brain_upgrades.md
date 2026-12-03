@@ -870,3 +870,44 @@ picks on SOXS/SQQQ/SH/PSQ/SPXU/SCO/TSLS/BITI with `p.direction = b.direction`, b
 rows), and the engine log shows `inverse_skipped` on news opposites. Real-time #1 7-day bearish lift should lose its
 -6% tail from these. A loss: a good same-direction inverse idea that the rule removed (none seen in the 17 so far), or
 a non-inverse fund caught by the name rule (check the skipped tickers in the log).
+
+## 2026-12-03 ~21:00 UTC (weekly) — The screened neural net is retired (it lost the test it was set last week)
+
+**Checked.** Health OK (learning 20:22 UTC, grading Dec 3 05:26 UTC). HQ: no new messages from Murad (latest #2,
+already answered). No brain-side "proposed" items in docs/feature_ideas.md (today's real-time research proposal was
+built by the Builder). Last week's inverse-fund fix holds: 0 picks today where an inverse fund carries its belief's own
+direction. **Ranker v2 went live tonight** (20:32 UTC refit): "neural net (learned)" alone, walk-forward **+1.70%
+(t 5.26, t_nw 3.54)**, risk-matched beat 54.31% vs the stored #1's 54.24% (passes `_passes` by 0.07 point), and it
+passed the real-time check: **499** real-time 30-day calls (300 needed), **+1.04%** vs the app's own #1 there (t 2.51,
+but only 6 call dates, Oct 28–Nov 2). The app's own #1 on those calls: +0.07% vs the belief's other ideas.
+Real-time segments (7/30-day, direction × fund/stock) still mirror the market's drop (bullish #1s -3.7% at 30 days,
+bearish #1s +5.6%): higher-beta #1s in both directions, not a weak segment to drop (same finding as Nov 22).
+
+**Problem (real numbers).** Last week I added a candidate, "neural net (screened inputs)", and set its loss rule in
+advance: "it trails the unscreened net for a week of refits; then the next weekly run removes it." It did:
+**+0.68% (t 2.11) vs +1.50%** on the Dec 1 refit and **+0.66% (t 2.04, risk-matched beat 53.3%) vs +1.70%** tonight;
+among learned models it won **0 of 70** CSCV splits (the unscreened net won 59). Why it failed: its per-group
+correlation screen threw away the two strongest single rules — `z_rskew` (+1.45% alone) kept in only 2 of 5 folds,
+`z_amihud` in 1 of 5 — while keeping weak ones in all 5. A heavy-tailed signal shows up in the top pick's return but
+not in an average correlation. Keeping it costs two extra candidates in the gate's pick-the-best (one more way to get
+lucky) and 5 more nets per fold plus one production fit in the 512Mi nightly job, for nothing users see.
+
+**Change (removal only; no gate touched).** `research.run` no longer trains the screened net (row and its 25% mix
+gone), `fit_production` no longer offers `mlp_scr`/`mlp_scr_mix`, `LEARNED` and the `screen` report drop it, and
+`screen_keys`/`SCREEN_*` are deleted. `ScreenedModel` stays so a ranker blob stored during Nov 23–Dec 3 still
+unpickles. Its name stays in kv `research:tries`, so the luck bar still counts it as a try (bar unchanged at 55
+tries ever). `_passes`, MIN_LIFT/MIN_T, the embargo, `live_check`/`live_veto` and the NN criteria are unchanged.
+Memory/time: less (one 5-seed net per fold and one production fit fewer).
+
+**Checks.** Replaced last week's test with `test_screened_net_retired_from_walk_forward_and_candidates_but_old_blobs_still_load`
+(no screened row/mix/report/candidate; luck bar still counts the old name; the unscreened net still goes live through a
+forced gate; an old `ScreenedModel` pickle loads and scores). Full backend suite: 274 passed (fresh venv).
+
+**What counts as a win.** The nightly job finishes no slower (Render cron duration) and `research:ranker` has two
+fewer rows; "neural net (learned)" numbers unchanged within normal night-to-night noise (it never depended on the
+screened net). Nothing users see changes from this alone. Watch next: the live net clears `_passes` by only 0.07 point
+of risk-matched beat, so it may switch itself off on a bad night; that is the gate working, not something to loosen.
+More real-time 30-day call dates (6 now) will tell whether the +1.04% live edge is real. Next week's candidate
+problem (seen in the Builder's 21:00 follow-up, not checked yet): real-time calls did not store `amihud`/`rskew` at
+30 days (0 of 2,647 picks) and only about half at 7 days, while the live net uses both as inputs. If live ideas are
+scored on placeholders the net was never trained on, that is a train/serve mismatch to measure first.
