@@ -2577,3 +2577,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Test: frontend/src/lib/lean.test.mjs (added to npm test). Files: frontend/src/lib/lean.js,
   frontend/src/lib/lean.test.mjs, frontend/package.json, frontend/src/components/YesNoPage.jsx,
   frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-03 ~09:45 UTC (daily Polish, key `polish`): expired options say what they settled at
+- practice_options: option_positions gains a nullable `settle_price` column (ALTER in init() when missing; practice DB
+  only). Set by _settle() at expiry; closed() returns `settle_price` and backfills older expired rows once (≤5 lookups
+  per call via _settle_price). Settlement math, cash and grading unchanged.
+- PracticePage closed rows show the settle close (Close Calls: which side was right, and the between-the-strikes
+  partial payout). New frontend/src/lib/settle.js + settle.test.mjs (added to npm test). Zero P/L reads neutral grey.
+- No gates, ranking, auth or real-money paths touched. Files: backend/v4/practice_options.py,
+  backend/v4/tests/test_paper.py, frontend/src/lib/settle.js, frontend/src/lib/settle.test.mjs, frontend/package.json,
+  frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

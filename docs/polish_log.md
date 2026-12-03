@@ -2124,3 +2124,32 @@ Changed (frontend only):
 - PracticePage fmtPct / signed: values that round to zero read "+$0.00 (+0.00%)". Verified locally.
 - Seen, not changed: practice share orders store naive local `datetime.now()` (paper_trading.py ~365/412) while the
   S&P comparison reads bare times as UTC; harmless on Render (UTC), wrong on a non-UTC dev box.
+
+## 2026-12-03 (~09:30 UTC = Thu 4:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey, /basket-builder on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest is #2). Signed in locally at 375 (offline server, throwaway SQLite),
+first walk of options trades through close and expiry on the Portfolio: NVDA 185/200 Bull Call Spread x2 ($706),
+DAL $57.50 Long Put x3 ($207, closed by hand), NVDA 170/160/200/210 Iron Condor ($928 = $1,000 wide less the credit),
+DAL Covered Call ($5,742), Close Call YES NVDA > $180 x2 ($699) and NO DAL > $57.50 x3 ($655), the spread and both
+Close Calls moved to expire Nov 27 (synthetic closes NVDA $178.17, DAL $55.02). Account $92,898 cash + $6,670 open =
+$99,568; vs S&P 7.61 + 1.23 + 0 + 10.35 + 10.24 + 9.60 = $39; bull call spread $0 back (178.17 < 185); YES 177.50/182.50
+spread back $134 = 2 x 100 x 0.67; NO 60/55 put spread back $1,494 = 3 x 100 x 4.98. All add up.
+
+Found (an expert would trip on these):
+- An expired trade on the Portfolio's closed list never said what price it settled at. A Close Call "YES NVDA > $180"
+  that lost read "got back $134" with nothing explaining why a wrong YES got money back (the close, $178.17, landed
+  between the $177.50/$182.50 strikes). The Close Call page shows this; the Portfolio didn't.
+- Footnote "Options amounts are estimates" also covered expired trades, which settle at the official close (exact).
+- A zero gain showed as a green "+$0.00" (reads as a win), and open options showed "+0.0%" beside closed "+0.00%".
+
+Changed:
+- practice_options: new nullable option_positions.settle_price (added in init if missing), stored when a trade settles
+  at expiry; closed() returns it, looking it up once (max 5 per call, then saved) for trades that expired before.
+- PracticePage closed rows (new lib/settle.js settleNote): "Settled at NVDA's Nov 27 close, $178.17." For a Close
+  Call: "NVDA closed at $178.17 on Nov 27, below the $180 line, so NO was right. It closed between the trade's $177.50
+  and $182.50 strikes, where it pays part, not all or nothing." Footnote: "Options closed early are estimates; expired
+  ones settled at the stock's official close on expiration day." Zero gains neutral grey; open options use fmtPct.
+- Tests: frontend/src/lib/settle.test.mjs (in npm test); test_practice_options_open_value_close_and_expire checks the
+  stored and looked-up settle price.

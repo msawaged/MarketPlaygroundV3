@@ -195,6 +195,16 @@ def test_practice_options_open_value_close_and_expire(tmp_path, monkeypatch):
     with eng._get_db_connection() as conn:
         cash2 = float(conn.execute("SELECT cash_balance FROM users WHERE user_id = 'u9'").fetchone()["cash_balance"])
     assert cash2 > cash  # the credit was kept
+    # the closed list says what it settled at (the expiration-day close)
+    done = {t["structure"]: t for t in po.closed("u9")}
+    assert done["Bull Put Spread"]["expired"] is True and done["Bull Put Spread"]["settle_price"] == 120.0
+    # a trade that expired before the price was stored gets it looked up once and saved
+    with eng._get_db_connection() as conn:
+        conn.execute("UPDATE option_positions SET settle_price = NULL WHERE structure = 'Bull Put Spread'")
+    monkeypatch.setattr(market, "session_close_on", lambda t, d: (d.isoformat(), 119.5))
+    assert {t["structure"]: t for t in po.closed("u9")}["Bull Put Spread"]["settle_price"] == 119.5
+    monkeypatch.setattr(market, "session_close_on", lambda t, d: None)
+    assert {t["structure"]: t for t in po.closed("u9")}["Bull Put Spread"]["settle_price"] == 119.5
     with pytest.raises(po.PracticeError):
         po.open_trade("u9", "XYZ", "x", [{"action": "Buy", "option_type": "Call", "strike_price": -5, "expiration": exp}], 1)
     with pytest.raises(po.PracticeError):

@@ -8,11 +8,15 @@ import Term from './ui/Term';
 import { getPortfolio, closePosition, cancelQueued, closeOption, paperTrade } from '../lib/api';
 import SizeInput from './ui/SizeInput';
 import { sellPlan, buyPlan, toDollars, parseAmount, weightTxt } from '../lib/sizing';
+import { settleNote } from '../lib/settle';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A value that rounds to zero at the shown precision reads "+$0.00", never "−$0.00".
 const signed = (v, d = 2) => { const r = Number((Number(v) || 0).toFixed(d)); return `${r >= 0 ? '+' : '−'}$${Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`; };
+
+// Gain green, loss red, and a gain that rounds to zero neutral (a green "+$0.00" reads as a win).
+const tone = (v, g, r, z) => (Math.abs(Number(v) || 0) < 0.005 ? z : Number(v) > 0 ? g : r);
 
 // "+1.23%"; tiny moves read "<0.01%" instead of a misleading "-0.00%".
 function fmtPct(v) {
@@ -89,7 +93,6 @@ function BenchmarkCard({ b }) {
 // One sold / closed / expired trade: what it cost, what came back, the gain. These are the numbers that moved the cash.
 function ClosedRow({ t }) {
   const known = t.pnl != null;
-  const up = known && t.pnl >= 0;
   const opt = t.kind === 'options';
   const tag = opt ? (t.expired ? 'Expired' : 'Closed') : (t.position_type === 'short' ? 'Covered' : 'Sold');
   return (
@@ -105,6 +108,7 @@ function ClosedRow({ t }) {
             <>
               {legsText(t.legs) && <div className="text-xs text-slate-300 mt-0.5">{legsText(t.legs)}</div>}
               <div className="text-xs text-slate-400">{t.contracts} contract{t.contracts > 1 ? 's' : ''} · set aside {usd(t.cost)} · got back {usd(t.proceeds)}{t.expired && t.proceeds === 0 ? ' (expired worthless)' : ''}</div>
+              {settleNote(t) && <div className="text-xs text-slate-400 mt-0.5">{settleNote(t)}</div>}
             </>
           ) : known ? (
             <div className="text-xs text-slate-400">{shares(t.quantity)} · bought {usd(t.avg_price, 2)} · sold {usd(t.exit_price, 2)} · got {usd(t.proceeds)}</div>
@@ -114,8 +118,8 @@ function ClosedRow({ t }) {
         </div>
         {known && (
           <div className="text-right shrink-0">
-            <div className={`text-base font-extrabold ${up ? 'text-green-300' : 'text-red-300'}`}>{signed(t.pnl)}</div>
-            {t.pnl_pct != null && <div className={`text-xs ${up ? 'text-green-400/80' : 'text-red-400/80'}`}>{fmtPct(t.pnl_pct)}</div>}
+            <div className={`text-base font-extrabold ${tone(t.pnl, 'text-green-300', 'text-red-300', 'text-slate-300')}`}>{signed(t.pnl)}</div>
+            {t.pnl_pct != null && <div className={`text-xs ${tone(t.pnl, 'text-green-400/80', 'text-red-400/80', 'text-slate-400')}`}>{fmtPct(t.pnl_pct)}</div>}
           </div>
         )}
       </div>
@@ -345,7 +349,6 @@ export default function PracticePage() {
       <div className="mt-2 space-y-3">
         <AnimatePresence>
           {positions.map((p) => {
-            const up = p.unrealized_pnl >= 0;
             return (
               <motion.div key={p.position_id || p.strategy_id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -40 }}>
                 <Card>
@@ -358,8 +361,8 @@ export default function PracticePage() {
                       <div className="text-xs text-slate-400">{shares(p.quantity)} @ {usd(p.avg_price, 2)} · now {usd(p.current_price, 2)}</div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className={`text-lg font-extrabold ${up ? 'text-green-300' : 'text-red-300'}`}>{signed(p.unrealized_pnl)}</div>
-                      <div className={`text-xs ${up ? 'text-green-400/80' : 'text-red-400/80'}`}>{fmtPct(p.unrealized_pnl_pct)}</div>
+                      <div className={`text-lg font-extrabold ${tone(p.unrealized_pnl, 'text-green-300', 'text-red-300', 'text-slate-300')}`}>{signed(p.unrealized_pnl)}</div>
+                      <div className={`text-xs ${tone(p.unrealized_pnl, 'text-green-400/80', 'text-red-400/80', 'text-slate-400')}`}>{fmtPct(p.unrealized_pnl_pct)}</div>
                     </div>
                   </div>
                   {p.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{p.belief}”</p>}
@@ -395,7 +398,6 @@ export default function PracticePage() {
       {opts.length > 0 && <div className="mt-6 text-xs uppercase tracking-wider text-slate-400 font-semibold">Your options trades</div>}
       <div className="mt-2 space-y-3">
         {opts.map((o) => {
-          const up = o.pnl >= 0;
           return (
             <Card key={o.position_id}>
               <div className="flex items-start justify-between gap-3">
@@ -409,8 +411,8 @@ export default function PracticePage() {
                   <div className="text-xs text-slate-400">{o.contracts} contract{o.contracts > 1 ? 's' : ''} · expires {new Date(o.expiration + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · stock {usd(o.spot, 2)}</div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className={`text-lg font-extrabold ${o.settling ? 'text-slate-300' : up ? 'text-green-300' : 'text-red-300'}`}>{o.settling ? '≈ ' : ''}{signed(o.pnl)}</div>
-                  <div className={`text-xs ${o.settling ? 'text-slate-400' : up ? 'text-green-400/80' : 'text-red-400/80'}`}>{o.pnl_pct >= 0 ? '+' : ''}{o.pnl_pct.toFixed(1)}%{o.settling ? ' est.' : ''}</div>
+                  <div className={`text-lg font-extrabold ${o.settling ? 'text-slate-300' : tone(o.pnl, 'text-green-300', 'text-red-300', 'text-slate-300')}`}>{o.settling ? '≈ ' : ''}{signed(o.pnl)}</div>
+                  <div className={`text-xs ${o.settling ? 'text-slate-400' : tone(o.pnl, 'text-green-400/80', 'text-red-400/80', 'text-slate-400')}`}>{fmtPct(o.pnl_pct)}{o.settling ? ' est.' : ''}</div>
                 </div>
               </div>
               {o.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{o.belief}”</p>}
@@ -455,7 +457,7 @@ export default function PracticePage() {
               {allClosed ? 'Show fewer' : `Show all ${closedTrades.length}`}
             </button>
           )}
-          <p className="mt-2 text-[11px] text-slate-500">Already counted in your account value above. Options amounts are estimates.</p>
+          <p className="mt-2 text-[11px] text-slate-500">Already counted in your account value above. Options closed early are estimates; expired ones settled at the stock's official close on expiration day.</p>
         </>
       )}
 

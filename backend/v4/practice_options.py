@@ -52,6 +52,10 @@ def init(conn) -> None:
             closed_at TEXT,
             close_value REAL
         )""")
+    # The stock's official close a trade settled at on expiration day (NULL for trades closed by hand, and for
+    # trades that expired before this column existed until closed() looks them up once).
+    if "settle_price" not in {c[1] for c in conn.execute("PRAGMA table_info(option_positions)").fetchall()}:
+        conn.execute("ALTER TABLE option_positions ADD COLUMN settle_price REAL")
 
 
 def _clean_legs(raw: list, ticker: str, keep_leg_vols: bool = False) -> list[dict]:
@@ -253,13 +257,13 @@ def _aware(ts) -> Optional[datetime]:
     return d.replace(tzinfo=timezone.utc)
 
 
-def _settle(conn, row, value_now: float, when: Optional[str] = None) -> float:
+def _settle(conn, row, value_now: float, when: Optional[str] = None, settle_price: Optional[float] = None) -> float:
     back = row["set_aside"] * row["contracts"] + (value_now - row["entry_value"]) * row["contracts"]
     back = max(0.0, back)
     conn.execute("UPDATE users SET cash_balance = cash_balance + ?, buying_power = buying_power + ? WHERE user_id = ?",
                  (Decimal(str(round(back, 2))), Decimal(str(round(back, 2))), row["user_id"]))
-    conn.execute("UPDATE option_positions SET status = 'closed', closed_at = ?, close_value = ? WHERE position_id = ?",
-                 (when or _now_utc(), value_now, row["position_id"]))
+    conn.execute("UPDATE option_positions SET status = 'closed', closed_at = ?, close_value = ?, settle_price = ? "
+                 "WHERE position_id = ?", (when or _now_utc(), value_now, settle_price, row["position_id"]))
     return back
 
 
@@ -304,7 +308,8 @@ def positions(user_id: str) -> list[dict]:
                 if done and done < market.today():
                     px = _settle_price(r["ticker"], done)
                     if px is not None:  # settled at what it was worth at the expiration-day close
-                        _settle(conn, r, unit_value(legs, px, r["vol"], on=done), when=_expiry_close(done).isoformat())
+                        _settle(conn, r, unit_value(legs, px, r["vol"], on=done), when=_expiry_close(done).isoformat(),
+                                settle_price=px)
                         continue
                 try:
                     spot = float(market.latest_price(r["ticker"]))
@@ -375,9 +380,12 @@ def outcomes(user_id: str, ids: list[str]) -> dict:
 
 def closed(user_id: str, limit: int = 50) -> list[dict]:
     """Closed or expired option trades, newest first. The gain is the cash that came back minus the cash set aside,
-    the same numbers that moved the practice account (so a trade that settled at zero shows its whole set-aside lost)."""
+    the same numbers that moved the practice account (so a trade that settled at zero shows its whole set-aside lost).
+    An expired trade carries the stock's expiration-day close it settled at (`settle_price`), so the row can say why
+    it paid what it paid."""
     eng = _engine()
     out = []
+    lookups = 0
     with eng._get_db_connection() as conn:
         init(conn)
         rows = conn.execute("SELECT * FROM option_positions WHERE user_id = ? AND status = 'closed' "
@@ -391,12 +399,20 @@ def closed(user_id: str, limit: int = 50) -> list[dict]:
             shut, opened = _aware(r["closed_at"]), _aware(r["opened_at"])
             # expired = settled at (or after) 4pm New York on expiration day; a close earlier that day is a normal close
             expired = bool(exp and shut and shut >= _expiry_close(date.fromisoformat(exp)))
+            settle = r["settle_price"] if expired else None
+            if expired and settle is None and lookups < 5:  # settled before the price was stored: look it up once
+                lookups += 1
+                settle = _settle_price(r["ticker"], date.fromisoformat(exp))
+                if settle is not None:
+                    conn.execute("UPDATE option_positions SET settle_price = ? WHERE position_id = ?",
+                                 (settle, r["position_id"]))
             out.append({
                 "kind": "options", "id": r["position_id"], "ticker": r["ticker"], "structure": r["structure"],
                 "contracts": r["contracts"], "legs": legs, "belief": r["belief"] or None,
                 "cost": round(held, 2), "proceeds": round(back, 2), "pnl": round(back - held, 2),
                 "pnl_pct": round((back - held) / max(1.0, held) * 100, 2),
                 "expiration": exp, "expired": expired,
+                "settle_price": round(float(settle), 2) if settle is not None else None,
                 "opened_at": opened.isoformat() if opened else r["opened_at"],
                 "closed_at": shut.isoformat() if shut else r["closed_at"], "estimated": True,
             })

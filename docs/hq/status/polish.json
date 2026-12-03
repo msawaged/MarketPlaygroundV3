@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-03T06:50:00Z",
- "last_run": "Walked every public page on a phone: nothing broken. Signed in locally and sold a third of a share position, then bought more by % of the account: every number adds up, and the closed-trades list shows the sale. Fixed the live Brain page calling one confidence group 'clear of luck' at t 2.3 when its overlap couldn't be measured (the honest version shrank every other group below 2), and a '+<0.01%' that should read '+0.00%' on the Portfolio.",
+ "updated_at": "2026-12-03T09:50:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken. Signed in locally and took options trades and Close Calls through closing and expiry on the Portfolio: every number adds up. Fixed expired trades never saying what price they settled at (a losing Close Call YES showed money back with no reason), the footnote calling expired results estimates, and a green '+$0.00' for a trade that made nothing.",
  "working_on": "Nothing open.",
- "next": "Walk an options position through close and expiry on the Portfolio at 375px, and Close Call on the live site once the market opens.",
+ "next": "Close Call and the options card on the live site while the market is open.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
