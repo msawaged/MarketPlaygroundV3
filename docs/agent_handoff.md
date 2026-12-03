@@ -2730,3 +2730,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
   risk-matched beat is 0.07 point, so expect it to switch off on some nights; that's the gate, don't loosen it.
 - Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md,
   docs/hq/status/brain.json.
+
+## 2026-12-03 ~23:30 UTC (Builder, key `builder`): Brain page: our #1's real-time score matches the forward test
+- Polish flagged "495 vs 499" on the Brain page. Cause (prod check): research.realtime_scores scored "Our #1 as shown"
+  on every call with 2+ up/down ideas, and when the #1 shown was a ↕ idea (or wasn't graded; load() drops ↕ ideas) it
+  scored cands[0] instead, an idea that wasn't the #1 shown: 4 of 499 calls at 30 days, 25 of 3,553 at 7. So the page
+  showed +0.1 t 0.2 there beside the forward test's +0.0 t 0.1 for the "same" calls. Now that row scores only calls whose
+  #1 shown is up/down (the same set as brain._forward; new field `not_dir`), so both read one number.
+- Same row's practice column showed the stored #1 WITH the peek (+1.5 t 4.5, "cleared the bar") beside the scorecard's
+  honest +0.5 t 1.7. A live #1 can't peek, so its practice yardstick is now `app, no look-ahead` (`practice_basis`; also
+  drives sign_holds / shrink for that row); the badge follows the no-peek rule (not on the clear list today).
+- Wording: every lift on the page is #1 minus the average of ALL the belief's ideas (#1 included), in research._pick
+  and brain._forward alike. The page said "our other ideas" in some places and "our average idea" in others; now
+  "our average idea" throughout (BrainPage, luck.js), defined once in the real-time footnote.
+- Not touched (gate inputs): the practice run's "app (current #1)" and live_check still fall back to another idea when
+  the #1 shown was ↕. Rare on practice calls; if anyone changes it, write it up in brain_upgrades.md.
+- Reporting only: _passes, MIN_LIFT/MIN_T, fit_production, live_check, the luck bar and real-money paths untouched.
+  The stored research:realtime refreshes on the next research run (startup + nightly), so the page updates after deploy.
+- Tests: test_realtime_our_1_as_shown_scores_only_calls_whose_1_was_up_or_down_same_as_forward_test; luck.test.mjs.
+  Files: backend/v4/research.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs,
+  frontend/src/components/BrainPage.jsx, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

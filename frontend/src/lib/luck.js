@@ -33,7 +33,7 @@ export function luckGlance(sk, forward) {
   const rows = [];
   const lift = num(m.lift) ?? 0;
   rows.push({
-    key: 'lead', mark: lift > 0.002 ? 'pass' : 'fail', label: 'Ahead of our other ideas',
+    key: 'lead', mark: lift > 0.002 ? 'pass' : 'fail', label: 'Ahead of our average idea',
     value: `${pts(lift)} pts${m.n ? ` on ${Number(m.n).toLocaleString()} test calls` : ''}`,
   });
   const t = num(m.lift_t);
@@ -88,10 +88,10 @@ export function luckGlance(sk, forward) {
   }
   const strict = rows.find((r) => r.key === 'overlap') || rows.find((r) => r.key === 'plain');
   const verdict = lift <= 0.002
-    ? `${cap(S.who)} isn't ahead of our other ideas on these test calls.`
+    ? `${cap(S.who)} isn't ahead of our average idea on these test calls.`
     : strict && strict.mark === 'pass'
-      ? `${cap(S.who)} leads our other ideas by ${pts(lift)} pts and clears the luck bar.`
-      : `${cap(S.who)} leads our other ideas by ${pts(lift)} pts, but that isn't clear of luck yet.`;
+      ? `${cap(S.who)} leads our average idea by ${pts(lift)} pts and clears the luck bar.`
+      : `${cap(S.who)} leads our average idea by ${pts(lift)} pts, but that isn't clear of luck yet.`;
   return { who: S.who, rows, verdict };
 }
 
@@ -152,13 +152,14 @@ export function realtimeView(rt, max = 5) {
   const rows = names.map((n) => ({
     name: n,
     label: n === 'app (current #1)' ? 'Our #1 as shown' : realtimeLabel(n),
-    cleared: clear.has(n),
+    // our #1's practice yardstick is the one rebuilt without the peek (live calls can't peek): its badge follows that one
+    cleared: clear.has(n === 'app (current #1)' && R[n].practice_basis === 'no look-ahead' ? 'app, no look-ahead' : n),
     practice: num(R[n].practice_lift),
     practiceT: num(R[n].practice_t),
     missing: R[n].verdict === 'inputs_missing',
     byDays: Object.fromEntries(horizons.map((h) => {
       const r = h.rules[n] || {};
-      return [h.d, { lift: num(r.lift), t: num(r.t ?? r.lift_t), verdict: r.verdict || null, missing: r.verdict === 'inputs_missing' }];
+      return [h.d, { lift: num(r.lift), t: num(r.t ?? r.lift_t), n: num(r.n), notDir: num(r.not_dir), verdict: r.verdict || null, missing: r.verdict === 'inputs_missing' }];
     })),
   }));
   const withSign = Object.values(R).filter((r) => r.sign_holds != null);
@@ -183,7 +184,16 @@ export function realtimeView(rt, max = 5) {
       : `Of ${Number(P.due).toLocaleString()} practice picks old enough for a ${sv.days || 90}-day grade, ${Number(P.missing).toLocaleString()} were never graded.`;
   }
   const missing = Object.values(R).filter((r) => r.verdict === 'inputs_missing').length;
-  return { main, horizons, rows, sameSign, verdict, survivor, next90, missing, total: Object.keys(R).length };
+  // "Our #1 as shown" is scored only on calls whose #1 was an up/down idea (a ↕ #1 is graded on the size of the move,
+  // not comparable): the same calls as the live forward test, so the page can say so and the counts match.
+  const app = R['app (current #1)'];
+  const notes = [];
+  if (app?.practice_basis === 'no look-ahead') notes.push("Our #1's practice score is the one rebuilt without the peek, since a call made in real time can't peek.");
+  if (app && num(app.not_dir) > 0 && num(app.n) != null) {
+    notes.push(`Our #1 as shown counts the ${Number(app.n).toLocaleString()} of these ${Number(main.n).toLocaleString()} calls (${main.d} days) whose #1 was an up-or-down idea, the same calls as the live forward test below. On the other ${Number(app.not_dir).toLocaleString()} the #1 was a ↕ idea, graded on the size of the move, so it can't be compared.`);
+  }
+  const shown = notes.length ? notes.join(' ') : null;
+  return { main, horizons, rows, sameSign, verdict, survivor, next90, missing, shown, total: Object.keys(R).length };
 }
 
 export function realtimeLabel(name) {

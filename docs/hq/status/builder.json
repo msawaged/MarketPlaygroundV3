@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-03T21:05:00Z",
- "last_run": "The Brain page's research scores all come from practice calls, written this autumn with hindsight and only on companies that still trade today (all 23,279 practice picks old enough for a 90-day grade were graded; not one company vanished, which only happens when the list is picked after the fact). Now every research rule is also scored on calls made in real time, which have neither problem, and the Brain page shows the strongest ones side by side: practice result vs real time at 30 and 7 days. It says plainly it's too early to judge (the 30-day calls were made on 6 days; a verdict needs 20+ call days, and the 90-day grades that match the practice test start in late January). Reporting only: today's #1 and every gate are unchanged. Follow-up after the first live run: two of the rules that pass on practice calls (illiquidity, right-skew) read numbers real-time calls haven't saved yet, so they showed the app's own #1 by accident; the page now says 'not saved yet' for them instead of a fake score, and uses the more cautious of two t's.",
+ "updated_at": "2026-12-03T23:40:00Z",
+ "last_run": "The Brain page showed two different scores for the same real-time calls: our #1 read 0.0 points ahead on 495 calls in the live forward test and +0.1 on 499 in the 'Does it hold up in real time?' table. The table had slipped in 4 calls whose #1 was a 'big move either way' idea, which isn't graded on direction, and scored a different idea in its place (25 calls at 7 days). Now both use the same calls and show one number. The same row also compared live calls with the practice score that used hindsight (+1.5, 'cleared the bar'); it now uses the honest rebuilt one (+0.5, t 1.7, not cleared), the same as the scorecard at the top. And the page now says 'our average idea' everywhere, defined once (the average of all the belief's ideas, the #1 included), instead of mixing it with 'our other ideas'. Reporting only: picks, gates and grading unchanged.",
  "working_on": "Nothing open.",
- "next": "Ask the scout/brain whether enrich should fill amihud and rskew on real-time picks so those rules can be scored live; check the Brain page after tonight's grading.",
+ "next": "Check the Brain page after the deploy's research run (our #1's real-time row should read the forward test's number); then the next item from feature_ideas.md or a phone walk of Close Call.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The Brain page showed two different scores for the same real-time calls: our #1 read 0.0 points ahead on 495 calls in the live forward test and +0.1 on 499 in the 'Does it hold up in real time?' table. The table had slipped in 4 calls whose #1 was a 'big move either way' idea, which isn't graded on direction, and scored a different idea in its place (25 calls at 7 days). Now both use the same calls and show one number. The same row also compared live calls with the practice score that used hindsight (+1.5, 'cleared the bar'); it now uses the honest rebuilt one (+0.5, t 1.7, not cleared), the same as the scorecard at the top. And the page now says 'our average idea' everywhere, defined once (the average of all the belief's ideas, the #1 included), instead of mixing it with 'our other ideas'. Reporting only: picks, gates and grading unchanged.",
+   "at": "2026-12-03T23:40:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The Brain page's research scores all come from practice calls, written this autumn with hindsight and only on companies that still trade today (all 23,279 practice picks old enough for a 90-day grade were graded; not one company vanished, which only happens when the list is picked after the fact). Now every research rule is also scored on calls made in real time, which have neither problem, and the Brain page shows the strongest ones side by side: practice result vs real time at 30 and 7 days. It says plainly it's too early to judge (the 30-day calls were made on 6 days; a verdict needs 20+ call days, and the 90-day grades that match the practice test start in late January). Reporting only: today's #1 and every gate are unchanged. Follow-up after the first live run: two of the rules that pass on practice calls (illiquidity, right-skew) read numbers real-time calls haven't saved yet, so they showed the app's own #1 by accident; the page now says 'not saved yet' for them instead of a fake score, and uses the more cautious of two t's.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call could tell people a date had no options when the quote feed was only busy. Live today, asking a few questions quickly, it said \"No listed BA options expire on that date\" for BA Dec 4 lines right after pricing other BA Dec 4 lines, and the same for COIN and SOFI Dec 18. Asked again one at a time, they all priced. Now a busy answer from the feed is retried once, and if it still fails the page says live prices didn't load, with a Try again button, instead of saying nothing is listed. Also checked today's live ladders (SPY, NVDA, PLTR, HOOD, COIN): odds fall line by line and YES costs the odds. What's new on the welcome page is updated to Dec 2. Practice money only.",
    "at": "2026-12-02T20:40:00Z"
-  },
-  {
-   "re": "Why would that make sense... custom percent or dollar amount for open positions or getting into a position (live chat)",
-   "body": "Redone the way you asked: every trade ticket takes a typed amount, in dollars or % of your account. % of account means the whole account (cash plus holdings), the way a PM sizes a position. Getting in: a stock idea shows the shares it buys, its weight in the account, the new weight if you already own it, and the cash left. Options and Close Call fit whole contracts to your dollars or %, and Close Call can still take a contract count. Open positions: Sell takes any % of the position or any dollar amount, and a new Buy more adds by dollars or % of account. Quick-pick buttons stay under the box. Practice money only.",
-   "at": "2026-11-24T15:20:00Z"
   }
  ]
 }

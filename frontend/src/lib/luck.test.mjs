@@ -126,6 +126,16 @@ assert.deepEqual(luckGlance({}).rows, []);
   assert.match(v.verdict, /^Too early to judge: these calls were made on 6 days/);
   assert.match(v.verdict, /start around Jan 27, 2027\./);
   assert.match(v.survivor, /23,279 practice picks .* all were graded/);
+  assert.equal(v.shown, null);                                  // every #1 shown was up/down: nothing to explain
+  rt.by_days[30].rules['app (current #1)'] = r(0.0004, 0.1, 0.01, 3.4, { n: 495, not_dir: 4 });
+  const w = realtimeView(rt, 4);
+  assert.equal(w.rows[1].byDays[30].n, 495);
+  assert.equal(w.rows[1].cleared, true);                        // stored #1 is on the clear list
+  rt.by_days[30].rules['app (current #1)'].practice_basis = 'no look-ahead';
+  const x = realtimeView(rt, 4);
+  assert.equal(x.rows.find((q) => q.label === 'Our #1 as shown').cleared, false);   // the no-peek #1 didn't clear
+  assert.match(x.shown, /^Our #1's practice score is the one rebuilt without the peek, .* Our #1 as shown counts the 495/);
+  assert.equal(w.shown, 'Our #1 as shown counts the 495 of these 508 calls (30 days) whose #1 was an up-or-down idea, the same calls as the live forward test below. On the other 4 the #1 was a ↕ idea, graded on the size of the move, so it can\'t be compared.');
   rt.by_days[30].status = 'ok';
   Object.values(rt.by_days[30].rules).forEach((x, i) => { x.verdict = ['holds', 'unclear', 'reversed'][i % 3]; });
   assert.equal(realtimeView(rt).verdict, 'After 30 days, 2 of 6 ways held up (t 2 or more), 2 are unclear and 2 reversed.');

@@ -7473,3 +7473,39 @@ def test_realtime_scores_rules_on_real_time_calls_only_and_says_too_early_under_
     sv = research.survivorship(today=date(2027, 6, 1))
     assert sv["practice"] == {"due": 180, "graded": 0, "missing": 180}   # no 90-day grades planted
     assert sv["realtime"]["7"]["missing"] == 1 and sv["realtime"]["7"]["due"] == 363
+
+
+def test_realtime_our_1_as_shown_scores_only_calls_whose_1_was_up_or_down_same_as_forward_test():
+    # Brain page 2026-12-03: "Our #1 as shown" read 499 calls (+0.1 pts) beside the forward test's 495 (+0.0) for the
+    # same real-time calls: on 4 the #1 shown was a ↕ idea, which load() drops, and cands[0] was scored in its place.
+    from backend.v4 import research, brain
+    d0 = date(2026, 10, 1)
+
+    def belief(bid, asof, dirs, exs):
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source, direction) VALUES (?,?,?,?,?,?,?,?)",
+                   (bid, "u", "x", "x", asof + "T15:00:00", asof, "user", "bullish"))
+        for j, (dr, ex) in enumerate(zip(dirs, exs)):
+            pid = f"{bid}-{j}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank, final_score) VALUES (?,?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"S{j}", dr, asof, 10.0, db.dumps({"num": {"mom60": 0.1 * j}}), j, 0.9 - 0.1 * j))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 7, asof, 10.0, 0.0, 0.0, ex, asof))
+    for k in range(60):  # #1 shown is up/down: it beats the belief's average by 2 pts
+        belief(f"sh-d{k}", (d0 + timedelta(days=k % 10)).isoformat(), ["bullish", "bullish", "bullish"], [0.03, 0.0, 0.0])
+    for k in range(6):   # #1 shown was a ↕ idea (huge |move| grade); the up/down ones that remain lost 30 pts
+        belief(f"sh-v{k}", (d0 + timedelta(days=k)).isoformat(), ["volatile", "bullish", "bullish"], [0.4, -0.3, 0.0])
+    rt = research.realtime_scores({}, days_list=(7,), min_n=20, min_dates=5)
+    d7 = rt["by_days"]["7"]
+    app = d7["rules"]["app (current #1)"]
+    assert d7["n"] == 66 and app["n"] == 60 and app["not_dir"] == 6   # the ↕ calls are left out, and said so
+    assert abs(app["lift"] - 0.02) < 1e-9                              # not dragged down by a pick that wasn't shown
+    assert d7["rules"]["momentum (z_mom60)"]["n"] == 66 and "not_dir" not in d7["rules"]["momentum (z_mom60)"]
+    fwd = brain._forward()["by_days"]["7"]
+    assert fwd["beliefs"] == app["n"] and abs(fwd["lift"] - app["lift"]) < 1e-4   # one number, two places
+    # a live #1 never peeks: its practice yardstick is the #1 rebuilt without the peek, not the stored one
+    pr = {"app (current #1)": {"lift": 0.015, "lift_t": 4.5}, "app, no look-ahead": {"lift": 0.005, "lift_t": 1.7},
+          "momentum (z_mom60)": {"lift": 0.01, "lift_t": 3.0}}
+    rows = research.realtime_scores(pr, days_list=(7,), min_n=20, min_dates=5)["by_days"]["7"]["rules"]
+    assert rows["app (current #1)"]["practice_lift"] == 0.005 and rows["app (current #1)"]["practice_t"] == 1.7
+    assert rows["app (current #1)"]["practice_basis"] == "no look-ahead" and "practice_basis" not in rows["momentum (z_mom60)"]
+    assert rows["momentum (z_mom60)"]["practice_lift"] == 0.01

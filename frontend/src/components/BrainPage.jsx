@@ -408,7 +408,7 @@ export default function BrainPage({ viewOnly = false }) {
                 </div>
                 <div>
                   <div className={`text-2xl font-extrabold tabular-nums ${edge > 0.5 && H.clears ? 'text-green-400' : 'text-slate-200'}`}>{edge >= 0 ? '+' : ''}{edge.toFixed(1)} pts</div>
-                  <div className="text-xs text-slate-400">#1 pick vs. our other ideas for the same belief</div>
+                  <div className="text-xs text-slate-400">#1 pick vs. our average idea for the same belief</div>
                 </div>
               </div>
               {noPeek && (
@@ -420,9 +420,9 @@ export default function BrainPage({ viewOnly = false }) {
               <p className="mt-3 text-xs text-slate-400">
                 {edge > 0.5
                   ? (!H.clears
-                    ? "The #1 pick is ahead of our other ideas so far, but the luck check below can't yet rule out luck once overlapping calls are counted honestly."
-                    : 'The #1 pick is beating the other ideas: that gap is the skill the brain has learned so far.')
-                  : "Not there yet: the #1 pick isn't reliably beating our other ideas. That gap is what the brain and the strategists below are working to open."}
+                    ? "The #1 pick is ahead of our average idea so far, but the luck check below can't yet rule out luck once overlapping calls are counted honestly."
+                    : 'The #1 pick is beating our average idea: that gap is the skill the brain has learned so far.')
+                  : "Not there yet: the #1 pick isn't reliably beating our average idea. That gap is what the brain and the strategists below are working to open."}
                 {' '}Most professional funds trail the S&P 500 over 10 years, so we show the real number.
                 {noPeek ? '' : ` Based on ${Number(H.n).toLocaleString()} graded #1 picks, mostly practice calls.`}
               </p>
@@ -430,7 +430,7 @@ export default function BrainPage({ viewOnly = false }) {
                 <p className="mt-2 text-xs text-slate-300">
                   <span className="font-semibold text-amber-300">A catch we found.</span>
                   {' '}Practice calls are made on past dates, and the #1's score there used each stock's track record including results that came later.
-                  {' '}Rebuilt without that peek, on {Number(peek.n).toLocaleString()} test calls the #1 beat our other ideas by {pts(peek.lift || 0)} pts (t {Number(peek.lift_t || 0).toFixed(1)})
+                  {' '}Rebuilt without that peek, on {Number(peek.n).toLocaleString()} test calls the #1 beat our average idea by {pts(peek.lift || 0)} pts (t {Number(peek.lift_t || 0).toFixed(1)})
                   {' '}instead of {pts(stored.lift || 0)} pts (t {Number(stored.lift_t || 0).toFixed(1)}) on those same calls with the peek
                   {noPeek ? ', so the numbers above are the rebuilt ones.' : ', so read the gap above as too generous.'} The live forward test below has no peek.
                 </p>
@@ -528,7 +528,7 @@ export default function BrainPage({ viewOnly = false }) {
                       <div className="mt-2 text-xs text-slate-300">
                         <span className="font-semibold text-slate-200">Without the extremes.</span>
                         {' '}A few calls move more than 100% in {sk.days || 90} days, and a handful like that can carry an average.
-                        {' '}With every result capped at the 1% extremes (below {pct(sk.luck.winsor.lo)} or above {pct(sk.luck.winsor.hi)}), {sk.luck.n ? `on the same ${Number(sk.luck.n).toLocaleString()} test calls ` : ''}{who} beats our other ideas by {pts(W)} pts instead of {pts(L)} pts (t {Number(sk.luck.app_lift_w_t || 0).toFixed(1)}, counting each call as independent)
+                        {' '}With every result capped at the 1% extremes (below {pct(sk.luck.winsor.lo)} or above {pct(sk.luck.winsor.hi)}), {sk.luck.n ? `on the same ${Number(sk.luck.n).toLocaleString()} test calls ` : ''}{who} beats our average idea by {pts(W)} pts instead of {pts(L)} pts (t {Number(sk.luck.app_lift_w_t || 0).toFixed(1)}, counting each call as independent)
                         {sh != null && L > 0 ? `; its 10 best calls make ${Math.round(sh * 100)}% of its lead` : ''}.
                         {verdict}
                         {peek && peek.lift_w != null && Number(peek.lift || 0) > 0 && ` Rebuilt without the peek, capped it's ${pts(Number(peek.lift_w))} pts instead of ${pts(Number(peek.lift))} pts${peek.top10_share != null ? `, and its 10 best calls make ${Math.round(Number(peek.top10_share) * 100)}% of that lead` : ''}${Number(peek.top10_share) > 0.5 ? ', so without the peek a handful of calls carry most of it' : ''}.`}
@@ -550,7 +550,7 @@ export default function BrainPage({ viewOnly = false }) {
                     return (
                       <div className="mt-2 text-xs text-slate-300">
                         <span className="font-semibold text-slate-200">Through time.</span>
-                        {' '}Split into {K} stretches of about {Math.round(A.blocks.reduce((s, b) => s + b.n, 0) / K).toLocaleString()} calls each, {who} was ahead of our other ideas in {A.pos_blocks} of {K}:
+                        {' '}Split into {K} stretches of about {Math.round(A.blocks.reduce((s, b) => s + b.n, 0) / K).toLocaleString()} calls each, {who} was ahead of our average idea in {A.pos_blocks} of {K}:
                         {' '}{A.blocks.map((b) => `${mon(b.from)}–${mon(b.to)} ${pts(b.lift)}`).join(', ')} pts.
                         {peek && P?.pos_blocks != null && ` Rebuilt without the peek, ahead in ${P.pos_blocks} of ${P.n_blocks || K}, latest stretch ${pts(P.last_block_lift || 0)} pts.`}
                         {nc > 0 && ` Of the ${nc} ${nc === 1 ? 'way' : 'ways'} that cleared the bar counting each call as independent, ${ns} ${ns === 1 ? 'was' : 'were'} ahead in at least ${sk.luck.steady_min || 3} of ${K} stretches.`}
@@ -577,7 +577,7 @@ export default function BrainPage({ viewOnly = false }) {
                             : ` (of the ${Number(sk.luck.tries_ever)} above: those with test calls in every stretch, leaving out the old #1 as scored with the peek)`)
                           : ''}.
                         {' '}The chosen one landed in the bottom half on the other half {Math.round(v * 100)}% of the time
-                        {' '}(median {pts(Number(P.oos_lift_med || 0))} pts there; behind our other ideas in {Math.round(Number(P.p_loss || 0) * 100)}% of tries).
+                        {' '}(median {pts(Number(P.oos_lift_med || 0))} pts there; behind our average idea in {Math.round(Number(P.p_loss || 0) * 100)}% of tries).
                         {verdict}
                         {L?.pbo != null && (sk.ranker?.active
                           ? ` Among just the ${L.n_methods} retrained models the new ranker chooses from: ${Math.round(Number(L.pbo) * 100)}%.`
@@ -605,7 +605,7 @@ export default function BrainPage({ viewOnly = false }) {
                       <div className="mt-2 text-xs text-slate-300">
                         <span className="font-semibold text-slate-200">Many weak signals, one vote.</span>
                         {' '}Instead of betting on whichever way looks best, we also tried a plain average of the ways that looked good beforehand: for each of the {C.folds} test periods, using only calls made 90+ days before it, up to {C.max} ways with a lead of t {Number(C.min_t).toFixed(0)} or more, near-copies dropped, no fitted weights.
-                        {' '}On the same {Number(C.n).toLocaleString()} test calls it beats our other ideas by {pts(Number(C.lift || 0))} pts (t {t.toFixed(1)}{nw}){C.pos_blocks != null ? `, ahead in ${C.pos_blocks} of ${C.n_blocks} stretches` : ''}.
+                        {' '}On the same {Number(C.n).toLocaleString()} test calls it beats our average idea by {pts(Number(C.lift || 0))} pts (t {t.toFixed(1)}{nw}){C.pos_blocks != null ? `, ahead in ${C.pos_blocks} of ${C.n_blocks} stretches` : ''}.
                         {' '}The typical single way scores t {tm.toFixed(1)}; the best, “{label(B.name)}”, t {tb.toFixed(1)}{B.pos_blocks != null ? ` (ahead in ${B.pos_blocks} of ${B.n_blocks || C.n_blocks})` : ''}. The average beat {C.beats_singles} of {C.singles} single ways.
                         {verdict}
                         {kept.length > 0 && ` Kept most often: ${kept.map(([n, k]) => `“${label(n)}” (${k} of ${C.folds})`).join(', ')}.`}
@@ -690,7 +690,8 @@ export default function BrainPage({ viewOnly = false }) {
                         ))}
                       </ul>
                       <div className="mt-1 text-[10px] text-slate-500">
-                        Points ahead of our other ideas for the same call. Real-time t is the more cautious of two counts (each call alone, or calls made close together grouped).
+                        Points ahead of our average idea for the same call (the average of all its ideas, the #1 included). Real-time t is the more cautious of two counts (each call alone, or calls made close together grouped).
+                        {V.shown && ` ${V.shown}`}
                         {V.missing > 0 && ` ${V.missing} of ${V.total} ways read numbers that real-time calls didn't save yet ("not saved yet"), so they can't be scored there until those are filled in.`}
                       </div>
                     </div>
@@ -712,12 +713,12 @@ export default function BrainPage({ viewOnly = false }) {
                   <div className="text-[11px] font-bold uppercase tracking-wider text-green-300">{ahead ? 'New: a smarter #1 pick' : 'Updated #1 pick'} · last retrained {new Date(r.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
                   <div className="mt-1 text-xs text-slate-200">
                     Tested on {Number(o.n).toLocaleString()} past calls it never saw: its #1 pick beat the S&P {Math.round(o.beat * 100)}% of the time
-                    and beat our other ideas by {pts(o.lift)} pts.
+                    and beat our average idea by {pts(o.lift)} pts.
                     {ahead || !pit?.n
                       ? <> The old way: {Math.round((old.beat || 0) * 100)}% and {pts(old.lift || 0)} pts.</>
                       : <> The old way scores {Math.round((old.beat || 0) * 100)}% and {pts(old.lift || 0)} pts as stored, but on practice calls that score peeked at results that came later; rebuilt without the peek it's {Math.round((pit.beat || 0) * 100)}% and {pts(pit.lift || 0)} pts.</>}
                     {sk.ranker.risk_check && sk.ranker.oos.beat_adj != null && (
-                      <> Adjusted for risk (each stock's beta), the new #1 beat a risk-matched S&P {Math.round(sk.ranker.oos.beat_adj * 100)}% of the time, {pts(sk.ranker.oos.lift_adj)} pts ahead of our other ideas.</>
+                      <> Adjusted for risk (each stock's beta), the new #1 beat a risk-matched S&P {Math.round(sk.ranker.oos.beat_adj * 100)}% of the time, {pts(sk.ranker.oos.lift_adj)} pts ahead of our average idea.</>
                     )}
                     {' '}The numbers above update as new calls get graded.
                   </div>

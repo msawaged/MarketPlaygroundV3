@@ -1317,8 +1317,15 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
         rules = {}
         for name, fn in fixed.items():
             if fn is None:  # the #1 the app actually showed (point-in-time when it was made)
-                picks = [_pick(b, next((c for c in b["cands"] if c["top"]), b["cands"][0])) for b in live]
-                use = len(live)
+                # Only calls whose shown #1 is among the graded up/down ideas. When the #1 was a ↕ (big move either
+                # way) idea, graded on size of move, load() drops it, and taking cands[0] instead scored an idea that
+                # wasn't the #1 shown (prod 2026-12-03: 4 of 499 calls at 30 days, 25 of 3,553 at 7). This is the same
+                # set the Brain page's live forward test (brain._forward) uses, so the two numbers agree.
+                picks = [_pick(b, c) for b in live for c in b["cands"] if c["top"]]  # one #1 per call
+                use = len(picks)
+                if not picks:
+                    rules[name] = {"n": 0, "verdict": "inputs_missing"}
+                    continue
             else:
                 # only calls where every idea stored the rule's inputs: with an input missing all ideas tie on a
                 # placeholder and the "rule's #1" is just whichever idea comes first (usually the app's own #1)
@@ -1335,6 +1342,10 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
                 del ok
             r = _rt_row(_metrics(picks, window=d))
             p = practice.get(name) or {}
+            if fn is None and (practice.get("app, no look-ahead") or {}).get("lift") is not None:
+                # A live #1 never peeks, so its practice yardstick is the #1 rebuilt without the peek (the stored one
+                # read +1.5 pts t 4.5 beside the scorecard's honest +0.5 t 1.7, prod 2026-12-03)
+                p, r["practice_basis"] = practice["app, no look-ahead"], "no look-ahead"
             pl, rl = p.get("lift"), r.get("lift")
             if pl is not None and rl is not None and abs(pl) > 0.002:
                 r["practice_lift"], r["practice_t"] = pl, p.get("lift_t")
@@ -1344,7 +1355,9 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
             t = r["t"]
             r["verdict"] = ("too_early" if early else "holds" if t >= REALTIME_VERDICT_T and (rl or 0) > 0
                             else "reversed" if t <= -REALTIME_VERDICT_T else "unclear")
-            if use < len(live):
+            if fn is None:
+                r["not_dir"] = len(live) - use  # calls whose #1 shown was a ↕ idea (or wasn't graded): left out
+            elif use < len(live):
                 r["filled"] = round(use / len(live), 3)  # share of the calls that stored this rule's inputs
             rules[name] = r
         row["rules"] = rules
