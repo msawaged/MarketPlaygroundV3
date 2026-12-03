@@ -2613,3 +2613,22 @@ and anything the others must know. Keep entries to a few lines; details go in th
   added in movers.PROMPT. No gates, ranking, grading, auth or real-money paths touched; past picks untouched.
 - Files: backend/v4/names.py, backend/v4/movers.py, backend/v4/tests/test_v4.py, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-03 ~14:30 UTC (Builder, key `builder`): Close Call checks whether the market's odds mean what they say
+- Close Call shows "the market's odds" on every question and its fine print said risk-neutral odds "sit close to
+  real-world odds" over days or weeks, but nothing checked that. Live graded data (112 distinct questions, 9 closing
+  days) says otherwise so far: the side the market favoured had 57% odds on average and won 68% (gap +10.5 pts,
+  day-clustered se 4.1); the 55–65% band won 75% vs 59%. Consistent with implied vol above realised (odds pulled to
+  50/50), but 9 days is short.
+- New `yesno.odds_check(rows)` (reads each question from the favoured side, bands 50–55 / 55–65 / 65%+, gap = won
+  minus odds, error clustered by expiration day like record_verdict; verdict too_early / fits / favourites_won_more /
+  favourites_won_less past 2 errors with MIN_VERDICT_DAYS). scorecard() returns `odds_check` (same deduped rows).
+- YesNoPage: "Do the market's odds mean what they say?" block at the end of the record card (table + plain verdict,
+  "first look, not a rule to trade on"); fine print now says "the record below checks how often they came true"
+  instead of claiming they sit close to real-world odds. New frontend/src/lib/oddsCheck.js (+ test, in npm test);
+  table gaps use the rounded percentages shown so rows add up. What's new updated.
+- Display only: quote/lean/grading, gates and real-money paths untouched. Test:
+  test_yesno_odds_check_reads_each_question_from_the_favourite_and_counts_each_day_once. Files: backend/v4/yesno.py,
+  backend/v4/tests/test_v4.py, frontend/src/lib/oddsCheck.js, frontend/src/lib/oddsCheck.test.mjs,
+  frontend/package.json, frontend/src/components/YesNoPage.jsx, frontend/src/components/WhatsNew.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

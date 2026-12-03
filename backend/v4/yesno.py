@@ -1491,6 +1491,55 @@ def record_verdict(rows: list[dict]) -> dict:
     return {"days": days, "gain": round(gain, 5), "se": round(se, 5) if se is not None else None, "verdict": verdict}
 
 
+ODDS_BANDS = ((0.50, 0.55, "50–55%"), (0.55, 0.65, "55–65%"), (0.65, 1.01, "65% or more"))
+
+
+def odds_check(rows: list[dict]) -> dict:
+    """Do the market's odds mean what they say? Each graded question is read from the side the market favoured
+    (odds max(p, 1-p)), so a 40% YES is a 60% NO. Bands of favourite odds: the average odds given vs how often the
+    favourite won. As with record_verdict, questions closing on the same day share one market move, so each band's
+    gap (won minus odds) has its error clustered by expiration day; 'fits' / 'favourites_won_more' /
+    'favourites_won_less' only past 2 errors and with MIN_VERDICT_DAYS days, else 'too_early'."""
+    def fav(r):
+        p = float(r["market_p"])
+        up = p >= 0.5
+        return (p if up else 1 - p), (1.0 if bool(r["above"]) == up else 0.0), str(r.get("expiration") or "")
+
+    def check(items):
+        n = len(items)
+        if not n:
+            return None
+        odds = sum(p for p, _, _ in items) / n
+        won = sum(w for _, w, _ in items) / n
+        gap = won - odds
+        by_day: dict = {}
+        for p, w, d in items:
+            by_day.setdefault(d, []).append(w - p)
+        days = len(by_day)
+        se = None
+        if days >= 2:
+            resid = sum((sum(v) - len(v) * gap) ** 2 for v in by_day.values())
+            se = math.sqrt(resid * days / (days - 1)) / n
+        if days < MIN_VERDICT_DAYS or se is None:
+            verdict = "too_early"
+        elif gap > 2 * se:
+            verdict = "favourites_won_more"
+        elif gap < -2 * se:
+            verdict = "favourites_won_less"
+        else:
+            verdict = "fits"
+        return {"n": n, "days": days, "odds": round(odds, 3), "won": round(won, 3), "gap": round(gap, 3),
+                "se": round(se, 3) if se is not None else None, "verdict": verdict}
+
+    items = [fav(r) for r in rows if r.get("market_p") is not None and r.get("above") is not None]
+    bands = []
+    for lo, hi, label in ODDS_BANDS:
+        c = check([x for x in items if lo <= x[0] < hi])
+        if c:
+            bands.append(dict(c, band=label))
+    return {"overall": check(items), "bands": bands}
+
+
 MIN_MY_RECORD = 5   # graded answers before the user's record shows at all
 
 
@@ -1610,7 +1659,7 @@ def scorecard() -> dict:
     return {"learning": learning, "graded": n, "recent": recent, "graded_recent": graded_recent, "disagree": disagree, "open": open_n, "brain_open": brain_open, "brier_market": round(bm, 4), "brier_brain": round(bb, 4),
             "brain_better": v["verdict"] == "better", "brain_side_right": round(lean_right, 3),
             "market_side_right": round(market_right, 3), "days": v["days"], "brier_gain": v["gain"], "brier_se": v["se"],
-            "verdict": v["verdict"], "min_days": MIN_VERDICT_DAYS,
+            "verdict": v["verdict"], "min_days": MIN_VERDICT_DAYS, "odds_check": odds_check(rows),
             "people_graded": len(users),
             "people_right": round(sum(1 for r in users if (r["side"] == "yes") == bool(r["above"])) / len(users), 3) if users else None}
 

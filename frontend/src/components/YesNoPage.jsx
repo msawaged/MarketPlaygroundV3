@@ -7,6 +7,7 @@ import { yesnoExpirations, yesnoQuote, yesnoCall, yesnoMine, yesnoMyRecord, yesn
 import SizeInput, { useBook } from './ui/SizeInput';
 import { toDollars, contractsFor, parseAmount, weightTxt } from '../lib/sizing';
 import { leanText } from '../lib/lean';
+import { oddsCheckText } from '../lib/oddsCheck';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A strike as the market lists it: $185, $182.50 (not $182.5).
@@ -94,6 +95,48 @@ function QuestionList({ title, note, rows, first }) {
       {rows.length > first && (
         <button onClick={() => setAll(!all)} className="mt-1 text-xs text-blue-300">{all ? 'Show fewer' : `Show all ${rows.length}`}</button>
       )}
+    </div>
+  );
+}
+
+// Do the market's odds mean what they say? Graded questions read from the side the market favoured, in bands of
+// its odds: the odds given vs how often that side won. Each closing day counted once (backend yesno.odds_check).
+function OddsCheck({ check, minDays }) {
+  const t = oddsCheckText(check, minDays);
+  if (!t) return null;
+  return (
+    <div className="mt-4 pt-3 border-t border-slate-800">
+      <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Do the market's odds mean what they say?</div>
+      <p className="mt-2 text-slate-300">{t.head}</p>
+      {t.rows.length > 1 && (
+        <table className="mt-2 w-full text-xs tabular-nums">
+          <thead>
+            <tr className="text-slate-500 text-left">
+              <th className="font-normal py-1">Favourite's odds</th>
+              <th className="font-normal py-1 text-right">Questions</th>
+              <th className="font-normal py-1 text-right">Odds</th>
+              <th className="font-normal py-1 text-right">Won</th>
+              <th className="font-normal py-1 text-right">Gap</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800">
+            {t.rows.map((r) => (
+              <tr key={r.band} className="text-slate-300">
+                <td className="py-1.5">{r.band}</td>
+                <td className="py-1.5 text-right">{r.n}</td>
+                <td className="py-1.5 text-right">{r.odds}</td>
+                <td className="py-1.5 text-right">{r.won}</td>
+                <td className="py-1.5 text-right whitespace-nowrap">
+                  <span className={r.luck === 'past luck' ? 'text-amber-300' : 'text-slate-300'}>{r.gap > 0 ? '+' : r.gap < 0 ? '−' : ''}{Math.abs(r.gap)} pts</span>
+                  <span className="block text-[10px] text-slate-500">{r.luck}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className={`mt-2 ${t.tone === 'notable' ? 'text-amber-200/90' : 'text-slate-300'}`}>{t.verdict}</p>
+      <p className="mt-2 text-[11px] text-slate-500">Every graded question, the brain's and people's, each asked once. A 40% YES counts as a 60% NO. "Gap" is how often the favourite won minus the odds it was given.</p>
     </div>
   );
 }
@@ -423,7 +466,7 @@ export default function YesNoPage() {
             })}
           </div>
 <ListedCosts c={q.listed} open={q.market_closed === false} />
-          <p className="mt-3 text-xs text-slate-500">{q.spread_note} Built from real listed {q.ticker} options. The odds are risk-neutral (what option prices imply, not a forecast); over days or weeks they sit close to real-world odds. {q.price_source === 'strikes' && q.leg_vols ? `Practice trades cost the listed mid prices of the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options, each at its own implied volatility (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included), before bid/ask costs.` : q.price_source === 'smile' && q.leg_vols ? `Practice trades price the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options at the smile's implied volatilities for those strikes (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included and YES costs about ${Math.abs((q.strikes[0] + q.strikes[1]) / 2 - q.level) < 0.005 ? 'the odds shown' : `the odds of a close above ${usd((q.strikes[0] + q.strikes[1]) / 2, 2)}, the middle of the strikes`}), before bid/ask costs.` : q.price_source === 'spread' ? `Practice trades cost the listed mid price of the same $${strikeTxt(q.strikes[0])}/$${strikeTxt(q.strikes[1])} spreads (skew included), before bid/ask costs.` : q.price_source === 'line_iv' ? "Practice trades are priced at the line's implied volatility (no tight quote on the trade's strikes), before bid/ask costs." : 'Practice trades are priced at an estimated volatility (no live option quotes), before bid/ask costs.'} Practice money. Not investment advice.</p>
+          <p className="mt-3 text-xs text-slate-500">{q.spread_note} Built from real listed {q.ticker} options. The odds are risk-neutral (what option prices imply, not a forecast); the record below checks how often they came true. {q.price_source === 'strikes' && q.leg_vols ? `Practice trades cost the listed mid prices of the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options, each at its own implied volatility (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included), before bid/ask costs.` : q.price_source === 'smile' && q.leg_vols ? `Practice trades price the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options at the smile's implied volatilities for those strikes (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included and YES costs about ${Math.abs((q.strikes[0] + q.strikes[1]) / 2 - q.level) < 0.005 ? 'the odds shown' : `the odds of a close above ${usd((q.strikes[0] + q.strikes[1]) / 2, 2)}, the middle of the strikes`}), before bid/ask costs.` : q.price_source === 'spread' ? `Practice trades cost the listed mid price of the same $${strikeTxt(q.strikes[0])}/$${strikeTxt(q.strikes[1])} spreads (skew included), before bid/ask costs.` : q.price_source === 'line_iv' ? "Practice trades are priced at the line's implied volatility (no tight quote on the trade's strikes), before bid/ask costs." : 'Practice trades are priced at an estimated volatility (no live option quotes), before bid/ask costs.'} Practice money. Not investment advice.</p>
         </Card>
       )}
 
@@ -473,6 +516,7 @@ export default function YesNoPage() {
             <p className="mt-2 text-slate-300">New. Every trading day the brain asks itself one question on each of 15 big stocks (skipping any it already has open); each is graded after its expiration. {score.brain_open ? `${score.brain_open} of its questions are waiting now.` : ''}</p>
           )}
           <BrainQuestions graded={score.graded_recent} recent={score.recent} />
+          {score.graded > 0 && <OddsCheck check={score.odds_check} minDays={score.min_days} />}
         </Card>
       )}
     </Page>

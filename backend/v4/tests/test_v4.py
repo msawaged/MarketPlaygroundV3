@@ -4634,6 +4634,30 @@ def test_yesno_record_verdict_counts_each_expiration_day_once():
     assert yesno.record_verdict([])["verdict"] == "too_early"
 
 
+def test_yesno_odds_check_reads_each_question_from_the_favourite_and_counts_each_day_once():
+    from backend.v4 import yesno
+    # a 40% YES is a 60% NO: closing below means the favourite won
+    r = yesno.odds_check([{"market_p": 0.4, "above": 0, "expiration": "2026-12-01"}])
+    assert r["overall"]["odds"] == 0.6 and r["overall"]["won"] == 1.0 and r["overall"]["verdict"] == "too_early"
+    assert [b["band"] for b in r["bands"]] == ["55–65%"] and r["overall"]["se"] is None
+    # 6 days of 60% favourites that win 3 of 5 each day: fits
+    fit = [{"market_p": 0.6, "above": 1 if i < 3 else 0, "expiration": f"2026-12-{d:02d}"}
+           for d in range(1, 7) for i in range(5)]
+    r = yesno.odds_check(fit)
+    assert r["overall"]["n"] == 30 and r["overall"]["days"] == 6 and r["overall"]["gap"] == 0.0
+    assert r["overall"]["verdict"] == "fits"
+    # favourites win 4-5 of 5 every day: more than the odds said, past luck even counting days once
+    more = [{"market_p": 0.52 if d % 2 else 0.48, "above": (1 if i < 4 + d % 2 else 0) if d % 2 else (0 if i < 4 + d % 2 else 1),
+             "expiration": f"2026-12-{d:02d}"} for d in range(1, 8) for i in range(5)]
+    r = yesno.odds_check(more)
+    assert r["overall"]["verdict"] == "favourites_won_more" and [b["band"] for b in r["bands"]] == ["50–55%"]
+    # one big day can't make a verdict: all favourites lose on one day, win on the others -> within luck
+    swing = [{"market_p": 0.6, "above": 0 if d == 1 else (1 if i < 3 else 0), "expiration": f"2026-12-{d:02d}"}
+             for d in range(1, 7) for i in range(5)]
+    assert yesno.odds_check(swing)["overall"]["verdict"] == "fits"
+    assert yesno.odds_check([]) == {"overall": None, "bands": []}
+
+
 def test_yesno_scorecard_lists_the_brains_questions_and_where_it_took_the_other_side():
     from backend.v4 import yesno
 
