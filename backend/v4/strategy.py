@@ -507,6 +507,29 @@ def select(direction: str, horizon_days: int, conviction: str, risk: str, prefs:
     return structure, why
 
 
+_GOAL_ASK = {"upside": "for the biggest upside", "limited": "to know your worst case up front",
+             "income": "to earn income", "protect": "to protect shares you own"}
+_DIR_CALL = {"bullish": "rising", "bearish": "falling", "volatile": "big-move-either-way", "neutral": "sideways"}
+_RISK_WORD = {"conservative": "Careful", "moderate": "Balanced", "aggressive": "Bold"}
+
+
+def goal_note(structure: str, direction: str, risk: str, goal: str) -> str:
+    """When the person picked a goal ("Earn income" ...) that the chosen structure doesn't serve, say so in plain
+    words instead of calling it the "best fit for what you said matters most". '' when the goal is met."""
+    meta = library.LIB.get(structure)
+    if not goal or goal not in _GOAL_ASK or not meta or structure == "Sell / Avoid" or goal in meta["goals"]:
+        return ""
+    risk = (risk or "moderate").lower()
+    ask, call = _GOAL_ASK[goal], _DIR_CALL.get(direction, direction)
+    serving = [n for n in library.ORDER.get((direction, goal), []) if goal in library.LIB[n]["goals"]]
+    if serving:
+        levels = [w for r, w in _RISK_WORD.items() if r in library.LIB[serving[0]]["risks"]]
+        return (f"You asked {ask}. For a {call} call that's a {serving[0]}, which is offered only at "
+                f"{' or '.join(levels)} risk, so this is a {structure} instead.")
+    why = {"income": " (income trades win when the price stays put)"}.get(goal, "") if direction == "volatile" else ""
+    return f"You asked {ask}, but no options trade does that for a {call} call{why}, so this is a {structure} instead."
+
+
 def alternative(structure: str, direction: str, horizon_days: int, conviction: str, risk: str, price: float) -> str:
     """The other way to trade the same idea, so every card can switch Shares <-> Options.
     Returns "" when there is no sensible other version."""

@@ -40,6 +40,8 @@ LIB: dict[str, dict] = {
     "Long Strangle":      {"family": "options", "dirs": {"volatile"}, "risks": {"moderate", "aggressive"}, "goals": {"limited", "upside"}, "level": 2},
 }
 
+HEDGES = ("Protective Put", "Collar")
+
 # Preference order when the person picked a goal (first allowed one wins when Claude's pick doesn't fit)
 ORDER = {
     ("bullish", "upside"): ["Long Call", "Bull Call Spread", "Long Call Butterfly"],
@@ -91,10 +93,18 @@ def allowed(direction: str, risk: str, instrument: str = "auto", goal: str = "",
         names = [n for n in names if LIB[n]["family"] == "options"] or names
     if not target_price:
         names = [n for n in names if LIB[n].get("needs") != "target"]
+    if goal != "protect":
+        # Protective Put / Collar include buying 100 shares: hedges for an owner, not a way to bet on a view, so they
+        # go last unless the person asked to protect shares (a bearish "any options" call got a Protective Put first).
+        names = [n for n in names if n not in HEDGES] + [n for n in names if n in HEDGES]
     if goal in GOALS:
         pref = [n for n in ORDER.get((direction, goal), []) if n in names]
         if pref:
             return pref
+        # The goal can't be met at this risk level (e.g. bearish income is a Bear Call Spread, not offered at
+        # Careful): the direction's defined-risk trades first. strategy.goal_note says so on the card.
+        lim = [n for n in ORDER.get((direction, "limited"), []) if n in names]
+        names = lim + [n for n in names if n not in lim]
     return names
 
 

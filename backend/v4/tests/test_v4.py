@@ -3341,6 +3341,28 @@ def test_protect_goal_over_budget_says_the_price_includes_the_shares():
     assert "No version" not in why
 
 
+def test_a_goal_that_cant_be_met_is_said_plainly_and_share_hedges_never_lead_a_view():
+    from backend.v4 import library
+    # Careful + bearish + "Earn income": the income trade (Bear Call Spread) isn't offered at Careful, and the
+    # fallback used to be a Protective Put (buy 100 shares + a put) on a falling call, explained only as an
+    # over-budget swap. Now the defined-risk bear trade leads and the card says the goal couldn't be met.
+    opts = library.allowed("bearish", "conservative", "options", "income")
+    assert opts[0] == "Bear Put Spread" and opts[-1] in library.HEDGES
+    note = strategy.goal_note(opts[0], "bearish", "conservative", "income")
+    assert "earn income" in note and "Bear Call Spread" in note and "Balanced or Bold" in note and "Bear Put Spread" in note
+    # "Any options strategy" on a bearish call: a real bear trade first, not the owner's hedge
+    assert library.allowed("bearish", "moderate", "options", "")[0] == "Long Put"
+    assert library.allowed("bearish", "conservative", "options", "")[0] == "Bear Put Spread"
+    # a big move either way can't earn income: say so instead of calling the strangle "best fit"
+    s_ = library.allowed("volatile", "moderate", "options", "income")[0]
+    assert s_ == "Long Strangle" and "stays put" in strategy.goal_note(s_, "volatile", "moderate", "income")
+    # goals that are met stay quiet; "Protect what I own" still gets the hedges first
+    assert strategy.goal_note("Bear Put Spread", "bearish", "moderate", "limited") == ""
+    assert strategy.goal_note("Bear Call Spread", "bearish", "moderate", "income") == ""
+    assert strategy.goal_note("Long Call", "bullish", "moderate", "") == ""
+    assert library.allowed("bearish", "moderate", "options", "protect")[0] == "Protective Put"
+
+
 def test_budget_and_timeline_shape_the_strategies():
     p = strategy.normalize_prefs({"instrument": "options", "budget_usd": "150", "horizon_days": 5000})
     assert p["budget_usd"] == 150.0 and p["horizon_days"] == 730

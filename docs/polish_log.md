@@ -2044,3 +2044,31 @@ Changed:
   we can be." The measured case keeps "worth about N independent calls". Tests extended:
   test_brain_forward_luck_check_counts_same_day_calls_once (flag False), test_brain_forward_overlap_t_is_never_surer_
   than_the_plain_t (flag True, n_eff == n). Verified locally at 390 against the live API (flag injected).
+
+## 2026-12-03 (~00:30 UTC = Wed 7:30 PM ET, after the close)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new
+HQ messages from Murad. Live Close Call TSLA $430 Dec 11: YES $213.15 of $500 = 42.6% = market odds 42.65%, YES + NO =
+$499.51, breakeven $427.50 + $2.13 = $429.63. Holds. Signed-in screens locally (offline server, throwaway SQLite):
+NVDA Bull Call Spread $185/$210 ($15.09 - $5.96 = $913, max gain $1,587, breakeven $194.13) and DAL Bear Put Spread
+$58/$51 x2 ($472, +$928, breakeven $55.64), paper trade -> Portfolio $472 / cash $99,528: all add up.
+
+Found (first walk of Careful + a falling call + an options goal):
+- Careful, "Airlines will have a weak winter", Options, "Earn income": the card said "Why this strategy: One Protective
+  Put contract ties up about $5,951, more than the $1,000 you set, so this uses a Bear Put Spread". The income trade for
+  a falling call (Bear Call Spread) isn't offered at Careful, so library.allowed fell back to every structure in table
+  order, Protective Put (buy 100 DAL shares + a put) first, on a bearish view. With a budget that fits one, the user
+  would have been handed that, labelled "Best fit for what you said matters most". Same with "Any options strategy"
+  at Careful (and Protective Put led Balanced / Bold bearish "any options" lists too, when Claude's pick didn't fit).
+- Balanced "big move either way" + "Earn income" gave a Long Strangle (it pays premium) as if it met the goal.
+
+Changed:
+- library.allowed: Protective Put / Collar (hedges that include buying 100 shares) go last unless the goal is "Protect
+  what I own"; when the picked goal can't be met at this risk, the direction's defined-risk trades lead (Careful bearish
+  income -> Bear Put Spread). Goal-met lists are unchanged.
+- strategy.goal_note + engine: when the structure doesn't serve the goal, the card says so: "You asked to earn income.
+  For a falling call that's a Bear Call Spread, which is offered only at Balanced or Bold risk, so this is a Bear Put
+  Spread instead." / "... no options trade does that for a big-move-either-way call (income trades win when the price
+  stays put), so this is a Long Strangle instead."
+- Test: test_a_goal_that_cant_be_met_is_said_plainly_and_share_hedges_never_lead_a_view. Verified locally at 390.

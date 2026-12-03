@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-02T21:45:00Z",
- "last_run": "Walked every public page on a phone: nothing broken. Fixed one wording slip a finance professor would catch on the Brain page: it said 346 live calls made on just 6 days were 'worth about 346 independent calls'. It now says those days are too few to measure the overlap yet, so the t shown treats every call as independent and if anything overstates the result.",
+ "updated_at": "2026-12-03T00:50:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken, Close Call odds and prices add up. Signed in locally and found that a Careful user with a bearish idea who asked options to 'Earn income' was steered toward insurance for shares they don't own (a Protective Put) and never told income wasn't available. Now they get a Bear Put Spread and the card says plainly why the income trade isn't offered at Careful.",
  "working_on": "Nothing open.",
- "next": "Check the Builder's Close Call retry fix and the Brain's inverse-fund skip on fresh calls, and walk a signed-in options trade again.",
+ "next": "Walk Shares cards and Baskets at 375px, and re-check the Builder's Close Call strike fix on fresh quotes after the open.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

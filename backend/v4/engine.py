@@ -404,6 +404,9 @@ def process_belief(
                 build=mk)
             if bwhy:
                 why = bwhy
+        gnote = strategy.goal_note(structure, v["direction"], risk_profile, prefs.get("goal", ""))
+        if gnote:  # the goal they picked can't be met here: say so rather than "best fit for what you said"
+            why = gnote if "what you said matters most" in why else f"{gnote} {why}"
         alt = None
         alt_name = strategy.alternative(structure, v["direction"], interp["horizon_days"], interp["conviction"],
                                         risk_profile, float(v["price"]))

@@ -2504,3 +2504,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Test: added to test_yesno_uneven_strikes_still_centre_the_spread_on_the_line. No gates, grading, auth or real-money
   paths touched. Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/components/YesNoPage.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-03 ~00:45 UTC (daily Polish, key `polish`): an options goal that can't be met is said plainly; share hedges never lead a view
+- Careful + bearish + "Earn income" (and "Any options strategy") fell back to a Protective Put (buy 100 shares + put)
+  on a falling call, then explained only an over-budget swap. library.allowed now puts Protective Put / Collar last
+  unless the goal is "protect", and when a goal can't be met it puts the direction's defined-risk trades first;
+  strategy.goal_note (applied in engine.process_belief after fit_budget) says which goal couldn't be met and why.
+- Structure choice only: no ranking, gates, grading, auth or real-money paths touched.
+- Files: backend/v4/library.py, backend/v4/strategy.py, backend/v4/engine.py, backend/v4/tests/test_v4.py,
+  docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
