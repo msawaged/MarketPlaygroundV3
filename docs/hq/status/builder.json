@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-03T17:35:00Z",
- "last_run": "Close Call's record said favourites won more than their odds (68% at 57% odds) and blamed it on options pricing in bigger swings than stocks then make, but never checked. Now it checks: on 48 stock moves over 9 closing days the options priced in about ±6% by the close, the stocks moved 1.08 times that, and 65% closed within one priced-in swing (68% if priced right), within luck. So that reason doesn't fit our data; the gap came from which way stocks moved, not how far, and the page now says so. New questions also store the priced-in move so the check gets sharper. Display only; pricing, grading and the brain's inputs unchanged.",
+ "updated_at": "2026-12-03T20:30:00Z",
+ "last_run": "The Brain page's research scores all come from practice calls, written this autumn with hindsight and only on companies that still trade today (all 23,279 practice picks old enough for a 90-day grade were graded; not one company vanished, which only happens when the list is picked after the fact). Now every research rule is also scored on calls made in real time, which have neither problem, and the Brain page shows the strongest ones side by side: practice result vs real time at 30 and 7 days. It says plainly it's too early to judge (the 30-day calls were made on 6 days; a verdict needs 20+ call days, and the 90-day grades that match the practice test start in late January). Reporting only: today's #1 and every gate are unchanged.",
  "working_on": "Nothing open.",
- "next": "Watch the odds and swing checks as more closing days are graded; recheck Close Call in market hours.",
+ "next": "Check the real-time research numbers on the live Brain page after tonight's grading; then Close Call checks in market hours.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The Brain page's research scores all come from practice calls, written this autumn with hindsight and only on companies that still trade today (all 23,279 practice picks old enough for a 90-day grade were graded; not one company vanished, which only happens when the list is picked after the fact). Now every research rule is also scored on calls made in real time, which have neither problem, and the Brain page shows the strongest ones side by side: practice result vs real time at 30 and 7 days. It says plainly it's too early to judge (the 30-day calls were made on 6 days; a verdict needs 20+ call days, and the 90-day grades that match the practice test start in late January). Reporting only: today's #1 and every gate are unchanged.",
+   "at": "2026-12-03T20:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Close Call's record said favourites won more than their odds (68% at 57% odds) and blamed it on options pricing in bigger swings than stocks then make, but never checked. Now it checks: on 48 stock moves over 9 closing days the options priced in about ±6% by the close, the stocks moved 1.08 times that, and 65% closed within one priced-in swing (68% if priced right), within luck. So that reason doesn't fit our data; the gap came from which way stocks moved, not how far, and the page now says so. New questions also store the priced-in move so the check gets sharper. Display only; pricing, grading and the brain's inputs unchanged.",
@@ -51,11 +56,6 @@
    "re": "Why would that make sense... custom percent or dollar amount for open positions or getting into a position (live chat)",
    "body": "Redone the way you asked: every trade ticket takes a typed amount, in dollars or % of your account. % of account means the whole account (cash plus holdings), the way a PM sizes a position. Getting in: a stock idea shows the shares it buys, its weight in the account, the new weight if you already own it, and the cash left. Options and Close Call fit whole contracts to your dollars or %, and Close Call can still take a contract count. Open positions: Sell takes any % of the position or any dollar amount, and a new Buy more adds by dollars or % of account. Quick-pick buttons stay under the box. Practice money only.",
    "at": "2026-11-24T15:20:00Z"
-  },
-  {
-   "re": "We need to create an option when putting in a trade whether it be a dollar amount or percentage to buy or sell",
-   "body": "Built your ask: trades can now be sized by dollars or by percent, buying and selling. Selling on the Practice page: tap Sell, then pick 25%, 50%, 75% or All, or type a dollar amount; it shows the shares and what you keep before you confirm (before, Sell always sold everything). After hours a part sale waits for the open. Buying a stock idea: a 'Dollars | % of my cash' switch, with 5 / 10 / 25 / 50% of your spare practice cash ('10% of your $97,500 spare practice cash is $9,750'). Options stay sized by number of contracts. Practice money only. Two questions for you are under 'needs from Murad'.",
-   "at": "2026-11-24T14:50:00Z"
   }
  ]
 }

@@ -2680,3 +2680,23 @@ and anything the others must know. Keep entries to a few lines; details go in th
   an earlier session with its weekday. No gates, pricing, grading, auth or real-money paths touched.
 - Files: backend/routes/market_ticker_router.py, backend/v4/tests/test_v4.py,
   frontend/src/components/chat/TickerStrip.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-03 ~20:30 UTC (Builder, key `builder`): Brain page: does each research rule hold up in real time?
+- Built the scout's 2026-12-03 proposal (docs/feature_ideas.md). Every research number comes from practice calls
+  (hindsight, and only companies still trading: all 23,279 practice picks due a 90-day grade are graded, 0 vanished).
+  Now every fixed rule is also scored on real-time calls (source <> 'seed_backfill') at 7/30/90 days.
+- research.py: the `fixed` rule dict moved out of run() into module-level `fixed_rules()` (run() calls it; **scouts: add
+  new idea-log rules there now**). New `realtime_scores(practice)` (same _metrics vs the stored #1 / rule's #1; floor 200
+  beliefs + 5 call dates, else too_few; verdict holds/unclear/reversed only with 20+ call dates AND a 30+ day checkpoint,
+  else too_early; sign_holds vs practice lift, shrink only at 90 days; provisional flag), `survivorship()`,
+  `realtime_store()` -> kv `research:realtime`, `realtime_latest()`. Run after research in run_background and as a new
+  `realtime` phase at the end of grader's nightly job (own child process). brain skill returns `realtime`.
+- Frontend: lib/luck.js `realtimeView` (+ tests); BrainPage "Does it hold up in real time?" block under the luck card
+  (rules that cleared on practice, our #1 as shown, then best other practice t; practice 90d vs real-time columns).
+  What's new updated. Checked at 390/375 with a fixture: no overflow.
+- Reporting only: _passes, MIN_LIFT/MIN_T, fit_production, the luck bar, live_check, gates and real-money paths
+  untouched. Not built: grading real-time picks through a delisting (grader change; should go via brain_upgrades).
+- Test: test_realtime_scores_rules_on_real_time_calls_only_and_says_too_early_under_the_floor. Files:
+  backend/v4/research.py, backend/v4/grader.py, backend/v4/brain.py, backend/v4/tests/test_v4.py,
+  frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.

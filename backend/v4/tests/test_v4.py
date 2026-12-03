@@ -3379,7 +3379,7 @@ def test_daily_job_records_grading_and_keeps_going_when_a_phase_dies(monkeypatch
     monkeypatch.setattr(grader, "_run_phase", fake)
     monkeypatch.setattr("sys.argv", ["grader", "--train"])
     grader.main()  # a dead optional phase doesn't fail the job
-    assert ran == ["grade", "train", "lineages", "ranker"]
+    assert ran == ["grade", "train", "lineages", "ranker", "realtime"]
     h = json.loads(seeder._kv_get("health:grading"))
     assert h["ok"] and h["summary"] == {"graded": 5, "trained": "shadow"}
 
@@ -7426,3 +7426,47 @@ def test_ticker_strip_prices_show_the_days_move_from_the_snapshot_not_zero(monke
     assert abs(rows["NVDA"]["prevClose"] - 150.0 / 1.0204) < 1e-3 and rows["NVDA"]["changeDay"] == "2026-12-03"
     assert rows["XYZ"]["price"] == 10.0 and rows["XYZ"]["changePercent"] is None
     assert rows["ABC"]["price"] == 5.0 and rows["ABC"]["changePercent"] is None and rows["ABC"]["prevClose"] is None
+
+
+def test_realtime_scores_rules_on_real_time_calls_only_and_says_too_early_under_the_floor(monkeypatch):
+    # docs/feature_ideas.md 2026-12-03: every research rule also scored on calls made in real time. Planted: momentum
+    # wins on practice (seed_backfill) calls only; on real-time calls outcomes are noise.
+    from backend.v4 import research
+    rng = random.Random(7)
+    d0 = date(2026, 10, 1)
+
+    def belief(bid, asof, src, exs, days=7):
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source, direction) VALUES (?,?,?,?,?,?,?,?)",
+                   (bid, "u", "x", "x", asof + "T00:00:00", asof, src, "bullish"))
+        for j, ex in enumerate(exs):
+            pid = f"{bid}-{j}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank, final_score) VALUES (?,?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"R{j}", "bullish", asof, 10.0, db.dumps({"num": {"mom60": 0.1 * j}}), j, 0.9 - 0.1 * j))
+            if ex is not None:
+                db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                           (pid, days, asof, 10.0, 0.0, 0.0, ex, asof))
+    for k in range(60):   # practice: the highest mom60 always wins by 5 pts
+        belief(f"rt-p{k}", (d0 + timedelta(days=k % 30)).isoformat(), "seed_backfill", [0.0, 0.0, 0.05])
+    for k in range(120):  # real time over 24 call dates: noise
+        belief(f"rt-l{k}", (d0 + timedelta(days=k % 24)).isoformat(), "user", [rng.gauss(0, 0.05) for _ in range(3)])
+    belief("rt-gone", "2026-10-02", "user", [0.01, None, 0.0])   # one ticker never graded (stopped trading)
+
+    practice = {"momentum (z_mom60)": {"lift": 0.0333}, "app (current #1)": {"lift": 0.01}}
+    monkeypatch.setattr(research, "REALTIME_VERDICT_MIN_DAYS", 7)  # the planted calls are graded at 7 days only
+    rt = research.realtime_scores(practice, days_list=(7, 30), min_n=50, min_dates=5, verdict_dates=20)
+    d7 = rt["by_days"]["7"]
+    assert d7["n"] == 121 and d7["dates"] == 24 and d7["status"] == "ok"   # practice rows never counted
+    mom = d7["rules"]["momentum (z_mom60)"]
+    assert abs(mom["lift"]) < 0.02 and mom["verdict"] in ("unclear", "reversed") and mom["practice_lift"] == 0.0333
+    assert "shrink" not in mom                                  # 7-day lift is not comparable with a 90-day one
+    assert "app, no look-ahead" not in d7["rules"] and d7["rules"]["app (current #1)"]["n"] == 121
+    assert rt["by_days"]["30"]["status"] == "too_few" and "rules" not in rt["by_days"]["30"]
+    early = research.realtime_scores(practice, days_list=(7,), min_n=50, min_dates=5, verdict_dates=30)
+    assert early["by_days"]["7"]["status"] == "too_early"
+    assert {r["verdict"] for r in early["by_days"]["7"]["rules"].values()} == {"too_early"}
+    monkeypatch.setattr(research, "REALTIME_VERDICT_MIN_DAYS", 30)  # a week is only ever a preview
+    assert research.realtime_scores(practice, days_list=(7,), min_n=50, min_dates=5)["by_days"]["7"]["status"] == "too_early"
+
+    sv = research.survivorship(today=date(2027, 6, 1))
+    assert sv["practice"] == {"due": 180, "graded": 0, "missing": 180}   # no 90-day grades planted
+    assert sv["realtime"]["7"]["missing"] == 1 and sv["realtime"]["7"]["due"] == 363

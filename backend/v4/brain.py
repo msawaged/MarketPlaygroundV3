@@ -177,6 +177,13 @@ def _skill() -> dict:
                            "provisional": rr.get("provisional") or {}, "low_coverage": rr.get("low_coverage") or {}}
     except Exception:
         pass
+    try:  # "does it hold up in real time?": every research rule on real-time calls (research.realtime_store)
+        from . import research
+        rt = research.realtime_latest()
+        if rt and rt.get("by_days"):
+            out["realtime"] = rt
+    except Exception:
+        pass
     for r in rows:
         n = int(r["n"] or 0)
         out[r["g"]] = {"n": n, "beat_rate": round(int(r["beat"] or 0) / n, 3) if n else 0.0,

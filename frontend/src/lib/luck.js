@@ -122,3 +122,76 @@ export function scoreHeadline(sk) {
   const clears = !(L.app_t_nw != null && !L.app_clears_nw);
   return { basis: 'stored', ...stored, edge_t: num(L.app_t_nw) ?? num(L.app_t), clears, stored };
 }
+
+/**
+ * "Does it hold up in real time?" (research.realtime_store, reporting only). Every research number comes from practice
+ * calls, written with hindsight on companies still trading today; real-time calls have neither problem.
+ * `rt` is /v4/brain's skill.realtime. Returns null when no checkpoint has been scored yet, else
+ * {main, horizons, rows, sameSign, verdict, survivor, next90}. Rows: the ways that cleared the luck bar on practice
+ * calls (fixed rules only: learned models are never fitted on real-time calls), then our #1 as shown, then the
+ * strongest other ways by practice t, up to `max`.
+ */
+export function realtimeView(rt, max = 5) {
+  const by = rt?.by_days || {};
+  const horizons = Object.entries(by)
+    .map(([d, r]) => ({ d: Number(d), ...r }))
+    .filter((h) => h.rules && Object.keys(h.rules).length)
+    .sort((a, b) => a.d - b.d);
+  if (!horizons.length) return null;
+  const main = horizons[horizons.length - 1];
+  const R = main.rules;
+  const names = [];
+  const add = (n) => { if (R[n] && !names.includes(n) && names.length < max) names.push(n); };
+  (rt.practice_clear || []).forEach(add);
+  add('app (current #1)');
+  Object.entries(R)
+    .filter(([, r]) => num(r.practice_t) != null)
+    .sort((a, b) => Number(b[1].practice_t) - Number(a[1].practice_t))
+    .forEach(([n]) => add(n));
+  const clear = new Set(rt.practice_clear || []);
+  const rows = names.map((n) => ({
+    name: n,
+    label: n === 'app (current #1)' ? 'Our #1 as shown' : realtimeLabel(n),
+    cleared: clear.has(n),
+    practice: num(R[n].practice_lift),
+    practiceT: num(R[n].practice_t),
+    provisional: !!R[n].provisional,
+    byDays: Object.fromEntries(horizons.map((h) => {
+      const r = h.rules[n] || {};
+      return [h.d, { lift: num(r.lift), t: num(r.lift_t_nw ?? r.lift_t), verdict: r.verdict || null }];
+    })),
+  }));
+  const withSign = Object.values(R).filter((r) => r.sign_holds != null);
+  const sameSign = { k: withSign.filter((r) => r.sign_holds).length, m: withSign.length };
+  const vd = Number(rt.verdict_dates || 20);
+  const next90 = main.d < Number(rt.practice_days || 90) && main.from ? addDays(main.from, Number(rt.practice_days || 90)) : null;
+  let verdict;
+  if (main.status === 'ok') {
+    const c = { holds: 0, unclear: 0, reversed: 0 };
+    Object.values(R).forEach((r) => { if (c[r.verdict] != null) c[r.verdict] += 1; });
+    verdict = `After ${main.d} days, ${c.holds} of ${Object.keys(R).length} ways held up (t 2 or more), ${c.unclear} are unclear and ${c.reversed} reversed.`;
+  } else {
+    verdict = `Too early to judge: these calls were made on ${main.dates} ${main.dates === 1 ? 'day' : 'days'}, mostly in one stretch of market, and we judge a way only once it has ${vd}+ call days graded 30 days or more on.`
+      + (next90 ? ` The 90-day grades that match the practice test start around ${next90}.` : '');
+  }
+  const sv = rt.survivorship || {};
+  const P = sv.practice || {};
+  let survivor = null;
+  if (num(P.due) > 0) {
+    survivor = P.missing === 0
+      ? `Of ${Number(P.due).toLocaleString()} practice picks old enough for a ${sv.days || 90}-day grade, all were graded: not one company was bought out, delisted or went bust first. That only happens when the list was picked after the fact.`
+      : `Of ${Number(P.due).toLocaleString()} practice picks old enough for a ${sv.days || 90}-day grade, ${Number(P.missing).toLocaleString()} were never graded.`;
+  }
+  return { main, horizons, rows, sameSign, verdict, survivor, next90 };
+}
+
+export function realtimeLabel(name) {
+  return String(name).replace(/\s*\((?:-?z_|vp|rvol|frog)[^)]*\)\s*$/, '');
+}
+
+function addDays(iso, d) {
+  const t = new Date(`${String(iso).slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(t.getTime())) return null;
+  t.setUTCDate(t.getUTCDate() + d);
+  return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}

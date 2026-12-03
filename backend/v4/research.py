@@ -1060,14 +1060,10 @@ def learn_keys(cov: dict, ok: float = COVERAGE_OK) -> list[str]:
     return [k for k in ZKEYS if k not in bad and not (k.startswith("z_") and k[2:] in low)]
 
 
-def run(folds: int = 5, data: list[dict] | None = None) -> dict:
-    data = load(include_aug=True) if data is None else data
-    aug = [b for b in data if b.get("aug")]
-    data = [b for b in data if not b.get("aug")]  # every test, rule and baseline is on real calls only
-    dates = sorted({b["date"] for b in data})
-    if len(data) < 150:
-        return {"error": f"only {len(data)} graded beliefs"}
-    fixed = {
+def fixed_rules() -> dict:
+    """Every fixed way to pick a belief's #1 that research scores (name -> rule on a FeatRow; None = the app's own
+    #1, stored or rebuilt). New idea-log rules go here. Used by run() and realtime_scores()."""
+    return {
         "app (current #1)": None,
         # the same app ordering without look-ahead (see _pit_score); reported, not (yet) the gate's bar
         "app, no look-ahead": None,
@@ -1147,6 +1143,16 @@ def run(folds: int = 5, data: list[dict] | None = None) -> dict:
         "regime-aware styles": lambda f: f["z_mom60"] * (f["reg_trend"] + 0.5 * f["reg_calm"]) - f["z_vol60"] * f["reg_crisis"]
                                          + 0.5 * f["z_mom250"] * f["reg_trend"],
     }
+
+
+def run(folds: int = 5, data: list[dict] | None = None) -> dict:
+    data = load(include_aug=True) if data is None else data
+    aug = [b for b in data if b.get("aug")]
+    data = [b for b in data if not b.get("aug")]  # every test, rule and baseline is on real calls only
+    dates = sorted({b["date"] for b in data})
+    if len(data) < 150:
+        return {"error": f"only {len(data)} graded beliefs"}
+    fixed = fixed_rules()
     # only features filled in on (nearly) every test-period idea, the same coverage run() reports; see learn_keys
     zkeys = learn_keys(coverage([b for b in data if b["date"] >= dates[int(len(dates) * 0.4)]]))
     res = {k: [] for k in list(fixed) + ["ridge (learned)", "gbm (learned)", "gbm (risk-adjusted)",
@@ -1312,6 +1318,139 @@ def run(folds: int = 5, data: list[dict] | None = None) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# "Does it hold up in real time?" (docs/feature_ideas.md, 2026-12-03). Every number above comes from practice calls,
+# written with hindsight on companies that still trade today. Calls made in real time have neither bias, so each
+# fixed rule is also scored on them, at every checkpoint they have been graded at. Fixed formulas only: nothing is
+# fitted on these calls (learned models stay with live_check). Reporting only: _passes, fit_production, the luck bar
+# and live_check never read it.
+
+REALTIME_KEY = "research:realtime"
+REALTIME_DAYS = (7, 30, 90)
+REALTIME_MIN_N = 200        # beliefs graded at a checkpoint before any rule is scored there
+REALTIME_MIN_DATES = 5      # ... made on at least this many call dates
+REALTIME_VERDICT_DATES = 20  # call dates before a rule gets a verdict; below it every rule reads "too early"
+REALTIME_VERDICT_T = 2.0
+REALTIME_VERDICT_MIN_DAYS = 30  # a 7-day result is a preview only: the rules were built for months, not a week
+GRADE_SLACK = 5             # days past a checkpoint before an ungraded pick counts as missing (the grader runs daily)
+
+
+def _rt_row(m: dict) -> dict:
+    return {k: m.get(k) for k in ("n", "dates", "lift", "lift_t", "lift_t_nw", "beat", "lift_adj")}
+
+
+def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data: dict | None = None,
+                    min_n: int = REALTIME_MIN_N, min_dates: int = REALTIME_MIN_DATES,
+                    verdict_dates: int = REALTIME_VERDICT_DATES) -> dict:
+    """Score every fixed rule on real-time calls (source <> 'seed_backfill') graded at each checkpoint in days_list.
+    practice: research run()'s results (scored at DAYS on practice calls), to say whether each rule's sign held and, at
+    DAYS, how much of its practice lift is left (shrink). data: {days: beliefs} instead of loading (tests).
+    Per checkpoint: n beliefs, call dates, status 'too_few' (under min_n / min_dates: nothing scored) | 'too_early'
+    (scored, under verdict_dates call dates or a checkpoint under REALTIME_VERDICT_MIN_DAYS: preview only) | 'ok'; rules {name: n, dates, lift, lift_t, lift_t_nw, beat,
+    sign_holds, shrink, verdict holds | reversed | unclear | too_early, provisional}."""
+    practice = practice or {}
+    fixed = {k: fn for k, fn in fixed_rules().items() if k != "app, no look-ahead"}  # live #1s carry no peek
+    out: dict = {"by_days": {}, "min_n": min_n, "min_dates": min_dates, "verdict_dates": verdict_dates,
+                 "verdict_t": REALTIME_VERDICT_T, "practice_days": DAYS}
+    for d in days_list:
+        live = (data or {}).get(d) if data is not None else load(days=d, live_only=True)
+        live = [b for b in (live or []) if not b.get("aug")]
+        nd = len({b["date"] for b in live})
+        row: dict = {"n": len(live), "dates": nd, "from": live[0]["date"] if live else None,
+                     "to": live[-1]["date"] if live else None}
+        if len(live) < min_n or nd < min_dates:
+            row["status"] = "too_few"
+            out["by_days"][str(d)] = row
+            del live
+            continue
+        early = nd < verdict_dates or d < REALTIME_VERDICT_MIN_DAYS
+        row["status"] = "too_early" if early else "ok"
+        prov = provisional(fixed, coverage(live))
+        rules = {}
+        for name, fn in fixed.items():
+            if fn is None:  # the #1 the app actually showed (point-in-time when it was made)
+                picks = [_pick(b, next((c for c in b["cands"] if c["top"]), b["cands"][0])) for b in live]
+            else:
+                picks = [_pick(b, b["cands"][_top(b, [fn(c["f"]) for c in b["cands"]])]) for b in live]
+            r = _rt_row(_metrics(picks))
+            p = practice.get(name) or {}
+            pl, rl = p.get("lift"), r.get("lift")
+            if pl is not None and rl is not None and abs(pl) > 0.002:
+                r["practice_lift"], r["practice_t"] = pl, p.get("lift_t")
+                r["sign_holds"] = (rl > 0) == (pl > 0)
+                if d == DAYS and pl > 0:
+                    r["shrink"] = round(rl / pl, 2)
+            t = float(r.get("lift_t_nw") if r.get("lift_t_nw") is not None else r.get("lift_t") or 0.0)
+            r["verdict"] = ("too_early" if early else "holds" if t >= REALTIME_VERDICT_T and (rl or 0) > 0
+                            else "reversed" if t <= -REALTIME_VERDICT_T else "unclear")
+            if name in prov:
+                r["provisional"] = True
+            rules[name] = r
+        row["rules"] = rules
+        out["by_days"][str(d)] = row
+        del live
+    return out
+
+
+def survivorship(today: date | None = None) -> dict:
+    """Practice picks due a DAYS grade vs graded ones, and real-time picks due a grade at each checkpoint that never
+    got one (a ticker that stopped trading leaves no price to grade). Practice candidates were chosen from companies
+    still trading in 2026, so none of them can vanish: a zero there is the survivorship bias, not good luck."""
+    today = today or datetime.now(timezone.utc).date()
+    out: dict = {"days": DAYS, "slack": GRADE_SLACK}
+
+    def due_vs_graded(src_sql: str, d: int) -> tuple[int, int]:
+        rows = db.query(
+            """SELECT b.as_of_date AS dt, COUNT(*) AS n, COUNT(o.pick_id) AS g
+               FROM picks p JOIN beliefs b ON b.id = p.belief_id
+               LEFT JOIN outcomes o ON o.pick_id = p.id AND o.checkpoint_days = ?
+               WHERE """ + src_sql + " GROUP BY b.as_of_date", (d,))
+        cut = today - timedelta(days=d + GRADE_SLACK)
+        due = graded = 0
+        for r in rows:
+            try:
+                dt = date.fromisoformat(str(r["dt"])[:10])
+            except ValueError:
+                continue
+            if dt <= cut:
+                due += int(r["n"] or 0)
+                graded += int(r["g"] or 0)
+        return due, graded
+
+    due, graded = due_vs_graded("b.source = 'seed_backfill'", DAYS)
+    out["practice"] = {"due": due, "graded": graded, "missing": due - graded}
+    out["realtime"] = {}
+    for d in REALTIME_DAYS:
+        due, graded = due_vs_graded("b.source <> 'seed_backfill'", d)
+        if due:
+            out["realtime"][str(d)] = {"due": due, "graded": graded, "missing": due - graded}
+    return out
+
+
+def realtime_store() -> dict:
+    """Run realtime_scores against the latest research results and store it (with survivorship) under REALTIME_KEY.
+    Kept apart from run() so the practice set is freed before the real-time sets load (memory)."""
+    row = db.query_one("SELECT v FROM kv_cache WHERE k = ?", (KEY,))
+    rr = json.loads(row["v"]) if row and row.get("v") else {}
+    out = realtime_scores(rr.get("results") or {})
+    out["at"] = datetime.now(timezone.utc).isoformat()
+    out["practice_at"] = rr.get("at")
+    out["practice_clear"] = (rr.get("luck") or {}).get("clear") or []
+    out["practice_clear_nw"] = (rr.get("luck") or {}).get("clear_nw") or []
+    try:
+        out["survivorship"] = survivorship()
+    except Exception as e:
+        out["survivorship"] = {"error": f"{type(e).__name__}"}
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (REALTIME_KEY,))
+    db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (REALTIME_KEY, json.dumps(out), out["at"]))
+    return out
+
+
+def realtime_latest() -> dict | None:
+    row = db.query_one("SELECT v FROM kv_cache WHERE k = ?", (REALTIME_KEY,))
+    return json.loads(row["v"]) if row and row.get("v") else None
+
+
 def run_background() -> None:
     """Run once a few minutes after the web service starts (cheap: a few thousand rows, no Claude)."""
     import threading
@@ -1325,6 +1464,10 @@ def run_background() -> None:
             db.execute("DELETE FROM kv_cache WHERE k = ?", (KEY,))
             db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
                        (KEY, json.dumps({"error": f"{type(e).__name__}: {e}"}), datetime.now(timezone.utc).isoformat()))
+        try:  # every fixed rule on real-time calls too (reporting only; after run() so its data is freed)
+            realtime_store()
+        except Exception:
+            pass
         try:  # the MuLine vs ALMA vs 20-day average race on real histories, refreshed at most once a day
             from . import trendlab
             last = trendlab.latest()

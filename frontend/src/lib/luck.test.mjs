@@ -84,4 +84,46 @@ assert.deepEqual(luckGlance({}).rows, []);
   delete s3.ranker.old_pit.beat;
   assert.equal(scoreHeadline(s3).basis, 'stored');
 }
+{
+  const { realtimeView } = await import('./luck.js');
+  assert.equal(realtimeView(null), null);
+  assert.equal(realtimeView({ by_days: { 30: { n: 10, dates: 2, status: 'too_few' } } }), null);
+  const r = (lift, t, pl, pt, extra = {}) => ({ n: 500, lift, lift_t: t, lift_t_nw: t * 0.7, practice_lift: pl, practice_t: pt,
+    sign_holds: pl == null ? undefined : (lift > 0) === (pl > 0), verdict: 'too_early', ...extra });
+  const rt = {
+    verdict_dates: 20, practice_days: 90,
+    practice_clear: ['avoid right-skewed stocks (-z_rskew)', 'neural net (learned)', 'app (current #1)', 'illiquidity premium (z_amihud)'],
+    survivorship: { days: 90, practice: { due: 23279, graded: 23279, missing: 0 } },
+    by_days: {
+      7: { n: 3600, dates: 29, status: 'too_early', rules: { 'illiquidity premium (z_amihud)': r(0.002, 0.5, 0.02, 3.5) } },
+      30: { n: 508, dates: 6, from: '2026-10-28', to: '2026-11-02', status: 'too_early', rules: {
+        'avoid right-skewed stocks (-z_rskew)': r(-0.004, -0.6, 0.012, 3.6),
+        'app (current #1)': r(0.003, 0.4, 0.01, 3.4),
+        'illiquidity premium (z_amihud)': r(0.006, 0.9, 0.02, 3.5, { provisional: true }),
+        'momentum (z_mom60)': r(0.001, 0.1, 0.008, 2.5),
+        'low vol (-z_vol60)': r(0.001, 0.1, -0.01, -2.0),
+        'high vol (z_vol60)': r(0.002, 0.2, 0.01, 3.0),
+      } },
+      90: { n: 0, dates: 0, status: 'too_few' },
+    },
+  };
+  const v = realtimeView(rt, 4);
+  assert.equal(v.main.d, 30);                                   // the longest checkpoint with scores
+  assert.deepEqual(v.horizons.map((h) => h.d), [7, 30]);
+  // cleared ways first (the learned net is never scored in real time), our #1, then the best other practice t
+  assert.deepEqual(v.rows.map((x) => x.label), ['avoid right-skewed stocks', 'Our #1 as shown', 'illiquidity premium', 'high vol']);
+  assert.equal(v.rows[0].cleared, true);
+  assert.equal(v.rows[3].cleared, false);
+  assert.equal(v.rows[2].provisional, true);
+  assert.equal(v.rows[2].byDays[7].lift, 0.002);
+  assert.equal(v.rows[0].byDays[7].lift, null);                 // not scored at 7 days in this fixture
+  assert.ok(Math.abs(v.rows[0].byDays[30].t - -0.42) < 1e-9);   // overlap-honest t when present
+  assert.deepEqual(v.sameSign, { k: 4, m: 6 });                 // rskew and low vol flipped
+  assert.match(v.verdict, /^Too early to judge: these calls were made on 6 days/);
+  assert.match(v.verdict, /start around Jan 26, 2027\./);
+  assert.match(v.survivor, /23,279 practice picks .* all were graded/);
+  rt.by_days[30].status = 'ok';
+  Object.values(rt.by_days[30].rules).forEach((x, i) => { x.verdict = ['holds', 'unclear', 'reversed'][i % 3]; });
+  assert.equal(realtimeView(rt).verdict, 'After 30 days, 2 of 6 ways held up (t 2 or more), 2 are unclear and 2 reversed.');
+}
 console.log('luck tests ok');

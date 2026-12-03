@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { luckGlance, scoreHeadline } from '../lib/luck';
+import { luckGlance, realtimeView, scoreHeadline } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -646,6 +646,60 @@ export default function BrainPage({ viewOnly = false }) {
                   <div className="mt-1 text-[11px] text-slate-500">One lucky backtest is easy to show off. We show how many we ran.</div>
                 </div>
               )}
+              {(() => {
+                // "Does it hold up in real time?" (research.realtime_store, reporting only): each way that cleared the
+                // bar on practice calls, scored again on calls made in real time (no hindsight, no survivor-only list).
+                const V = realtimeView(sk.realtime);
+                if (!V) return null;
+                const hs = [...V.horizons].reverse();  // longest first, next to the practice column
+                const cell = (x) => (x?.lift == null ? <span className="text-slate-500">–</span> : (
+                  <span className={!x.plain && x.t != null && Math.abs(x.t) >= 2 ? (x.lift > 0 ? 'text-green-400' : 'text-rose-400') : 'text-slate-200'}>
+                    {pts(x.lift)}{x.t != null ? <span className="text-slate-500"> t {x.t.toFixed(1)}</span> : null}
+                  </span>
+                ));
+                const cols = `grid gap-2 ${hs.length > 1 ? 'grid-cols-3' : 'grid-cols-2'}`;
+                return (
+                  <div className="mt-3 rounded-xl border border-slate-700/70 bg-slate-800/50 p-3">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Does it hold up in real time?</div>
+                    <p className="mt-1 text-xs text-slate-300">
+                      Every number above comes from practice calls, written this autumn with hindsight and dated back to 2023–2026, on companies that still trade today.
+                      {V.survivor ? ` ${V.survivor}` : ''}
+                      {' '}Companies that fail tend to be small, risky or thinly traded, so ways that favour those stocks look better here than they would have.
+                    </p>
+                    <p className="mt-2 text-xs text-slate-300">
+                      Calls made in real time have neither problem. Our strongest ways on practice calls, scored again on them
+                      {' '}({hs.map((h) => `${Number(h.n).toLocaleString()} graded ${h.d} days on`).join(', ')}):
+                    </p>
+                    <div className="mt-2 rounded-lg bg-slate-900/60 p-2.5">
+                      <div className={`${cols} text-[10px] uppercase tracking-wider text-slate-500`}>
+                        <span>Practice, {sk.realtime.practice_days || 90} days</span>
+                        {hs.map((h) => <span key={h.d}>Real time, {h.d} days</span>)}
+                      </div>
+                      <ul className="mt-1 divide-y divide-slate-800">
+                        {V.rows.map((r) => (
+                          <li key={r.name} className="py-1.5">
+                            <div className="text-xs text-slate-200">
+                              {r.label}
+                              {r.cleared && <span className="ml-1.5 rounded bg-slate-700/70 px-1 py-px text-[10px] text-slate-300">cleared the bar</span>}
+                              {r.provisional && <span className="ml-1.5 text-[10px] text-amber-300">still filling in</span>}
+                            </div>
+                            <div className={`${cols} mt-0.5 text-[11px] tabular-nums`}>
+                              {cell({ lift: r.practice, t: r.practiceT, plain: true })}
+                              {hs.map((h) => <span key={h.d}>{cell(r.byDays[h.d])}</span>)}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-1 text-[10px] text-slate-500">Points ahead of our other ideas for the same call; t counts overlapping calls honestly where it can.</div>
+                    </div>
+                    <p className="mt-2 text-xs text-slate-300">
+                      {V.sameSign.m > 0 && `So far ${V.sameSign.k} of ${V.sameSign.m} ways point the same way on real-time calls (${V.main.d} days) as on practice calls. `}
+                      {V.verdict}
+                    </p>
+                    <div className="mt-1 text-[11px] text-slate-500">Reporting only: this never changes today's #1. Learned models aren't listed; each is checked on real-time calls separately before it can go live.</div>
+                  </div>
+                );
+              })()}
               {sk.ranker?.active && sk.ranker.oos?.n > 0 && (() => {
                 const r = sk.ranker, o = r.oos, old = r.old || {}, pit = r.old_pit;
                 // "Smarter" only when it out-scores the old way's stored numbers; those carry look-ahead on practice
