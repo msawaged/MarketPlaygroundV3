@@ -430,7 +430,7 @@ def _se_overlap(x: np.ndarray, dates: list[str], window: int = DAYS) -> float:
     return math.sqrt(var) if var > 0 else 0.0
 
 
-def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None) -> dict:
+def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window: int = DAYS) -> dict:
     """picks: [(ex of chosen, belief mean ex, risk-matched ex of chosen, belief mean risk-matched ex[, belief date])].
     beat/lift: against the S&P 500. beat_adj/lift_adj: against the S&P scaled to each stock's beta, so leaning on
     riskier stocks in a rising market doesn't count as skill.
@@ -449,7 +449,7 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None) -> dic
         return round(float(x.mean() / se), 2) if se > 0 else 0.0
     dts = [str(p[4])[:10] for p in picks] if len(picks[0]) >= 5 and all(p[4] for p in picks) else None
     def tnw(x):
-        se = _se_overlap(x, dts)
+        se = _se_overlap(x, dts, window)
         return round(float(x.mean() / se), 2) if se > 0 else 0.0
     ex = np.array([p[0] for p in picks]); lift = np.array([p[0] - p[1] for p in picks])
     out = {"n": len(picks), "beat": round(float((ex > 0).mean()), 4), "avg": round(float(ex.mean()), 4),
@@ -463,7 +463,7 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None) -> dic
             out["lift_w_t_nw"] = tnw(lw)
     if dts:
         se_p = lift.std(ddof=1) / math.sqrt(len(lift)) if len(lift) > 1 else 0.0
-        se_h = _se_overlap(lift, dts)
+        se_h = _se_overlap(lift, dts, window)
         out.update({"lift_t_nw": tnw(lift), "dates": len(set(dts)),
                     "n_eff": int(round(min(len(lift), len(lift) * (se_p / se_h) ** 2))) if se_h > 0 else len(lift)})
         bl = _time_blocks(lift, ex, dts)
@@ -1336,7 +1336,12 @@ GRADE_SLACK = 5             # days past a checkpoint before an ungraded pick cou
 
 
 def _rt_row(m: dict) -> dict:
-    return {k: m.get(k) for k in ("n", "dates", "lift", "lift_t", "lift_t_nw", "beat", "lift_adj")}
+    r = {k: m.get(k) for k in ("n", "dates", "lift", "lift_t", "lift_t_nw", "beat", "lift_adj")}
+    # the more cautious of the plain and the overlap-honest t: with few call dates the clustered error is itself
+    # unreliable (and can come out smaller than the plain one), so neither alone is the one to read
+    ts = [float(v) for v in (r.get("lift_t"), r.get("lift_t_nw")) if v is not None]
+    r["t"] = min(ts, key=abs) if ts else 0.0
+    return r
 
 
 def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data: dict | None = None,
@@ -1345,9 +1350,11 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
     """Score every fixed rule on real-time calls (source <> 'seed_backfill') graded at each checkpoint in days_list.
     practice: research run()'s results (scored at DAYS on practice calls), to say whether each rule's sign held and, at
     DAYS, how much of its practice lift is left (shrink). data: {days: beliefs} instead of loading (tests).
+    Each rule is scored only on calls where every idea stored its inputs (else verdict 'inputs_missing'); t is the
+    more cautious of the plain and overlap-honest t (window = the checkpoint's days).
     Per checkpoint: n beliefs, call dates, status 'too_few' (under min_n / min_dates: nothing scored) | 'too_early'
     (scored, under verdict_dates call dates or a checkpoint under REALTIME_VERDICT_MIN_DAYS: preview only) | 'ok'; rules {name: n, dates, lift, lift_t, lift_t_nw, beat,
-    sign_holds, shrink, verdict holds | reversed | unclear | too_early, provisional}."""
+    sign_holds, shrink, t, filled, verdict holds | reversed | unclear | too_early | inputs_missing}."""
     practice = practice or {}
     fixed = {k: fn for k, fn in fixed_rules().items() if k != "app, no look-ahead"}  # live #1s carry no peek
     out: dict = {"by_days": {}, "min_n": min_n, "min_dates": min_dates, "verdict_dates": verdict_dates,
@@ -1365,14 +1372,26 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
             continue
         early = nd < verdict_dates or d < REALTIME_VERDICT_MIN_DAYS
         row["status"] = "too_early" if early else "ok"
-        prov = provisional(fixed, coverage(live))
         rules = {}
         for name, fn in fixed.items():
             if fn is None:  # the #1 the app actually showed (point-in-time when it was made)
                 picks = [_pick(b, next((c for c in b["cands"] if c["top"]), b["cands"][0])) for b in live]
+                use = len(live)
             else:
-                picks = [_pick(b, b["cands"][_top(b, [fn(c["f"]) for c in b["cands"]])]) for b in live]
-            r = _rt_row(_metrics(picks))
+                # only calls where every idea stored the rule's inputs: with an input missing all ideas tie on a
+                # placeholder and the "rule's #1" is just whichever idea comes first (usually the app's own #1)
+                mask = sum(COV_BIT[k] for k in rule_inputs(fn))
+                ok = [b for b in live if not any(int(c.get("miss", 0)) & mask for c in b["cands"])]
+                use = len(ok)
+                if use < min_n or len({b["date"] for b in ok}) < min_dates:
+                    p = practice.get(name) or {}
+                    rules[name] = {"n": use, "verdict": "inputs_missing", "filled": round(use / len(live), 3),
+                                   **({"practice_lift": p["lift"], "practice_t": p.get("lift_t")}
+                                      if p.get("lift") is not None else {})}
+                    continue
+                picks = [_pick(b, b["cands"][_top(b, [fn(c["f"]) for c in b["cands"]])]) for b in ok]
+                del ok
+            r = _rt_row(_metrics(picks, window=d))
             p = practice.get(name) or {}
             pl, rl = p.get("lift"), r.get("lift")
             if pl is not None and rl is not None and abs(pl) > 0.002:
@@ -1380,11 +1399,11 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
                 r["sign_holds"] = (rl > 0) == (pl > 0)
                 if d == DAYS and pl > 0:
                     r["shrink"] = round(rl / pl, 2)
-            t = float(r.get("lift_t_nw") if r.get("lift_t_nw") is not None else r.get("lift_t") or 0.0)
+            t = r["t"]
             r["verdict"] = ("too_early" if early else "holds" if t >= REALTIME_VERDICT_T and (rl or 0) > 0
                             else "reversed" if t <= -REALTIME_VERDICT_T else "unclear")
-            if name in prov:
-                r["provisional"] = True
+            if use < len(live):
+                r["filled"] = round(use / len(live), 3)  # share of the calls that stored this rule's inputs
             rules[name] = r
         row["rules"] = rules
         out["by_days"][str(d)] = row

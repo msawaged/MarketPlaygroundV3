@@ -2700,3 +2700,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   backend/v4/research.py, backend/v4/grader.py, backend/v4/brain.py, backend/v4/tests/test_v4.py,
   frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
   frontend/src/components/WhatsNew.jsx, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+- Follow-up (~21:00 UTC, after reading the first live run): on real-time calls `amihud` and `rskew` were never stored at
+  30 days (0 of 2,647 picks; 7 days: 9,725 / 5,607 of 18,394), so those rules tied on placeholders and their "#1" was
+  just the first idea, nearly the app's own #1 (identical 30-day numbers). realtime_scores now scores each rule only on
+  calls where every idea stored its inputs (`rule_inputs` bits vs each idea's `miss`), else verdict `inputs_missing`
+  ("not saved yet" on the page). And `_metrics` takes `window` (default DAYS, unchanged elsewhere) so real-time
+  overlap errors use the checkpoint's own days; the page/verdict read `t` = the more cautious of plain and
+  overlap-honest t (with 6-29 call dates the clustered t came out larger than the plain one: 5.2 vs 2.1).

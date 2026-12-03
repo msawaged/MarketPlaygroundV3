@@ -7460,10 +7460,13 @@ def test_realtime_scores_rules_on_real_time_calls_only_and_says_too_early_under_
     assert abs(mom["lift"]) < 0.02 and mom["verdict"] in ("unclear", "reversed") and mom["practice_lift"] == 0.0333
     assert "shrink" not in mom                                  # 7-day lift is not comparable with a 90-day one
     assert "app, no look-ahead" not in d7["rules"] and d7["rules"]["app (current #1)"]["n"] == 121
+    # a rule whose input these calls never stored is not scored (all ideas would tie on a placeholder)
+    assert d7["rules"]["illiquidity premium (z_amihud)"] == {"n": 0, "verdict": "inputs_missing", "filled": 0.0}
+    assert abs(mom["t"]) <= abs(mom["lift_t"]) + 1e-9 and abs(mom["t"]) <= abs(mom["lift_t_nw"]) + 1e-9
     assert rt["by_days"]["30"]["status"] == "too_few" and "rules" not in rt["by_days"]["30"]
     early = research.realtime_scores(practice, days_list=(7,), min_n=50, min_dates=5, verdict_dates=30)
     assert early["by_days"]["7"]["status"] == "too_early"
-    assert {r["verdict"] for r in early["by_days"]["7"]["rules"].values()} == {"too_early"}
+    assert {r["verdict"] for r in early["by_days"]["7"]["rules"].values()} == {"too_early", "inputs_missing"}
     monkeypatch.setattr(research, "REALTIME_VERDICT_MIN_DAYS", 30)  # a week is only ever a preview
     assert research.realtime_scores(practice, days_list=(7,), min_n=50, min_dates=5)["by_days"]["7"]["status"] == "too_early"
 

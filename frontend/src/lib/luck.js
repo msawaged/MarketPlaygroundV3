@@ -155,10 +155,10 @@ export function realtimeView(rt, max = 5) {
     cleared: clear.has(n),
     practice: num(R[n].practice_lift),
     practiceT: num(R[n].practice_t),
-    provisional: !!R[n].provisional,
+    missing: R[n].verdict === 'inputs_missing',
     byDays: Object.fromEntries(horizons.map((h) => {
       const r = h.rules[n] || {};
-      return [h.d, { lift: num(r.lift), t: num(r.lift_t_nw ?? r.lift_t), verdict: r.verdict || null }];
+      return [h.d, { lift: num(r.lift), t: num(r.t ?? r.lift_t), verdict: r.verdict || null, missing: r.verdict === 'inputs_missing' }];
     })),
   }));
   const withSign = Object.values(R).filter((r) => r.sign_holds != null);
@@ -169,7 +169,7 @@ export function realtimeView(rt, max = 5) {
   if (main.status === 'ok') {
     const c = { holds: 0, unclear: 0, reversed: 0 };
     Object.values(R).forEach((r) => { if (c[r.verdict] != null) c[r.verdict] += 1; });
-    verdict = `After ${main.d} days, ${c.holds} of ${Object.keys(R).length} ways held up (t 2 or more), ${c.unclear} are unclear and ${c.reversed} reversed.`;
+    verdict = `After ${main.d} days, ${c.holds} of ${c.holds + c.unclear + c.reversed} ways held up (t 2 or more), ${c.unclear} are unclear and ${c.reversed} reversed.`;
   } else {
     verdict = `Too early to judge: these calls were made on ${main.dates} ${main.dates === 1 ? 'day' : 'days'}, mostly in one stretch of market, and we judge a way only once it has ${vd}+ call days graded 30 days or more on.`
       + (next90 ? ` The 90-day grades that match the practice test start around ${next90}.` : '');
@@ -182,7 +182,8 @@ export function realtimeView(rt, max = 5) {
       ? `Of ${Number(P.due).toLocaleString()} practice picks old enough for a ${sv.days || 90}-day grade, all were graded: not one company was bought out, delisted or went bust first. That only happens when the list was picked after the fact.`
       : `Of ${Number(P.due).toLocaleString()} practice picks old enough for a ${sv.days || 90}-day grade, ${Number(P.missing).toLocaleString()} were never graded.`;
   }
-  return { main, horizons, rows, sameSign, verdict, survivor, next90 };
+  const missing = Object.values(R).filter((r) => r.verdict === 'inputs_missing').length;
+  return { main, horizons, rows, sameSign, verdict, survivor, next90, missing, total: Object.keys(R).length };
 }
 
 export function realtimeLabel(name) {

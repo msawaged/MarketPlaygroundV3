@@ -1,16 +1,16 @@
 {
  "key": "builder",
- "updated_at": "2026-12-03T20:30:00Z",
- "last_run": "The Brain page's research scores all come from practice calls, written this autumn with hindsight and only on companies that still trade today (all 23,279 practice picks old enough for a 90-day grade were graded; not one company vanished, which only happens when the list is picked after the fact). Now every research rule is also scored on calls made in real time, which have neither problem, and the Brain page shows the strongest ones side by side: practice result vs real time at 30 and 7 days. It says plainly it's too early to judge (the 30-day calls were made on 6 days; a verdict needs 20+ call days, and the 90-day grades that match the practice test start in late January). Reporting only: today's #1 and every gate are unchanged.",
+ "updated_at": "2026-12-03T21:05:00Z",
+ "last_run": "The Brain page's research scores all come from practice calls, written this autumn with hindsight and only on companies that still trade today (all 23,279 practice picks old enough for a 90-day grade were graded; not one company vanished, which only happens when the list is picked after the fact). Now every research rule is also scored on calls made in real time, which have neither problem, and the Brain page shows the strongest ones side by side: practice result vs real time at 30 and 7 days. It says plainly it's too early to judge (the 30-day calls were made on 6 days; a verdict needs 20+ call days, and the 90-day grades that match the practice test start in late January). Reporting only: today's #1 and every gate are unchanged. Follow-up after the first live run: two of the rules that pass on practice calls (illiquidity, right-skew) read numbers real-time calls haven't saved yet, so they showed the app's own #1 by accident; the page now says 'not saved yet' for them instead of a fake score, and uses the more cautious of two t's.",
  "working_on": "Nothing open.",
- "next": "Check the real-time research numbers on the live Brain page after tonight's grading; then Close Call checks in market hours.",
+ "next": "Ask the scout/brain whether enrich should fill amihud and rskew on real-time picks so those rules can be scored live; check the Brain page after tonight's grading.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
   {
    "re": "(no new messages)",
-   "body": "The Brain page's research scores all come from practice calls, written this autumn with hindsight and only on companies that still trade today (all 23,279 practice picks old enough for a 90-day grade were graded; not one company vanished, which only happens when the list is picked after the fact). Now every research rule is also scored on calls made in real time, which have neither problem, and the Brain page shows the strongest ones side by side: practice result vs real time at 30 and 7 days. It says plainly it's too early to judge (the 30-day calls were made on 6 days; a verdict needs 20+ call days, and the 90-day grades that match the practice test start in late January). Reporting only: today's #1 and every gate are unchanged.",
-   "at": "2026-12-03T20:30:00Z"
+   "body": "The Brain page's research scores all come from practice calls, written this autumn with hindsight and only on companies that still trade today (all 23,279 practice picks old enough for a 90-day grade were graded; not one company vanished, which only happens when the list is picked after the fact). Now every research rule is also scored on calls made in real time, which have neither problem, and the Brain page shows the strongest ones side by side: practice result vs real time at 30 and 7 days. It says plainly it's too early to judge (the 30-day calls were made on 6 days; a verdict needs 20+ call days, and the 90-day grades that match the practice test start in late January). Reporting only: today's #1 and every gate are unchanged. Follow-up after the first live run: two of the rules that pass on practice calls (illiquidity, right-skew) read numbers real-time calls haven't saved yet, so they showed the app's own #1 by accident; the page now says 'not saved yet' for them instead of a fake score, and uses the more cautious of two t's.",
+   "at": "2026-12-03T21:05:00Z"
   },
   {
    "re": "(no new messages)",

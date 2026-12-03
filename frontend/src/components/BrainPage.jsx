@@ -652,7 +652,7 @@ export default function BrainPage({ viewOnly = false }) {
                 const V = realtimeView(sk.realtime);
                 if (!V) return null;
                 const hs = [...V.horizons].reverse();  // longest first, next to the practice column
-                const cell = (x) => (x?.lift == null ? <span className="text-slate-500">–</span> : (
+                const cell = (x) => (x?.missing ? <span className="text-slate-500">not saved yet</span> : x?.lift == null ? <span className="text-slate-500">–</span> : (
                   <span className={!x.plain && x.t != null && Math.abs(x.t) >= 2 ? (x.lift > 0 ? 'text-green-400' : 'text-rose-400') : 'text-slate-200'}>
                     {pts(x.lift)}{x.t != null ? <span className="text-slate-500"> t {x.t.toFixed(1)}</span> : null}
                   </span>
@@ -681,7 +681,6 @@ export default function BrainPage({ viewOnly = false }) {
                             <div className="text-xs text-slate-200">
                               {r.label}
                               {r.cleared && <span className="ml-1.5 rounded bg-slate-700/70 px-1 py-px text-[10px] text-slate-300">cleared the bar</span>}
-                              {r.provisional && <span className="ml-1.5 text-[10px] text-amber-300">still filling in</span>}
                             </div>
                             <div className={`${cols} mt-0.5 text-[11px] tabular-nums`}>
                               {cell({ lift: r.practice, t: r.practiceT, plain: true })}
@@ -690,7 +689,10 @@ export default function BrainPage({ viewOnly = false }) {
                           </li>
                         ))}
                       </ul>
-                      <div className="mt-1 text-[10px] text-slate-500">Points ahead of our other ideas for the same call; t counts overlapping calls honestly where it can.</div>
+                      <div className="mt-1 text-[10px] text-slate-500">
+                        Points ahead of our other ideas for the same call. Real-time t is the more cautious of two counts (each call alone, or calls made close together grouped).
+                        {V.missing > 0 && ` ${V.missing} of ${V.total} ways read numbers that real-time calls didn't save yet ("not saved yet"), so they can't be scored there until those are filled in.`}
+                      </div>
                     </div>
                     <p className="mt-2 text-xs text-slate-300">
                       {V.sameSign.m > 0 && `So far ${V.sameSign.k} of ${V.sameSign.m} ways point the same way on real-time calls (${V.main.d} days) as on practice calls. `}
