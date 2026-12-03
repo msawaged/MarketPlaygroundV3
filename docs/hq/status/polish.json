@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-03T12:50:00Z",
- "last_run": "Walked every public page on a phone: nothing broken. Fixed one misleading thing on Moving now: a gold-mining story listed GOLD as a gold miner, but GOLD today is Gold.com, a precious-metals dealer (Barrick moved to ticker B). The same mix-up had crept into a few ideas; both the news feed and the idea engine now drop it.",
+ "updated_at": "2026-12-03T15:50:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken. Checked Close Call with live option prices during market hours: the math adds up. Fixed three small things an expert would notice there: a line that said 'NO needs 57% (not 57%)', two slightly different stock prices on the same card, and '1 pts'.",
  "working_on": "Nothing open.",
- "next": "Close Call and the options card on the live site while the market is open.",
+ "next": "Options card and practice portfolio with live prices, plus another look at Close Call on a different stock.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

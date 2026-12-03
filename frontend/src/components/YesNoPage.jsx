@@ -127,7 +127,7 @@ function OddsCheck({ check, minDays }) {
                 <td className="py-1.5 text-right">{r.odds}</td>
                 <td className="py-1.5 text-right">{r.won}</td>
                 <td className="py-1.5 text-right whitespace-nowrap">
-                  <span className={r.luck === 'past luck' ? 'text-amber-300' : 'text-slate-300'}>{r.gap > 0 ? '+' : r.gap < 0 ? '−' : ''}{Math.abs(r.gap)} pts</span>
+                  <span className={r.luck === 'past luck' ? 'text-amber-300' : 'text-slate-300'}>{r.gap > 0 ? '+' : r.gap < 0 ? '−' : ''}{Math.abs(r.gap)} {Math.abs(r.gap) === 1 ? 'pt' : 'pts'}</span>
                   <span className="block text-[10px] text-slate-500">{r.luck}</span>
                 </td>
               </tr>
@@ -219,6 +219,13 @@ function OddsBar({ label, p, tone }) {
 // so "Will it close above $160?" sits next to how far the market thinks it could go. Information only.
 // The same spreads on the listed quotes right now, next to the practice price. A desk reads a digital's odds off the
 // mid but pays the ask, so this says what the odds must be to break even at the ask, and when quotes are too wide to use.
+// Break-even odds at the ask, beside the practice price's when they differ once rounded ("57% (not 57%)" read as a typo).
+const askOdds = (s) => {
+  const ask = pc(s.odds_at_ask);
+  if (s.odds_at_practice == null) return ask;
+  return pc(s.odds_at_practice) === ask ? `${ask}, about the same as at the practice price` : `${ask} (not ${pc(s.odds_at_practice)})`;
+};
+
 function ListedCosts({ c, open }) {
   if (!c || !c.yes || !c.no) return null;
   const sides = [['yes', 'YES', 'text-green-300'], ['no', 'NO', 'text-red-300']];
@@ -247,7 +254,7 @@ function ListedCosts({ c, open }) {
       ) : c.wide ? (
         <p className="mt-2 text-xs text-amber-300">These quotes are too wide to trade as shown{over.length ? ` (the ${over.join(' and ')} ask is at or above the ${usd(c.payout)} the spread can pay)` : ''}. {open ? "The market is open, so this contract just trades thinly right now (and the free quote feed we use can show quotes wider than a broker would)." : "That's usual outside market hours (9:30 AM to 4 PM ET)."} Read the practice price as a fair-value estimate, not a fill you could get now.</p>
       ) : (
-        <p className="mt-2 text-xs text-slate-400">Practice trades fill at the practice price. A real order to buy pays up to the ask: there, YES needs a {pc(c.yes.odds_at_ask)} chance to break even{c.yes.odds_at_practice != null ? ` (not ${pc(c.yes.odds_at_practice)})` : ''} and NO {pc(c.no.odds_at_ask)}{c.no.odds_at_practice != null ? ` (not ${pc(c.no.odds_at_practice)})` : ''}. Selling before expiration gets the bid, so a round trip costs about {usd(c.yes.ask - c.yes.bid)} on YES and {usd(c.no.ask - c.no.bid)} on NO.</p>
+        <p className="mt-2 text-xs text-slate-400">Practice trades fill at the practice price. A real order to buy pays up to the ask: there, YES needs a {askOdds(c.yes)} chance to break even and NO {askOdds(c.no)}. Selling before expiration gets the bid, so a round trip costs about {usd(c.yes.ask - c.yes.bid)} on YES and {usd(c.no.ask - c.no.bid)} on NO.</p>
       )}
       {outside.length > 0 && <p className="mt-1 text-xs text-slate-400">{outside.join(' ')}</p>}
     </div>
@@ -397,7 +404,7 @@ export default function YesNoPage() {
 
       {setup && (
         <Card className="mt-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">{ticker} is at {usd(setup.spot, 2)}</div>
+          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">{ticker} is at {usd(q && q.ticker === ticker && q.spot ? q.spot : setup.spot, 2)}</div>
           <div className="mt-3 text-sm text-slate-300">Close above</div>
           <div className="mt-1 flex flex-wrap gap-2">
             {setup.lines.map((l) => (

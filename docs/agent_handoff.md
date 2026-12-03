@@ -2632,3 +2632,9 @@ and anything the others must know. Keep entries to a few lines; details go in th
   backend/v4/tests/test_v4.py, frontend/src/lib/oddsCheck.js, frontend/src/lib/oddsCheck.test.mjs,
   frontend/package.json, frontend/src/components/YesNoPage.jsx, frontend/src/components/WhatsNew.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-03 ~15:45 UTC (daily Polish, key `polish`): Close Call wording and one price per card
+- YesNoPage "What a real order would pay": break-even odds at the ask no longer read "57% (not 57%)" when they round
+  the same as the practice price's (new askOdds helper). Header "X is at $…" uses the loaded quote's spot so it matches
+  the range bar's "now". Odds check table says "1 pt". Display only; no gates, pricing, grading, auth or real money.
+- Files: frontend/src/components/YesNoPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

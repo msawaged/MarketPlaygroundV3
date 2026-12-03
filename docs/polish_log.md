@@ -2178,3 +2178,26 @@ Changed:
   card on read. Movers prompt: "Barrick's US ticker is B; GOLD is Gold.com, a precious-metals dealer, not a miner."
 - Tests: test_ticker_must_still_be_the_company_the_idea_names (Barrick Gold/GOLD fails, Gold.com/GOLD and Boyd
   Gaming/BYD pass, "BYD Company"/BYD fails); movers read-path test drops GOLD from the Gold Fields story.
+
+## 2026-12-03 (~15:25 UTC = Thu 10:25 AM ET, market open)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey, /basket-builder on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest is #2). First market-hours walk of Close Call with live data: the local
+frontend pointed at the live backend's public GETs (expirations, quote, scorecard) with a client-side stand-in account,
+no login or account created. NVDA above $150 on Dec 9/11 checked: YES $148/$152.50 call spread $189.60 + NO $260.01 =
+$449.61 of the $450 width; breakevens 148 + 1.896 = 149.90 and 152.50 − 2.600 = 149.90; the ±9.1% band matches 70% vol
+over 6 days; Builder's new odds check adds up (45 + 55 + 12 = 112 questions; 68% − 57% = 11 pts).
+
+Found:
+- "What a real order would pay": "YES needs a 46% chance to break even (not 43%) and NO 57% (not 57%)". When the ask
+  and practice break-even odds round to the same percent the sentence contradicts itself (NO ask $258 = 57.3%, practice
+  $257.14 = 57.1%).
+- Two different NVDA prices on one card: header "NVDA IS AT $148.04" (from the dates call) above "now $148.08" (from the
+  quote a moment later).
+- Odds check table: "−1 pts".
+
+Changed (frontend only, YesNoPage.jsx):
+- askOdds(): when the two round alike it reads "NO 57%, about the same as at the practice price"; otherwise unchanged.
+- Header price uses the loaded quote's price for the same ticker, so it matches the range bar's "now".
+- "1 pt" singular. Verified locally at 375 with live NVDA quotes ("NVDA IS AT $148.34" / "now $148.34", "−1 pt").
