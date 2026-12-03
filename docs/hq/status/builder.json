@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-02T23:45:00Z",
- "last_run": "Close Call's $150 line for NVDA (one of the default lines) cost a few points less than the odds it showed: \"Market's odds 55.4%\" but YES cost 52.2% of the payout on Dec 4 (2-3 points on Dec 7 and 9 too). NVDA lists $1 strikes up to $150 and $2.50 strikes above, so the trade was a $149/$152.50 spread, really a bet on a close above $150.75. Now a line sitting on a strike takes the pair whose middle is closest to it ($148/$152.50, a close above $150.25, about 1 point off), and the small print only says 'YES costs about the odds shown' when that's true. Checked 13 stocks' ladders tonight: no other line was off-centre. Practice money only; grading unchanged.",
+ "updated_at": "2026-12-03T02:30:00Z",
+ "last_run": "Close Call on a phone asked about a date you couldn't see was chosen. It opens on a date about a week out (tonight Tue Dec 8), but at phone width only Thu, Fri and Mon fit in the date row, so the question said 'Tue Dec 8' while none of the visible buttons was highlighted. Now the row scrolls to the chosen date and fades at the edge when more dates are off-screen. Also, a small trade no longer says '0.0% of account' (a $32 SPY YES on a $100k account): it says 'under 0.1%', on Close Call, stock and options tickets and the Practice page. Practice money only.",
  "working_on": "Nothing open.",
- "next": "Phone-width walk of the newest screens (Close Call sizing, Brain page, Agent HQ) and recheck the NVDA $150 line live in market hours.",
+ "next": "Recheck NVDA $150 and other default Close Call lines live in market hours; tidy the Brain page family tree's clipped first label.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Close Call on a phone asked about a date you couldn't see was chosen. It opens on a date about a week out (tonight Tue Dec 8), but at phone width only Thu, Fri and Mon fit in the date row, so the question said 'Tue Dec 8' while none of the visible buttons was highlighted. Now the row scrolls to the chosen date and fades at the edge when more dates are off-screen. Also, a small trade no longer says '0.0% of account' (a $32 SPY YES on a $100k account): it says 'under 0.1%', on Close Call, stock and options tickets and the Practice page. Practice money only.",
+   "at": "2026-12-03T02:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Close Call's $150 line for NVDA (one of the default lines) cost a few points less than the odds it showed: \"Market's odds 55.4%\" but YES cost 52.2% of the payout on Dec 4 (2-3 points on Dec 7 and 9 too). NVDA lists $1 strikes up to $150 and $2.50 strikes above, so the trade was a $149/$152.50 spread, really a bet on a close above $150.75. Now a line sitting on a strike takes the pair whose middle is closest to it ($148/$152.50, a close above $150.25, about 1 point off), and the small print only says 'YES costs about the odds shown' when that's true. Checked 13 stocks' ladders tonight: no other line was off-centre. Practice money only; grading unchanged.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call's odds could still go up as the line went up during market hours, because some lines read one option spread, some one volatility and some the smoothed option curve. Live this afternoon SPY Dec 4 said 34.6% to close above $735 but 37.4% above $740. Now every line reads the same smoothed curve for its date whenever the option prices allow it, market open or closed, so a higher line never shows higher odds, and YES still costs about the odds shown. On clean prices the curve matches the listed spreads to within 0.1 points. One spread or one volatility is used only when the curve can't be read. Practice money only; grading unchanged.",
    "at": "2026-11-23T22:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call's odds could go up as the line went up. Live this afternoon, AMD Dec 18 said 63.7% to close above $410 but 63.8% above $420, and Dec 11 said 31.1% above $480 but 35.5% above $490. Fixed part of it: the odds read from the option prices now come from one curve for each date, kept in order and built from the same prices for every line, and YES still costs about the odds shown. After market hours every line reads that curve, so tonight's ladders fall line by line. Still open in market hours: some lines are read a different way (one listed spread, or one volatility) and can sit a few points out of order (SPY Dec 4: 34.6% above $735 but 37.4% above $740). Next run I'll make every line use the ordered curve when it can be read. Practice money only; grading unchanged.",
-   "at": "2026-11-23T20:30:00Z"
   }
  ]
 }

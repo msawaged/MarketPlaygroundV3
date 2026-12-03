@@ -1,11 +1,11 @@
 // Yes / No: "Will NVDA close above $150 on Fri Nov 21?" The market's odds from real option prices, the brain's
 // lean, and a fixed-cost practice trade (call spread for YES, put spread for NO). Graded after expiration.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Page, { Card } from './ui/Page';
 import { yesnoExpirations, yesnoQuote, yesnoCall, yesnoMine, yesnoMyRecord, yesnoScorecard } from '../lib/api';
 import SizeInput, { useBook } from './ui/SizeInput';
-import { toDollars, contractsFor, parseAmount } from '../lib/sizing';
+import { toDollars, contractsFor, parseAmount, weightTxt } from '../lib/sizing';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A strike as the market lists it: $185, $182.50 (not $182.5).
@@ -242,6 +242,10 @@ export default function YesNoPage() {
   const [typed, setTyped] = useState('');
   const [setup, setSetup] = useState(null);
   const [exp, setExp] = useState('');
+  // The date row scrolls sideways on a phone, and the default date (about a week out) can sit past the edge, so the
+  // question asked about a date none of the visible buttons showed as chosen. Keep the chosen date in view.
+  const dateRow = useRef(null);
+  const [moreDates, setMoreDates] = useState(false);
   const [level, setLevel] = useState('');
   const [q, setQ] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -277,6 +281,21 @@ export default function YesNoPage() {
       setLevel(String(r.lines[Math.floor(r.lines.length / 2)]));
     }).catch((e) => setErr(e.message));
   }, [ticker, retryExp]);
+
+  const checkDates = useCallback(() => {
+    const row = dateRow.current;
+    setMoreDates(!!row && row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+  }, []);
+  useEffect(() => {
+    const row = dateRow.current;
+    const btn = row?.querySelector(`[data-exp="${exp}"]`);
+    if (row && btn) {
+      const left = btn.offsetLeft - row.offsetLeft, right = left + btn.offsetWidth;
+      if (left < row.scrollLeft) row.scrollLeft = Math.max(0, left - 8);
+      else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth + 24;
+    }
+    checkDates();
+  }, [exp, setup, checkDates]);
 
   useEffect(() => {
     if (!setup || !exp || !level) return;
@@ -345,10 +364,13 @@ export default function YesNoPage() {
               className="w-24 rounded-xl bg-slate-900/60 border border-dashed border-slate-600 px-3 py-2 text-sm tabular-nums placeholder-slate-500" />
           </div>
           <div className="mt-4 text-sm text-slate-300">On</div>
-          <div className="mt-1 flex gap-2 overflow-x-auto pb-1">
+          <div className="relative">
+          <div ref={dateRow} onScroll={checkDates} className="mt-1 flex gap-2 overflow-x-auto pb-1">
             {setup.expirations.map((e) => (
-              <button key={e} onClick={() => setExp(e)} className={`shrink-0 px-3 py-2 rounded-xl border text-sm font-bold ${e === exp ? 'border-blue-400 bg-blue-500/20' : 'border-slate-700 bg-slate-800/70'}`}>{fmtDay(e)}</button>
+              <button key={e} data-exp={e} aria-pressed={e === exp} onClick={() => setExp(e)} className={`shrink-0 px-3 py-2 rounded-xl border text-sm font-bold ${e === exp ? 'border-blue-400 bg-blue-500/20' : 'border-slate-700 bg-slate-800/70'}`}>{fmtDay(e)}</button>
             ))}
+          </div>
+          {moreDates && <div aria-hidden className="pointer-events-none absolute right-0 top-0 bottom-1 w-10 bg-gradient-to-l from-slate-900 to-transparent" />}
           </div>
         </Card>
       )}
@@ -387,7 +409,7 @@ export default function YesNoPage() {
                   <div className={`text-2xl font-black ${yes ? 'text-green-300' : 'text-red-300'}`}>{side.toUpperCase()}</div>
                   {t.cost != null ? (n >= 1 ? (<>
                     <div className="mt-1 text-sm text-slate-200">Risk <b>{usdc(t.cost * n)}</b> to make <b>{usdc(t.profit * n)}</b></div>
-                    <div className="text-[11px] text-slate-400 tabular-nums">{n} contract{n > 1 ? 's' : ''}{book?.value > 0 ? ` · ${((t.cost * n) / book.value * 100).toFixed(1)}% of account` : ''}</div>
+                    <div className="text-[11px] text-slate-400 tabular-nums">{n} contract{n > 1 ? 's' : ''}{book?.value > 0 ? ` · ${weightTxt((t.cost * n) / book.value * 100)} of account` : ''}</div>
                   </>) : <div className="mt-1 text-sm text-amber-200">One contract risks {usdc(t.cost)}, more than {usdc(budget)}</div>)
                   : <div className="mt-1 text-sm text-slate-400">No price right now</div>}
                   {t.cost != null && t.breakeven != null && (

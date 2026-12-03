@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/sizing.test.mjs
 import assert from 'node:assert/strict';
-import { parseAmount, toDollars, buyPlan, contractsFor, sellPlan } from './sizing.js';
+import { parseAmount, toDollars, buyPlan, contractsFor, sellPlan, weightTxt } from './sizing.js';
 
 assert.equal(parseAmount('$2,500'), 2500);
 assert.equal(parseAmount('12.5'), 12.5);
@@ -50,3 +50,13 @@ assert.equal(sellPlan(pos, 'usd', '9999').tooMuch, true);
 assert.equal(sellPlan(pos, 'usd', '').qty, 0);
 
 console.log('sizing tests passed');
+
+// weights on a ticket: a $32 Close Call on a $100k account isn't "0.0% of account"; part of a position isn't "100%"
+assert.equal(weightTxt((32.14 / 100000) * 100), 'under 0.1%');
+assert.equal(weightTxt(0.05), '0.1%');
+assert.equal(weightTxt(0), '0.0%');
+assert.equal(weightTxt(2.54), '2.5%');
+assert.equal(weightTxt(12.6), '13%');
+assert.equal(weightTxt(99.7), 'over 99%');
+assert.equal(weightTxt(100), '100%');
+assert.equal(weightTxt(NaN), '');

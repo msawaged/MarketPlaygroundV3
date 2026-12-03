@@ -44,6 +44,19 @@ export function buyPlan(dollars, price, { accountValue = 0, cash = null, held = 
   };
 }
 
+/**
+ * A weight in percent, as a trade ticket shows it: one decimal under 10%, whole numbers above. A small trade never
+ * reads "0.0% of account" (it says "under 0.1%"), and part of a position never rounds up to "100%".
+ */
+export function weightTxt(x) {
+  const v = Number(x);
+  if (!Number.isFinite(v)) return '';
+  if (v > 0 && v < 0.05) return 'under 0.1%';
+  if (v < 10) return `${v.toFixed(1)}%`;
+  if (v < 100 && Math.round(v) >= 100) return 'over 99%';
+  return `${Math.round(v)}%`;
+}
+
 /** Whole contracts that fit a budget (0 if not even one). */
 export function contractsFor(dollars, perContract, max = 1000) {
   if (!(dollars > 0) || !(perContract > 0)) return 0;

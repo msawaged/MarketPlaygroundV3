@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildModel, sizePosition, scenarios, summarize, money, plainEnglish, niceDate } from '../../lib/payoff';
 import { sendFeedback, paperTrade, paperTradeOptions } from '../../lib/api';
 import SizeInput, { useBook } from '../ui/SizeInput';
-import { toDollars, buyPlan, contractsFor } from '../../lib/sizing';
+import { toDollars, buyPlan, contractsFor, weightTxt } from '../../lib/sizing';
 import Term from '../ui/Term';
 import ReplayPanel from './ReplayPanel';
 import { shareCard } from '../../lib/shareCard';
@@ -231,7 +231,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   };
   const onOptMode = (m) => { setOptMode(m); setOptRaw(''); };
   const plan = buyPlan(amount, Number(pick?.price) || 0, { accountValue: acct?.value || 0, cash: acct ? acct.cash : null, held: acct?.held?.[pick?.ticker] || 0 });
-  const pctTxt = (x) => `${x < 10 ? x.toFixed(1) : Math.round(x)}%`;
+  const pctTxt = weightTxt;
   const sizing = useMemo(() => (model ? sizePosition(model, optAmount) : null), [model, optAmount]);
   const sum = useMemo(() => (model ? summarize(model) : null), [model]);
   const scen = useMemo(() => (model ? scenarios(model, optAmount) : []), [model, optAmount]);

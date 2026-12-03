@@ -2513,3 +2513,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Structure choice only: no ranking, gates, grading, auth or real-money paths touched.
 - Files: backend/v4/library.py, backend/v4/strategy.py, backend/v4/engine.py, backend/v4/tests/test_v4.py,
   docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-03 ~02:30 UTC (Builder, key `builder`): Close Call keeps the chosen date in view on a phone; no more "0.0% of account"
+- Phone walk at 375/390px (Close Call locally with live public quotes; /live, /welcome, /trending, /learning live).
+  Close Call opens on the first date >= 5 days out (Tue Dec 8 tonight), but the date row scrolls sideways and at 375px
+  only Thu/Fri/Mon fit: the question said "on Tue Dec 8" while no visible date button was highlighted.
+- YesNoPage: the date row scrolls the chosen date into view whenever it changes (row only, the page doesn't jump),
+  buttons carry data-exp / aria-pressed, and a right-edge fade shows while more dates sit off-screen.
+- New sizing.weightTxt (one decimal under 10%, whole numbers above, "under 0.1%" for tiny weights, "over 99%" for
+  part of a position that would round to 100%). Used on Close Call's YES/NO cards (a 1-contract $32 SPY spread on a
+  $100k account read "0.0% of account"), the stock/options tickets (StrategyCard) and Practice Sell/Buy more.
+- Seen, not changed: Brain page family tree's first "Gen" label is clipped at the scroll edge (cosmetic).
+- Frontend only: no gates, grading, auth or real-money paths touched. Test: frontend/src/lib/sizing.test.mjs.
+  Files: frontend/src/components/YesNoPage.jsx, frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs,
+  frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/PracticePage.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

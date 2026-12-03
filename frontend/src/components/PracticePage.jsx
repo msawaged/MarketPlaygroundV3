@@ -7,7 +7,7 @@ import Page, { Card } from './ui/Page';
 import Term from './ui/Term';
 import { getPortfolio, closePosition, cancelQueued, closeOption, paperTrade } from '../lib/api';
 import SizeInput from './ui/SizeInput';
-import { sellPlan, buyPlan, toDollars, parseAmount } from '../lib/sizing';
+import { sellPlan, buyPlan, toDollars, parseAmount, weightTxt } from '../lib/sizing';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -126,7 +126,7 @@ function ClosedRow({ t }) {
 // Trim or add to an open position, sized like a desk: any % of the position (or dollars) to sell; dollars or any
 // % of the account to add. What it comes to is shown before the button; the server works out the same shares
 // (fractional, to 4 decimals) and sells all of it when less than $1 would be left.
-const pctTxt = (x) => `${x < 10 ? x.toFixed(1) : Math.round(x)}%`;
+const pctTxt = weightTxt;
 
 function SellSheet({ p, closedMarket, busy, onKeep, onSell }) {
   const [mode, setMode] = useState('pos');
