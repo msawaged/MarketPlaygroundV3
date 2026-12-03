@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-03T08:35:00Z",
- "last_run": "Close Call called the brain's lean 'starting rules, untested' on every question, but its own record on the same page says otherwise: 112 graded questions over 9 closing days, and its odds were further from what happened than the market's, by more than luck would explain (Brier 0.239 vs 0.227; right side 62% vs the market's 68%; right 7 of 21 where it took the other side). Now each question labels the lean from that record. Today it reads 'has trailed the market', the bar is dimmed, and a note says to read the market's odds as the better guide (the lean stays on so it keeps being graded). If the record turns even or better, the label changes by itself. Display only, practice money; grading unchanged.",
+ "updated_at": "2026-12-03T11:30:00Z",
+ "last_run": "The news feed (Moving now) showed companies a story doesn't touch. This morning a BYD story listed Nvidia as 'story hurts' with the reason 'Not directly affected; omit': the AI had meant to leave it out. And both BYD stories showed 'BYD' with Boyd Gaming's price move: the Chinese carmaker isn't listed on a US exchange (it trades over the counter as BYDDY), and the US ticker BYD is Boyd Gaming, a casino company. Now the AI names each company and the app checks that name against the company that really trades under the ticker (the same check chat picks already use), and drops any company whose reason says the story doesn't move it. Stories already stored are cleaned too, so today's BYD cards are gone from the feed and from News search. Practice/education only; picks and grading unchanged.",
  "working_on": "Nothing open.",
- "next": "Check the basket history numbers on a real basket after deploy (e.g. 2022's drop); recheck Close Call default lines in market hours.",
+ "next": "Watch the next few news-feed rebuilds for companies wrongly dropped (e.g. funds or renamed companies); recheck Close Call default lines in market hours.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The news feed (Moving now) showed companies a story doesn't touch. This morning a BYD story listed Nvidia as 'story hurts' with the reason 'Not directly affected; omit': the AI had meant to leave it out. And both BYD stories showed 'BYD' with Boyd Gaming's price move: the Chinese carmaker isn't listed on a US exchange (it trades over the counter as BYDDY), and the US ticker BYD is Boyd Gaming, a casino company. Now the AI names each company and the app checks that name against the company that really trades under the ticker (the same check chat picks already use), and drops any company whose reason says the story doesn't move it. Stories already stored are cleaned too, so today's BYD cards are gone from the feed and from News search. Practice/education only; picks and grading unchanged.",
+   "at": "2026-12-03T11:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Close Call called the brain's lean 'starting rules, untested' on every question, but its own record on the same page says otherwise: 112 graded questions over 9 closing days, and its odds were further from what happened than the market's, by more than luck would explain (Brier 0.239 vs 0.227; right side 62% vs the market's 68%; right 7 of 21 where it took the other side). Now each question labels the lean from that record. Today it reads 'has trailed the market', the bar is dimmed, and a note says to read the market's odds as the better guide (the lean stays on so it keeps being graded). If the record turns even or better, the label changes by itself. Display only, practice money; grading unchanged.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call could show the same odds three lines in a row. Tonight HOOD Dec 11 (stock $67.36) said 52.1% to close above $66, 52.1% above $67 and 52.1% above $68, as if it couldn't close between $66 and $68. The cause: when the overnight option prices were noisy, the app kept the odds in order by giving the noisy strikes one shared value. Now that shared value sits at the middle and the lines either side read a straight line between their neighbours, so the odds still never go up as the line goes up, and they now fall at every line. Clean option prices give the same numbers as before. Practice money only; grading unchanged.",
    "at": "2026-11-24T08:35:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Built the 'Put it on your home screen' card (the Scout's proposal for your mobile-app question). After someone has made their first call, Home offers to add MarketPlayground to their phone's home screen: one tap on Android, the two Share steps on iPhone (where alerts only work from the home screen). 'Not now' hides it for 30 days; it's also on the Account page. It only counts, no names: how many were offered it, added it, said not now, and opened the app from their home screen. You'll see those last-7-day numbers at the top of this page. Right now 0 people have alerts on, so this tells us whether people install before we pay for app stores.",
-   "at": "2026-11-24T05:35:00Z"
   }
  ]
 }

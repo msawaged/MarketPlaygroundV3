@@ -1668,6 +1668,52 @@ def test_movers_drops_a_claude_pick_that_is_a_foreign_tag_for_a_different_us_com
     assert "CNA Financial" in movers.PROMPT
 
 
+def test_movers_drops_a_company_the_story_does_not_move_or_whose_ticker_is_another_company(monkeypatch):
+    """Live Dec 3, 2026: "BYD Utilizes Penetron Waterproofing Technology at Brazil EV Plant" showed NVDA as "story
+    hurts" with the reason "Not directly affected; omit", and "BYD" with Boyd Gaming's price move (the carmaker has no
+    US listing; the US ticker BYD is Boyd Gaming). Both are dropped; a card left with no company is dropped too."""
+    from backend.v4 import movers
+    names = {"BYD": "Boyd Gaming Corporation", "NVDA": "NVIDIA Corporation Common Stock",
+             "BHP": "BHP Group Limited", "FCX": "Freeport-McMoRan Inc.", "AMD": "Advanced Micro Devices, Inc."}
+    news = [{"headline": "BYD Utilizes Penetron Waterproofing Technology at Brazil EV Plant", "symbols": ["BYD"],
+             "summary": "", "source": "x", "url": "", "created_at": ""},
+            {"headline": "BHP and Lundin approve copper mine", "symbols": ["BHP"], "summary": "", "source": "x", "url": "", "created_at": ""},
+            {"headline": "AMD wins data center deal", "symbols": ["AMD"], "summary": "", "source": "x", "url": "", "created_at": ""}]
+    ai = {0: {"keep": True, "hunch": "Chinese carmakers will build abroad", "why": "w", "companies": [
+              {"ticker": "BYD", "name": "BYD Company", "direction": "up", "why": "Expanding Brazil plants"},
+              {"ticker": "NVDA", "name": "Nvidia", "direction": "down", "why": "Not directly affected; omit"}]},
+          1: {"keep": True, "hunch": "Copper stays tight", "why": "w", "companies": [
+              {"ticker": "BHP", "name": "BHP Group", "direction": "up", "why": "New copper output"},
+              {"ticker": "FCX", "name": "Freeport-McMoRan", "direction": "up", "why": "No direct impact on its mines"}]},
+          2: {"keep": True, "hunch": "AI chip demand grows", "why": "w", "companies": [
+              {"ticker": "AMD", "name": "AMD", "direction": "up", "why": "New data center orders"}]}}
+    monkeypatch.setattr(market, "headlines", lambda limit=6: news)
+    monkeypatch.setattr(market, "asset_info", lambda s: {"symbol": s, "name": names[s]})
+    monkeypatch.setattr(movers, "_ask_claude", lambda news, client=None: ai)
+    out = movers.build()
+    assert [[c["ticker"] for c in it["companies"]] for it in out["items"]] == [["BHP"], ["AMD"]]
+    assert all("name" not in c for it in out["items"] for c in it["companies"])  # only used for the check
+    assert "Boyd Gaming" in movers.PROMPT and "name" in movers.SCHEMA["properties"]["items"]["items"]["properties"][
+        "companies"]["items"]["required"]
+
+    # stories stored before these checks are cleaned when read (feed and this week's archive for News search)
+    old = [{"headline": news[0]["headline"], "summary": "", "hunch": "h", "created_at": "", "companies": [
+                {"ticker": "BYD", "direction": "up", "why": "Expanding Brazil plants"},
+                {"ticker": "NVDA", "direction": "down", "why": "Not directly affected; omit"}]},
+           {"headline": "Boyd Gaming raises outlook", "summary": "", "hunch": "h", "created_at": "", "companies": [
+                {"ticker": "BYD", "direction": "up", "why": "Casino visits keep rising"}]}]
+    assert [it["headline"] for it in movers._shown(old)] == ["Boyd Gaming raises outlook"]
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.ARCHIVE_KEY,))
+    db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (movers.ARCHIVE_KEY, json.dumps(old), "x"))
+    assert [it["headline"] for it in movers.archived()] == ["Boyd Gaming raises outlook"]
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.ARCHIVE_KEY,))
+    monkeypatch.setattr(movers, "_stored", lambda: {"items": old, "built_at": "x", "checked_at": "x", "ai": True})
+    monkeypatch.setattr(movers, "_age", lambda *a, **k: 0.0)
+    monkeypatch.setattr(movers.market, "clock", lambda: {"is_open": False})
+    monkeypatch.setattr(movers, "_snapshots", lambda syms: {})
+    assert [it["headline"] for it in movers.feed()["items"]] == ["Boyd Gaming raises outlook"]
+
+
 def test_movers_fallback_drops_tags_for_a_different_company_and_keeps_the_curated_feed(monkeypatch):
     from backend.v4 import movers
     from datetime import datetime, timedelta, timezone

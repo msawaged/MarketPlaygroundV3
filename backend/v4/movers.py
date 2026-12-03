@@ -19,7 +19,7 @@ from datetime import date, datetime, timezone
 from typing import Any, Optional
 
 from . import db, market
-from .names import ALIASES
+from .names import ALIASES, NAMESAKES, same_company
 
 log = logging.getLogger(__name__)
 
@@ -52,9 +52,10 @@ SCHEMA: dict[str, Any] = {
                         "items": {
                             "type": "object",
                             "additionalProperties": False,
-                            "required": ["ticker", "direction", "why"],
+                            "required": ["ticker", "name", "direction", "why"],
                             "properties": {
                                 "ticker": {"type": "string"},
+                                "name": {"type": "string"},
                                 "direction": {"type": "string", "enum": ["up", "down"]},
                                 "why": {"type": "string"},
                             },
@@ -83,7 +84,8 @@ For each numbered headline:
   must agree with the direction (never "up" with a reason about pressure on it). Prefer the tagged tickers when they fit. Only real, currently listed tickers.
   Tags can be foreign tickers that belong to a different US company (Centrica's London ticker CNA is CNA Financial,
   an insurer, in the US): use a ticker only if it is the US listing of that very company; leave out companies with
-  no US listing.
+  no US listing (BYD the carmaker is not BYD in the US, which is Boyd Gaming). name: the company's own name, so the
+  app can check the ticker is that company. Only companies this news really moves: never list one just to fill a slot.
 
 Return every headline once, by its number."""
 
@@ -205,6 +207,35 @@ def _align(raw: list[dict], news: list[dict]) -> dict[int, dict]:
     return out
 
 
+# A reason that says the story doesn't move the company. Live Dec 3, 2026: a BYD story listed NVDA as "story hurts"
+# with the reason "Not directly affected; omit" (Claude meant to leave it out but returned it anyway).
+_UNMOVED = re.compile(r"\b(omit|not (directly |really |materially )?(affected|impacted|relevant|related)|"
+                      r"unaffected|unrelated(?= to\b|\s*[;.,]|\s*$)|no (direct |clear |real )?(impact|effect|link|exposure)|n/a)\b", re.I)
+
+
+def _fits_story(c: dict, item: dict) -> bool:
+    """False for a company the story shouldn't show: a reason saying it isn't moved, or a ticker whose letters are a
+    different company's name (BYD in the headline is the carmaker; the US ticker BYD is Boyd Gaming). Cheap (no
+    lookups), so it also cleans stories stored before these checks when they are read."""
+    if _UNMOVED.search(str(c.get("why") or "")):
+        return False
+    us_name = NAMESAKES.get(str(c.get("ticker") or "").upper())
+    if us_name:
+        text = f"{item.get('headline') or ''} {item.get('summary') or ''}".lower()
+        return re.search(rf"(?<![a-z0-9]){re.escape(us_name)}(?![a-z0-9])", text) is not None
+    return True
+
+
+def _shown(items: list[dict]) -> list[dict]:
+    """Stories with only the companies that fit them; a story left with none is dropped."""
+    out = []
+    for it in items or []:
+        cos = [c for c in it.get("companies") or [] if _fits_story(c, it)]
+        if cos:
+            out.append(dict(it, companies=cos))
+    return out
+
+
 def _clean_companies(raw: Any, tagged: list[str], cap: int = 4) -> list[dict]:
     out, seen = [], set()
     for c in raw if isinstance(raw, list) else []:
@@ -214,7 +245,10 @@ def _clean_companies(raw: Any, tagged: list[str], cap: int = 4) -> list[dict]:
         if not _TICKER.match(t) or t in seen:
             continue
         d = "down" if str(c.get("direction")).lower() == "down" else "up"
-        out.append({"ticker": t, "direction": d, "why": _clip(c.get("why"), 110)})  # whole words: [:90] cut "Sociedad Quimica's s"
+        why = _clip(c.get("why"), 110)  # whole words: [:90] cut "Sociedad Quimica's s"
+        if _UNMOVED.search(why):
+            continue
+        out.append({"ticker": t, "name": str(c.get("name") or "").strip()[:80], "direction": d, "why": why})
         seen.add(t)
         if len(out) == cap:
             break
@@ -281,11 +315,14 @@ def build(client: Any = None) -> dict:
                 # often foreign tickers that are a different US company (Dr. Martens "DOCS" is Doximity here; on
                 # 2026-11-15 Claude kept Centrica's London tag "CNA", which is CNA Financial, an insurer, in the US)
                 tagged = not c.get("direction") or c["ticker"] in it.get("_tags", [])
-                if info and (not tagged or _names_company(info, c["ticker"], it)):
+                # the company Claude meant must be the one trading under that ticker (BYD the carmaker vs Boyd Gaming)
+                if (info and (not tagged or _names_company(info, c["ticker"], it))
+                        and same_company(c.get("name") or "", info.get("name") or "", c["ticker"])
+                        and _fits_story(c, it)):
                     ok.append(c)
             except Exception:
                 ok.append(c)  # lookup down: keep it rather than empty the card
-        it["companies"] = ok
+        it["companies"] = [{k: v for k, v in c.items() if k != "name"} for c in ok]
         it.pop("_tags", None)
     items = [it for it in items if it["companies"]]
     diag = {"headlines": len(news), "error": _last_error["v"] or ((market.news_error["v"] or "no headlines from the news source") if not news else "")}
@@ -343,7 +380,7 @@ def archived() -> list[dict]:
     """Stories Claude picked for "Moving now" over the last ARCHIVE_DAYS, newest first (what News search reads)."""
     row = db.query_one("SELECT v FROM kv_cache WHERE k = ?", (ARCHIVE_KEY,))
     try:
-        return list(json.loads(row["v"])) if row else []
+        return _shown(list(json.loads(row["v"]))) if row else []
     except Exception:
         return []
 
@@ -409,6 +446,7 @@ def feed(client: Any = None) -> dict:
             finally:
                 _lock.release()
     cur = dict(cur or {"items": [], "built_at": None, "ai": False})
+    cur["items"] = _shown(cur.get("items"))  # also cleans stories stored before the fit checks
     syms = sorted({c["ticker"] for it in cur["items"] for c in it["companies"]} | {BENCH})
     snaps = _snapshots(syms)
     bench = snaps.get(BENCH) or {}

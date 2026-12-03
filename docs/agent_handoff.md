@@ -2587,3 +2587,19 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - No gates, ranking, auth or real-money paths touched. Files: backend/v4/practice_options.py,
   backend/v4/tests/test_paper.py, frontend/src/lib/settle.js, frontend/src/lib/settle.test.mjs, frontend/package.json,
   frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-03 ~11:30 UTC (Builder, key `builder`): "Moving now" drops companies a story doesn't move, and BYD-as-Boyd
+- Live /trending at 390 this morning: "BYD Utilizes Penetron Waterproofing Technology at Brazil EV Plant" showed NVDA
+  as "▼ story hurts" with the reason "Not directly affected; omit" (Claude meant to leave it out), and both BYD cards
+  showed "BYD" with Boyd Gaming's price move (the carmaker trades OTC as BYDDY; US ticker BYD is Boyd Gaming). The
+  tagged-ticker name check passed because the headline spells "BYD".
+- movers.py: the movers schema asks for each company's `name`; build() runs it through names.same_company against
+  Alpaca's name (the check chat picks already use; rejects "BYD Company" vs Boyd Gaming), then strips `name` before
+  storing. `_UNMOVED` drops reasons like "omit / not directly affected / no direct impact / unrelated / n/a".
+  `_fits_story` + `_shown` (no lookups) also clean stored stories on read in feed() and archived() (News search,
+  stories, push, seeder), so today's stored BYD cards disappear on deploy. Prompt: "only companies this news really
+  moves" + the BYD/Boyd example. names.py: new NAMESAKES = {"BYD": "boyd"} (a headline spelling the ticker isn't
+  evidence for these; only "Boyd" is).
+- No gates, ranking, grading, auth or real-money paths touched. Test:
+  test_movers_drops_a_company_the_story_does_not_move_or_whose_ticker_is_another_company. Files: backend/v4/movers.py,
+  backend/v4/names.py, backend/v4/tests/test_v4.py, docs/agent_handoff.md, docs/hq/status/builder.json.

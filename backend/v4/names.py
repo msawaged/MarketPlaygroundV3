@@ -23,6 +23,11 @@ etf etfs fund funds trust index portfolio shs ii iii iv us usa
 ishares spdr vanguard invesco proshares direxion wisdomtree vaneck schwab state street first ark amplify
 """.split())
 
+# US tickers whose letters are also the everyday name of a different company that has no US listing of its own, with
+# the US company's name: "BYD" in a headline is the Chinese carmaker (OTC: BYDDY), but the ticker BYD is Boyd Gaming.
+# A headline spelling the ticker is no evidence for these; only the US company's own name is.
+NAMESAKES = {"BYD": "boyd"}
+
 # Former / everyday names Claude still uses for a ticker whose official name changed (word overlap can't see these).
 ALIASES = {
     "SLB": "schlumberger", "IREN": "iris energy", "POWW": "ammo", "MARA": "marathon digital",
