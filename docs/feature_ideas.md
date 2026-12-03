@@ -670,3 +670,56 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 - **Risks:** nagging (one card, dismissible, remembered, never on first visit); Safari changes its Add to Home Screen
   flow from time to time, so the iPhone picture needs a check per iOS release; counts are rough (private mode and
   cleared storage double-count `opened_standalone`). No claims about results in the card copy.
+
+## 2026-12-03 — "Does it hold up in real time?": every research rule scored on real-time calls, beside its practice score
+- **Area:** brain (research honesty).
+- **Status:** proposed.
+- **Problem:** every number in the research table (55 rules, luck bar, PBO, composite) comes from the 2,703 graded
+  **practice** calls (`seed_backfill`): beliefs written Oct 30 - Nov 2 2026 and dated back to 2023-2026. Two biases
+  sit in that set that no rule-level number shows today:
+  1. *Hindsight* (already known, docs/brain_upgrades.md): the ideas were written with today's knowledge.
+  2. *Survivorship* (not logged anywhere yet): the candidate tickers were chosen from companies that still trade in
+     2026. Read-only SQL today: of the 23,279 practice picks due a 90-day grade, **23,279 are graded and 0 are
+     missing** — over ~2.7 years and 1,500+ companies not one candidate was later acquired, delisted or went bust
+     before its grade, which can only happen if the universe was picked after the fact. In the academic data the
+     missing exits are not neutral: Shumway (1997) found delisting returns for performance reasons are large and
+     negative, and Shumway & Warther (1999) showed correcting for them largely removes the size effect on Nasdaq. The
+     rules that clear our luck bar on practice calls lean exactly that way: illiquidity (z_amihud) and high
+     volatility (z_vol60, clear_w) are where survivors of the risky end look best. McLean & Pontiff (2016) also found
+     published anomalies earn ~26% less out of sample and ~58% less after publication, so some shrink is expected
+     even without our biases.
+  Real-time calls (source <> 'seed_backfill') have neither bias, and there are already enough to start reading:
+  **3,616 beliefs graded at 7 days over 29 call dates, 508 at 30 days over 6 dates** (90-day grades start ~Jan 28,
+  2027). Today only the app's #1 (forward test) and a ranker that is about to go live (`live_check`) are scored on
+  them; the 54 other rules never are.
+- **Evidence / sources:** Shumway (1997), "The Delisting Bias in CRSP Data", Journal of Finance 52(1):
+  https://ideas.repec.org/a/bla/jfinan/v52y1997i1p327-40.html; Shumway & Warther (1999), "The Delisting Bias in
+  CRSP's Nasdaq Data and Its Implications for the Size Effect", Journal of Finance 54(6):
+  https://ideas.repec.org/a/bla/jfinan/v54y1999i6p2361-2379.html; McLean & Pontiff (2016), "Does Academic Research
+  Destroy Stock Return Predictability?", Journal of Finance 71(1) (CFA digest:
+  https://rpc.cfainstitute.org/research/cfa-digest/2016/06/does-academic-research-destroy-stock-return-predictability-digest-summary).
+- **Build sketch (M):**
+  - `research.py`: new `realtime_scores(days)` that loads `load(days=days, live_only=True)` (already exists) and
+    scores every `fixed` rule with the same `_metrics` (lift, beat, t, date-clustered t_nw, n, call dates) against
+    the app's stored #1, for days in (7, 30, 90) where at least 200 beliefs and 5 call dates exist. Rules are fixed
+    formulas, so nothing is fitted on these calls; learned models stay with `live_check` as now.
+  - In `run()`: store it under `realtime` in the `research:ranker` kv; add per rule `shrink` = real-time lift /
+    practice lift and `sign_holds` (same sign), but only print a verdict when the real-time t_nw passes 2 *and* there
+    are 20+ call dates, otherwise "too early". Memory: the live set is a few thousand rows, small next to the main run.
+  - Survivorship count in the same kv: practice picks due a grade vs graded (today 23,279 / 23,279) and real-time
+    picks whose ticker stopped returning prices (`grader` errors / skipped), so a vanished company is visible instead
+    of silently ungraded. Real-time calls should also be graded through a delisting (last trade price, or flagged)
+    rather than skipped; that grader change is separate and should go through brain_upgrades.
+  - Brain page research table: a "real time" column (lift, n, dates, or "too early") next to each rule; a one-line
+    note that practice calls were written with hindsight on today's surviving companies.
+  - Test: plant rules whose edge exists only on seed_backfill rows; `realtime_scores` shows no lift for them, reads
+    only source <> 'seed_backfill', and says "too early" under the date floor.
+  - Reporting only: `_passes`, `fit_production`, the luck bar and live_check are untouched.
+- **How we'd know it worked:** by late January the table shows, for each rule that cleared on practice calls,
+  whether its sign and size held on 90-day real-time calls; the research log can then record a "real-time" line per
+  idea. If the illiquidity / high-vol rules shrink far more than the momentum rules, that points to survivorship;
+  if everything shrinks alike, to hindsight or plain decay.
+- **Risks:** short real-time windows are dominated by a few market days (one regime, Nov-Dec 2026 "crisis"), so 7-day
+  numbers must be shown as a preview, never as a verdict; 30+ call dates and date-clustered errors are the floor.
+  Readers may take an early negative as proof a rule is dead; the copy should say "too early" until the floor is met.
+  No gate, ranking or real-money path changes.

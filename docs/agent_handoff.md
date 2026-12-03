@@ -2659,3 +2659,16 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/lib/oddsCheck.js,
   frontend/src/lib/oddsCheck.test.mjs, frontend/src/components/YesNoPage.jsx, frontend/src/components/WhatsNew.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-03 ~19:10 UTC (CTO scout routine, key `scout`): idea 22 recorded, idea 23 added, real-time research proposal
+- Idea 22 (risk-adjusted momentum, z_rmom) result logged in docs/research_ideas.md: raw +0.88% (t 2.66, t_nw 1.93),
+  risk-matched +0.90% (t 2.81), under the luck bar (3.31); not a candidate.
+- Idea 23 added: exponential-regression momentum (Clenow): `eslope` = annualized 90-session log-price slope x R^2.
+  New `market.eslope` / `eslope_features`, stored via `market.features` and `nn.make_features` (not MODEL_NUMERIC),
+  in research.FEATS + DIRECTIONAL, backfilled by `research.enrich` as of each pick's date; rule
+  `exponential-regression momentum (z_eslope)`. Luck bar tries go 54 -> 55. Gates untouched.
+- Proposal in docs/feature_ideas.md: score every research rule on real-time calls beside practice calls, plus a
+  survivorship count (all 23,279 practice picks due a 90-day grade are graded, 0 vanished tickers). Proposal only.
+- Test: test_exponential_regression_momentum_rule_and_enrich_backfill. Files: backend/v4/market.py, backend/v4/nn.py,
+  backend/v4/research.py, backend/v4/tests/test_v4.py, docs/research_ideas.md, docs/feature_ideas.md,
+  docs/agent_handoff.md, docs/hq/status/scout.json.

@@ -1275,6 +1275,37 @@ def rmom_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"rmom": rmom(closes, i) if i >= 0 else 0.0}
 
 
+def eslope(closes: list[float], i: int, n: int = 90) -> float:
+    """Exponential-regression momentum (Clenow, "Stocks on the Move", 2015): fit ln(close) on time over the last `n`
+    sessions ending at i (closes up to i only), annualize the slope as exp(252 * b) - 1 and multiply it by the fit's
+    R^2, so a steady climb outranks a jumpy one with the same gain. Clipped to [-1, 5]; 0.0 (neutral) without `n`
+    positive closes or a flat series."""
+    if i < 0 or i >= len(closes) or i - n + 1 < 0:
+        return 0.0
+    ys = closes[i - n + 1:i + 1]
+    if any(c is None or c <= 0 for c in ys):
+        return 0.0
+    ys = [math.log(c) for c in ys]
+    mx = (n - 1) / 2.0
+    my = sum(ys) / n
+    sxx = sum((k - mx) ** 2 for k in range(n))
+    sxy = sum((k - mx) * (y - my) for k, y in enumerate(ys))
+    syy = sum((y - my) ** 2 for y in ys)
+    if syy <= 1e-12:
+        return 0.0
+    b = sxy / sxx
+    r2 = (sxy * sxy) / (sxx * syy)
+    ann = math.exp(min(5.0, max(-5.0, 252.0 * b))) - 1.0
+    return max(-1.0, min(5.0, ann * r2))
+
+
+def eslope_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"eslope": ...} using closes up to as_of only."""
+    dates, closes = daily_closes(symbol)
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"eslope": eslope(closes, i) if i >= 0 else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1391,6 +1422,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "ldvol": ldvol(closes, daily_volumes(symbol), i),
         "vov": vov(closes, i),
         "rmom": rmom(closes, i),
+        "eslope": eslope(closes, i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

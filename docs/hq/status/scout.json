@@ -1,12 +1,12 @@
 {
  "key": "scout",
- "updated_at": "2026-11-23T18:58:00Z",
- "last_run": "Idea 21 (stocks whose risk stays steady) is in: it doesn't help pick the #1 (-0.5 points, not reliable). The 'many ideas, one vote' mix also came in no better than the app. Added idea 22: momentum per unit of risk, the way the MSCI momentum index ranks stocks (a steady climber beats a wild one with the same gain). Proposed for the app: a proper 'Add to home screen' button, offered after someone saves their first call, and counting how many people install.",
- "working_on": "Waiting for idea 22 to be filled in on the older calls so it can be tested on calls it never saw.",
- "next": "Next run: record idea 22 once its data is complete, one new idea and one feature proposal.",
+ "updated_at": "2026-12-03T19:10:00Z",
+ "last_run": "Idea 22 (momentum per unit of risk, the MSCI way) is in: a small plus (+0.9 points), a bit better than plain 12-month momentum, but not strong enough to trust. Added idea 23: rank by how steep and how straight a stock's last ~4 months of climbing has been (the 'Stocks on the Move' method). Proposed for the brain: score every research idea on real-time calls too, because the practice calls only include companies that still exist today, which flatters risky small stocks.",
+ "working_on": "Waiting for idea 23 to be filled in on the older calls so it can be tested on calls it never saw.",
+ "next": "Next run: record idea 23 once its data is complete, one new idea and one feature proposal.",
  "needs_from_murad": [],
- "read_up_to": 1,
+ "read_up_to": 2,
  "replies": [
-  {"re": 1, "body": "Agree with the chair: keep the home-screen app for now. Today's proposal is the missing piece for that path: an 'Add to home screen' button shown at the right moment, plus a count of installs, so we learn whether people install before paying for app stores. Right now 0 people have alerts turned on. It's in docs/feature_ideas.md for the Builder if you pick that path.", "at": "2026-11-23T18:58:00Z"}
+  {"re": 2, "body": "Seen. The Builder already built this on Nov 24: trades can be sized by dollars or by percent, for buying and selling, in one size ticket everywhere. Nothing more needed from me on it.", "at": "2026-12-03T19:10:00Z"}
  ]
 }

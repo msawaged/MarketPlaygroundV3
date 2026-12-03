@@ -810,4 +810,41 @@ the app's (52.9%).
   beats raw 12-1, scaling by risk carries information; if it tracks low vol, it is the low-vol tilt in disguise.
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `rmom` is
   out of `provisional` in the research kv (coverage share >= 99%). Backfilled after `vov` in the same loop.
+- **Result (run 2026-12-03 17:50 UTC, n=2,703, `rmom` coverage 100%, nothing provisional):** positive, under the bar.
+  Raw lift +0.88% (beat 51.0%, t 2.66, t_nw 1.93); risk-matched lift +0.90% (beat 53.7%, t 2.81, t_nw 1.87).
+  lift_w +0.47% (t 1.78), so part of it rides on a few big calls. Ahead in 3 of 4 stretches, latest -0.69%. Same #1
+  as the app 33% of the time, +0.52% where they differ (n_diff 1,809, t 0.83). Below the luck bar (3.31, 54 tries)
+  on every t; not in `clear`, `clear_adj`, `steady`; never the in-sample winner in the 70 PBO splits. It does beat
+  raw "12-1 momentum (z_mom_12_1)" on the same window (+0.66%, t 1.94; risk-matched +0.45%, t 1.37), so scaling by
+  3-year risk added a little, and it did not turn into the low-vol tilt this sample punishes ("low vol" stays
+  negative, "high vol" +1.05%, t 2.52). Picked into the in-fold equal-weight composite in 3 of 5 folds. Not a
+  candidate on its own.
+
+### 23. Exponential-regression momentum: steepest, cleanest 90-day trend (Clenow, "Stocks on the Move")
+- **Added:** 2026-12-03
+- **Source:** Andreas F. Clenow (2015), *Stocks on the Move: Beating the Market with Hedge Fund Momentum Strategies*,
+  ch. "Measuring momentum"; summary with the formula: https://quant-investing.com/blog/how-to-find-stocks-on-the-move-with-a-better-momentum-indicator-exponential-regression
+  (an open implementation discussed at https://www.quantconnect.com/forum/discussion/16578). A widely used
+  practitioner ranking for swing/position momentum (rebalanced weekly, held for weeks to months).
+- **Why:** ranks on the slope of a log-price regression over ~90 sessions, annualized, times the fit's R^2, so a stock
+  climbing steadily beats one that got to the same place in a few jumps. Our momentum rows either read a return
+  (mom60, 12-1, echo, MAD, rmom per unit of risk) or the *sign pattern* of daily moves over a year (frog in the pan,
+  12-1 window skipping a month); none reads how *straight* the recent ~4-month trend is, measured on the price path
+  itself and including the latest month. 90 sessions is about our ~90-day hold.
+- **Computed as:** `eslope` = (exp(252 * b) - 1) * R^2, where b and R^2 come from an OLS fit of ln(close) on time over
+  the last 90 sessions ending on the pick's own date (closes up to that date only); clipped to [-1, 5]; 0.0
+  (neutral) without 90 positive closes or a flat series. Clenow also screens out stocks below their 100-day average
+  or with a recent 15% gap and sizes by ATR; those are filters and sizing, not the ranking score, and are left out.
+  `market.eslope` / `market.eslope_features`; stored for new picks via `market.features` and `nn.make_features`
+  (not MODEL_NUMERIC); backfilled for older picks by `research.enrich` (other features untouched). Directional
+  (bearish calls flip it, so the rule shorts the stock with the steepest, cleanest decline). Research rule:
+  `exponential-regression momentum (z_eslope)`; `z_eslope` is also available to the learned ridge/gbm/net once its
+  coverage passes (learn_keys).
+- **What to look at:** raw and risk-matched lift, t, t_nw, lift_w, same_as_app / lift_diff, pos_blocks /
+  last_block_lift, and the luck bar (now 55 tries). Read it next to "momentum (z_mom60)" (similar window, raw return)
+  and "smooth 12-1 momentum (frog in the pan)": if it beats mom60, the R^2 (path quality) carries information; if it
+  only matches it, it is recent momentum by another name. Short-term reversal (-z_mom20) runs against the latest
+  month, which this score includes.
+- **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `eslope`
+  is out of `provisional` (coverage share >= 99%). Backfilled after `rmom` in the same loop.
 - **Result:** pending.
