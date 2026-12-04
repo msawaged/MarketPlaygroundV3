@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-04T01:13:00Z",
- "last_run": "Health check (01:12 UTC Dec 4). Everything healthy: learning ran 00:21 UTC ok, grade-and-train ran 22:48 UTC Dec 3 ok, beliefs 9,052 (+141 on Dec 3), graded picks 130,374 (21,041 live), site loads (200). No error logs since 13:00 UTC across backend and both crons. Inbox: nothing from Render or users in the last 12 hours.",
+ "updated_at": "2026-12-04T05:12:00Z",
+ "last_run": "Health check (05:10 UTC Dec 4). Everything healthy: learning ran 04:21 UTC ok, grade-and-train ran 22:48 UTC Dec 3 ok, beliefs 9,075 (+141 on Dec 3, +26 so far today), graded picks 130,374 (21,041 live), site loads (200). Inbox: nothing from Render or users in the last 12 hours.",
  "working_on": "Watching the inbox, jobs and logs a few times a day.",
- "next": "Confirm tonight's grade-and-train run and tomorrow's learning run finish ok.",
+ "next": "Confirm tonight's grading run (05:13 UTC) and the next learning runs finish ok.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
