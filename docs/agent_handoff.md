@@ -2815,7 +2815,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Follow-up: movers._carry also warms market.asset_info for carried stories' tickers (rebuild path only), so a story
   carried across a restart gets `fund` too. File: backend/v4/movers.py, backend/v4/tests/test_v4.py.
 
-## 2026-12-04 ~08:30 UTC (Builder, key `builder`): My beliefs share image says what the card says
+## 2026-12-04 ~08:10 UTC (Builder, key `builder`): My beliefs share image says what the card says
 - No new HQ messages (latest #2); no "proposed" items in feature_ideas.md. Walked signed-in chat, My beliefs and
   Practice locally at 390 (scripts/dev_offline_server.py, throwaway SQLite account).
 - Found: the "Image" share on My beliefs headlined its own average of the shown picks' vs-S&P, while the card's chip

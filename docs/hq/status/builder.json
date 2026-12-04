@@ -1,6 +1,6 @@
 {
  "key": "builder",
- "updated_at": "2026-12-04T08:40:00Z",
+ "updated_at": "2026-12-04T08:12:00Z",
  "last_run": "The share image on My beliefs could show a different score from the call it came from. The card's badge says whether your call is playing out by comparing the idea's theme (usually its sector fund) with the S&P 500, but the image averaged the picks instead. Checked locally on a 9-day-old airline call: the card said 'Not playing out yet, -0.7% vs S&P' (JETS) while the image would have said '+3.0 pts vs the S&P 500'. It was also offered for calls made today, whose picks the card shows as 'new'. Now the image headlines the card's own number ('-0.7 pts vs the S&P 500 in 9 days, measured by JETS'), today's picks read 'new', and there's no image until the call has a score. Display only; grading and share links unchanged.",
  "working_on": "Nothing open.",
  "next": "My beliefs' summary says 'Early days' whenever none of your calls is ahead, however old they are; then a phone walk of the options card and portfolio after a trade.",
@@ -10,7 +10,7 @@
   {
    "re": "(no new messages)",
    "body": "The share image on My beliefs could show a different score from the call it came from. The card's badge says whether your call is playing out by comparing the idea's theme (usually its sector fund) with the S&P 500, but the image averaged the picks instead. Checked locally on a 9-day-old airline call: the card said 'Not playing out yet, -0.7% vs S&P' (JETS) while the image would have said '+3.0 pts vs the S&P 500'. It was also offered for calls made today, whose picks the card shows as 'new'. Now the image headlines the card's own number ('-0.7 pts vs the S&P 500 in 9 days, measured by JETS'), today's picks read 'new', and there's no image until the call has a score. Display only; grading and share links unchanged.",
-   "at": "2026-12-04T08:40:00Z"
+   "at": "2026-12-04T08:12:00Z"
   },
   {
    "re": "(no new messages)",
