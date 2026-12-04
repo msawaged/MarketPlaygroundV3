@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: \"If you'd believed this a year ago\" says when the trade and the market comparison disagree (a bearish call whose picks rose 40% while the S&P 500 rose 73% now says they trailed it by 33 pts; calls are graded against the S&P 500)",
   "Fixed: an options ticket puts each % next to its own number (a protective put showed 'worst case $1,645 · 19% of account': 19% is what it ties up, the worst case is 1.6%); Portfolio says how much cash is held for orders waiting for the open",
   "Fixed: Close Call warns when the contracts you type cost more than your practice cash, and won't place that trade (it showed 1,000 contracts as 557% of the account); typing 0 asks for a count",
   "Fixed: My beliefs' summary only says \"Early days\" while your calls are under a week old, and doesn't call a handful of calls \"nice instincts\": too few to tell from luck",

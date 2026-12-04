@@ -2884,3 +2884,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/chat/StrategyCard.jsx,
   frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-04 ~15:50 UTC (daily polish walk, key `polish`): one-year replay says when trade and S&P comparison disagree
+- Bearish call whose picks rose 39.8% while the S&P rose 73.1% read only "wouldn't have paid off", though the app
+  grades calls vs the S&P (they trailed by 33 pts). New lib/replayVerdict.js covers all 8 cases; ReplayPanel uses it.
+  Display only; engine.replay unchanged.
+- Files: frontend/src/lib/replayVerdict.js, frontend/src/lib/replayVerdict.test.mjs, frontend/package.json,
+  frontend/src/components/chat/ReplayPanel.jsx, frontend/src/components/WhatsNew.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

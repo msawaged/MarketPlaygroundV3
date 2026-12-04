@@ -2392,3 +2392,28 @@ Changed:
 Seen, not changed: Moving now listed BABA "▲ story helps" with the reason "Rival AI agents also compete for Chinese car
 assistant deals" (one of ~300 archived reasons; the prompt already forbids this), and AMGN "helps" on a rival's Eylea
 biosimilar approval (economically it competes with Amgen's own biosimilar). AI judgement, one-offs.
+
+## 2026-12-04 (~15:25 UTC = Fri 10:25 AM ET, market open)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new HQ messages
+from Murad (latest is #2). Moving now during the session: S&P -1.2% (SPY -1.28%), every "vs S&P" line = stock move minus
+-1.2 (HGTY +1.0 -> +2.2, VRT -8.6 -> -7.4, TLT fund +1.0 -> +2.2). Signed in locally (offline server, throwaway SQLite):
+Close Call SPY $675 Dec 11: YES $660/$690 call spread risk $1,668.95 + gain $1,331.05 = $3,000 width, breakeven
+660 + 16.69 = $676.69; NO 690 - 13.29 = $676.71; ask odds 1,701/3,000 = 57%, 1,357/3,000 = 45%; round trips $71/$50.
+
+Found:
+- Chat, bearish belief ("Restaurants will struggle as diners cut back next year", shares) -> "If you'd believed this a
+  year ago": "These picks rose 39.8% on average, vs +73.1% for the S&P 500. They didn't fall, so the belief wouldn't
+  have paid off." The picks trailed the S&P by 33 pts, which is exactly how the app grades a call (theme vs the S&P,
+  grader belief_right), so the replay and later "Playing out" could contradict each other with no word on why. The
+  bearish "fell less than the S&P" case said "the market did even better" (it fell more), and a bullish call that fell
+  less than the S&P had no mention of being ahead of it.
+
+Changed:
+- New frontend/src/lib/replayVerdict.js (tested in replayVerdict.test.mjs, in npm test): all 8 cases of
+  right/wrong x beat/missed x bull/bear; when the trade result and the S&P comparison disagree it says both, with the
+  gap in pts, and "Calls here are graded against the S&P 500." ReplayPanel uses it. Display only; engine.replay
+  unchanged. What's new line.
+
+Checks: vite build passes, frontend lib tests pass, backend tests 282 passed (fresh venv).

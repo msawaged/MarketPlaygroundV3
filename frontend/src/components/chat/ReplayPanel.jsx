@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { getReplay } from '../../lib/api';
+import { replayVerdict } from '../../lib/replayVerdict';
 
 const pct = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
 
@@ -65,8 +66,7 @@ export default function ReplayPanel({ picks, onResult }) {
       <p className="mt-1 text-sm text-white leading-snug">
         These picks {r.basket_return >= 0 ? 'rose' : 'fell'} <b className={r.belief_right ? 'text-green-300' : 'text-red-300'}>{pct(Math.abs(r.basket_return)).replace('+', '')}</b> on average,
         vs {pct(r.spy_return)} for the S&amp;P 500.{' '}
-        {r.belief_right ? (r.beat_spy ? 'The belief would have paid off, and beaten the market.' : 'Right direction, but the market did even better.')
-          : bull ? "The belief wouldn't have paid off over that year." : "They didn't fall, so the belief wouldn't have paid off."}
+        {replayVerdict(r, bull)}
       </p>
       <div className="mt-2"><Lines r={r} /></div>
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400 mt-1">

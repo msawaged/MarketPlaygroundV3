@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-04T12:50:00Z",
- "last_run": "Walked every public page on a phone and the signed-in chat, shares ticket and Close Call locally: the numbers add up. Fixed Close Call letting you type more contracts than your practice cash (it showed 1,000 contracts as 557% of the account with the trade button on); it now warns and holds the button, asks for a count at 0, and says '1 contract'. The options card now warns the same way when contracts exceed your cash.",
+ "updated_at": "2026-12-04T15:50:00Z",
+ "last_run": "Walked every public page on a phone during market hours and the signed-in chat and Close Call locally: Moving now's vs-S&P numbers and Close Call's payouts, breakevens and odds all add up. Fixed the 'If you'd believed this a year ago' line: a bearish call whose picks rose 40% while the S&P rose 73% only said it 'wouldn't have paid off', with no word that they trailed the market by 33 points, which is how the app grades calls. It now says both.",
  "working_on": "Nothing open.",
- "next": "Close Call and Moving now during market hours.",
+ "next": "Basket builder's new 'What this exact mix did' card on real prices (the offline server can't build baskets).",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
