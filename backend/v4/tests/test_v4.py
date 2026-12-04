@@ -605,6 +605,26 @@ def test_movers_feed_shows_each_move_against_the_sp500(monkeypatch):
     assert out["items"][0]["companies"][0]["change"] == -0.034
 
 
+def test_movers_feed_calls_an_etf_a_fund_without_a_network_call_while_serving(monkeypatch):
+    from backend.v4 import movers
+    # Dec 4, 2026: the Nasdaq-100 story showed "QQQ ... stock +0.9%"; QQQ is a fund.
+    item = {"headline": "H", "hunch": "x", "companies": [{"ticker": "QQQ", "direction": "up", "why": "w"},
+                                                       {"ticker": "NDAQ", "direction": "up", "why": "w"},
+                                                       {"ticker": "NEW", "direction": "up", "why": "w"}]}
+    monkeypatch.setattr(movers, "_stored", lambda: {"items": [item], "built_at": "x", "checked_at": "x", "ai": True})
+    monkeypatch.setattr(movers, "_age", lambda *a, **k: 0.0)
+    monkeypatch.setattr(movers.market, "clock", lambda: {"is_open": False})
+    monkeypatch.setattr(movers, "_snapshots", lambda syms: {})
+    monkeypatch.setitem(movers.market._asset_cache, "QQQ", {"symbol": "QQQ", "name": "Invesco QQQ Trust, Series 1", "is_etf": True})
+    monkeypatch.setitem(movers.market._asset_cache, "NDAQ", {"symbol": "NDAQ", "name": "Nasdaq, Inc.", "is_etf": False})
+    monkeypatch.delitem(movers.market._asset_cache, "NEW", raising=False)
+    def no_network(*a, **k):
+        raise AssertionError("serving must not look tickers up")
+    monkeypatch.setattr(movers.market, "asset_info", no_network)
+    qqq, ndaq, new = movers.feed()["items"][0]["companies"]
+    assert qqq["fund"] is True and ndaq["fund"] is False and new["fund"] is False
+
+
 def test_movers_feed_says_when_the_price_move_came_before_the_news(monkeypatch):
     from backend.v4 import movers
     # Tue Nov 17 2026 session: 9:30 AM-4 PM ET = 14:30-21:00 UTC

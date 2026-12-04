@@ -131,7 +131,7 @@ export function scoreHeadline(sk) {
  * calls (fixed rules only: learned models are never fitted on real-time calls), then our #1 as shown, then the
  * strongest other ways by practice t, up to `max`.
  */
-export function realtimeView(rt, max = 5) {
+export function realtimeView(rt, max = 5, fwd = null) {
   const by = rt?.by_days || {};
   const horizons = Object.entries(by)
     .map(([d, r]) => ({ d: Number(d), ...r }))
@@ -188,6 +188,13 @@ export function realtimeView(rt, max = 5) {
   // not comparable): the same calls as the live forward test, so the page can say so and the counts match.
   const app = R['app (current #1)'];
   const notes = [];
+  // This table is rescored once a day (the evening grading job); the live forward test below is read every hour, so
+  // after a new day of calls reaches a checkpoint it counts more calls (Dec 4: 634 at 30 days vs this table's 495).
+  // Then the two can't be "the same calls": say which is newer instead of claiming they match.
+  const ahead = horizons
+    .map((h) => ({ d: h.d, mine: num(h.rules?.['app (current #1)']?.n), live: num(fwd?.[h.d]?.beliefs) }))
+    .filter((x) => x.mine != null && x.live != null && x.live > x.mine)
+    .sort((a, b) => b.d - a.d);
   if (app?.practice_basis === 'no look-ahead') notes.push("Our #1's practice score is the one rebuilt without the peek, since a call made in real time can't peek.");
   if (app && num(app.not_dir) > 0 && num(app.n) != null) {
     // Every checkpoint shown, so each column's count matches the forward test's (499 → 495 at 30 days, 3,553 → 3,528 at 7).
@@ -197,7 +204,10 @@ export function realtimeView(rt, max = 5) {
     const rest = others.length
       ? `On the rest (${[main, ...others].map((h) => `${Number(num(h.rules['app (current #1)'].not_dir) ?? (h.n - h.rules['app (current #1)'].n)).toLocaleString()} at ${h.d} days`).join(', ')})`
       : `On the other ${Number(app.not_dir).toLocaleString()}`;
-    notes.push(`Our #1 as shown counts the ${Number(app.n).toLocaleString()} of these ${Number(main.n).toLocaleString()} calls (${main.d} days)${also} whose #1 was an up-or-down idea, the same calls as the live forward test below. ${rest} the #1 was a ↕ idea, graded on the size of the move, so it can't be compared.`);
+    notes.push(`Our #1 as shown counts the ${Number(app.n).toLocaleString()} of these ${Number(main.n).toLocaleString()} calls (${main.d} days)${also} whose #1 was an up-or-down idea${ahead.length ? '' : ', the same calls as the live forward test below'}. ${rest} the #1 was a ↕ idea, graded on the size of the move, so it can't be compared.`);
+  }
+  if (ahead.length) {
+    notes.push(`This table is rescored once a day, in the evening after the close. The live forward test below is updated every hour and has since graded more calls (${ahead.map((x) => `${x.live.toLocaleString()} at ${x.d} days`).join(', ')}), so its counts run ahead of these until then.`);
   }
   const shown = notes.length ? notes.join(' ') : null;
   return { main, horizons, rows, sameSign, verdict, survivor, next90, missing, shown, total: Object.keys(R).length };

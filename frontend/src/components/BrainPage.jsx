@@ -649,7 +649,7 @@ export default function BrainPage({ viewOnly = false }) {
               {(() => {
                 // "Does it hold up in real time?" (research.realtime_store, reporting only): each way that cleared the
                 // bar on practice calls, scored again on calls made in real time (no hindsight, no survivor-only list).
-                const V = realtimeView(sk.realtime);
+                const V = realtimeView(sk.realtime, 5, d?.forward?.by_days);
                 if (!V) return null;
                 const hs = [...V.horizons].reverse();  // longest first, next to the practice column
                 const cell = (x) => (x?.missing ? <span className="text-slate-500">not saved yet</span> : x?.lift == null ? <span className="text-slate-500">–</span> : (

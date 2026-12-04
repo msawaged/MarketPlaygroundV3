@@ -47,12 +47,13 @@ export function sessionLabel(day) {
   return 'on ' + d.toLocaleDateString('en-US', days < 6 ? { weekday: 'short', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
-export function Pct({ v, day, vs, timing }) {
+// An ETF (QQQ, XLE) is a fund, not a stock: "fund +0.9%" (movers.is_fund).
+export function Pct({ v, day, vs, timing, fund }) {
   if (v == null) return null;
   return (
     <>
       <span className="block text-[11px] text-slate-500 tabular-nums">
-        stock <span className={`font-semibold ${TONE[pctTone(v)]}`}>{signedPct(v)}</span> {sessionLabel(day)}
+        {fund ? 'fund' : 'stock'} <span className={`font-semibold ${TONE[pctTone(v)]}`}>{signedPct(v)}</span> {sessionLabel(day)}
       </span>
       <VsMarket v={vs} />
       <Timing t={timing} />
@@ -145,7 +146,7 @@ export function MoverCard({ item, i = 0, storyData = null, openNow = false }) {
                   {c.direction === 'up' ? '▲ story helps' : '▼ story hurts'}
                 </span>
               )}
-              <Pct v={c.change} day={c.change_day} vs={c.vs_market} timing={c.move_timing} />
+              <Pct v={c.change} day={c.change_day} vs={c.vs_market} timing={c.move_timing} fund={c.fund} />
             </span>
           </li>
         ))}

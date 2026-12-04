@@ -496,7 +496,7 @@ def feed(client: Any = None) -> dict:
     cur["benchmark"] = ({"ticker": BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
                         if bench.get("change") is not None else None)
     cur["items"] = [dict(it, url=story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or [])),
-                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {})), bench),
+                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=is_fund(c["ticker"])), bench),
                                                      it.get("created_at"))
                                         for c in it["companies"]])
                     for it in cur["items"]]
@@ -563,6 +563,17 @@ def move_timing(created_at: Any, change_day: Any) -> Optional[str]:
     if t > opens:
         return "during"
     return None
+
+
+def is_fund(ticker: str) -> bool:
+    """True for an ETF (QQQ, XLE), so a card can say "fund +0.9%" rather than "stock +0.9%". Reads only the
+    per-process asset cache that build() fills when it checks each ticker: never a network call while serving.
+    A ticker not in the cache (a carried story after a restart) reads False, the old "stock" label."""
+    try:
+        info = market._asset_cache.get(str(ticker or "").upper())
+    except Exception:
+        return False
+    return bool(info and info.get("is_etf"))
 
 
 def _with_timing(c: dict, created_at: Any) -> dict:

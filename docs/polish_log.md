@@ -2308,3 +2308,30 @@ Seen, not changed: the story player's "who it moves" for PCAR says "Public fundi
 the support is only scheduled (AI wording); QQQ labelled "stock" on a card.
 
 Checks: vite build passes, backend tests 278 passed (fresh venv).
+
+## 2026-12-04 (~06:30 UTC = Fri 1:30 AM ET, before the open)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new
+HQ messages from Murad (latest is #2). Builder's 284c255 (news seeder keeps to its card's read) is live.
+
+Found:
+- Brain page, "Does it hold up in real time?": the footnote said our #1 counts "the 495 of these 499 calls (30 days) ...
+  the same calls as the live forward test below", and the verdict "these calls were made on 6 days". Right below, the
+  forward test said "After 30 days 634 calls ... made on only 7 days" (and 3,657 vs the table's 3,528 at 7 days).
+  Live /v4/brain: skill.realtime.at 05:24 UTC (table up to Nov 2), forward read hourly; the 00:13 AM ET grading had just
+  graded Nov 3's calls at 30 days. The table is rescored only by the 22:47 UTC grade-and-train job (or a web restart),
+  so on most days from ~00:15 to ~5:47 PM ET the two disagree and the "same calls" claim is false.
+- Moving now: "QQQ ... stock +0.9% on Thu". QQQ is a fund (also seen Dec 4 by the previous walk).
+
+Changed:
+- luck.js realtimeView(rt, max, fwd): when the forward test counts more calls at a checkpoint than this table, drops
+  "the same calls as the live forward test below" and adds "This table is rescored once a day, in the evening after the
+  close. The live forward test below is updated every hour and has since graded more calls (634 at 30 days, 3,657 at 7
+  days), so its counts run ahead of these until then." BrainPage passes d.forward.by_days. Test in luck.test.mjs.
+  Verified against the live /v4/brain JSON.
+- movers.is_fund (per-process asset cache only, filled by build(); no network while serving) -> each card company gets
+  `fund`; MoversFeed Pct and StoryViewer say "fund +0.9%" for ETFs. Test:
+  test_movers_feed_calls_an_etf_a_fund_without_a_network_call_while_serving.
+
+Seen, not changed: the AI's "why" for QQQ ("drawing new fund buying into QQQ") is loose (QQQ just tracks the index).

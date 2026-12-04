@@ -140,6 +140,13 @@ assert.deepEqual(luckGlance({}).rows, []);
   rt.by_days[7].rules['app (current #1)'] = r(0.0025, 1.7, 0.01, 3.4, { n: 3528, not_dir: 25 });
   const y = realtimeView(rt, 4);
   assert.equal(y.shown.split('peek. ')[1], 'Our #1 as shown counts the 495 of these 508 calls (30 days), and 3,528 of 3,600 (7 days) whose #1 was an up-or-down idea, the same calls as the live forward test below. On the rest (4 at 30 days, 25 at 7 days) the #1 was a ↕ idea, graded on the size of the move, so it can\'t be compared.');
+  // the forward test (read hourly) already counts a newer day of calls than this table (rescored nightly): no "same calls"
+  const fwd = { 7: { beliefs: 3657 }, 30: { beliefs: 634 } };
+  const z = realtimeView(rt, 4, fwd);
+  assert.ok(!/same calls as the live forward test/.test(z.shown));
+  assert.match(z.shown, /3,528 of 3,600 \(7 days\) whose #1 was an up-or-down idea\. On the rest/);
+  assert.match(z.shown, /This table is rescored once a day, in the evening after the close\. The live forward test below is updated every hour and has since graded more calls \(634 at 30 days, 3,657 at 7 days\)/);
+  assert.equal(realtimeView(rt, 4, { 7: { beliefs: 3528 }, 30: { beliefs: 495 } }).shown, y.shown);   // in step: unchanged
   delete rt.by_days[7].rules['app (current #1)'];
   rt.by_days[30].status = 'ok';
   Object.values(rt.by_days[30].rules).forEach((x, i) => { x.verdict = ['holds', 'unclear', 'reversed'][i % 3]; });

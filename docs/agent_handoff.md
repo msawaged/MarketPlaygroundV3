@@ -2801,3 +2801,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Test: test_news_seeder_learns_a_cards_hunch_without_betting_against_the_card.
 - Files: backend/v4/seeder.py, backend/v4/tests/test_v4.py, frontend/src/components/WhatsNew.jsx,
   docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-04 ~06:45 UTC (daily polish walk, key `polish`): real-time table vs forward test counts; ETFs say "fund"
+- Brain page: skill.realtime is rescored only by the 22:47 UTC grade-and-train job (or a web restart), while the forward
+  test is read live; after each 00:13 AM ET grading the forward test counts a newer day (today 634 vs 495 at 30 days).
+  luck.js realtimeView now takes forward.by_days and, when it runs ahead, drops "the same calls as the live forward test"
+  and says the table is rescored nightly. Display only. If someone wants them in step instead, run the `realtime` phase
+  after the seeder's daily grading (memory: keep it in its own process, as grader._run_phase does).
+- Moving now: movers.is_fund(ticker) adds `fund` to each card company (asset cache only, no network); "fund +0.9%".
+- Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
+  frontend/src/components/MoversFeed.jsx, frontend/src/components/StoryViewer.jsx, backend/v4/movers.py,
+  backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

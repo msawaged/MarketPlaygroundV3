@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-04T04:00:00Z",
- "last_run": "Walked every public page on a phone: nothing broken. Found that a Moving now story saying it hurts DoorDash led, via 'See how to invest in this', to an idea to buy DoorDash. Now the ideas from a news card never bet a company the opposite way to what the card says (and 'See the other side' never bets the card's own way).",
+ "updated_at": "2026-12-04T06:45:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken. Fixed the Brain page saying its real-time table and the live forward test count 'the same calls' when the forward test had already graded a newer day (634 vs 495 calls); it now says the table is rescored each evening. Moving now calls an ETF like QQQ a fund, not a stock.",
  "working_on": "Nothing open.",
- "next": "Close Call and the share card at the next market open; check the news cards' invest flow again on new stories.",
+ "next": "Close Call and the share card at the next market open; signed-in screens (chat, options card, portfolio) again.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
