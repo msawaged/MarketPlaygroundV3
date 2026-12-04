@@ -2854,3 +2854,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/engine.py, backend/v4/tests/test_v4.py, frontend/src/lib/callSummary.js,
   frontend/src/lib/callSummary.test.mjs, frontend/src/components/MyCallsPage.jsx, frontend/src/components/WhatsNew.jsx,
   frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-04 ~12:45 UTC (daily polish walk, key `polish`): Close Call / options card warn when contracts exceed cash
+- Close Call Contracts mode let you type 1,000 contracts (557% of the account) with Practice trade enabled; 0 read
+  "more than $0". New sizing.overCash; Close Call disables the over-cash side with an amber note, asks for a count at
+  0, "1 contract" singular. Options card shows the shares ticket's spare-cash warning. Display only; the server's
+  cash check (practice_options.open_trade) is unchanged.
+- Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/YesNoPage.jsx,
+  frontend/src/components/ui/SizeInput.jsx, frontend/src/components/chat/StrategyCard.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

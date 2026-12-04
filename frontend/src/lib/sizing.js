@@ -64,6 +64,15 @@ export function contractsFor(dollars, perContract, max = 1000) {
 }
 
 /**
+ * True when n contracts at perContract each cost more than the spare practice cash (the server refuses that
+ * trade). False while the cash isn't known yet, so the ticket never blocks on a slow portfolio load.
+ */
+export function overCash(n, perContract, cash) {
+  if (cash == null || !Number.isFinite(Number(cash)) || !(n >= 1) || !(perContract > 0)) return false;
+  return n * perContract > Number(cash) + 0.005;
+}
+
+/**
  * A sale: mode 'pct' (any % of the position) or 'usd' (about that many dollars of it). Rounds shares down;
  * sells everything when under $1 would be left (the server does the same).
  */

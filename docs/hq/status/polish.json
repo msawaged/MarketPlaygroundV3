@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-04T10:00:00Z",
- "last_run": "Walked every public page on a phone and the signed-in chat, options card, paper trade, Portfolio and My beliefs locally: numbers add up, nothing broken. Fixed Moving now calling QQQ a 'stock' again after the morning restart (the fund label is now saved with each card). Reworded the options card's shares link so it no longer suggests you can't spend a dollar amount on options.",
+ "updated_at": "2026-12-04T12:50:00Z",
+ "last_run": "Walked every public page on a phone and the signed-in chat, shares ticket and Close Call locally: the numbers add up. Fixed Close Call letting you type more contracts than your practice cash (it showed 1,000 contracts as 557% of the account with the trade button on); it now warns and holds the button, asks for a count at 0, and says '1 contract'. The options card now warns the same way when contracts exceed your cash.",
  "working_on": "Nothing open.",
- "next": "Close Call during market hours; check the live QQQ label on the next news rebuild.",
+ "next": "Close Call and Moving now during market hours.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

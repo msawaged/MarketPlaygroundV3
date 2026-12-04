@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: Close Call warns when the contracts you type cost more than your practice cash, and won't place that trade (it showed 1,000 contracts as 557% of the account); typing 0 asks for a count",
   "Fixed: My beliefs' summary only says \"Early days\" while your calls are under a week old, and doesn't call a handful of calls \"nice instincts\": too few to tell from luck",
   "Fixed: Moving now calls a fund like QQQ a fund, not a stock, even after the app restarts",
   "Fixed: the share image on My beliefs shows the same score as the call's card (it had averaged the picks instead, so it could read ahead while the card said not playing out yet), and only once the call has a score",

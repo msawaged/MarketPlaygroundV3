@@ -2365,3 +2365,30 @@ Changed:
 - StrategyCard: "Want to put in an exact dollar amount, not whole contracts? Use shares instead →". What's new line.
 
 Checks: vite build passes, frontend lib tests pass, backend tests 281 passed (fresh venv).
+
+## 2026-12-04 (~12:30 UTC = Fri 7:30 AM ET, before the open)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades, /journey, /reel, /learning on
+the live site at 390x844: no page errors, no 4xx/5xx except /learning's owner-only 403 (by design), no horizontal
+overflow. No new HQ messages from Murad (latest is #2). Brain real-time table and forward test agree again (634 at 30
+days). Signed in locally (scripts/dev_offline_server.py, throwaway SQLite): chat -> travel, $1,000, 3 months, Shares
+-> DAL 17.24 shares at $58.00, ±20% = ±$200, all add up. Close Call SPY $675 Dec 11: YES $556.58 risk + $443.42 gain
+= $1,000 width, breakeven 670 + 5.5658 = $675.57 for both sides; ask-based odds 589/1000 = 59%, 466/1000 = 47%;
+round trips $66 / $45; dollar and % sizing fit whole contracts correctly.
+
+Found:
+- Close Call, Contracts mode: typing 1,000 showed "Risk $556,580 to make $443,420 · 1000 contracts · 557% of
+  account" with Practice trade enabled (the server then refuses with a toast). Typing 0 said "One contract risks
+  $556.58, more than $0". The box read "1 contracts".
+- Options card: the + stepper / a big dollar amount could show more contracts than the spare cash with no warning
+  (the shares ticket already warns).
+
+Changed:
+- sizing.overCash(n, perContract, cash) (tested in sizing.test.mjs). Close Call: over-cash sides say "N contracts:
+  more than your $X practice cash" and disable Practice trade; 0 contracts -> "Type how many contracts."; $0 budget ->
+  "Type how much to risk."; counts get thousands separators. SizeInput says "contract" for 1. Options card shows the
+  same amber spare-cash warning the shares ticket has. What's new line.
+
+Seen, not changed: Moving now listed BABA "▲ story helps" with the reason "Rival AI agents also compete for Chinese car
+assistant deals" (one of ~300 archived reasons; the prompt already forbids this), and AMGN "helps" on a rival's Eylea
+biosimilar approval (economically it competes with Amgen's own biosimilar). AI judgement, one-offs.

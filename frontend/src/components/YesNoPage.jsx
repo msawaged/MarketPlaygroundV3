@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Page, { Card } from './ui/Page';
 import { yesnoExpirations, yesnoQuote, yesnoCall, yesnoMine, yesnoMyRecord, yesnoScorecard } from '../lib/api';
 import SizeInput, { useBook } from './ui/SizeInput';
-import { toDollars, contractsFor, parseAmount, weightTxt } from '../lib/sizing';
+import { toDollars, contractsFor, overCash, parseAmount, weightTxt } from '../lib/sizing';
 import { leanText } from '../lib/lean';
 import { oddsCheckText, swingText } from '../lib/oddsCheck';
 
@@ -462,19 +462,22 @@ export default function YesNoPage() {
             {['yes', 'no'].map((side) => {
               const t = q[side];
               const n = contractsFor_(t);
+              const over = overCash(n, t.cost, book?.error ? null : book?.cash);
               const yes = side === 'yes';
               return (
                 <div key={side} className={`rounded-2xl border p-3 ${yes ? 'border-green-400/40 bg-green-500/[0.07]' : 'border-red-400/40 bg-red-500/[0.07]'}`}>
                   <div className={`text-2xl font-black ${yes ? 'text-green-300' : 'text-red-300'}`}>{side.toUpperCase()}</div>
                   {t.cost != null ? (n >= 1 ? (<>
                     <div className="mt-1 text-sm text-slate-200">Risk <b>{usdc(t.cost * n)}</b> to make <b>{usdc(t.profit * n)}</b></div>
-                    <div className="text-[11px] text-slate-400 tabular-nums">{n} contract{n > 1 ? 's' : ''}{book?.value > 0 ? ` · ${weightTxt((t.cost * n) / book.value * 100)} of account` : ''}</div>
-                  </>) : <div className="mt-1 text-sm text-amber-200">One contract risks {usdc(t.cost)}, more than {usdc(budget)}</div>)
+                    {over
+                      ? <div className="text-[11px] text-amber-200 tabular-nums">{n.toLocaleString()} contract{n > 1 ? 's' : ''}: more than your {usdc(book.cash)} practice cash</div>
+                      : <div className="text-[11px] text-slate-400 tabular-nums">{n.toLocaleString()} contract{n > 1 ? 's' : ''}{book?.value > 0 ? ` · ${weightTxt((t.cost * n) / book.value * 100)} of account` : ''}</div>}
+                  </>) : <div className="mt-1 text-sm text-amber-200">{sizeMode === 'n' ? 'Type how many contracts.' : budget > 0 ? `One contract risks ${usdc(t.cost)}, more than ${usdc(budget)}` : 'Type how much to risk.'}</div>)
                   : <div className="mt-1 text-sm text-slate-400">No price right now</div>}
                   {t.cost != null && t.breakeven != null && (
                     <div className="mt-0.5 text-xs text-slate-400 tabular-nums">Breaks even {yes ? 'above' : 'below'} {usd(t.breakeven, 2)}</div>
                   )}
-                  <button disabled={busy || t.cost == null || n < 1} onClick={() => answer(side, true)}
+                  <button disabled={busy || t.cost == null || n < 1 || over} onClick={() => answer(side, true)}
                     className={`mt-3 w-full rounded-xl py-2.5 font-bold disabled:opacity-40 ${yes ? 'bg-green-600' : 'bg-red-600'}`}>Practice trade</button>
                   <button disabled={busy} onClick={() => answer(side, false)} className="mt-2 w-full rounded-xl py-2 text-sm border border-slate-600 text-slate-200">Just call it</button>
                 </div>

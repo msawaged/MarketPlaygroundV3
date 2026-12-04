@@ -31,7 +31,7 @@ export default function SizeInput({ title = 'Size', modes = ['usd', 'pct'], mode
           onChange={(e) => onRaw(e.target.value.replace(/[^0-9.,]/g, ''))}
           className="min-w-0 flex-1 bg-transparent text-xl font-extrabold text-white tabular-nums placeholder:text-slate-600 focus:outline-none" />
         {isPct && <span className="text-slate-400 font-bold text-lg">%</span>}
-        {mode === 'n' && <span className="text-slate-400 text-sm">contracts</span>}
+        {mode === 'n' && <span className="text-slate-400 text-sm">{parseAmount(raw) === 1 ? 'contract' : 'contracts'}</span>}
       </label>
       {quick.length > 0 && (
         <div className="mt-2 flex gap-1.5">

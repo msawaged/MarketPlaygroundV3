@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/sizing.test.mjs
 import assert from 'node:assert/strict';
-import { parseAmount, toDollars, buyPlan, contractsFor, sellPlan, weightTxt } from './sizing.js';
+import { parseAmount, toDollars, buyPlan, contractsFor, overCash, sellPlan, weightTxt } from './sizing.js';
 
 assert.equal(parseAmount('$2,500'), 2500);
 assert.equal(parseAmount('12.5'), 12.5);
@@ -34,6 +34,13 @@ assert.equal(contractsFor(1000, 230), 4);
 assert.equal(contractsFor(100, 230), 0);
 assert.equal(contractsFor(1e9, 1), 1000);
 assert.equal(contractsFor(460, 230), 2); // exact fit counts
+
+// a contract count typed by hand can cost more than the cash (Close Call, 1,000 contracts = 557% of the account)
+assert.equal(overCash(1000, 556.58, 100000), true);
+assert.equal(overCash(179, 556.58, 100000), false);
+assert.equal(overCash(2, 500, 1000), false);          // exactly the cash fits
+assert.equal(overCash(1000, 556.58, null), false);    // cash not loaded yet: don't block
+assert.equal(overCash(0, 556.58, 100), false);
 
 // selling: any %, any dollars; nearly everything sells everything
 const pos = { quantity: 13.7061, current_price: 182.4 };

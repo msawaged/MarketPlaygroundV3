@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildModel, sizePosition, scenarios, summarize, money, plainEnglish, niceDate } from '../../lib/payoff';
 import { sendFeedback, paperTrade, paperTradeOptions } from '../../lib/api';
 import SizeInput, { useBook } from '../ui/SizeInput';
-import { toDollars, buyPlan, contractsFor, weightTxt } from '../../lib/sizing';
+import { toDollars, buyPlan, contractsFor, overCash, weightTxt } from '../../lib/sizing';
 import Term from '../ui/Term';
 import ReplayPanel from './ReplayPanel';
 import { shareCard } from '../../lib/shareCard';
@@ -568,6 +568,9 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                     <div className="text-[11px] text-slate-400">{money(model.capitalPerUnit)} per contract · worst case {money(Math.abs(sum.maxLoss) * contracts)}{acct?.value > 0 ? ` · ${pctTxt((contracts * model.capitalPerUnit / acct.value) * 100)} of account` : ''}</div>
                   </div>
                 </div>
+                {acct && overCash(contracts, model.capitalPerUnit, acct.cash) && (
+                  <p className="text-[11px] text-amber-200 mt-1">That's more than your {money(acct.cash)} of spare practice cash. Use fewer contracts or sell something first.</p>
+                )}
                 {basePick.alt && (useAlt[basePick.pick_id] ? basePick.structure : basePick.alt.structure) === 'Buy Stock' && (
                   <button onClick={() => setUseAlt((u) => ({ ...u, [basePick.pick_id]: !u[basePick.pick_id] }))}
                     className="mt-2 text-xs font-semibold text-blue-300 hover:text-blue-200">Want to put in an exact dollar amount, not whole contracts? Use shares instead →</button>
