@@ -2790,7 +2790,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/movers.py, backend/v4/router.py, backend/routes/strategy_router.py, backend/v4/tests/test_v4.py,
   frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
 
-## 2026-12-04 ~06:30 UTC (Builder, key `builder`): news seeder keeps to its card's read
+## 2026-12-04 ~05:10 UTC (Builder, key `builder`): news seeder keeps to its card's read
 - No new HQ messages (latest #2). Took the Polish's Dec 4 note: seeder.news_beliefs learned each Moving now hunch
   without the card's read. Prod check (Dec 1-4, cards still in movers:archive): 32 of 310 seeded picks on a card's own
   companies bet against the card, in 29 of 231 news beliefs (AER bought on a story that hurts AER; V/MA shorted on one
