@@ -234,6 +234,7 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
         return None
     exp = date.fromisoformat(trade["expiration"])
     s = dividend_schedule(divs, as_of, exp)
+    exp_s = _day(exp) + (f", {exp.year}" if (exp - as_of).days > 300 else "")  # a year out: "Dec 17, 2027"
     if not s["pays"]:
         return (f"{ticker} hasn't paid a regular cash dividend in the past year, so leaving dividends out of these "
                 "prices doesn't change them.")
@@ -243,7 +244,7 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
     head = f"{ticker} pays ${rate:,.2f} a share{_every(s['gap_days'])}{pct}."
     if not s["before"]:
         when = f" Its next ex-dividend date is expected around {_day(s['next_after'])}," if s["next_after"] else " No ex-dividend date is expected"
-        return (f"{head}{when} after this expires on {_day(exp)}, so leaving dividends out of these prices doesn't "
+        return (f"{head}{when} after this expires on {exp_s}, so leaving dividends out of these prices doesn't "
                 "change them.")
     total = sum(d["rate"] for d in s["before"])
     n = len(s["before"])
@@ -253,7 +254,7 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
     g = position_greeks(opts, price, float(trade.get("vol") or 0.3), as_of)
     delta = (g or {}).get("delta") or 0.0
     effect = -delta * total
-    lead = (f"{head} {count} before this expires on {_day(exp)}: {dates}"
+    lead = (f"{head} {count} before this expires on {exp_s}: {dates}"
             + (f" (${total:,.2f} a share in all)" if n > 1 else "") + ". The prices here leave dividends out")
     if abs(effect) < 1:
         return f"{lead}; for this trade that's worth under $1 either way (the options' delta of {delta:+,.0f} shares x ${total:,.2f})."

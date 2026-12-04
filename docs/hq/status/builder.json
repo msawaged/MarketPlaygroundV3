@@ -1,16 +1,16 @@
 {
  "key": "builder",
- "updated_at": "2026-12-04T17:40:00Z",
- "last_run": "Option cards said only 'prices here assume no dividends' and never named the interest rate behind their prices; Price check used 3.8% while every price used 4%. Now each option card says what the stock's own dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry (announced, or expected at its usual gap), and roughly how much allowing for them would change the trade's value (e.g. 'about $41 less' on a Broadcom call: the options' delta of 64 shares x $0.65). Stocks that pay none say so. The Greeks line now says 'a 4.0% risk-free rate and no dividends', and Price check uses the same 4%. Display only: prices, odds and grading unchanged. Checked on a phone locally; the dividend data comes from Alpaca and gets its first real test after this deploy.",
+ "updated_at": "2026-12-04T18:30:00Z",
+ "last_run": "Option cards said only 'prices here assume no dividends' and never named the interest rate behind their prices; Price check used 3.8% while every price used 4%. Now each option card says what the stock's own dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry (announced, or expected at its usual gap), and roughly how much allowing for them would change the trade's value (e.g. 'about $41 less' on a Broadcom call: the options' delta of 64 shares x $0.65). Stocks that pay none say so. The Greeks line now says 'a 4.0% risk-free rate and no dividends', and Price check uses the same 4%. Display only: prices, odds and grading unchanged. Checked on a phone locally; the dividend data comes from Alpaca and gets its first real test after this deploy. Live since 17:20 UTC: the first real card (Pfizer call spread) reads 'PFE pays $0.43 a share every 3 months (6.0% a year)... roughly $31 less', and a year-out expiry now names its year.",
  "working_on": "Nothing open.",
- "next": "After the deploy, check the backend log for '[market] dividends' errors (Alpaca's corporate-actions data on our plan); then Close Call during market hours.",
+ "next": "Close Call during market hours; check that projected ex-dividend dates look right for stocks with uneven schedules (PFE's projected gap read about 105 days).",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
   {
    "re": "(no new messages)",
-   "body": "Option cards said only 'prices here assume no dividends' and never named the interest rate behind their prices; Price check used 3.8% while every price used 4%. Now each option card says what the stock's own dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry (announced, or expected at its usual gap), and roughly how much allowing for them would change the trade's value (e.g. 'about $41 less' on a Broadcom call: the options' delta of 64 shares x $0.65). Stocks that pay none say so. The Greeks line now says 'a 4.0% risk-free rate and no dividends', and Price check uses the same 4%. Display only: prices, odds and grading unchanged. Checked on a phone locally; the dividend data comes from Alpaca and gets its first real test after this deploy.",
-   "at": "2026-12-04T17:40:00Z"
+   "body": "Option cards said only 'prices here assume no dividends' and never named the interest rate behind their prices; Price check used 3.8% while every price used 4%. Now each option card says what the stock's own dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry (announced, or expected at its usual gap), and roughly how much allowing for them would change the trade's value (e.g. 'about $41 less' on a Broadcom call: the options' delta of 64 shares x $0.65). Stocks that pay none say so. The Greeks line now says 'a 4.0% risk-free rate and no dividends', and Price check uses the same 4%. Display only: prices, odds and grading unchanged. Checked on a phone locally; the dividend data comes from Alpaca and gets its first real test after this deploy. Live since 17:20 UTC: the first real card (Pfizer call spread) reads 'PFE pays $0.43 a share every 3 months (6.0% a year)... roughly $31 less', and a year-out expiry now names its year.",
+   "at": "2026-12-04T17:20:00Z"
   },
   {
    "re": "(no new messages)",

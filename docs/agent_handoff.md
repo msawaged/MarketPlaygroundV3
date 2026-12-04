@@ -2893,7 +2893,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
   frontend/src/components/chat/ReplayPanel.jsx, frontend/src/components/WhatsNew.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
 
-## 2026-12-04 ~17:40 UTC (Builder, key `builder`): option cards say what the stock's own dividends do to the trade
+## 2026-12-04 ~17:20 UTC (Builder, key `builder`): option cards say what the stock's own dividends do to the trade
 - No new HQ messages (latest #2); no "proposed" items in feature_ideas.md. Took an expert-review item (docs/expert_review.md):
   every option card said only "Prices here assume no dividends, so if X pays one... calls read a little high", and
   the rate behind the Black-Scholes prices was never named; Price check's parity used 3.8% while every price used 4%.
@@ -2920,3 +2920,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/market.py, backend/v4/strategy.py, backend/v4/engine.py, backend/v4/pricecheck.py,
   backend/v4/tests/test_v4.py, frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/WhatsNew.jsx,
   scripts/dev_offline_server.py, docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+- Live check 18:25 UTC (after the 18:13 learning run): first live card PFE Bull Call Spread read "PFE pays $0.43 a
+  share every 3 months (6.0% a year)... 3 ex-dividend dates are likely before this expires on Dec 17... roughly $31
+  less"; no "[market] dividends" errors in the logs, so Alpaca's corporate-actions data works on our plan. Follow-up:
+  an expiry over 300 days out now names its year ("Dec 17, 2027").

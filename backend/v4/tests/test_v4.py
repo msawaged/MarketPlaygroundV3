@@ -7721,6 +7721,8 @@ def test_dividend_note_signs_and_size_follow_the_options_delta():
     assert strategy.with_dividends(call, "AAPL", 280.0, as_of, None) == call
     short = strategy.build_trade("Long Call", "AAPL", 280.0, 0.28, as_of, 30)
     assert "doesn't change them" in strategy.with_dividends(short, "AAPL", 280.0, as_of, _AAPL_DIVS)["exercise"][1]
+    year = strategy.build_trade("Long Call", "AAPL", 280.0, 0.28, as_of, 365)
+    assert ", 2027:" in strategy.with_dividends(year, "AAPL", 280.0, as_of, _AAPL_DIVS)["exercise"][1]
     # shares only: nothing to say
     assert strategy.dividend_note({"expiration": "2027-03-19", "trade_legs": []}, "AAPL", 280.0, as_of, _AAPL_DIVS) is None
 
