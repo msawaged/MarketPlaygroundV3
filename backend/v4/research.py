@@ -111,14 +111,47 @@ def _with_derived(num: dict) -> dict:
     return num
 
 
+# Real-time calls (anything but practice backfill) are enriched as of the last close BEFORE their entry: a live call is
+# made during the day, and its entry day's close is part of the move it is graded on (using it would be look-ahead).
+# Found 2026-12-04: all 3,399 real-time picks graded at 30 days (and 45-71% of those graded at 7) lacked ~20 features
+# (beta, amihud, rskew, coskew, ivol, ear, ...), because enrich only looked at picks with a DAYS grade, which real-time
+# calls first reach in late January. live_check / realtime_scores, the real-time checks a ranker must pass, were scoring
+# every model with those inputs stuck at the belief's average (z = 0), not as the model runs live.
+REALTIME_ENRICH_DAYS = (7, 30)
+REALTIME_ENRICH_SHARE = 3  # up to 1/3 of each hourly batch goes to real-time picks (some thousands in all)
+
+
+def _enrich_as_of(r: dict) -> date:
+    """The date a pick's features may use data up to: its own as_of_date for practice backfill (made as of that day's
+    close), the day before entry for a real-time call (market data on/before it, i.e. the previous trading close)."""
+    if str(r.get("source") or "") == "seed_backfill" or not r.get("entry_date"):
+        return date.fromisoformat(str(r["as_of_date"])[:10])
+    return date.fromisoformat(str(r["entry_date"])[:10]) - timedelta(days=1)
+
+
 def enrich(limit: int = 300) -> dict:
-    """Add newer features (volume profile, regime, trend line) to older graded picks that were made before they
-    existed, computed with data up to each pick's own date only. Runs in batches from the hourly job."""
+    """Add newer features (volume profile, regime, trend line, ...) to graded picks that were made before they existed,
+    computed with data up to each pick's own date only (_enrich_as_of). Runs in batches from the hourly job. Real-time
+    picks graded at 7 or 30 days get up to 1/REALTIME_ENRICH_SHARE of each batch first, so the real-time checks
+    (live_check, realtime_scores) score models on the inputs they actually use."""
+    rt_limit = min(limit, max(1, limit // REALTIME_ENRICH_SHARE))
+    rt = _enrich_rows("o.checkpoint_days IN (%s)" % ",".join("?" * len(REALTIME_ENRICH_DAYS)),
+                      tuple(REALTIME_ENRICH_DAYS), rt_limit, realtime=True)
+    main = _enrich_rows("o.checkpoint_days = ?", (DAYS,), max(0, limit - rt["enriched"]))
+    return {"enriched": main["enriched"] + rt["enriched"], "remaining": main["remaining"] + rt["remaining"],
+            "realtime_enriched": rt["enriched"], "realtime_remaining": rt["remaining"]}
+
+
+def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -> dict:
     from . import market
+    if limit <= 0:
+        return {"enriched": 0, "remaining": 0}
     # filter in SQL so the database only sends the few rows still missing features (not every graded pick)
     rows = db.query(
-        """SELECT p.id, p.ticker, p.features, b.as_of_date FROM picks p JOIN beliefs b ON b.id = p.belief_id
-           WHERE EXISTS (SELECT 1 FROM outcomes o WHERE o.pick_id = p.id AND o.checkpoint_days = ?)
+        """SELECT p.id, p.ticker, p.features, p.entry_date, b.as_of_date, b.source FROM picks p
+           JOIN beliefs b ON b.id = p.belief_id
+           WHERE EXISTS (SELECT 1 FROM outcomes o WHERE o.pick_id = p.id AND """ + cond + """)""" +
+        (" AND b.source <> 'seed_backfill'" if realtime else "") + """
              AND (p.features NOT LIKE '%reg_trend%' OR p.features NOT LIKE '%vp_poc_dist%'
                   OR p.features NOT LIKE '%mu_dist%' OR p.features NOT LIKE '%fip_id%'
                   OR p.features NOT LIKE '%resid_mom%' OR p.features NOT LIKE '%"beta"%'
@@ -132,7 +165,7 @@ def enrich(limit: int = 300) -> dict:
                   OR p.features NOT LIKE '%"ldvol"%' OR p.features NOT LIKE '%"vov"%'
                   OR p.features NOT LIKE '%"rmom"%' OR p.features NOT LIKE '%"eslope"%'
                   OR p.features NOT LIKE '%"ear"%')
-           LIMIT ?""", (DAYS, max(1, limit) * 2))
+           LIMIT ?""", (*params, max(1, limit) * 2))
     def _need(r):
         num = (db.loads(r["features"], {}) or {}).get("num") or {}
         return "vp_poc_dist" not in num or "reg_trend" not in num or "mu_dist" not in num or "fip_id" not in num \
@@ -148,7 +181,7 @@ def enrich(limit: int = 300) -> dict:
     for r in todo:
         f = db.loads(r["features"], {}) or {}
         try:
-            d0 = date.fromisoformat(str(r["as_of_date"])[:10])
+            d0 = _enrich_as_of(r)
             market.daily_closes(r["ticker"])  # a data outage skips the pick (retried next hour), never stores zeros
             have = f.get("num") or {}
             vp = {}

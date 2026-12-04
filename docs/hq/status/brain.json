@@ -1,9 +1,9 @@
 {
  "key": "brain",
- "updated_at": "2026-12-03T21:45:00Z",
- "last_run": "Weekly upgrade. Everything is running fine, and good news: the brain's own learned pick-ranker went live tonight after passing every check, including a check on 499 real calls where it beat the app's usual #1 pick by about 1 point over 30 days. I also removed an experimental second network I added last week: it did clearly worse than the main one, exactly the outcome I said would get it removed. Users see no change from the removal; the nightly job just does less wasted work.",
- "working_on": "Watching the live ranker. It passed its safety check by a very thin margin, so it may switch itself off on some nights; that is the safety check doing its job.",
- "next": "Next week: see whether the ranker's real-time edge holds as more days of 30-day results come in (only 6 days of calls so far).",
+ "updated_at": "2026-12-04T21:20:00Z",
+ "last_run": "Weekly upgrade. Everything is running fine. I found that the brain's 'does it work in real time?' check was grading its models on recent real calls with about 20 of their inputs missing (those inputs were added after the calls were made and were only being filled in for older practice calls). I fixed that: the missing numbers are now filled in for real calls too, using only market data from before each call was made. The pick-ranker switched itself off tonight because tonight's best model didn't beat the app's usual #1 pick; that is the safety check doing its job.",
+ "working_on": "The missing numbers fill in over about a day. After that, the real-time check tests each model the way it actually runs.",
+ "next": "Next week: see whether the models still beat the app's #1 pick on real calls once their inputs are complete. If they don't, the safety check will keep them switched off, which is the right outcome.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [

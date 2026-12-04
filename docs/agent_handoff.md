@@ -2963,3 +2963,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/after_sale.py, backend/v4/tests/test_after_sale.py, backend/routes/paper_trading_router.py,
   frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/feature_ideas.md,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-04 ~21:15 UTC (weekly brain upgrade, key `brain`): real-time picks get their missing features
+- No new HQ messages (latest #2). No brain-side "proposed" items in feature_ideas.md.
+- `research.enrich` now also fills real-time picks (source != seed_backfill) graded at 7/30 days (up to 1/3 of each batch,
+  first), and computes a real-time pick's features as of the day BEFORE entry (`_enrich_as_of`; backfill keeps as_of_date).
+  All 3,399 real-time 30-day picks lacked ~20 features (beta, amihud, rskew, coskew, ear, ...), so `live_check` and
+  `realtime_scores` scored models with those inputs blanked. Gate logic untouched.
+- Do not undo the day-before-entry rule: using the entry day's close would leak part of the graded move.
+- Expect the Brain page's real-time rule numbers and the ranker's live check to shift over the next ~day as picks fill.
+- Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md,
+  docs/hq/status/brain.json.

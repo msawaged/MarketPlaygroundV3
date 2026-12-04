@@ -932,3 +932,45 @@ live_check and fit_production are untouched. Cost/memory: one kv read per news b
 
 **Checks.** `test_news_seeder_learns_a_cards_hunch_without_betting_against_the_card`.
 **What counts as a win.** Re-running the week's query on new `seed_news` beliefs shows 0 picks against their card.
+
+## 2026-12-04 ~21:00 UTC (weekly) — Real-time calls get their missing inputs, so the real-time checks test the real model
+
+**Checked.** Health OK (learning 20:22 UTC, grading Dec 4 05:30 UTC). HQ: no new messages from Murad (latest #2,
+answered). No brain-side "proposed" items in docs/feature_ideas.md. Ranker v2 switched itself off at the 20:26 UTC refit:
+the best candidate tonight was ridge, walk-forward **+1.11% (t 3.30)** vs the app's stored #1 **+1.49% (t 4.54)**, so it
+failed the gate (working as intended; last night's net cleared `_passes` by only 0.07 point). The shadow net in `nn.py`
+is unchanged on the same 11,408 rows (90-day labels; real-time calls reach 90 days from late January).
+
+**Problem (real numbers, read-only SQL).** Last week's lead checked out, and it is bigger than it looked. Every one of the
+**3,399 real-time picks graded at 30 days** lacks about 20 of the ranker's inputs: `beta`, `amihud`, `rskew`, `coskew`,
+`ivol`, `resid_mom`, `max5`, `mom_12_7`, `mad`, `co`, `seas`, `dbeta`, `ltr`, `delay`, `cvvol`, `hi_age`, `ldvol`, `vov`,
+`rmom`, `eslope`, `ear`. Of the 19,071 real-time picks graded at 7 days, 8,669 lack `amihud`, 12,787 `rskew`, 13,494
+`coskew`, all lack `ear`. Cause: those features were added after the calls were made, and `research.enrich` only
+backfills picks with a **90-day** grade, which real-time calls first get in late January. Practice backfill picks are
+fully covered. Effect: `live_check` (the real-time veto a live ranker must pass) and `realtime_scores` (the Brain page's
+"does it hold up in real time?") score every model with those inputs stuck at the belief's average (z = 0). The two
+strongest single rules (`-z_rskew`, `z_amihud`) and the net's inputs were therefore never really tested on real-time
+calls; last night's "+1.04% vs the app on 499 real-time calls" was measured on a model with a third of its inputs
+blanked. Missing `beta` also means real-time risk-matched scores fall back to plain excess.
+
+**Change (data fill only; no gate touched).** `research.enrich` now runs two passes: real-time picks (source not
+`seed_backfill`) with a 7- or 30-day grade get up to 1/3 of each hourly batch first (`REALTIME_ENRICH_DAYS`,
+`REALTIME_ENRICH_SHARE`), then the existing 90-day pass gets the rest. **No look-ahead:** new `_enrich_as_of` computes a
+real-time pick's features with market data up to the day *before* its entry (a live call is made intraday and its entry
+day's close is part of the move it is graded on); practice backfill keeps its own `as_of_date` as before. This also
+fixes a future leak: from late January the 90-day pass would have filled real-time picks as of their entry day. Stored
+grades, `_passes`, MIN_LIFT/MIN_T, the embargo, `live_check`/`live_veto` logic, `fit_production` and the NN criteria are
+unchanged. Cost: same per-pick work as today's enrich; ~13.5k real-time picks at ~500/hour (default batch 1500) take
+about a day, and the Scout's `ear` backfill of practice picks slows from 1,500 to ~1,000/hour meanwhile. Memory: none extra.
+
+**Checks.** New `test_enrich_fills_real_time_picks_graded_at_7_or_30_days_as_of_the_day_before_entry` (real-time picks
+graded only at 7/30 are filled; practice picks without a 90-day grade are not; real-time features are read as of the
+day before entry, practice as of its own date; nothing left after one pass). Full backend suite: 296 passed (fresh venv).
+
+**What counts as a win.** Within ~2 days: re-run the coverage query (real-time picks with a 30-day outcome whose
+features lack `"amihud"` / `"rskew"` / `"beta"`) → near 0 (only tickers with no market data stay). Then `live_check`'s
+real-time numbers and the Brain page's real-time rule table are measured on real inputs. Whether that helps or hurts a
+model is the point: it is an honest test either way. A win is the next ranker that goes live passing a real-time check
+on filled inputs; a loss would be if the filled real-time numbers show the learned models' real-time edge was an
+artifact of the blanks (then the veto correctly keeps them off, and that is worth knowing). Check the hourly job log's
+`enrich.realtime_enriched` / `realtime_remaining` to confirm it is moving.

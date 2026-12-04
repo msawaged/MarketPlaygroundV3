@@ -7867,3 +7867,46 @@ def test_one_risk_free_rate_everywhere(monkeypatch):
     g = strategy.position_greeks(strategy.build_trade("Long Call", "AAPL", 280.0, 0.28, date(2026, 12, 4), 90)["trade_legs"],
                                  280.0, 0.28, date(2026, 12, 4))
     assert g["rate"] == strategy.RISK_FREE
+
+
+def test_enrich_fills_real_time_picks_graded_at_7_or_30_days_as_of_the_day_before_entry(monkeypatch):
+    """Real-time calls are scored by live_check / realtime_scores at 7 and 30 days, long before any 90-day grade. Their
+    missing features must be filled too, using market data up to the day BEFORE entry (the call is made intraday, and
+    the entry day's close is part of the move it is graded on). Practice backfill keeps its own as_of_date."""
+    import datetime as dt
+    from backend.v4 import research
+    seen = {}
+    monkeypatch.setattr(market, "daily_closes", lambda s: (["2026-11-02"], [10.0]))
+    monkeypatch.setattr(market, "amihud_features", lambda s, d=None: seen.setdefault((s, "amihud"), d) and {"amihud": 0.5})
+    monkeypatch.setattr(market, "rskew_features", lambda s, d=None: seen.setdefault((s, "rskew"), d) and {"rskew": -0.3})
+    # every other feature already stored: only amihud and rskew are missing
+    others = {k: 0.1 for k in research.FEATS if k not in ("amihud", "rskew")}
+    others.update({"reg_trend": 0.0, "vp_poc_dist": 0.1, "mu_dist": 0.1, "fip_id": 0.1, "resid_mom": 0.1, "beta": 1.0})
+
+    def add(pid, ticker, source, as_of, entry, cps):
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   ("b-" + pid, "seed", "x", "x", entry + "T15:00:00", as_of, source))
+        db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+                   (pid, "b-" + pid, ticker, "bullish", entry, 10.0, db.dumps({"num": dict(others)})))
+        for cp in cps:
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) "
+                       "VALUES (?,?,?,?,?,?,?,?)", (pid, cp, entry, 10.0, 0.0, 0.0, 0.01, entry))
+
+    add("p-rt30", "RTA", "seed_news", "2026-11-03", "2026-11-03", (7, 30))     # real-time, graded at 7 and 30 only
+    add("p-rt7", "RTB", "user", "2026-11-20", "2026-11-20", (7,))              # real-time, graded at 7 only
+    add("p-bf7", "BFA", "seed_backfill", "2025-06-02", "2025-06-02", (7,))     # practice, no 90-day grade yet: left
+    add("p-bf90", "BFB", "seed_backfill", "2025-06-02", "2025-06-02", (7, 30, 90))
+    out = research.enrich(30)
+    assert out["realtime_enriched"] == 2 and out["enriched"] == 3
+    for pid in ("p-rt30", "p-rt7", "p-bf90"):
+        num = db.loads(db.query_one("SELECT features FROM picks WHERE id = ?", (pid,))["features"])["num"]
+        assert num["amihud"] == 0.5 and num["rskew"] == -0.3 and num["mom60"] == 0.1
+    assert "amihud" not in db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-bf7'")["features"])["num"]
+    # no look-ahead: real-time as of the day before entry, practice as of its own date
+    assert seen[("RTA", "amihud")] == dt.date(2026, 11, 2) and seen[("RTB", "rskew")] == dt.date(2026, 11, 19)
+    assert seen[("BFB", "amihud")] == dt.date(2025, 6, 2)
+    assert research._enrich_as_of({"source": "seed_news", "entry_date": "2026-11-03", "as_of_date": "2026-11-03"}) \
+        == dt.date(2026, 11, 2)
+    assert research.enrich(30)["enriched"] == 0                                  # nothing left to fill
+    # a small batch still leaves room for real-time picks, and never more than the batch in all
+    assert research.enrich(1) == {"enriched": 0, "remaining": 0, "realtime_enriched": 0, "realtime_remaining": 0}
