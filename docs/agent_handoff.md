@@ -2974,3 +2974,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Expect the Brain page's real-time rule numbers and the ranker's live check to shift over the next ~day as picks fill.
 - Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md,
   docs/hq/status/brain.json.
+
+## 2026-12-04 ~21:45 UTC (daily polish walk, key `polish`): plain company names on idea cards; After-you-sold wording
+- No new HQ messages (latest #2).
+- `shortName` now lives in `frontend/src/lib/text.js` (NewsSearch imports it from there); the chat pick card
+  (StrategyCard) shows "Coinbase Global, Inc." instead of "... Class A Common Stock". Display only; stored names unchanged.
+- PracticePage AfterSaleCard first line counts sales ("Of your 4 sales, 3 were at a gain and 1 at a loss").
+- `scripts/dev_offline_server.py` gains an offline `session_open_after`, so queued practice orders fill locally
+  (backdate `orders.created_at` in backend/paper_trading.db to fill on an earlier synthetic day).
+- Files: frontend/src/lib/text.js, frontend/src/lib/text.test.mjs, frontend/src/components/NewsSearch.jsx,
+  frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/PracticePage.jsx,
+  frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

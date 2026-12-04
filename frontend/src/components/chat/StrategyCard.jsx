@@ -16,6 +16,7 @@ import { useBroker } from '../../lib/broker';
 import RealMoneySheet from './RealMoneySheet';
 import PriceCheck from './PriceCheck';
 import StrategyGuide from './StrategyGuide';
+import { shortName } from '../../lib/text';
 
 const PLAIN = {
   'Buy Stock': 'Own the shares. You gain if the price rises; your risk is what you put in.',
@@ -421,7 +422,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                   </span>
                 )}
               </div>
-              <div className="text-sm text-slate-400 truncate">{pick.name}</div>
+              <div className="text-sm text-slate-400 truncate">{shortName(pick.name)}</div>
             </div>
             <div className="text-right shrink-0">
               <div className="text-xl font-bold text-white">${Number(pick.price).toFixed(2)}</div>

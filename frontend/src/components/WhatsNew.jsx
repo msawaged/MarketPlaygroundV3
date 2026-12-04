@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: idea cards name the company the plain way (\"Coinbase Global, Inc.\", not \"Coinbase Global, Inc. Class A Common Stock\")",
   "New: on Portfolio, each stock you sold shows what it did next beside the S&P 500 over the same days (up to 90 days), and a card counts how many you sold at a gain vs at a loss, a common habit worth seeing in your own trades",
   "Fixed: Moving now's \"vs S&P\" is worked out from the moves as shown, so the numbers add up (a stock at 0.0% on a -1.3% day showed +1.4 pts, not +1.3); an option card's dividend dollar figure is the delta it prints times the dividend",
   "New: option cards say what the stock's dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry, and roughly how much allowing for them would change the trade's value (prices still leave dividends out, and now say so with the rate they use)",

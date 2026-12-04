@@ -86,6 +86,21 @@ def session_close_on(sym, d):
 market.session_close_on = session_close_on
 
 
+def session_open_after(sym, after):
+    """Offline stand-in for the next session's open (fills queued practice orders; the synthetic series has no opens,
+    so the open is the prior day's close). Backdate an order's created_at to fill it on an earlier day."""
+    days, closes = daily_closes(sym)
+    now = datetime.now(timezone.utc)
+    for i, d in enumerate(days):
+        t = market._session_open_dt(d)
+        if after <= t <= now:
+            return d, closes[i - 1] if i else closes[i]
+    return None
+
+
+market.session_open_after = session_open_after
+
+
 def _bs(spot, k, years, vol, kind, r=0.038):
     if years <= 0:
         return max(0.0, (spot - k) if kind == "call" else (k - spot))

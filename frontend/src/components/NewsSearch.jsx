@@ -4,12 +4,7 @@ import { Search, Sparkles, X } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getCustomStory, searchMovers } from '../lib/api';
 import { MoverCard, Pct, ago } from './MoversFeed';
-
-// "NVIDIA Corporation Common Stock" -> "NVIDIA Corporation" (or "NVIDIA" for a sentence)
-export function shortName(name, bare = false) {
-  const n = String(name || '').replace(/\s+(Common Stock|Ordinary Shares|Class [A-C]\b.*|American Depositary.*)$/i, '').trim();
-  return bare ? n.replace(/,?\s+(Inc\.?|Corp\.?|Corporation|Co\.?|Ltd\.?|plc|Holdings?|Company)$/i, '').trim() : n;
-}
+import { shortName } from '../lib/text';
 
 export function useNewsQuery() {
   const [params, setParams] = useSearchParams();

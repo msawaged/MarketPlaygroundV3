@@ -120,7 +120,7 @@ function AfterSaleCard({ a }) {
     <Card className="mt-2">
       <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">After you sold</div>
       <p className="mt-1.5 text-sm text-slate-200">
-        You've sold {n(a.sold_gain, 'stock')} at a gain and {a.sold_loss} at a loss{a.even ? ` (${a.even} about even)` : ''}.
+        Of your {n(a.sold, 'sale')}, {a.sold_gain} {a.sold_gain === 1 ? 'was' : 'were'} at a gain and {a.sold_loss} at a loss{a.even ? ` (${a.even} about even)` : ''}.
         {(a.open_gain + a.open_loss) > 0 && <> You're holding {a.open_gain} at a gain and {a.open_loss} at a loss right now.</>}
       </p>
       {both ? (

@@ -2446,3 +2446,35 @@ Checks: vite build passes, frontend lib tests pass, backend tests 288 passed (fr
 - Follow-up after the deploy: the live re-check still had one line 0.1 off (APTV move -0.0095 shows "-0.9%" because
   -0.0095 x 100 is -0.94999... in binary, while the server rounded the exact half up). _as_shown now matches the
   browser's (x * 100).toFixed(1) exactly; checked against node on 15 values including ties.
+
+## 2026-12-04 (~21:30 UTC = Fri 4:30 PM ET, just after the close)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades, /basket-builder on the live site
+at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request).
+No new HQ messages from Murad (latest is #2). Signed in locally (offline server, throwaway SQLite): 4 practice buys
+filled, 3 full sales + 1 half sale; Portfolio adds up (value $100,167 = $100,000 + $194.49 locked in - $27.15 open;
+behind the S&P by $342 - $167 = $175 on $3,781 across 5 trades; DAL sale 17.2413 x ($65.20 - $60.01) = $89.48).
+DAL Bull Call Spread $58/$65: $3.78 - $1.34 = $2.44 -> $244, max gain 700 - 244 = $456, breakeven $60.44, +20% ->
++$1,824 = +187% of $976.
+
+Found:
+- Every idea card in chat shows the listing name as filed: "Coinbase Global, Inc. Class A Common Stock",
+  "Microsoft Corporation Common Stock", "SolarEdge Technologies, Inc. Common Stock" (live picks table, shown = 1).
+  News search already trimmed these; the main pick card didn't.
+- Portfolio "After you sold" card: "You've sold 3 stocks at a gain and 1 at a loss" counts sales, not stocks (a stock
+  sold in two pieces counts twice; the next line already says "(N sales)").
+- Dev tooling: the offline server had no stand-in for market.session_open_after, so queued practice orders (every
+  order while the market is closed) never filled locally and the signed-in Portfolio couldn't be walked after hours.
+
+Changed:
+- shortName moved to frontend/src/lib/text.js (also strips "Common Shares", "New Common Stock", "Capital Stock"),
+  used by the chat pick card and News search; tests in text.test.mjs. What's new line.
+- AfterSaleCard: "Of your 4 sales, 3 were at a gain and 1 at a loss."
+- scripts/dev_offline_server.py: offline session_open_after (next synthetic session; backdate an order's created_at
+  in backend/paper_trading.db to fill it on an earlier day).
+
+Seen, not changed: "After you sold" measures from the sale day's close, so a sale filled at the 9:30 open leaves that
+day's open-to-close move out of both "Same money in the S&P" (which ends at the prior close) and "Since you sold". It's
+stated on the card ("from the stock's close on the day you sold"); starting from the sale price would need raw
+(unadjusted) closes to stay right across splits. Moving now: "Boeing Nears First 737 Max 7 Delivery" read as
+"production snags will keep delaying deliveries" (AI judgement, one-off).

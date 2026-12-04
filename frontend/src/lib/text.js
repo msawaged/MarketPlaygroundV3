@@ -45,3 +45,12 @@ export function oppositeOf(hunch) {
   if (NEGATED.test(h)) return `I doubt that ${lowerFirst(h)}`;
   return `I don't think ${lowerFirst(h).replace(/\b(may|might|could)\b/, 'will')}`;
 }
+
+// Listing names as the exchange files them -> the company's name. "Coinbase Global, Inc. Class A Common Stock" ->
+// "Coinbase Global, Inc." (bare: "Coinbase Global", for a sentence). Fund names ("SPDR S&P 500 ETF Trust") are untouched.
+export function shortName(name, bare = false) {
+  const n = String(name || '')
+    .replace(/\s+((New\s+)?Common (Stock|Shares)|Capital Stock|Ordinary Shares|Class [A-C]\b.*|American Depositary.*)$/i, '')
+    .trim();
+  return bare ? n.replace(/,?\s+(Inc\.?|Corp\.?|Corporation|Co\.?|Ltd\.?|plc|Holdings?|Company)$/i, '').trim() : n;
+}

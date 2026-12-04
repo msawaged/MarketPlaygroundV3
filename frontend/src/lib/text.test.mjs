@@ -19,3 +19,15 @@ assert.equal(oppositeOf('Rate cuts could lift homebuilders'), "I don't think rat
 assert.equal(lowerFirst('Chip stocks will keep rallying'), 'chip stocks will keep rallying');
 assert.equal(lowerFirst('5G rollouts speed up'), '5G rollouts speed up');
 console.log('text tests passed');
+
+// Listing names -> company names (pick cards, news search).
+import { shortName } from './text.js';
+assert.equal(shortName('Coinbase Global, Inc. Class A Common Stock'), 'Coinbase Global, Inc.');
+assert.equal(shortName('Delta Air Lines, Inc. Common Stock'), 'Delta Air Lines, Inc.');
+assert.equal(shortName('Alphabet Inc. Class C Capital Stock'), 'Alphabet Inc.');
+assert.equal(shortName('Microsoft Corporation Common Stock', true), 'Microsoft');
+assert.equal(shortName('Taiwan Semiconductor Manufacturing Company Ltd. American Depositary Shares'), 'Taiwan Semiconductor Manufacturing Company Ltd.');
+assert.equal(shortName('SPDR S&P 500 ETF Trust'), 'SPDR S&P 500 ETF Trust');
+assert.equal(shortName('The Southern Company'), 'The Southern Company');
+assert.equal(shortName(null), '');
+console.log('shortName ok');
