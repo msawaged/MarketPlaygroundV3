@@ -911,3 +911,24 @@ More real-time 30-day call dates (6 now) will tell whether the +1.04% live edge 
 problem (seen in the Builder's 21:00 follow-up, not checked yet): real-time calls did not store `amihud`/`rskew` at
 30 days (0 of 2,647 picks) and only about half at 7 days, while the live net uses both as inputs. If live ideas are
 scored on placeholders the net was never trained on, that is a train/serve mismatch to measure first.
+
+## 2026-12-04 — News seeder learns each hunch with its card's read (Builder; data quality, no gate touched)
+
+**Problem (real numbers).** The news seeder (`seed_news`) sends each Moving now hunch to the engine alone, without the
+story, so the engine can't tell which company the story helps or hurts. Over the past week (Dec 1-4, beliefs whose
+card is still in `movers:archive`), 32 of 310 seeded picks on a card's own companies bet against that card, in 29 of
+231 news beliefs: e.g. "Aircraft lessors will accept thinner margins to win market share" bought AER while its card
+said the story hurts AER; "Instant payouts will spread, pressuring slower card-payment rails" shorted V/MA while the
+card said the story helps them. The brain then learns from calls that contradict the story they came from, and
+"Just learned" on the Brain page shows them. The Polish agent fixed the same thing for users' "See how to invest"
+(movers.card_against, Dec 4) and left the seeder for the Builder.
+
+**Change.** `seeder._card_against(text)` → `movers.card_against`; `seeder.run` passes it to `engine.process_belief`
+(as `against`) when `source == "seed_news"`, for the hunch and its "I don't think ..." opposite (story_against flips
+the directions for the opposite). Picks that contradict the card are dropped; a belief left with none is skipped
+(`against_story`, counted as skipped). Backfill/live starter beliefs and custom stories (already passed `against`)
+are unchanged. Stored and graded history is left as it is. `_passes`, MIN_LIFT/MIN_T, the embargo, look-ahead rules,
+live_check and fit_production are untouched. Cost/memory: one kv read per news belief.
+
+**Checks.** `test_news_seeder_learns_a_cards_hunch_without_betting_against_the_card`.
+**What counts as a win.** Re-running the week's query on new `seed_news` beliefs shows 0 picks against their card.

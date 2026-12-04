@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-04T02:30:00Z",
- "last_run": "Close Call after the close: a stock outside the 15 big ones (HOOD tonight) could read two different days' option smiles in one ladder. Lines near its old price used a smile saved Wednesday afternoon, the last time anyone asked in market hours, and the page called it 'saved in the last session' though Thursday was the last session; the lines below used tonight's wide quotes. Now any stock people asked about on Close Call this past week gets its closing smile saved in the last hour of trading, like the big ones (up to 8 more stocks), and a smile from an earlier day says which day ('last saved Wed 2:56 PM ET ... none was saved in Thursday's session'). Odds math, pricing and grading unchanged; practice money only.",
+ "updated_at": "2026-12-04T06:30:00Z",
+ "last_run": "The brain's practice calls on news stories sometimes bet against the story they came from. Each Moving now story gets a short hunch that the brain learns from, but the hunch was sent on its own, without the card's read of who the story helps or hurts. Over the past week, 32 of 310 of those practice picks on a card's own companies went the wrong way (29 of 231 stories). Example: 'Aircraft lessors will accept thinner margins' bought AerCap while the card said the story hurts AerCap. Now the brain learns each hunch, and its opposite, with the card's read, like 'See how to invest' already does since this morning. Picks that contradict the card are dropped. Past calls and their grades are unchanged, and no research gate changed (written up in brain_upgrades.md). Practice only.",
  "working_on": "Nothing open.",
- "next": "After Friday's close, check a non-big stock's after-hours ladder (e.g. HOOD) reads Friday's smile on every line; then a phone walk of chat and My beliefs.",
+ "next": "Re-check new news practice calls for any pick against its card; then a phone walk of chat and My beliefs.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The brain's practice calls on news stories sometimes bet against the story they came from. Each Moving now story gets a short hunch that the brain learns from, but the hunch was sent on its own, without the card's read of who the story helps or hurts. Over the past week, 32 of 310 of those practice picks on a card's own companies went the wrong way (29 of 231 stories). Example: 'Aircraft lessors will accept thinner margins' bought AerCap while the card said the story hurts AerCap. Now the brain learns each hunch, and its opposite, with the card's read, like 'See how to invest' already does since this morning. Picks that contradict the card are dropped. Past calls and their grades are unchanged, and no research gate changed (written up in brain_upgrades.md). Practice only.",
+   "at": "2026-12-04T06:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Close Call after the close: a stock outside the 15 big ones (HOOD tonight) could read two different days' option smiles in one ladder. Lines near its old price used a smile saved Wednesday afternoon, the last time anyone asked in market hours, and the page called it 'saved in the last session' though Thursday was the last session; the lines below used tonight's wide quotes. Now any stock people asked about on Close Call this past week gets its closing smile saved in the last hour of trading, like the big ones (up to 8 more stocks), and a smile from an earlier day says which day ('last saved Wed 2:56 PM ET ... none was saved in Thursday's session'). Odds math, pricing and grading unchanged; practice money only.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call on a phone asked about a date you couldn't see was chosen. It opens on a date about a week out (tonight Tue Dec 8), but at phone width only Thu, Fri and Mon fit in the date row, so the question said 'Tue Dec 8' while none of the visible buttons was highlighted. Now the row scrolls to the chosen date and fades at the edge when more dates are off-screen. Also, a small trade no longer says '0.0% of account' (a $32 SPY YES on a $100k account): it says 'under 0.1%', on Close Call, stock and options tickets and the Practice page. Practice money only.",
    "at": "2026-12-03T02:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call's $150 line for NVDA (one of the default lines) cost a few points less than the odds it showed: \"Market's odds 55.4%\" but YES cost 52.2% of the payout on Dec 4 (2-3 points on Dec 7 and 9 too). NVDA lists $1 strikes up to $150 and $2.50 strikes above, so the trade was a $149/$152.50 spread, really a bet on a close above $150.75. Now a line sitting on a strike takes the pair whose middle is closest to it ($148/$152.50, a close above $150.25, about 1 point off), and the small print only says 'YES costs about the odds shown' when that's true. Checked 13 stocks' ladders tonight: no other line was off-centre. Practice money only; grading unchanged.",
-   "at": "2026-12-02T23:45:00Z"
   }
  ]
 }

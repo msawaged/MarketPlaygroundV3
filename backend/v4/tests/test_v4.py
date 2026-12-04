@@ -5333,6 +5333,32 @@ def test_see_how_to_invest_from_a_news_card_never_bets_against_the_cards_own_rea
         db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.KEY,))
 
 
+def test_news_seeder_learns_a_cards_hunch_without_betting_against_the_card():
+    # Live Dec 1-4: 32 of 310 seeded picks on a card's own companies bet against the card (AER bought on a story that
+    # hurts AER). The seeder now passes the card's read, like "See how to invest in this".
+    from backend.v4 import movers, seeder
+    hunch = "A tougher review could stall plumbing deals for months"
+    feed = {"items": [{"headline": "Senators urge review of PipeCo-Losr merger", "hunch": hunch,
+                       "why": "", "summary": "", "source": "x", "url": "", "created_at": "",
+                       "companies": [{"ticker": "PIPE", "direction": "down", "why": "loses the deal's scale"},
+                                     {"ticker": "LOSR", "direction": "up", "why": "rival gains share"}]}],
+             "built_at": "2026-12-04T03:00:00+00:00", "ai": True}
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.KEY,))
+    db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (movers.KEY, json.dumps(feed), feed["built_at"]))
+    try:
+        # without the card's read the engine bets PIPE up (the contradiction this test guards against)
+        plain = engine.process_belief(hunch, "u-plain", claude_client=FakeClaude())
+        assert ("PIPE", "bullish") in {(p["ticker"], p["direction"]) for p in plain["picks"]}
+        r = seeder.run("live", n=1, beliefs=[hunch], source="seed_news", concurrency=1, claude_client=FakeClaude())
+        assert r["ok"] == 1
+        bid = db.query_one("SELECT id FROM beliefs WHERE source = 'seed_news' AND text = ?", (hunch,))["id"]
+        got = {(x["ticker"], x["direction"]) for x in db.query("SELECT ticker, direction FROM picks WHERE belief_id = ?", (bid,))}
+        assert got and ("PIPE", "bullish") not in got and ("LOSR", "bearish") not in got
+        assert seeder._card_against("Plumbing demand will boom") == {}     # not a card's hunch: nothing changes
+    finally:
+        db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.KEY,))
+
+
 def test_opposite_view_with_no_side_of_its_own_is_dropped():
     # Real pairs from the news seeder (Nov 2026). The opposite keeps a pick only if it has a side of its own.
     c = lambda *xs: [{"ticker": t, "direction": d} for t, d in (x.split(":") for x in xs)]

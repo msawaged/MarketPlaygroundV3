@@ -204,6 +204,16 @@ def _seeded_picks(text: str) -> Optional[set]:
     return None
 
 
+def _card_against(text: str) -> dict:
+    """A news hunch (or its "I don't think ..." opposite) is learned with its "Moving now" card's own read of the
+    companies, like "See how to invest in this" (movers.card_against): the hunch alone doesn't say who is on which
+    side of the story. Live Dec 1-4, 32 of 310 seeded picks on a card's own companies bet against the card (29 of 231
+    news beliefs), e.g. "Aircraft lessors will accept thinner margins to win market share" bought AER while its card
+    said the story hurts AER, so the brain learned from calls that contradicted the story they came from."""
+    from . import movers
+    return movers.card_against(text)
+
+
 def run(mode: str, n: int, generate: int = 0, years: float = 3.0, concurrency: int = 4,
         max_usd: float = 10.0, model: Optional[str] = None, claude_client=None,
         beliefs: Optional[list[str]] = None, source: Optional[str] = None,
@@ -236,6 +246,8 @@ def run(mode: str, n: int, generate: int = 0, years: float = 3.0, concurrency: i
             return {"valid": False, "stopped_for_time": True}
         as_of = _random_past_weekday(100, max_days) if mode == "backfill" else None
         kw = {"avoid": avoid} if avoid else {}
+        if source == "seed_news":
+            kw.update(_card_against(text))
         return engine.process_belief(
             text, user_id="seed", risk_profile=random.choice(RISKS), as_of=as_of,
             source=source or ("seed_backfill" if mode == "backfill" else "seed_live"),

@@ -2789,3 +2789,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   change what the brain learns from; write it up in brain_upgrades.md if you do it.
 - Files: backend/v4/movers.py, backend/v4/router.py, backend/routes/strategy_router.py, backend/v4/tests/test_v4.py,
   frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-04 ~06:30 UTC (Builder, key `builder`): news seeder keeps to its card's read
+- No new HQ messages (latest #2). Took the Polish's Dec 4 note: seeder.news_beliefs learned each Moving now hunch
+  without the card's read. Prod check (Dec 1-4, cards still in movers:archive): 32 of 310 seeded picks on a card's own
+  companies bet against the card, in 29 of 231 news beliefs (AER bought on a story that hurts AER; V/MA shorted on one
+  that helps them).
+- seeder._card_against -> movers.card_against; seeder.run passes it as engine `against` when source == "seed_news"
+  (hunch and its "I don't think ..." opposite). Contradicting picks dropped; a belief left with none is skipped
+  (against_story). Stored/graded history untouched. Written up in docs/brain_upgrades.md. No gate touched.
+- Test: test_news_seeder_learns_a_cards_hunch_without_betting_against_the_card.
+- Files: backend/v4/seeder.py, backend/v4/tests/test_v4.py, frontend/src/components/WhatsNew.jsx,
+  docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/builder.json.

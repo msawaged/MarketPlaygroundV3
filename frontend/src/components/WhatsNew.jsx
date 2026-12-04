@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: the brain's practice calls on Moving now stories keep to each story's own read of its companies (it had bought aircraft lessor AerCap on a story the card said hurts it)",
   "Fixed: See how to invest on a Moving now story never suggests betting a company the opposite way to the story's own read of it (a story that hurts DoorDash no longer suggests buying DoorDash)",
   "Fixed: after the close, Close Call reads the closing option smile for any stock people asked about this week, not just the big ones, and an older smile says which day it's from",
   "Fixed: on the Brain page, our #1's real-time score uses the same calls as the live forward test, so the two show one number",
