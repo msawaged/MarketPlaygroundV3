@@ -87,8 +87,9 @@ export default function BrainLineages({ data, ago, now }) {
   const fair = win?.app_pit?.n ? win.app_pit : null;
   const base = fair || win?.app;
   const peekGap = fair ? win.app.fitness - fair.fitness : 0;
-  const gap = win ? top.fitness - base.fitness : 0;
-  const vsApp = !win ? '' : Math.abs(gap) < 0.001 ? 'about the same as' : gap > 0 ? `${(gap * 100).toFixed(1)} pts ahead of` : `${(-gap * 100).toFixed(1)} pts behind`;
+  // Gap of the two numbers as shown (one decimal), so "+2.6 vs +0.9" always reads "1.7 pts", never 1.6 or 1.8.
+  const gap = win ? Math.round(top.fitness * 1000) / 10 - Math.round(base.fitness * 1000) / 10 : 0;
+  const vsApp = !win ? '' : Math.abs(gap) < 0.05 ? 'about the same as' : gap > 0 ? `${gap.toFixed(1)} pts ahead of` : `${(-gap).toFixed(1)} pts behind`;
   const rows = win
     ? [...data.alive, { ref: true, fitness: base.fitness, beat_rate: base.beat_rate }].sort((a, b) => b.fitness - a.fitness)
     : data.alive;

@@ -190,7 +190,14 @@ export function realtimeView(rt, max = 5) {
   const notes = [];
   if (app?.practice_basis === 'no look-ahead') notes.push("Our #1's practice score is the one rebuilt without the peek, since a call made in real time can't peek.");
   if (app && num(app.not_dir) > 0 && num(app.n) != null) {
-    notes.push(`Our #1 as shown counts the ${Number(app.n).toLocaleString()} of these ${Number(main.n).toLocaleString()} calls (${main.d} days) whose #1 was an up-or-down idea, the same calls as the live forward test below. On the other ${Number(app.not_dir).toLocaleString()} the #1 was a ↕ idea, graded on the size of the move, so it can't be compared.`);
+    // Every checkpoint shown, so each column's count matches the forward test's (499 → 495 at 30 days, 3,553 → 3,528 at 7).
+    const others = horizons.filter((h) => h.d !== main.d && num(h.rules?.['app (current #1)']?.n) != null && num(h.n) != null)
+      .reverse();
+    const also = others.map((h) => `, and ${Number(h.rules['app (current #1)'].n).toLocaleString()} of ${Number(h.n).toLocaleString()} (${h.d} days)`).join('');
+    const rest = others.length
+      ? `On the rest (${[main, ...others].map((h) => `${Number(num(h.rules['app (current #1)'].not_dir) ?? (h.n - h.rules['app (current #1)'].n)).toLocaleString()} at ${h.d} days`).join(', ')})`
+      : `On the other ${Number(app.not_dir).toLocaleString()}`;
+    notes.push(`Our #1 as shown counts the ${Number(app.n).toLocaleString()} of these ${Number(main.n).toLocaleString()} calls (${main.d} days)${also} whose #1 was an up-or-down idea, the same calls as the live forward test below. ${rest} the #1 was a ↕ idea, graded on the size of the move, so it can't be compared.`);
   }
   const shown = notes.length ? notes.join(' ') : null;
   return { main, horizons, rows, sameSign, verdict, survivor, next90, missing, shown, total: Object.keys(R).length };

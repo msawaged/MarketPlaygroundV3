@@ -2252,3 +2252,31 @@ Changed:
 - luck.js realtimeView next90 = from + 90 + 1 days (Jan 27), matching the forward test's date. Test updated.
 - seeder.news_beliefs joins the story context with " | ". Test:
   test_news_opposite_doesnt_read_a_sentence_start_in_the_story_as_a_name (fails before, passes after).
+
+## 2026-12-04 (~00:30 UTC = Thu 7:30 PM ET, after the close)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new
+HQ messages from Murad (latest is #2). Builder's 856e8ca is live. Signed in locally (offline server, throwaway SQLite) at
+390: chat -> options card -> paper trade -> Portfolio and My beliefs. Checked three structures: DAL $58/$64 Bull Call
+Spread 4x ($2.21 debit, $884, max +$1,516, breakeven $60.21, +20% = +171%); DAL $60 Long Put on a $100 budget (says
+"Doesn't fit $100 even at 1 contract", $418, breakeven $55.82, flat = −$218, −20% = +$942 / +225%); NVDA $172.50
+Protective Put (shares + put $18,955, floor −$1,705, breakeven $189.55, +20% = +$3,245 / +17%). Portfolio: invested
+$884 + cash $99,116 = $100,000. All add up.
+
+Found (Brain page, numbers an expert would subtract themselves):
+- MuLine vs the classics: table shows false turns 15.4 (MuLine) and 18.3 (ALMA), sentence says "3.0 fewer false turns"
+  (18.3 − 15.4 = 2.9). Live /v4/brain: 18.32 − 15.37 = 2.95, rounded after subtracting.
+- Same risk in the strategist leader line ("So the leader is X pts ahead of the app's own pick"): the gap was taken from
+  the raw fitness values, so it could read 0.1 off the two numbers printed just above it (today it happened to match).
+- Real-time table header: "3,553 graded 7 days on"; forward test below: "After 7 days 3,528 calls". The footnote
+  explained only the 30-day pair (495 of 499). Live: app rule at 7 days n 3,528, not_dir 25.
+
+Changed (frontend only):
+- BrainPage MuLine verdict and BrainLineages leader gap: differences of the one-decimal numbers as shown.
+  Now "2.9 fewer false turns a year".
+- luck.js realtimeView: the "Our #1 as shown" note names every checkpoint's count: "counts the 495 of these 499 calls
+  (30 days), and 3,528 of 3,553 (7 days) ... On the rest (4 at 30 days, 25 at 7 days) the #1 was a ↕ idea".
+  Test added in luck.test.mjs. Verified locally against the live /v4/brain.
+
+Checks: vite build passes, frontend lib tests pass, backend tests 276 passed (fresh venv).

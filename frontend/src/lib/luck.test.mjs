@@ -136,6 +136,11 @@ assert.deepEqual(luckGlance({}).rows, []);
   assert.equal(x.rows.find((q) => q.label === 'Our #1 as shown').cleared, false);   // the no-peek #1 didn't clear
   assert.match(x.shown, /^Our #1's practice score is the one rebuilt without the peek, .* Our #1 as shown counts the 495/);
   assert.equal(w.shown, 'Our #1 as shown counts the 495 of these 508 calls (30 days) whose #1 was an up-or-down idea, the same calls as the live forward test below. On the other 4 the #1 was a ↕ idea, graded on the size of the move, so it can\'t be compared.');
+  // with our #1 also scored at 7 days, the note names each column's count so 3,553 vs the forward test's 3,528 is explained
+  rt.by_days[7].rules['app (current #1)'] = r(0.0025, 1.7, 0.01, 3.4, { n: 3528, not_dir: 25 });
+  const y = realtimeView(rt, 4);
+  assert.equal(y.shown.split('peek. ')[1], 'Our #1 as shown counts the 495 of these 508 calls (30 days), and 3,528 of 3,600 (7 days) whose #1 was an up-or-down idea, the same calls as the live forward test below. On the rest (4 at 30 days, 25 at 7 days) the #1 was a ↕ idea, graded on the size of the move, so it can\'t be compared.');
+  delete rt.by_days[7].rules['app (current #1)'];
   rt.by_days[30].status = 'ok';
   Object.values(rt.by_days[30].rules).forEach((x, i) => { x.verdict = ['holds', 'unclear', 'reversed'][i % 3]; });
   assert.equal(realtimeView(rt).verdict, 'After 30 days, 2 of 6 ways held up (t 2 or more), 2 are unclear and 2 reversed.');

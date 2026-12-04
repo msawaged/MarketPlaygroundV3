@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-03T22:00:00Z",
- "last_run": "Walked every public page on a phone: nothing broken. On the Brain page, the new real-time block and the forward test described the same 30-day calls as made on 6 days and on 7 days, and gave two different dates (Jan 26 and Jan 27) for the first 90-day grades. Both now say 6 days and Jan 27. Also fixed a news belief reading \"I don't think Stricter rules ...\" with a stray capital.",
+ "updated_at": "2026-12-04T00:50:00Z",
+ "last_run": "Walked every public page on a phone and the signed-in options card, paper trade, Portfolio and My beliefs: nothing broken, all option payoffs add up. On the Brain page, two 'gap' sentences subtracted unrounded numbers (table said 18.3 and 15.4, sentence said 3.0 fewer); they now match what's shown. The real-time note now explains the 7-day count too (3,528 of 3,553).",
  "working_on": "Nothing open.",
- "next": "Options card in the chat and the practice portfolio with live prices.",
+ "next": "Close Call and the share card at the next market open.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

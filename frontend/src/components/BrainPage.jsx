@@ -856,7 +856,9 @@ export default function BrainPage({ viewOnly = false }) {
           const best = (key) => Math.min(...rows.map((k) => t.results[k][key]));
           // Say the gaps in numbers: a 0.2-day head start with the same median lag is "about as fast", not "sooner".
           const m = t.results.MuLine, a = t.results.ALMA;
-          const lag = a ? a.avg_lag - m.avg_lag : 0, fal = a ? a.false_per_year - m.false_per_year : 0;
+          // Gaps of the numbers as shown in the table (one decimal): 18.3 vs 15.4 reads "2.9 fewer", not 3.0 from 18.32 - 15.37.
+          const r1 = (v) => Math.round(v * 10) / 10;
+          const lag = a ? r1(a.avg_lag) - r1(m.avg_lag) : 0, fal = a ? r1(a.false_per_year) - r1(m.false_per_year) : 0;
           const same = Math.abs(lag) < 0.5;
           const speed = !a ? '' : same
             ? `MuLine turned about as fast as ALMA (${m.avg_lag.toFixed(1)} vs ${a.avg_lag.toFixed(1)} days late on average${m.median_lag === a.median_lag ? `, the same ${m.median_lag}-day median` : ''})`

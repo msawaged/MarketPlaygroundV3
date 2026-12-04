@@ -2751,3 +2751,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Files: backend/v4/research.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs,
   frontend/src/components/BrainPage.jsx, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-04 ~00:45 UTC (daily polish walk, key `polish`): Brain page gaps match the numbers shown
+- MuLine verdict ("N fewer false turns") and the strategist leader gap ("X pts ahead of the app's own pick") now
+  subtract the one-decimal numbers as displayed (was 18.3 − 15.4 shown as "3.0"). Display only.
+- luck.js realtimeView `shown` note lists the 7-day count too (3,528 of 3,553) so the real-time table header and the
+  forward test's 7-day count are both explained. Test in luck.test.mjs.
+- Files: frontend/src/components/BrainPage.jsx, frontend/src/components/BrainLineages.jsx, frontend/src/lib/luck.js,
+  frontend/src/lib/luck.test.mjs, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
