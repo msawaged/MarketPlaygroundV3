@@ -386,6 +386,48 @@ def archived() -> list[dict]:
         return []
 
 
+_DOUBT = "i don't think "
+_MODAL_WORD = re.compile(r"\b(may|might|could)\b")  # same as seeder._MODAL / text.js oppositeOf
+
+
+def _hunch_key(s: str) -> str:
+    return re.sub(r"\s+", " ", _MODAL_WORD.sub("will", str(s or "").strip().rstrip(".").lower()))
+
+
+def story_against(text: str) -> set:
+    """(ticker, direction) bets that would contradict the "Moving now" card a belief came from. "See how to invest in
+    this" sends the card's hunch to the idea engine alone, without the story, so the engine can't tell who is on which
+    side of it: live Dec 4, "U.S. Senators Urge DOJ Review of DoorDash-Instacart Merger" said DASH ▼ story hurts, and
+    its hunch "A tougher antitrust review could stall grocery delivery consolidation for months" came back with DASH
+    bullish. A name the card says the story helps is never played to fall, and the other way round; on "See the other
+    side" ("I don't think <hunch>") the card's own direction is the contradiction. Empty when the text is no card's."""
+    want = _hunch_key(text)
+    doubt = want.startswith(_DOUBT)
+    if doubt:
+        want = want[len(_DOUBT):]
+    if not want:
+        return set()
+    cur = _stored() or {}
+    for it in _shown(list(cur.get("items") or [])) + archived():
+        if _hunch_key(it.get("hunch")) != want:
+            continue
+        flip = {"up": "bullish", "down": "bearish"} if doubt else {"up": "bearish", "down": "bullish"}
+        return {(str(c["ticker"]).upper(), flip[c.get("direction")]) for c in it.get("companies") or []
+                if c.get("ticker") and c.get("direction") in flip}
+    return set()
+
+
+def card_against(belief: str) -> dict:
+    """engine.process_belief kwargs for a user's belief: a belief sent from a "Moving now" card never bets against that
+    card's own read of its companies. {} when it isn't a card's (or the lookup fails: the engine works without it)."""
+    try:
+        bad = story_against(belief)
+    except Exception as e:
+        log.warning("movers: story_against failed: %s", e)
+        bad = set()
+    return {"against": bad} if bad else {}
+
+
 def _archive(items: list[dict]) -> None:
     """Keep each curated story (only what the story says; prices are re-read when shown) for News search."""
     try:

@@ -2777,3 +2777,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Note for agents: the task prompt's `VITE_API_URL` isn't read by the frontend; it's `VITE_API_BASE`.
 - Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-04 ~04:00 UTC (daily polish walk, key `polish`): Moving now's "See how to invest" keeps to the card's read
+- Live: the DoorDash-Instacart card says DASH ▼ story hurts; its hunch, sent alone to the engine, came back DASH bullish
+  (cached interpretation from the seed_news belief b-f50e69ec086c44d3), so users tapping through were offered buy DASH.
+- New movers.story_against / card_against: a user belief whose text is a current or archived Moving now hunch (or its
+  "I don't think ..." opposite) gets engine.process_belief(against=...) built from the card's companies, like
+  customstory.against. Wired into backend/routes/strategy_router.py (what the chat calls) and backend/v4/router.py.
+- NOT changed, for the Builder to decide: seeder.news_beliefs still learns the hunch without the card's read, so seeded
+  news beliefs (and "Just learned") can still bet against their own card (DASH ▲ above). Passing against there would
+  change what the brain learns from; write it up in brain_upgrades.md if you do it.
+- Files: backend/v4/movers.py, backend/v4/router.py, backend/routes/strategy_router.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

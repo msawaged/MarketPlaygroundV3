@@ -67,7 +67,8 @@ def _check_admin(token: Optional[str]) -> None:
 
 async def run_belief(belief: str, user_id: str, risk_profile: str, prefs: Optional[dict] = None) -> dict:
     try:
-        return await run_in_threadpool(lambda: engine.process_belief(belief, user_id, risk_profile, prefs=prefs))
+        return await run_in_threadpool(lambda: engine.process_belief(belief, user_id, risk_profile, prefs=prefs,
+                                                                     **movers.card_against(belief)))
     except engine.BudgetError as e:
         raise HTTPException(status_code=429, detail=str(e))
     except engine.BeliefError as e:

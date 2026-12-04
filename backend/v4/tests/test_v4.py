@@ -5308,6 +5308,31 @@ def test_news_opposite_never_bets_a_stock_the_same_way_as_its_hunch(monkeypatch)
     assert "WON'T happen" in interpreter.SYSTEM_PROMPT and "bet FOR it" in interpreter.SYSTEM_PROMPT
 
 
+def test_see_how_to_invest_from_a_news_card_never_bets_against_the_cards_own_read():
+    # Live Dec 4: the card said DASH ▼ story hurts, its hunch sent alone came back with DASH bullish.
+    from backend.v4 import movers
+    feed = {"items": [{"headline": "Senators urge review of PipeCo-Losr merger", "hunch": "A tougher review could stall plumbing deals for months",
+                       "why": "", "summary": "", "source": "x", "url": "", "created_at": "",
+                       "companies": [{"ticker": "PIPE", "direction": "down", "why": "loses the deal's scale"},
+                                     {"ticker": "LOSR", "direction": "up", "why": "rival gains share"}]}],
+             "built_at": "2026-12-04T03:00:00+00:00", "ai": True}
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.KEY,))
+    db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (movers.KEY, json.dumps(feed), feed["built_at"]))
+    try:
+        hunch = "A tougher review could stall plumbing deals for months"
+        assert movers.story_against(hunch) == {("PIPE", "bullish"), ("LOSR", "bearish")}
+        assert movers.story_against(hunch.lower() + ".") == {("PIPE", "bullish"), ("LOSR", "bearish")}
+        # "See the other side": betting the card's own way would agree with the story it doubts
+        assert movers.story_against("I don't think a tougher review will stall plumbing deals for months") == \
+            {("PIPE", "bearish"), ("LOSR", "bullish")}
+        assert movers.card_against("Plumbing demand will boom") == {}
+        out = engine.process_belief(hunch, "u1", claude_client=FakeClaude(), **movers.card_against(hunch))
+        got = {(p["ticker"], p["direction"]) for p in out["picks"]}
+        assert out["valid"] and got and ("PIPE", "bullish") not in got and ("LOSR", "bullish") in got
+    finally:
+        db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.KEY,))
+
+
 def test_opposite_view_with_no_side_of_its_own_is_dropped():
     # Real pairs from the news seeder (Nov 2026). The opposite keeps a pick only if it has a side of its own.
     c = lambda *xs: [{"ticker": t, "direction": d} for t, d in (x.split(":") for x in xs)]

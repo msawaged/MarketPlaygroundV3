@@ -2280,3 +2280,31 @@ Changed (frontend only):
   Test added in luck.test.mjs. Verified locally against the live /v4/brain.
 
 Checks: vite build passes, frontend lib tests pass, backend tests 276 passed (fresh venv).
+
+## 2026-12-04 (~03:30 UTC = Thu 10:30 PM ET, after the close)
+
+Walked /welcome, /trending, /live, /story (all six slides), /account, /close-call, /brain, /hot-trades, /journey on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest is #2). Builder's 7b1c825 (Close Call saved smiles) is live.
+
+Found (the app contradicting itself across one tap):
+- Moving now, "U.S. Senators Urge DOJ Review of DoorDash-Instacart Merger": the card says DASH "▼ story hurts" (merger
+  delay leaves it without Instacart's scale). "See how to invest in this" sends only the hunch ("A tougher antitrust
+  review could stall grocery delivery consolidation for months") to the idea engine, which doesn't see the story.
+  Live DB, belief b-f50e69ec086c44d3 (seed_news, same text): candidates AMZN, WMT, DASH, KR, XLY all bullish, DASH
+  "Leading delivery platform that could keep dominance". /live "Just learned" shows it: "→ WMT ▲ · AMZN ▲ · DASH ▲".
+  User beliefs reuse that cached interpretation, so a user tapping through from "story hurts DASH" was offered
+  "buy DASH". Custom stories already guard this (customstory.against); the shared feed didn't.
+
+Changed:
+- movers.story_against(text) / card_against(text): if the text is a current or archived (7-day) Moving now card's hunch
+  (case, trailing period and may/might/could -> will ignored), bets the card contradicts are dropped: a name the card
+  says the story helps is never played to fall and vice versa; for "I don't think <hunch>" (See the other side), the
+  card's own direction is the one dropped. Used by /strategy/process_belief (the chat) and /v4/belief. Nothing else:
+  the seeder's news beliefs, grading and research inputs are untouched (noted for the Builder in the handoff).
+- What's new line. Test: test_see_how_to_invest_from_a_news_card_never_bets_against_the_cards_own_read.
+
+Seen, not changed: the story player's "who it moves" for PCAR says "Public funding secures ..." while its own twist says
+the support is only scheduled (AI wording); QQQ labelled "stock" on a card.
+
+Checks: vite build passes, backend tests 278 passed (fresh venv).

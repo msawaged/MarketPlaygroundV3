@@ -77,10 +77,11 @@ def process_belief(request: BeliefRequest):
     try:
         # 🤖 AI ENGINE: Generate strategy from user belief
         if _use_v4():
-            from backend.v4 import engine as v4_engine
+            from backend.v4 import engine as v4_engine, movers as v4_movers
             try:
                 result = v4_engine.process_belief(request.belief, request.user_id or "anonymous",
-                                                  request.risk_profile or "moderate", prefs=request.prefs)
+                                                  request.risk_profile or "moderate", prefs=request.prefs,
+                                                  **v4_movers.card_against(request.belief))
             except v4_engine.BudgetError as e:
                 raise HTTPException(status_code=429, detail=str(e))
             except v4_engine.BeliefError as e:
