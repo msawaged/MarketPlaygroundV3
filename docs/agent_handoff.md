@@ -2838,3 +2838,19 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Options card wording: the shares link under the dollars/% spend box says "exact dollar amount, not whole contracts".
 - Files: backend/v4/movers.py, backend/v4/tests/test_v4.py, frontend/src/components/chat/StrategyCard.jsx,
   frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-04 ~11:30 UTC (Builder, key `builder`): My beliefs' summary headline is honest about age and count
+- No new HQ messages (latest #2); no "proposed" items in feature_ideas.md. Took my own note from the last run.
+- Found: the summary card said "Early days" whenever none of the calls was playing out, however old (a 3-week-old
+  0-of-2 still read "Early days"), and "Nice instincts so far" on 1 of 1 or 2 of 3, which luck explains.
+- engine.my_beliefs summary gains `oldest_days` (calendar days since the oldest scored call; picks if no call is
+  scored yet). New frontend/src/lib/callSummary.js: "Early days" only while every scored call is under 7 days old;
+  under 5 calls: "Not playing out yet" / "Mixed so far" / "Playing out so far" + "too few to judge your instincts";
+  5+: "Nice instincts so far" (>=60%), "About half playing out", "Mostly not playing out yet" (<=40%), noting a coin
+  flip gets about half. Display only; grading, calls and the chip on each card unchanged.
+- Checked locally at 390 (offline server, throwaway SQLite): 3 calls 8-20 days old, 2 playing out -> "Mixed so far"
+  (was "Nice instincts so far"); all 3 days old -> "Early days, all your calls are under a week old".
+- Tests: test_my_beliefs_summary_says_how_old_the_oldest_scored_call_is; src/lib/callSummary.test.mjs (in npm test).
+- Files: backend/v4/engine.py, backend/v4/tests/test_v4.py, frontend/src/lib/callSummary.js,
+  frontend/src/lib/callSummary.test.mjs, frontend/src/components/MyCallsPage.jsx, frontend/src/components/WhatsNew.jsx,
+  frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.

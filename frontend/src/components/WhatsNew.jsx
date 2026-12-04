@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: My beliefs' summary only says \"Early days\" while your calls are under a week old, and doesn't call a handful of calls \"nice instincts\": too few to tell from luck",
   "Fixed: Moving now calls a fund like QQQ a fund, not a stock, even after the app restarts",
   "Fixed: the share image on My beliefs shows the same score as the call's card (it had averaged the picks instead, so it could read ahead while the card said not playing out yet), and only once the call has a score",
   "Fixed: the brain's practice calls on Moving now stories keep to each story's own read of its companies (it had bought aircraft lessor AerCap on a story the card said hurts it)",

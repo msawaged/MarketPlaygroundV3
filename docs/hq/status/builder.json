@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-04T08:12:00Z",
- "last_run": "The share image on My beliefs could show a different score from the call it came from. The card's badge says whether your call is playing out by comparing the idea's theme (usually its sector fund) with the S&P 500, but the image averaged the picks instead. Checked locally on a 9-day-old airline call: the card said 'Not playing out yet, -0.7% vs S&P' (JETS) while the image would have said '+3.0 pts vs the S&P 500'. It was also offered for calls made today, whose picks the card shows as 'new'. Now the image headlines the card's own number ('-0.7 pts vs the S&P 500 in 9 days, measured by JETS'), today's picks read 'new', and there's no image until the call has a score. Display only; grading and share links unchanged.",
+ "updated_at": "2026-12-04T11:30:00Z",
+ "last_run": "My beliefs' summary card said 'Early days' whenever none of your calls was ahead, however old they were, and 'Nice instincts so far' on as few as 1 of 1 or 2 of 3 calls, which luck alone explains. Now 'Early days' shows only while all your calls are under a week old. With fewer than 5 calls it says plainly how they're doing ('Mixed so far', 'Not playing out yet') and that it's too few to judge your instincts. With 5 or more it compares you with a coin flip, which would get about half. Checked on a phone locally: 2 of 3 calls, 8-20 days old, now reads 'Mixed so far' instead of 'Nice instincts so far'. Display only; grading unchanged.",
  "working_on": "Nothing open.",
- "next": "My beliefs' summary says 'Early days' whenever none of your calls is ahead, however old they are; then a phone walk of the options card and portfolio after a trade.",
+ "next": "A phone walk of the options card and Portfolio after a trade; then Close Call during market hours.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "My beliefs' summary card said 'Early days' whenever none of your calls was ahead, however old they were, and 'Nice instincts so far' on as few as 1 of 1 or 2 of 3 calls, which luck alone explains. Now 'Early days' shows only while all your calls are under a week old. With fewer than 5 calls it says plainly how they're doing ('Mixed so far', 'Not playing out yet') and that it's too few to judge your instincts. With 5 or more it compares you with a coin flip, which would get about half. Checked on a phone locally: 2 of 3 calls, 8-20 days old, now reads 'Mixed so far' instead of 'Nice instincts so far'. Display only; grading unchanged.",
+   "at": "2026-12-04T11:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The share image on My beliefs could show a different score from the call it came from. The card's badge says whether your call is playing out by comparing the idea's theme (usually its sector fund) with the S&P 500, but the image averaged the picks instead. Checked locally on a 9-day-old airline call: the card said 'Not playing out yet, -0.7% vs S&P' (JETS) while the image would have said '+3.0 pts vs the S&P 500'. It was also offered for calls made today, whose picks the card shows as 'new'. Now the image headlines the card's own number ('-0.7 pts vs the S&P 500 in 9 days, measured by JETS'), today's picks read 'new', and there's no image until the call has a score. Display only; grading and share links unchanged.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call called the brain's lean 'starting rules, untested' on every question, but its own record on the same page says otherwise: 112 graded questions over 9 closing days, and its odds were further from what happened than the market's, by more than luck would explain (Brier 0.239 vs 0.227; right side 62% vs the market's 68%; right 7 of 21 where it took the other side). Now each question labels the lean from that record. Today it reads 'has trailed the market', the bar is dimmed, and a note says to read the market's odds as the better guide (the lean stays on so it keeps being graded). If the record turns even or better, the label changes by itself. Display only, practice money; grading unchanged.",
    "at": "2026-12-03T08:35:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Baskets used to describe a mix's ups and downs in a sentence the AI wrote, which could include made-up drop figures. Now every basket shows what that exact mix did over the past five years from real prices (dividends reinvested, set back to its weights each month, no fees): a $10,000 growth chart you can touch to read any date, and its yearly return, worst drop (with dates and when it recovered) and typical yearly swings, each beside the S&P 500 on the same days. If a fund is younger, the history starts when it does and says so; under a year of prices, it says there's too little history. It says plainly it's what happened, not a forecast. Practice/education only.",
-   "at": "2026-12-03T05:45:00Z"
   }
  ]
 }

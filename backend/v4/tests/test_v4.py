@@ -1050,6 +1050,18 @@ def test_my_calls_compares_picks_with_the_sector_fund():
 
 
 
+def test_my_beliefs_summary_says_how_old_the_oldest_scored_call_is():
+    engine.process_belief("plumbing demand is going to be high", "u-age", "moderate", claude_client=FakeClaude())
+    s = engine.my_beliefs("u-age")["summary"]
+    assert s is None or not s["calls"]                      # made today: nothing scored, so no age either
+    back = (market.today() - timedelta(days=12)).isoformat()
+    db.execute("UPDATE beliefs SET as_of_date = ? WHERE user_id = ?", (back, "u-age"))
+    db.execute("UPDATE picks SET entry_date = ?, spy_entry = NULL WHERE belief_id IN (SELECT id FROM beliefs WHERE user_id = ?)",
+               (back, "u-age"))
+    s = engine.my_beliefs("u-age")["summary"]
+    assert s["calls"] == 1 and s["oldest_days"] == 12     # the page stops saying "early days" after a week
+
+
 def test_wrong_if_pre_mortem_is_stored_owner_only_and_tripwire_reads_closes():
     # the pure check: closes strictly after the call date; bullish crossed at/below, bearish at/above
     dates, closes = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"], [100.0, 96.0, 89.0, 95.0]

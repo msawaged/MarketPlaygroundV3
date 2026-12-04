@@ -9,6 +9,7 @@ import { getMyBeliefs, answerWrongIf, getShareCard, shareUrl } from '../lib/api'
 import { useAccount } from '../lib/auth';
 import { shareCard } from '../lib/shareCard';
 import { callShareCard, canShareImage } from '../lib/callShare';
+import { callSummary } from '../lib/callSummary';
 import WrongIf from './chat/WrongIf';
 import HowSure, { YourSpot, checkpointFor } from './chat/HowSure';
 
@@ -245,6 +246,7 @@ export default function MyCallsPage() {
 
   const beliefs = s.data?.beliefs || [];
   const sum = s.data?.summary;
+  const head = callSummary(sum);
 
   return (
     <Page title="My beliefs" subtitle="Every belief you've shared, and how it's playing out.">
@@ -260,25 +262,16 @@ export default function MyCallsPage() {
         </Card>
       )}
 
-      {sum && (
+      {head && (
         <Card className="mt-6 flex items-center gap-4 bg-gradient-to-br from-blue-600/25 to-slate-900/70 border-blue-400/30">
-          <div className="relative">
-            <Ring ahead={sum.calls ? sum.calls_playing_out : sum.ahead} total={sum.calls || sum.tracked} />
-            <div className="absolute inset-0 flex items-center justify-center text-lg font-extrabold">
-              {sum.calls ? `${sum.calls_playing_out}/${sum.calls}` : `${sum.ahead}/${sum.tracked}`}
-            </div>
+          <div className="relative shrink-0">
+            <Ring ahead={head.k} total={head.n} />
+            <div className="absolute inset-0 flex items-center justify-center text-lg font-extrabold">{head.k}/{head.n}</div>
           </div>
           <div className="min-w-0">
-            <div className="font-bold text-lg leading-tight">
-              {sum.calls
-                ? (sum.calls_playing_out === 0 ? 'Early days' : sum.calls_playing_out / sum.calls >= 0.5 ? 'Nice instincts so far' : 'Still playing out')
-                : (sum.ahead === 0 ? 'Early days' : sum.ahead / sum.tracked >= 0.5 ? 'Nice instincts so far' : 'Still playing out')}
-            </div>
-            <p className="text-sm text-slate-300">
-              {sum.calls
-                ? <>{sum.calls_playing_out} of {sum.calls} of your calls are playing out so far.</>
-                : <>{sum.ahead} of {sum.tracked} picks are ahead of the S&amp;P 500 in the direction you called.</>}
-            </p>
+            <div className="font-bold text-lg leading-tight">{head.headline}</div>
+            <p className="text-sm text-slate-300">{head.line}</p>
+            {head.note && <p className="mt-1 text-xs text-slate-400">{head.note}</p>}
           </div>
         </Card>
       )}

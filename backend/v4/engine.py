@@ -826,6 +826,14 @@ def my_beliefs(user_id: str, limit: int = 30) -> dict:
     graded = _graded_checks(ids)
     out = []
     calls_tracked = calls_right = ahead = tracked = 0
+    ages: dict = {"call": [], "pick": []}  # calendar days since each scored call / pick, for an honest "early days"
+
+    def _age(d) -> Optional[int]:
+        try:
+            return (market.today() - date.fromisoformat(str(d)[:10])).days
+        except Exception:
+            return None
+
     for r in rows:
         interp = db.loads(r["interpretation"], {}) or {}
         ps = [p for p in by_belief.get(r["id"], []) if p["ret"] is not None]
@@ -854,6 +862,7 @@ def my_beliefs(user_id: str, limit: int = 30) -> dict:
                     if p["entry_date"] < today_s:
                         tracked += 1
                         ahead += v > 0
+                        ages["pick"].append(_age(p["entry_date"]))
                 b = bench.get(p["direction"])
                 if b and p["id"] not in b[2]:
                     e = abs(p["ret"]) - abs(b[0]) if p["direction"] == "volatile" else _signed(p["direction"], p["ret"] - b[0])
@@ -873,6 +882,7 @@ def my_beliefs(user_id: str, limit: int = 30) -> dict:
             call = {"playing_out": v > 0, "vs_spy": round(v, 4), "measured_by": theme[1] or "your picks"}
             calls_tracked += 1
             calls_right += v > 0
+            ages["call"].append(_age(r["as_of_date"]))
         out.append({"belief_id": r["id"], "text": r["text"], "created_at": r["created_at"],
                     "summary": interp.get("summary"), "direction": r["direction"],
                     "horizon_days": r["horizon_days"], "picks": items, "call": call,
@@ -880,7 +890,8 @@ def my_beliefs(user_id: str, limit: int = 30) -> dict:
                     "sure": _sure_view(r), "graded": graded.get(r["id"]), "runs": runs.get(r["id"], 1)})
     summary = None
     if tracked or calls_tracked:
-        summary = {"tracked": tracked, "ahead": ahead, "calls": calls_tracked, "calls_playing_out": calls_right}
+        summary = {"tracked": tracked, "ahead": ahead, "calls": calls_tracked, "calls_playing_out": calls_right,
+                   "oldest_days": max((a for a in ages["call" if calls_tracked else "pick"] if a is not None), default=None)}
     return {"beliefs": out, "summary": summary, "as_of": today_s, "calibration": calibration.for_user(user_id)}
 
 
