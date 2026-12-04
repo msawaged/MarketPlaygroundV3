@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: the share image on My beliefs shows the same score as the call's card (it had averaged the picks instead, so it could read ahead while the card said not playing out yet), and only once the call has a score",
   "Fixed: the brain's practice calls on Moving now stories keep to each story's own read of its companies (it had bought aircraft lessor AerCap on a story the card said hurts it)",
   "Fixed: See how to invest on a Moving now story never suggests betting a company the opposite way to the story's own read of it (a story that hurts DoorDash no longer suggests buying DoorDash)",
   "Fixed: after the close, Close Call reads the closing option smile for any stock people asked about this week, not just the big ones, and an older smile says which day it's from",

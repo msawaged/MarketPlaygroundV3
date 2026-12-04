@@ -8,6 +8,7 @@ import Term from './ui/Term';
 import { getMyBeliefs, answerWrongIf, getShareCard, shareUrl } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { shareCard } from '../lib/shareCard';
+import { callShareCard, canShareImage } from '../lib/callShare';
 import WrongIf from './chat/WrongIf';
 import HowSure, { YourSpot, checkpointFor } from './chat/HowSure';
 
@@ -34,24 +35,13 @@ async function shareLink(b, card) {
   return 'copied';
 }
 
-// The tall image for Instagram/TikTok: live returns so far, so it never says "I called it" before anything is graded.
-async function shareImage(b) {
-  const graded = b.picks.filter((p) => p.vs_spy != null);
-  const avg = graded.reduce((s, p) => s + p.vs_spy, 0) / Math.max(1, graded.length);
-  const days = Math.max(1, Math.round((Date.now() - new Date(b.created_at).getTime()) / 86400000));
-  return shareCard({
-    kicker: 'My call, so far',
-    belief: b.text,
-    headline: b.direction === 'volatile'
-      ? `Moved ${(Math.abs(avg) * 100).toFixed(1)} pts ${avg >= 0 ? 'more' : 'less'} than the S&P 500 in ${days} day${days === 1 ? '' : 's'}`
-      : `${avg >= 0 ? '+' : ''}${(avg * 100).toFixed(1)} pts vs the S&P 500 in ${days} day${days === 1 ? '' : 's'}`,
-    good: avg >= 0,
-    picks: b.picks.map((p) => ({ ticker: p.ticker, label: p.direction === 'volatile' ? 'move vs S&P' : 'vs S&P 500', value: p.vs_spy == null ? 'new' : `${p.vs_spy >= 0 ? '+' : ''}${(p.vs_spy * 100).toFixed(1)} pts`, good: p.vs_spy == null ? null : p.vs_spy >= 0 })),
-    url: window.location.host,
-  }, `My call on MarketPlayground: "${b.text}"`);
+// The tall image for Instagram/TikTok: the same numbers as the card (lib/callShare), only once the call has a score.
+function shareImage(b, asOf) {
+  const card = callShareCard(b, asOf, Date.now(), window.location.host);
+  return card && shareCard(card, `My call on MarketPlayground: "${b.text}"`);
 }
 
-function ShareButtons({ b }) {
+function ShareButtons({ b, asOf }) {
   const [msg, setMsg] = useState(null);
   const [card, setCard] = useState(null);
   useEffect(() => { let on = true; getShareCard(b.belief_id).then((c) => on && setCard(c)).catch(() => {}); return () => { on = false; }; }, [b.belief_id]);
@@ -62,8 +52,8 @@ function ShareButtons({ b }) {
   return (
     <>
       <button onClick={link} className="text-xs font-semibold text-slate-300 hover:text-white">{msg || '↗ Share'}</button>
-      {b.picks.some((p) => p.vs_spy != null) && (
-        <button onClick={() => shareImage(b)} className="text-[11px] font-semibold text-slate-500 hover:text-slate-300">Image</button>
+      {canShareImage(b, asOf) && (
+        <button onClick={() => shareImage(b, asOf)} className="text-[11px] font-semibold text-slate-500 hover:text-slate-300">Image</button>
       )}
     </>
   );
@@ -320,7 +310,7 @@ export default function MyCallsPage() {
                 </div>
                 <div className="shrink-0 flex flex-col items-end gap-1.5">
                   <button onClick={() => navigate(`/chat?b=${encodeURIComponent(b.text)}&go=1`)} className="text-xs font-semibold text-blue-300 hover:text-blue-200">Run again</button>
-                  <ShareButtons b={b} />
+                  <ShareButtons b={b} asOf={s.data?.as_of} />
                 </div>
               </div>
               {b.picks.length > 0 && (

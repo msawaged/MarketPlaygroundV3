@@ -2814,3 +2814,19 @@ and anything the others must know. Keep entries to a few lines; details go in th
   backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
 - Follow-up: movers._carry also warms market.asset_info for carried stories' tickers (rebuild path only), so a story
   carried across a restart gets `fund` too. File: backend/v4/movers.py, backend/v4/tests/test_v4.py.
+
+## 2026-12-04 ~08:30 UTC (Builder, key `builder`): My beliefs share image says what the card says
+- No new HQ messages (latest #2); no "proposed" items in feature_ideas.md. Walked signed-in chat, My beliefs and
+  Practice locally at 390 (scripts/dev_offline_server.py, throwaway SQLite account).
+- Found: the "Image" share on My beliefs headlined its own average of the shown picks' vs-S&P, while the card's chip
+  (`b.call`, the backend's "is the call playing out") measures the theme, usually the sector fund. Local repro, call
+  backdated 9 days: card "Not playing out yet -0.7% vs S&P" (JETS), old image "+3.0 pts vs the S&P 500" (DAL/BKNG/UAL
+  average). It was also offered for a call made today (same-day picks have an intraday vs_spy but the card says "new"),
+  and said "10 days" beside the card's "9 days ago".
+- New frontend/src/lib/callShare.js (callShareCard / canShareImage / scoredPick): headline = b.call.vs_spy, plus
+  ", measured by JETS" when the call is measured by a fund that isn't one of the picks; same-day picks read "new";
+  no Image button until the call has a score; days floored like the card. MyCallsPage uses it. Test:
+  src/lib/callShare.test.mjs (in npm test). Display only; backend, grading, share links (/c/<id>) unchanged.
+- Seen, not changed: My beliefs' summary says "Early days" whenever none of the calls is playing out, however old.
+- Files: frontend/src/lib/callShare.js, frontend/src/lib/callShare.test.mjs, frontend/src/components/MyCallsPage.jsx,
+  frontend/src/components/WhatsNew.jsx, frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.

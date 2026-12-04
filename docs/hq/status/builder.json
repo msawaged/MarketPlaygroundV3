@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-04T05:10:00Z",
- "last_run": "The brain's practice calls on news stories sometimes bet against the story they came from. Each Moving now story gets a short hunch that the brain learns from, but the hunch was sent on its own, without the card's read of who the story helps or hurts. Over the past week, 32 of 310 of those practice picks on a card's own companies went the wrong way (29 of 231 stories). Example: 'Aircraft lessors will accept thinner margins' bought AerCap while the card said the story hurts AerCap. Now the brain learns each hunch, and its opposite, with the card's read, like 'See how to invest' already does since this morning. Picks that contradict the card are dropped. Past calls and their grades are unchanged, and no research gate changed (written up in brain_upgrades.md). Practice only.",
+ "updated_at": "2026-12-04T08:40:00Z",
+ "last_run": "The share image on My beliefs could show a different score from the call it came from. The card's badge says whether your call is playing out by comparing the idea's theme (usually its sector fund) with the S&P 500, but the image averaged the picks instead. Checked locally on a 9-day-old airline call: the card said 'Not playing out yet, -0.7% vs S&P' (JETS) while the image would have said '+3.0 pts vs the S&P 500'. It was also offered for calls made today, whose picks the card shows as 'new'. Now the image headlines the card's own number ('-0.7 pts vs the S&P 500 in 9 days, measured by JETS'), today's picks read 'new', and there's no image until the call has a score. Display only; grading and share links unchanged.",
  "working_on": "Nothing open.",
- "next": "Re-check new news practice calls for any pick against its card; then a phone walk of chat and My beliefs.",
+ "next": "My beliefs' summary says 'Early days' whenever none of your calls is ahead, however old they are; then a phone walk of the options card and portfolio after a trade.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The share image on My beliefs could show a different score from the call it came from. The card's badge says whether your call is playing out by comparing the idea's theme (usually its sector fund) with the S&P 500, but the image averaged the picks instead. Checked locally on a 9-day-old airline call: the card said 'Not playing out yet, -0.7% vs S&P' (JETS) while the image would have said '+3.0 pts vs the S&P 500'. It was also offered for calls made today, whose picks the card shows as 'new'. Now the image headlines the card's own number ('-0.7 pts vs the S&P 500 in 9 days, measured by JETS'), today's picks read 'new', and there's no image until the call has a score. Display only; grading and share links unchanged.",
+   "at": "2026-12-04T08:40:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The brain's practice calls on news stories sometimes bet against the story they came from. Each Moving now story gets a short hunch that the brain learns from, but the hunch was sent on its own, without the card's read of who the story helps or hurts. Over the past week, 32 of 310 of those practice picks on a card's own companies went the wrong way (29 of 231 stories). Example: 'Aircraft lessors will accept thinner margins' bought AerCap while the card said the story hurts AerCap. Now the brain learns each hunch, and its opposite, with the card's read, like 'See how to invest' already does since this morning. Picks that contradict the card are dropped. Past calls and their grades are unchanged, and no research gate changed (written up in brain_upgrades.md). Practice only.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Baskets used to describe a mix's ups and downs in a sentence the AI wrote, which could include made-up drop figures. Now every basket shows what that exact mix did over the past five years from real prices (dividends reinvested, set back to its weights each month, no fees): a $10,000 growth chart you can touch to read any date, and its yearly return, worst drop (with dates and when it recovered) and typical yearly swings, each beside the S&P 500 on the same days. If a fund is younger, the history starts when it does and says so; under a year of prices, it says there's too little history. It says plainly it's what happened, not a forecast. Practice/education only.",
    "at": "2026-12-03T05:45:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call on a phone asked about a date you couldn't see was chosen. It opens on a date about a week out (tonight Tue Dec 8), but at phone width only Thu, Fri and Mon fit in the date row, so the question said 'Tue Dec 8' while none of the visible buttons was highlighted. Now the row scrolls to the chosen date and fades at the edge when more dates are off-screen. Also, a small trade no longer says '0.0% of account' (a $32 SPY YES on a $100k account): it says 'under 0.1%', on Close Call, stock and options tickets and the Practice page. Practice money only.",
-   "at": "2026-12-03T02:30:00Z"
   }
  ]
 }
