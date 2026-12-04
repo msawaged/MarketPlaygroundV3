@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/sizing.test.mjs
 import assert from 'node:assert/strict';
-import { parseAmount, toDollars, buyPlan, contractsFor, overCash, sellPlan, weightTxt } from './sizing.js';
+import { parseAmount, toDollars, buyPlan, contractsFor, overCash, sellPlan, weightTxt, optionTicket, heldForOrders } from './sizing.js';
 
 assert.equal(parseAmount('$2,500'), 2500);
 assert.equal(parseAmount('12.5'), 12.5);
@@ -67,3 +67,22 @@ assert.equal(weightTxt(12.6), '13%');
 assert.equal(weightTxt(99.7), 'over 99%');
 assert.equal(weightTxt(100), '100%');
 assert.equal(weightTxt(NaN), '');
+
+// Options ticket: each % sits next to its own number. Protective put: 100 NVDA @ $185 + a $3.95 put ties up $18,895
+// (19% of $100,000) but can lose only $1,645 (1.6%).
+const pp = optionTicket(1, 18895, -1645, 100000);
+assert.equal(pp.total, 18895);
+assert.equal(pp.worst, 1645);
+assert.equal(pp.totalPct, '19%');
+assert.equal(pp.worstPct, '1.6%');
+// a $649 debit spread x 3: worst case is the debit
+const sp = optionTicket(3, 649, 649, 100000);
+assert.equal(sp.total, 1947);
+assert.equal(sp.worstPct, '1.9%');
+assert.equal(optionTicket(2, 649, 649, 0).totalPct, ''); // no account loaded: no %
+
+// Cash held for share buys waiting for the open
+assert.equal(heldForOrders({ cash_balance: 100000, buying_power: 96500.0071 }), 100000 - 96500.0071);
+assert.equal(heldForOrders({ cash_balance: 100000, buying_power: 100000 }), 0);
+assert.equal(heldForOrders({ cash_balance: 50000, buying_power: 49999.8 }), 0); // rounding dust isn't "held"
+assert.equal(heldForOrders(null), 0);

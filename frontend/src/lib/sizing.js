@@ -73,6 +73,31 @@ export function overCash(n, perContract, cash) {
 }
 
 /**
+ * An options ticket's size, each % tied to the number it describes: what the trade ties up (premium, or the shares
+ * plus the put) and the most it can lose, both as a share of the account. A protective put ties up $18,895 (19%)
+ * but can lose only $1,645 (1.6%): the old line put "19% of account" right after the worst case.
+ */
+export function optionTicket(n, perContract, worstPerContract, accountValue) {
+  const k = Math.max(1, Math.floor(Number(n) || 1));
+  const total = k * (Number(perContract) || 0);
+  const worst = k * Math.abs(Number(worstPerContract) || 0);
+  const v = Number(accountValue);
+  const pct = (x) => (v > 0 ? weightTxt((x / v) * 100) : '');
+  return { total, worst, totalPct: pct(total), worstPct: pct(worst) };
+}
+
+/**
+ * Practice cash set aside for share buys waiting for the open (cash minus buying power). The header's "Cash" is the
+ * whole balance; tickets check the spare part, so say how much is held. 0 when nothing is (under 50 cents).
+ */
+export function heldForOrders(account) {
+  const cash = Number(account?.cash_balance), bp = Number(account?.buying_power);
+  if (!Number.isFinite(cash) || !Number.isFinite(bp)) return 0;
+  const held = cash - bp;
+  return held >= 0.5 ? held : 0;
+}
+
+/**
  * A sale: mode 'pct' (any % of the position) or 'usd' (about that many dollars of it). Rounds shares down;
  * sells everything when under $1 would be left (the server does the same).
  */

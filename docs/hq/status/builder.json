@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-04T11:30:00Z",
- "last_run": "My beliefs' summary card said 'Early days' whenever none of your calls was ahead, however old they were, and 'Nice instincts so far' on as few as 1 of 1 or 2 of 3 calls, which luck alone explains. Now 'Early days' shows only while all your calls are under a week old. With fewer than 5 calls it says plainly how they're doing ('Mixed so far', 'Not playing out yet') and that it's too few to judge your instincts. With 5 or more it compares you with a coin flip, which would get about half. Checked on a phone locally: 2 of 3 calls, 8-20 days old, now reads 'Mixed so far' instead of 'Nice instincts so far'. Display only; grading unchanged.",
+ "updated_at": "2026-12-04T14:58:00Z",
+ "last_run": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 · 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
  "working_on": "Nothing open.",
- "next": "A phone walk of the options card and Portfolio after a trade; then Close Call during market hours.",
+ "next": "Close Call during market hours; check whether trades opened pre-market show a non-zero 'vs the S&P' on live data.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 · 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
+   "at": "2026-12-04T14:58:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "My beliefs' summary card said 'Early days' whenever none of your calls was ahead, however old they were, and 'Nice instincts so far' on as few as 1 of 1 or 2 of 3 calls, which luck alone explains. Now 'Early days' shows only while all your calls are under a week old. With fewer than 5 calls it says plainly how they're doing ('Mixed so far', 'Not playing out yet') and that it's too few to judge your instincts. With 5 or more it compares you with a coin flip, which would get about half. Checked on a phone locally: 2 of 3 calls, 8-20 days old, now reads 'Mixed so far' instead of 'Nice instincts so far'. Display only; grading unchanged.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "The news feed (Moving now) showed companies a story doesn't touch. This morning a BYD story listed Nvidia as 'story hurts' with the reason 'Not directly affected; omit': the AI had meant to leave it out. And both BYD stories showed 'BYD' with Boyd Gaming's price move: the Chinese carmaker isn't listed on a US exchange (it trades over the counter as BYDDY), and the US ticker BYD is Boyd Gaming, a casino company. Now the AI names each company and the app checks that name against the company that really trades under the ticker (the same check chat picks already use), and drops any company whose reason says the story doesn't move it. Stories already stored are cleaned too, so today's BYD cards are gone from the feed and from News search. Practice/education only; picks and grading unchanged.",
    "at": "2026-12-03T11:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call called the brain's lean 'starting rules, untested' on every question, but its own record on the same page says otherwise: 112 graded questions over 9 closing days, and its odds were further from what happened than the market's, by more than luck would explain (Brier 0.239 vs 0.227; right side 62% vs the market's 68%; right 7 of 21 where it took the other side). Now each question labels the lean from that record. Today it reads 'has trailed the market', the bar is dimmed, and a note says to read the market's odds as the better guide (the lean stays on so it keeps being graded). If the record turns even or better, the label changes by itself. Display only, practice money; grading unchanged.",
-   "at": "2026-12-03T08:35:00Z"
   }
  ]
 }

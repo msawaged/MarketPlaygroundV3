@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildModel, sizePosition, scenarios, summarize, money, plainEnglish, niceDate } from '../../lib/payoff';
 import { sendFeedback, paperTrade, paperTradeOptions } from '../../lib/api';
 import SizeInput, { useBook } from '../ui/SizeInput';
-import { toDollars, buyPlan, contractsFor, overCash, weightTxt } from '../../lib/sizing';
+import { toDollars, buyPlan, contractsFor, overCash, weightTxt, optionTicket } from '../../lib/sizing';
 import Term from '../ui/Term';
 import ReplayPanel from './ReplayPanel';
 import { shareCard } from '../../lib/shareCard';
@@ -234,6 +234,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   const pctTxt = weightTxt;
   const sizing = useMemo(() => (model ? sizePosition(model, optAmount) : null), [model, optAmount]);
   const sum = useMemo(() => (model ? summarize(model) : null), [model]);
+  const tk = optionTicket(contracts, model?.capitalPerUnit || 0, sum?.maxLoss || 0, acct?.value || 0);
   const scen = useMemo(() => (model ? scenarios(model, optAmount) : []), [model, optAmount]);
   const plain = useMemo(
     () => (model && sum ? plainEnglish(model, sum, sizing?.units || 1, pick?.ticker, optAmount) : []),
@@ -564,8 +565,9 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                       className="w-11 h-11 text-xl font-bold text-slate-200">+</button>
                   </div>
                   <div className="min-w-0">
-                    <div className="text-lg font-extrabold">{money(contracts * model.capitalPerUnit)} <span className="text-xs font-semibold text-slate-400">total</span></div>
-                    <div className="text-[11px] text-slate-400">{money(model.capitalPerUnit)} per contract · worst case {money(Math.abs(sum.maxLoss) * contracts)}{acct?.value > 0 ? ` · ${pctTxt((contracts * model.capitalPerUnit / acct.value) * 100)} of account` : ''}</div>
+                    <div className="text-lg font-extrabold">{money(tk.total)} <span className="text-xs font-semibold text-slate-400">total</span></div>
+                    <div className="text-[11px] text-slate-400">{[tk.totalPct && `${tk.totalPct} of account`, contracts > 1 && `${money(model.capitalPerUnit)} each`].filter(Boolean).join(' · ')}</div>
+                    <div className="text-[11px] text-slate-400">Worst case {money(tk.worst)}{tk.worstPct ? ` (${tk.worstPct})` : ''}</div>
                   </div>
                 </div>
                 {acct && overCash(contracts, model.capitalPerUnit, acct.cash) && (

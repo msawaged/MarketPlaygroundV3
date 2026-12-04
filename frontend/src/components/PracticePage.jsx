@@ -7,7 +7,7 @@ import Page, { Card } from './ui/Page';
 import Term from './ui/Term';
 import { getPortfolio, closePosition, cancelQueued, closeOption, paperTrade } from '../lib/api';
 import SizeInput from './ui/SizeInput';
-import { sellPlan, buyPlan, toDollars, parseAmount, weightTxt } from '../lib/sizing';
+import { sellPlan, buyPlan, toDollars, parseAmount, weightTxt, heldForOrders } from '../lib/sizing';
 import { settleNote } from '../lib/settle';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
@@ -306,6 +306,9 @@ export default function PracticePage() {
             <span><span className="inline-block w-2 h-2 rounded-full bg-blue-400 mr-1" />Invested {usd(a.equity_value)}</span>
             <span>Cash {usd(a.cash_balance)}</span>
           </div>
+          {heldForOrders(a) > 0 && (
+            <p className="mt-1 text-right text-[11px] text-slate-400">{usd(Math.round(a.cash_balance) - Math.round(a.buying_power))} of it is held for orders waiting for the open; {usd(a.buying_power)} is free to trade.</p>
+          )}
         </Card>
       )}
 

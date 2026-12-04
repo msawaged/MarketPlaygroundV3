@@ -2863,3 +2863,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/YesNoPage.jsx,
   frontend/src/components/ui/SizeInput.jsx, frontend/src/components/chat/StrategyCard.jsx,
   frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-04 ~14:58 UTC (Builder, key `builder`): options ticket's % sits next to its own number; Portfolio says what cash is held
+- No new HQ messages (latest #2); no "proposed" items in feature_ideas.md. Took my own note: phone walk of the options
+  card and Portfolio after trades (offline server, throwaway SQLite, 390 wide).
+- Found: the options ticket read "$18,895 per contract · worst case $1,645 · 19% of account" (protective put): the 19%
+  is what the trade ties up, but it sat right after the worst case, which is 1.6%. Portfolio's header said
+  "Cash $100,000" while $3,500 of share buys waited for the open and every ticket said "$96,500 of spare practice cash".
+- New sizing.optionTicket(n, perContract, worstPerContract, accountValue) and sizing.heldForOrders(account) (tested in
+  sizing.test.mjs). Options ticket: "$X total" / "19% of account (· $649 each when 2+)" / "Worst case $1,645 (1.6%)".
+  Portfolio: under Cash, "$1,200 of it is held for orders waiting for the open; $94,500 is free to trade" (only when
+  cash minus buying power is 50 cents or more; whole dollars so the two add up). What's new line.
+- Checked, all add up: protective put 18,500 + 395 = 18,895, worst 1,250 + 395 = 1,645, breakeven 188.95; 3 x $649
+  bull call spread = $1,947, best 3 x 1,101 = 3,303. Brain page's 31.1% S&P 20-day vol is real (VIX hit a 1-year high
+  the week of Nov 23), not a data glitch.
+- Seen, not changed: a share/option opened while the market is closed measures its S&P leg from the last close to
+  SPY's latest trade, so in the offline server (synthetic prices) a seconds-old trade showed "ahead by $15"; on live
+  IEX data the last trade is near the close, so it should be small. Worth a look during pre-market if it shows up.
+- Display only: no backend, grading, gates, auth or real-money paths touched.
+- Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/chat/StrategyCard.jsx,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.
