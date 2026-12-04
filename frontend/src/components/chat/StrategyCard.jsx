@@ -621,7 +621,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
               {isOptions && pick.trade?.exercise?.length > 0 && (
                 <details className="group rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 -mt-1">
                   <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
-                    <span>{pick.trade.trade_legs?.some((l) => l.action !== 'Buy' && l.instrument !== 'stock') ? 'Early exercise, assignment and pin risk' : 'Early exercise and dividends'}</span>
+                    <span>{pick.trade.trade_legs?.some((l) => l.action !== 'Buy' && l.instrument !== 'stock') ? (pick.trade.dividends ? 'Early exercise, assignment, pin risk, dividends' : 'Early exercise, assignment and pin risk') : 'Early exercise and dividends'}</span>
                     <span className="text-slate-500 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
                   </summary>
                   <ul className="mt-2 space-y-1.5">
@@ -768,7 +768,7 @@ function GreeksPanel({ g, n, ticker, vols }) {
           </div>
         ))}
       </dl>
-      <p className="text-[10.5px] text-slate-500 mt-2">For {n} contract{n === 1 ? '' : 's'}, Black-Scholes at {vols ? (vols[0] === vols[1] ? `each strike's own ${vols[0]}% implied volatility` : `each strike's own implied volatility (${vols[0]}% to ${vols[1]}%)`) : `the card's ${Math.round(g.vol * 100)}% volatility`} with {g.days} days to expiry. They change as the price moves and time passes; the chart shows the payoff at expiration.</p>
+      <p className="text-[10.5px] text-slate-500 mt-2">For {n} contract{n === 1 ? '' : 's'}, Black-Scholes at {vols ? (vols[0] === vols[1] ? `each strike's own ${vols[0]}% implied volatility` : `each strike's own implied volatility (${vols[0]}% to ${vols[1]}%)`) : `the card's ${Math.round(g.vol * 100)}% volatility`} with {g.days} days to expiry, a {((g.rate ?? 0.04) * 100).toFixed(1)}% risk-free rate and no dividends. They change as the price moves and time passes; the chart shows the payoff at expiration.</p>
     </details>
   );
 }

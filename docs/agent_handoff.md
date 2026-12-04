@@ -2892,3 +2892,31 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: frontend/src/lib/replayVerdict.js, frontend/src/lib/replayVerdict.test.mjs, frontend/package.json,
   frontend/src/components/chat/ReplayPanel.jsx, frontend/src/components/WhatsNew.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-04 ~17:40 UTC (Builder, key `builder`): option cards say what the stock's own dividends do to the trade
+- No new HQ messages (latest #2); no "proposed" items in feature_ideas.md. Took an expert-review item (docs/expert_review.md):
+  every option card said only "Prices here assume no dividends, so if X pays one... calls read a little high", and
+  the rate behind the Black-Scholes prices was never named; Price check's parity used 3.8% while every price used 4%.
+- New `market.cash_dividends(symbol)`: regular cash dividends from Alpaca corporate actions (/v1/corporate-actions,
+  types=cash_dividend, ~13 months back to 6 months ahead, paged), cached 12h per symbol (errors retried after 10 min,
+  None = no data -> the generic sentence stays).
+- New pure `strategy.dividend_schedule` (declared ex-dates before expiry, then projected at the median gap of the
+  last few with the latest amount; no projection once a payer looks to have stopped) and `strategy.dividend_note` /
+  `with_dividends`: the generic sentence becomes its own bullet, e.g. "AVGO pays $0.65 a share every 3 months (0.8% a
+  year). One ex-dividend date is likely before this expires on Apr 16: about Feb 3. The prices here leave dividends
+  out; allowing for it would make the trade worth roughly $41 less (the options' delta of +64 shares x $0.65)".
+  Non-payers: "hasn't paid a regular cash dividend in the past year". Trade gets `dividends: true`; the card's panel
+  title adds "dividends" for short-leg trades.
+- engine: only live shown cards (not backfill, rank < SHOW_TOP) look dividends up, so practice backfills make no calls.
+- Greeks footnote: "...with N days to expiry, a 4.0% risk-free rate and no dividends" (`position_greeks` returns
+  `rate`). `pricecheck.risk_free()` now returns `strategy.RISK_FREE` unless MP_RISK_FREE is set (parity display only).
+- Display only: prices, Greeks, practice marks, Close Call odds and grading unchanged (RISK_FREE stays 4%).
+- dev_offline_server.py fakes quarterly dividends for DAL, DRI, AVGO, NVDA, MAR, SPY.
+- Checked locally at 390 (offline server, throwaway SQLite): NVDA long call card shows the dividend bullet and the
+  Greeks rate line. Tests: test_dividend_schedule_*, test_dividend_note_*, test_cash_dividends_reads_alpaca_corporate_actions,
+  test_one_risk_free_rate_everywhere; test fixture stubs cash_dividends to None.
+- Unverified until live: the corporate-actions endpoint on our Alpaca plan (sandbox can't reach Alpaca). If it 403s,
+  cards keep the old generic sentence and the backend log says "[market] dividends X: ...".
+- Files: backend/v4/market.py, backend/v4/strategy.py, backend/v4/engine.py, backend/v4/pricecheck.py,
+  backend/v4/tests/test_v4.py, frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/WhatsNew.jsx,
+  scripts/dev_offline_server.py, docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.

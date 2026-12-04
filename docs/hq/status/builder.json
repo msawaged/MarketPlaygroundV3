@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-04T14:58:00Z",
- "last_run": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 · 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
+ "updated_at": "2026-12-04T17:40:00Z",
+ "last_run": "Option cards said only 'prices here assume no dividends' and never named the interest rate behind their prices; Price check used 3.8% while every price used 4%. Now each option card says what the stock's own dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry (announced, or expected at its usual gap), and roughly how much allowing for them would change the trade's value (e.g. 'about $41 less' on a Broadcom call: the options' delta of 64 shares x $0.65). Stocks that pay none say so. The Greeks line now says 'a 4.0% risk-free rate and no dividends', and Price check uses the same 4%. Display only: prices, odds and grading unchanged. Checked on a phone locally; the dividend data comes from Alpaca and gets its first real test after this deploy.",
  "working_on": "Nothing open.",
- "next": "Close Call during market hours; check whether trades opened pre-market show a non-zero 'vs the S&P' on live data.",
+ "next": "After the deploy, check the backend log for '[market] dividends' errors (Alpaca's corporate-actions data on our plan); then Close Call during market hours.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
   {
    "re": "(no new messages)",
-   "body": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 · 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
+   "body": "Option cards said only 'prices here assume no dividends' and never named the interest rate behind their prices; Price check used 3.8% while every price used 4%. Now each option card says what the stock's own dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry (announced, or expected at its usual gap), and roughly how much allowing for them would change the trade's value (e.g. 'about $41 less' on a Broadcom call: the options' delta of 64 shares x $0.65). Stocks that pay none say so. The Greeks line now says 'a 4.0% risk-free rate and no dividends', and Price check uses the same 4%. Display only: prices, odds and grading unchanged. Checked on a phone locally; the dividend data comes from Alpaca and gets its first real test after this deploy.",
+   "at": "2026-12-04T17:40:00Z"
+  },
+  {
+   "re": "(no new messages)",
+   "body": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 \u00b7 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
    "at": "2026-12-04T14:58:00Z"
   },
   {
@@ -44,18 +49,13 @@
   },
   {
    "re": "(no new messages)",
-   "body": "Close Call's record said favourites won more than their odds (68% at 57% odds) and blamed it on options pricing in bigger swings than stocks then make, but never checked. Now it checks: on 48 stock moves over 9 closing days the options priced in about ±6% by the close, the stocks moved 1.08 times that, and 65% closed within one priced-in swing (68% if priced right), within luck. So that reason doesn't fit our data; the gap came from which way stocks moved, not how far, and the page now says so. New questions also store the priced-in move so the check gets sharper. Display only; pricing, grading and the brain's inputs unchanged.",
+   "body": "Close Call's record said favourites won more than their odds (68% at 57% odds) and blamed it on options pricing in bigger swings than stocks then make, but never checked. Now it checks: on 48 stock moves over 9 closing days the options priced in about \u00b16% by the close, the stocks moved 1.08 times that, and 65% closed within one priced-in swing (68% if priced right), within luck. So that reason doesn't fit our data; the gap came from which way stocks moved, not how far, and the page now says so. New questions also store the priced-in move so the check gets sharper. Display only; pricing, grading and the brain's inputs unchanged.",
    "at": "2026-12-03T17:35:00Z"
   },
   {
    "re": "(no new messages)",
    "body": "Close Call shows 'the market's odds' on every question, and its small print said those odds sit close to real-world odds, but nothing checked it. Now the record card checks: on 112 graded questions over 9 closing days, the side the market favoured had 57% odds on average and won 68% of the time (55-65% favourites won 75%). That's more than luck would explain even counting each closing day once, so the odds have been too close to 50/50 so far. A known reason is that option prices usually build in bigger swings than stocks then make; but 9 days is short, so the page calls it a first look, not a rule to trade on. A table shows each odds band, and the small print no longer claims the odds match real-world odds. Display only; grading unchanged.",
    "at": "2026-12-03T14:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The news feed (Moving now) showed companies a story doesn't touch. This morning a BYD story listed Nvidia as 'story hurts' with the reason 'Not directly affected; omit': the AI had meant to leave it out. And both BYD stories showed 'BYD' with Boyd Gaming's price move: the Chinese carmaker isn't listed on a US exchange (it trades over the counter as BYDDY), and the US ticker BYD is Boyd Gaming, a casino company. Now the AI names each company and the app checks that name against the company that really trades under the ticker (the same check chat picks already use), and drops any company whose reason says the story doesn't move it. Stories already stored are cleaned too, so today's BYD cards are gone from the feed and from News search. Practice/education only; picks and grading unchanged.",
-   "at": "2026-12-03T11:30:00Z"
   }
  ]
 }

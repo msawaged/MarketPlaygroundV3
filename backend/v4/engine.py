@@ -387,7 +387,8 @@ def process_belief(
         )
         cvol, cvol_src = card_vol(v["ticker"], v["price"], date.fromisoformat(v["entry_date"]), interp["horizon_days"],
                                   v["mkt"]["vol60"], live=(not backfill) and final_rank < SHOW_TOP)
-        def mk(s_, tp_=0.0, v=v, cvol=cvol, cvol_src=cvol_src):
+        live_card = (not backfill) and final_rank < SHOW_TOP
+        def mk(s_, tp_=0.0, v=v, cvol=cvol, cvol_src=cvol_src, live_card=live_card):
             # Live cards priced off the market get each strike's own implied vol (skew), when every leg is listed.
             t_ = strategy.build_trade(s_, v["ticker"], v["price"], cvol, date.fromisoformat(v["entry_date"]),
                                       interp["horizon_days"], target_price=tp_)
@@ -396,6 +397,12 @@ def process_belief(
                 t_ = strategy.price_at_strike_vols(
                     t_, float(v["price"]), date.fromisoformat(v["entry_date"]),
                     lambda kind, k, exp, tk=v["ticker"]: market.option_iv_row(tk, kind, k, exp))
+            if live_card and any(l.get("instrument") == "option" for l in t_.get("trade_legs") or []):
+                try:  # the stock's own dividends in place of the card's generic "prices assume no dividends"
+                    t_ = strategy.with_dividends(t_, v["ticker"], float(v["price"]), date.fromisoformat(v["entry_date"]),
+                                                 market.cash_dividends(v["ticker"]))
+                except Exception as e:
+                    print(f"[engine] dividend note {v['ticker']}: {e}")
             return t_
         trade = mk(structure, tp if structure == "Long Call Butterfly" else 0.0)
         if prefs.get("budget_usd") and not backfill:

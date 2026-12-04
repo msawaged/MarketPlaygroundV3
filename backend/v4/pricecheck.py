@@ -34,8 +34,12 @@ CACHE_SECONDS = 600
 
 
 def risk_free() -> float:
-    """Annual risk-free rate (3-month T-bill, about 3.8% in Nov 2026). MP_RISK_FREE overrides."""
-    return float(os.getenv("MP_RISK_FREE", "0.038"))
+    """Annual risk-free rate: the same one the cards, practice marks and Close Call price with (strategy.RISK_FREE,
+    4%; the 3-month T-bill was about 3.8% in Nov 2026), so a parity check and a card's price never disagree on it.
+    MP_RISK_FREE overrides here only."""
+    from .strategy import RISK_FREE
+    v = os.getenv("MP_RISK_FREE")
+    return float(v) if v else RISK_FREE
 
 
 def _closest(rows: list[dict], kind: str, strike: float, expiration: date) -> Optional[dict]:

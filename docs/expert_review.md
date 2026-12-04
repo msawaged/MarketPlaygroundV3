@@ -49,6 +49,12 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   Done 2026-11-14 (Builder): every option card has an "Early exercise, assignment and pin risk" panel from
   `library.exercise_notes` (per short leg: who can assign, when, what covers it; pin risk; auto-exercise; prices
   assume no dividends).
+  Done 2026-12-04 (Builder): the "no dividends" line is now each stock's own: live cards (shown, not backfill) read
+  regular cash dividends from Alpaca corporate actions (`market.cash_dividends`, 12h cache), list the ex-dates
+  declared or projected at the usual gap before expiry (`strategy.dividend_schedule`), and size what leaving them
+  out does: about -(option legs' delta in shares) x dividends before expiry (`strategy.dividend_note`). Prices,
+  Greeks and grading still leave dividends out; the Greeks line now names the 4.0% risk-free rate, and Price check's
+  parity uses the same rate (it had used 3.8%).
 - **Statistics.** Out-of-sample only, embargoed, risk-matched; overlapping 90-day windows inflate t-stats (see the
   Newey-West proposal in feature_ideas.md). Never round a coin-flip into an "edge".
 - **Greeks and payoff diagrams** on option ideas must match the numbers on the card (max loss, max gain, breakeven).

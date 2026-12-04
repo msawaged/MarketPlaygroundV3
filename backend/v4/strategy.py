@@ -22,7 +22,7 @@ STRUCTURES = tuple(library.LIB)  # the full library: see library.py
 BULLISH = {n for n, m in library.LIB.items() if "bullish" in m["dirs"]}
 BEARISH = {n for n, m in library.LIB.items() if "bearish" in m["dirs"]}
 VOLATILE = {n for n, m in library.LIB.items() if "volatile" in m["dirs"] and m["family"] == "options"}
-RISK_FREE = 0.04
+RISK_FREE = 0.04  # a year, the one rate every option price in the app uses (cards, practice marks, Close Call, Price check)
 
 
 def horizon_bucket(days: int) -> str:
@@ -164,7 +164,115 @@ def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date) -> O
         theta += m * th / 365.0
         vega += m * spot * pdf * math.sqrt(t) / 100.0
     return {"delta": round(delta, 1), "gamma": round(gamma, 2), "theta": round(theta, 2), "vega": round(vega, 2),
-            "vol": round(vol, 4), "days": days}
+            "vol": round(vol, 4), "days": days, "rate": RISK_FREE}
+
+
+GENERIC_DIVIDEND = "Prices here assume no dividends"
+
+
+def dividend_schedule(divs: list[dict], as_of: date, expiration: date) -> dict:
+    """Pure: what a stock's regular cash dividends mean for an option expiring on `expiration`.
+    divs: [{"ex_date": date, "rate": float, "special": bool}] (market.cash_dividends). Declared ex-dates count as
+    they are; after the last known one, the next are projected at the usual gap between the last few ex-dates with the
+    latest amount (no projection when the stock looks to have stopped paying). Returns
+    {"pays", "rate", "gap_days", "trailing" ($ a share, last 365 days), "before": [{"ex_date", "rate", "declared"}],
+    "next_after": date or None}."""
+    reg = sorted((d for d in divs if not d.get("special") and d.get("rate", 0) > 0), key=lambda d: d["ex_date"])
+    trailing = sum(d["rate"] for d in reg if as_of - timedelta(days=365) < d["ex_date"] <= as_of)
+    out = {"pays": False, "rate": None, "gap_days": None, "trailing": round(trailing, 4), "before": [], "next_after": None}
+    if not reg:
+        return out
+    tail = reg[-5:]
+    gaps = sorted((b["ex_date"] - a["ex_date"]).days for a, b in zip(tail, tail[1:]))
+    gap = gaps[len(gaps) // 2] if gaps else None
+    last = reg[-1]
+    if gap is None or gap < 20:
+        gap = None  # one payment on file, or bunched dates: don't guess a cadence
+    stale = (as_of - last["ex_date"]).days > (1.5 * gap if gap else 400)
+    out.update(pays=not stale, rate=last["rate"], gap_days=gap)
+    if stale:
+        return out
+    for d in reg:
+        if as_of < d["ex_date"] <= expiration:
+            out["before"].append({"ex_date": d["ex_date"], "rate": d["rate"], "declared": True})
+    nxt = next((d["ex_date"] for d in reg if d["ex_date"] > expiration), None)
+    if gap and nxt is None:
+        cur = last["ex_date"]
+        while True:
+            cur = cur + timedelta(days=gap)
+            if cur <= as_of:
+                continue
+            if cur > expiration:
+                nxt = cur
+                break
+            out["before"].append({"ex_date": cur, "rate": last["rate"], "declared": False})
+    out["next_after"] = nxt
+    return out
+
+
+def _every(gap: Optional[int]) -> str:
+    if not gap:
+        return ""
+    m = round(gap / 30.4)
+    return {0: "", 1: " every month", 3: " every 3 months", 6: " twice a year", 12: " once a year"}.get(
+        m, f" every {m} months" if m else "")
+
+
+def _day(d: date) -> str:
+    return f"{d:%b} {d.day}"
+
+
+def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Optional[list[dict]]) -> Optional[str]:
+    """One plain sentence or three on the dividends a card's Black-Scholes prices leave out, for this stock and this
+    expiration: how much it pays, which ex-dates fall before expiry, and roughly what allowing for them would do to
+    the trade's value (minus the option legs' delta in shares x the dividends: the share price drops by the dividend
+    on the ex-date). None when there's nothing to say or no data. Display only: prices, Greeks and grading unchanged."""
+    if divs is None or not trade.get("expiration"):
+        return None
+    opts = [l for l in trade.get("trade_legs") or [] if l.get("instrument") == "option"]
+    if not opts or price <= 0:
+        return None
+    exp = date.fromisoformat(trade["expiration"])
+    s = dividend_schedule(divs, as_of, exp)
+    if not s["pays"]:
+        return (f"{ticker} hasn't paid a regular cash dividend in the past year, so leaving dividends out of these "
+                "prices doesn't change them.")
+    rate = s["rate"]
+    yld = s["trailing"] / price * 100 if s["trailing"] else None
+    pct = "" if not yld else (" (under 0.1% a year at today's price)" if yld < 0.05 else f" ({yld:.1f}% a year at today's price)")
+    head = f"{ticker} pays ${rate:,.2f} a share{_every(s['gap_days'])}{pct}."
+    if not s["before"]:
+        when = f" Its next ex-dividend date is expected around {_day(s['next_after'])}," if s["next_after"] else " No ex-dividend date is expected"
+        return (f"{head}{when} after this expires on {_day(exp)}, so leaving dividends out of these prices doesn't "
+                "change them.")
+    total = sum(d["rate"] for d in s["before"])
+    n = len(s["before"])
+    dates = ", ".join(("" if d["declared"] else "about ") + _day(d["ex_date"]) for d in s["before"])
+    likely = "is set" if all(d["declared"] for d in s["before"]) else "is likely"
+    count = "One ex-dividend date " + likely if n == 1 else f"{n} ex-dividend dates {'are set' if likely == 'is set' else 'are likely'}"
+    g = position_greeks(opts, price, float(trade.get("vol") or 0.3), as_of)
+    delta = (g or {}).get("delta") or 0.0
+    effect = -delta * total
+    lead = (f"{head} {count} before this expires on {_day(exp)}: {dates}"
+            + (f" (${total:,.2f} a share in all)" if n > 1 else "") + ". The prices here leave dividends out")
+    if abs(effect) < 1:
+        return f"{lead}; for this trade that's worth under $1 either way (the options' delta of {delta:+,.0f} shares x ${total:,.2f})."
+    side = "less" if effect < 0 else "more"
+    return (f"{lead}; allowing for {'them' if n > 1 else 'it'} would make the trade worth roughly ${abs(effect):,.0f} {side} "
+            f"(the options' delta of {delta:+,.0f} shares x ${total:,.2f}), so the card's numbers look a little "
+            f"{'better' if effect < 0 else 'worse'} than they should.")
+
+
+def with_dividends(trade: dict, ticker: str, price: float, as_of: date, divs: Optional[list[dict]]) -> dict:
+    """The card's generic no-dividends sentence (end of the first exercise note) swapped for this stock's own, as
+    the second note."""
+    note = dividend_note(trade, ticker, price, as_of, divs)
+    ex = list(trade.get("exercise") or [])
+    if not note or not ex or GENERIC_DIVIDEND not in ex[0]:
+        return trade
+    ex[0] = ex[0][:ex[0].index(GENERIC_DIVIDEND)].rstrip()
+    ex.insert(1, note)
+    return dict(trade, exercise=ex, dividends=True)
 
 
 def price_at_strike_vols(trade: dict, price: float, as_of: date, iv_row) -> dict:

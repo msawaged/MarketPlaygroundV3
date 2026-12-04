@@ -1596,6 +1596,50 @@ def option_iv_row(underlying: str, kind: str, strike: float, expiration: date) -
     return min(rows, key=lambda x: (abs((x[0] - expiration).days) / 30.0) + abs(x[1] - strike) / max(strike, 1.0) * 10)
 
 
+_div_cache: dict[str, tuple[float, Optional[list]]] = {}
+DIV_TTL = 12 * 3600
+
+
+def cash_dividends(symbol: str) -> Optional[list[dict]]:
+    """Regular cash dividends with an ex-date from ~13 months ago up to 6 months ahead (declared ones), oldest first:
+    [{"ex_date": date, "rate": $ per share, "special": bool}], from Alpaca's corporate-actions data. [] = none paid;
+    None = couldn't tell (no data, an error): callers then say nothing specific. Cached 12 hours per symbol.
+    Information for the card's notes only: no price, grade or rank reads it."""
+    import time as _t
+    symbol = symbol.upper()
+    hit = _div_cache.get(symbol)
+    if hit and _t.time() - hit[0] < DIV_TTL:
+        return hit[1]
+    t0 = today()
+    out: Optional[list] = []
+    try:
+        params = {"symbols": symbol, "types": "cash_dividend", "start": (t0 - timedelta(days=400)).isoformat(),
+                  "end": (t0 + timedelta(days=183)).isoformat(), "limit": 1000}
+        for _ in range(5):
+            r = _session.get(f"{_data_base()}/v1/corporate-actions", headers=_headers(), params=params, timeout=8)
+            if r.status_code != 200:
+                raise MarketDataError(f"corporate actions {symbol}: HTTP {r.status_code}")
+            body = r.json() or {}
+            for d in ((body.get("corporate_actions") or {}).get("cash_dividends") or []):
+                if str(d.get("symbol", symbol)).upper() != symbol or not d.get("ex_date") or not d.get("rate"):
+                    continue
+                out.append({"ex_date": date.fromisoformat(str(d["ex_date"])[:10]), "rate": float(d["rate"]),
+                            "special": bool(d.get("special"))})
+            if not body.get("next_page_token"):
+                break
+            params["page_token"] = body["next_page_token"]
+        out = sorted({(x["ex_date"], x["rate"], x["special"]): x for x in out}.values(), key=lambda x: x["ex_date"])
+    except Exception as e:
+        print(f"[market] dividends {symbol}: {e}")
+        out = None
+    with _lock:
+        if len(_div_cache) > 500:
+            _div_cache.clear()
+        # an error is retried after 10 minutes, not 12 hours
+        _div_cache[symbol] = (_t.time() if out is not None else _t.time() - DIV_TTL + 600, out)
+    return out
+
+
 def option_quote(symbol: str) -> Optional[dict]:
     """Latest bid/ask for one listed option contract (OCC symbol), from Alpaca's options data. None when unavailable.
     The free 'indicative' feed can lag the real market a little; real orders are LIMIT orders for that reason."""

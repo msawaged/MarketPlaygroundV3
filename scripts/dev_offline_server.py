@@ -130,8 +130,21 @@ def option_quote(occ):
     return row and {"bid": row["bid"], "ask": row["ask"], "mid": round((row["bid"] + row["ask"]) / 2, 4), "t": None}
 
 
+# Quarterly cash dividends ($ a share) for a few names, ex-dates every 91 days back from about a month ago.
+DIVIDENDS = {"DAL": 0.15, "DRI": 1.50, "AVGO": 0.65, "NVDA": 0.01, "MAR": 0.67, "SPY": 1.75}
+
+
+def cash_dividends(sym):
+    rate = DIVIDENDS.get(sym.upper())
+    if not rate:
+        return []
+    last = market.today() - timedelta(days=30)
+    return [{"ex_date": last - timedelta(days=91 * i), "rate": rate, "special": False} for i in range(4, -1, -1)]
+
+
 market.option_chain_near = option_chain_near
 market.option_quote = option_quote
+market.cash_dividends = cash_dividends
 
 
 class FakeClaude:

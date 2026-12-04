@@ -62,6 +62,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(market, "asset_info", lambda s: (
         {"symbol": s, "name": NAMES[s], "is_etf": market._looks_like_etf(NAMES[s]), "tradable": True}
         if s in NAMES and s != "SPY" else None))
+    monkeypatch.setattr(market, "cash_dividends", lambda s: None)  # no data: cards keep the generic dividend sentence
     yield
 
 
@@ -7676,3 +7677,85 @@ def test_yesno_smile_snapshot_covers_stocks_people_asked_about_and_an_older_smil
     # Saturday: Friday's smile is the last session's.
     sat = datetime(2026, 12, 5, 15, 0, tzinfo=timezone.utc)
     assert yesno.saved_this_session("2026-12-04T20:30:00+00:00", sat)
+
+
+# --- Dividends on option cards (2026-12-04, Builder) --------------------------------------------------------------
+_AAPL_DIVS = [{"ex_date": date(2025, 11, 10), "rate": 0.26, "special": False},
+              {"ex_date": date(2026, 2, 9), "rate": 0.26, "special": False},
+              {"ex_date": date(2026, 5, 11), "rate": 0.26, "special": False},
+              {"ex_date": date(2026, 8, 11), "rate": 0.26, "special": False},
+              {"ex_date": date(2026, 11, 10), "rate": 0.27, "special": False}]
+
+
+def test_dividend_schedule_projects_the_usual_gap_and_keeps_declared_dates():
+    as_of = date(2026, 12, 4)
+    s = strategy.dividend_schedule(_AAPL_DIVS, as_of, date(2027, 3, 19))
+    assert s["pays"] and s["rate"] == 0.27 and s["gap_days"] in (91, 92)
+    assert s["trailing"] == pytest.approx(0.26 * 3 + 0.27)  # Dec 2025 - Nov 2026; Nov 10 2025 is over a year ago
+    assert [(d["ex_date"], d["declared"]) for d in s["before"]] == [(date(2026, 11, 10) + timedelta(days=s["gap_days"]), False)]
+    declared = _AAPL_DIVS + [{"ex_date": date(2027, 2, 8), "rate": 0.27, "special": False}]
+    s2 = strategy.dividend_schedule(declared, as_of, date(2027, 3, 19))
+    assert [(d["ex_date"], d["declared"]) for d in s2["before"]] == [(date(2027, 2, 8), True)]
+    # expires before the next ex-date: nothing in between; a special dividend sets no cadence
+    assert strategy.dividend_schedule(_AAPL_DIVS, as_of, date(2027, 1, 15))["before"] == []
+    assert not strategy.dividend_schedule([], as_of, date(2027, 1, 15))["pays"]
+    # stopped paying a year ago: no projection
+    stale = strategy.dividend_schedule(_AAPL_DIVS[:2], as_of, date(2027, 3, 19))
+    assert not stale["pays"] and stale["before"] == []
+
+
+def test_dividend_note_signs_and_size_follow_the_options_delta():
+    as_of = date(2026, 12, 4)
+    call = strategy.build_trade("Long Call", "AAPL", 280.0, 0.28, as_of, 90)
+    put = strategy.build_trade("Long Put", "AAPL", 280.0, 0.28, as_of, 90)
+    c = strategy.with_dividends(call, "AAPL", 280.0, as_of, _AAPL_DIVS)
+    p = strategy.with_dividends(put, "AAPL", 280.0, as_of, _AAPL_DIVS)
+    assert c["dividends"] and strategy.GENERIC_DIVIDEND not in c["exercise"][0]
+    assert len(c["exercise"]) == len(call["exercise"]) + 1
+    note = c["exercise"][1]
+    d = strategy.position_greeks(call["trade_legs"], 280.0, call["vol"], as_of)["delta"]
+    assert f"${round(d * 0.27):,.0f} less" in note and "about Feb 9" in note and "0.4% a year" in note
+    assert "more" in p["exercise"][1] and "worse than they should" in p["exercise"][1]
+    # no dividend in the past year / no data / expiry before the next ex-date
+    assert "hasn't paid" in strategy.with_dividends(call, "TSLA", 400.0, as_of, [])["exercise"][1]
+    assert strategy.with_dividends(call, "AAPL", 280.0, as_of, None) == call
+    short = strategy.build_trade("Long Call", "AAPL", 280.0, 0.28, as_of, 30)
+    assert "doesn't change them" in strategy.with_dividends(short, "AAPL", 280.0, as_of, _AAPL_DIVS)["exercise"][1]
+    # shares only: nothing to say
+    assert strategy.dividend_note({"expiration": "2027-03-19", "trade_legs": []}, "AAPL", 280.0, as_of, _AAPL_DIVS) is None
+
+
+def test_cash_dividends_reads_alpaca_corporate_actions(monkeypatch):
+    from types import SimpleNamespace as NS
+    monkeypatch.undo()  # the real function, with only the HTTP call faked
+    market._div_cache.clear()
+    monkeypatch.setattr(market, "today", lambda: date(2026, 12, 4))
+    pages = [{"corporate_actions": {"cash_dividends": [
+                 {"symbol": "AAPL", "ex_date": "2026-08-11", "rate": 0.26, "special": False},
+                 {"symbol": "AAPL", "ex_date": "2026-11-10", "rate": 0.27, "special": False}]}, "next_page_token": "x"},
+             {"corporate_actions": {"cash_dividends": [
+                 {"symbol": "AAPL", "ex_date": "2026-05-11", "rate": 0.26, "special": False},
+                 {"symbol": "AAPL", "ex_date": "2026-11-10", "rate": 0.27, "special": False}]}, "next_page_token": None}]
+    seen = []
+
+    def get(url, headers=None, params=None, timeout=None):
+        seen.append(dict(params))
+        return NS(status_code=200, json=lambda: pages[len(seen) - 1])
+    monkeypatch.setattr(market._session, "get", get)
+    out = market.cash_dividends("aapl")
+    assert [d["ex_date"] for d in out] == [date(2026, 5, 11), date(2026, 8, 11), date(2026, 11, 10)]
+    assert seen[0]["types"] == "cash_dividend" and seen[1]["page_token"] == "x"
+    assert market.cash_dividends("AAPL") is out  # cached
+    market._div_cache.clear()
+    monkeypatch.setattr(market._session, "get", lambda *a, **k: NS(status_code=403, json=lambda: {}))
+    assert market.cash_dividends("AAPL") is None
+    market._div_cache.clear()
+
+
+def test_one_risk_free_rate_everywhere(monkeypatch):
+    from backend.v4 import pricecheck
+    monkeypatch.delenv("MP_RISK_FREE", raising=False)
+    assert pricecheck.risk_free() == strategy.RISK_FREE
+    g = strategy.position_greeks(strategy.build_trade("Long Call", "AAPL", 280.0, 0.28, date(2026, 12, 4), 90)["trade_legs"],
+                                 280.0, 0.28, date(2026, 12, 4))
+    assert g["rate"] == strategy.RISK_FREE
