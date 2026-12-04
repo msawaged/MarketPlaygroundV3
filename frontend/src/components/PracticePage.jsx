@@ -143,6 +143,68 @@ function AfterSaleCard({ a }) {
   );
 }
 
+// What's held now, measured like a portfolio manager would: beta, the size of a 10% market fall, swings, concentration.
+function RiskCard({ r }) {
+  if (!r || !r.rows?.length) return null;
+  const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  const b2 = (v) => Number(v).toFixed(2);
+  const p1 = (v) => `${Number(v).toFixed(1)}%`;
+  const stocks = r.rows.filter((x) => x.kind !== 'options');
+  const left = [];
+  if (r.unmeasured?.length) left.push(`${r.unmeasured.join(', ')} ${r.unmeasured.length === 1 ? "doesn't" : "don't"} have 6 months of prices yet`);
+  if (r.options_pct > 0) left.push(`options (${p1(r.options_pct)} of the account) aren't included`);
+  const shockPct = r.shock_usd != null ? (r.shock_usd / r.account) * 100 : null;
+  return (
+    <Card className="mt-6">
+      <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">How much risk you hold</div>
+      {r.beta != null ? (
+        <p className="mt-1.5 text-sm text-slate-200">
+          When the S&amp;P 500 moves 1%, your account has tended to move about{' '}
+          <b className="text-slate-50">{Math.abs(r.beta).toFixed(2)}%</b>{r.beta < 0 ? ' the other way' : ''} (its <Term k="beta">beta</Term>, {b2(r.beta)}).
+          {' '}If the S&amp;P 500 fell 10%, that's roughly{' '}
+          <b className={r.shock_usd < 0 ? 'text-red-300' : r.shock_usd > 0 ? 'text-green-300' : 'text-slate-200'}>{signed(r.shock_usd, 0)}</b> ({pct1(shockPct)} of your account).
+        </p>
+      ) : stocks.length > 0 ? (
+        <p className="mt-1.5 text-sm text-slate-300">Your stocks don't have enough price history to measure how they move with the S&amp;P 500 yet.</p>
+      ) : null}
+      {r.beta != null && left.length > 0 && <p className="mt-1 text-xs text-slate-400">That covers the {p1(r.measured_pct)} of your account in stocks we could measure; {left.join('; ')}.</p>}
+      {r.vol != null && (
+        <p className="mt-1.5 text-sm text-slate-300">
+          Today's mix, replayed over the past year, swung about <b className="text-slate-100">{p1(r.vol)}</b> a year (<Term k="volatility">volatility</Term>), vs {p1(r.spy_vol)} for the S&amp;P 500 over the same days.
+        </p>
+      )}
+      <p className="mt-1.5 text-sm text-slate-300">
+        Largest holding: <b className="text-slate-100">{r.largest.ticker}{r.largest.kind === 'options' ? ' options' : r.largest.kind === 'short' ? ' (short)' : ''}</b>, {p1(r.largest.pct)} of your account. Cash: {p1(r.cash_pct)}.
+        {r.holdings > 1 && r.effective_n != null && <> Your {n(r.holdings, 'holding')} are sized like about {r.effective_n.toFixed(1)} equal ones.</>}
+      </p>
+      <table className="mt-3 w-full text-xs tabular-nums">
+        <thead>
+          <tr className="text-slate-500 text-left">
+            <th className="font-semibold pb-1">Holding</th>
+            <th className="font-semibold pb-1 text-right">Of account</th>
+            <th className="font-semibold pb-1 text-right">Beta</th>
+            <th className="font-semibold pb-1 text-right">Swings a year</th>
+          </tr>
+        </thead>
+        <tbody className="text-slate-300">
+          {r.rows.map((x, i) => (
+            <tr key={`${x.ticker}-${x.kind}-${i}`} className="border-t border-slate-800">
+              <td className="py-1 font-bold text-slate-100">{x.ticker}{x.kind === 'options' ? <span className="font-normal text-slate-400"> options</span> : x.kind === 'short' ? <span className="font-normal text-slate-400"> short</span> : null}</td>
+              <td className="py-1 text-right">{p1(Math.abs(x.weight))}</td>
+              <td className="py-1 text-right">{x.beta != null ? b2(x.beta) : '—'}</td>
+              <td className="py-1 text-right">{x.vol != null ? p1(x.vol) : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-[11px] text-slate-500">
+        From each stock's daily closes over the past year beside the S&amp;P 500 ({r.symbol || 'SPY'}). The account's beta is each holding's beta times its share of the account, added up; cash counts as 0 and shorts count against.
+        Stocks also move on their own news, which beta doesn't capture, so this is a guide to how the account has moved with the market, not a forecast. Options count in the sizes but not in beta or swings. A description, not advice.
+      </p>
+    </Card>
+  );
+}
+
 // One sold / closed / expired trade: what it cost, what came back, the gain. These are the numbers that moved the cash.
 function ClosedRow({ t }) {
   const known = t.pnl != null;
@@ -495,6 +557,8 @@ export default function PracticePage() {
           );
         })}
       </div>
+
+      <RiskCard r={s.data?.risk} />
 
       {closedTrades.length > 0 && (
         <>

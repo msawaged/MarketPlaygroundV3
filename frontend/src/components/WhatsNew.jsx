@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "New: Portfolio shows how much risk you hold: how much your account has tended to move when the S&P 500 moves 1% (its beta), roughly what a 10% market fall would mean in dollars, how much today's mix swung over the past year, and how concentrated it is",
   "Fixed: idea cards name the company the plain way (\"Coinbase Global, Inc.\", not \"Coinbase Global, Inc. Class A Common Stock\")",
   "New: on Portfolio, each stock you sold shows what it did next beside the S&P 500 over the same days (up to 90 days), and a card counts how many you sold at a gain vs at a loss, a common habit worth seeing in your own trades",
   "Fixed: Moving now's \"vs S&P\" is worked out from the moves as shown, so the numbers add up (a stock at 0.0% on a -1.3% day showed +1.4 pts, not +1.3); an option card's dividend dollar figure is the delta it prints times the dividend",

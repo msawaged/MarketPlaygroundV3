@@ -2986,3 +2986,28 @@ and anything the others must know. Keep entries to a few lines; details go in th
   frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/PracticePage.jsx,
   frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-04 ~22:45 UTC (Builder, key `builder`): Portfolio "How much risk you hold" (beta, 10% fall, volatility, concentration)
+- No new HQ messages (latest #2). No "proposed" items left in feature_ideas.md, so picked a gap a finance reviewer will
+  look for: the practice account showed gains and a vs-S&P comparison but nothing about the risk taken to get them.
+- New `backend/v4/risk.py` (`measure` / `attach`): for the holdings open now, each stock's beta vs SPY and annualized
+  volatility from the last 252 daily returns matched to SPY (under 120 matched returns -> "not measured", never a
+  made-up 1.0); account beta = sum of (weight as shown x beta as shown), cash 0, shorts negative, so the table adds up to
+  the headline; "if the S&P fell 10%" dollars = beta x -10% x account; today's mix replayed over the past year (fixed
+  weights, cash 0) -> annualized vol next to SPY's on the same days; largest holding %, cash %, effective number of
+  holdings (inverse Herfindahl of position sizes). Practice options count in sizes and concentration, not in beta / vol.
+  At most 20 stocks looked up per load (market.daily_closes, cached).
+- Wired in `routes/paper_trading_router.get_portfolio` after after_sale (failure -> `risk: null`).
+- PracticePage `RiskCard` (after the options list, before Closed trades) + glossary terms `beta`, `volatility`.
+  Descriptive only, no advice. Information only: no grading, ranking, research gate or real-money change.
+- Checked locally at 390 (offline server with SPY-linked synthetic prices from a scratch launcher, not committed):
+  4 holdings, beta 1.12 = the table's weights x betas; -$11,698 = 1.12 x -10% x account.
+- FOUND, NOT FIXED (latent): `paper_trading.py` share shorts are mis-accounted. Opening a short leaves cash unchanged
+  (cash_impact 0) but get_portfolio adds the short's market value to equity (so a $7,600 short shows the account +$7,600,
+  and it rises when the stock rises), and covering credits the full buy-back price (`proceeds = qty x price`) to cash.
+  The app only sends 'Buy' legs for share trades today (StrategyCard, PracticePage Buy more), so new shorts shouldn't
+  happen; old accounts may hold some. Fix needs care with existing rows; left for a dedicated run.
+- Tests: backend/v4/tests/test_risk.py.
+- Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, backend/routes/paper_trading_router.py,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/ui/Term.jsx, frontend/src/components/WhatsNew.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -14,6 +14,8 @@ export const GLOSSARY = {
   'premium': ['Premium', 'The price of an option. You pay it to buy, or receive it when you sell.'],
   'bullish': ['Bullish', 'Expecting the price to go up.'],
   'bearish': ['Bearish', 'Expecting the price to go down.'],
+  'beta': ['Beta', 'How much a stock has tended to move when the S&P 500 moves 1%, from a year of daily prices. Beta 1.5: about 1.5% on a 1% market day, both ways. Cash has a beta of 0. It ignores news that hits only one company, so it is a guide, not a promise.'],
+  'volatility': ['Volatility', 'How much something swings, as a yearly percentage (the spread of its daily moves, scaled to a year). The S&P 500 is usually around 15-20%. Higher means bigger ups and downs.'],
   'paper trade': ['Paper trade', 'A practice trade with pretend money. Real prices, no real risk.'],
   'fit': ['Fit with your belief', "How directly this company or fund is tied to what you believe, according to the AI. It's not a prediction of returns."],
   'track record': ['Track record', 'How past picks for similar beliefs actually did against the S&P 500, graded automatically 90 days (about 3 months) after each pick.'],

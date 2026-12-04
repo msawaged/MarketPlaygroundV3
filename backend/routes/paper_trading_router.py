@@ -275,6 +275,12 @@ def get_portfolio(user_id: str, force_refresh: bool = Query(True, description="B
         except Exception as e:
             logger.warning(f"after-sale lookback skipped: {e}")
             portfolio["after_sale"] = None
+        try:  # beta, concentration and volatility of what's held now (information only)
+            from backend.v4 import risk
+            risk.attach(portfolio)
+        except Exception as e:
+            logger.warning(f"risk card skipped: {e}")
+            portfolio["risk"] = None
         return JSONResponse(
             content=portfolio,
             headers={
