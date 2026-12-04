@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import threading
@@ -540,6 +541,12 @@ def story_url(url: Any, tickers: list) -> str:
     return u
 
 
+def _as_shown(x: float) -> float:
+    """A move in fractions rounded the way signedPct shows it (0.1%, halves away from zero), as a fraction."""
+    v = math.floor(abs(x) * 1000 + 0.5) / 1000
+    return v if x >= 0 else -v
+
+
 BENCH = "SPY"  # the S&P 500, the same yardstick every grade in the app uses
 
 
@@ -551,7 +558,9 @@ def _vs_market(c: dict, bench: dict) -> dict:
     are from the same session; a stock's own ticker stays None (SPY vs itself is 0 by definition)."""
     ch, b = c.get("change"), (bench or {}).get("change")
     same_day = c.get("change_day") and c.get("change_day") == (bench or {}).get("change_day")
-    c["vs_market"] = (round(ch - b, 4) if ch is not None and b is not None and same_day
+    # From the two moves as the screen shows them (to 0.1%), so the three numbers add up: live 2026-12-04 showed
+    # "S&P 500 -1.3% today" over "APTV stock 0.0% today, +1.4 pts vs S&P" (the gap of the unrounded moves, rounded on its own).
+    c["vs_market"] = (round(_as_shown(ch) - _as_shown(b), 4) if ch is not None and b is not None and same_day
                       and c.get("ticker") != BENCH else None)
     return c
 

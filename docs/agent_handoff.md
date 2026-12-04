@@ -2924,3 +2924,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   share every 3 months (6.0% a year)... 3 ex-dividend dates are likely before this expires on Dec 17... roughly $31
   less"; no "[market] dividends" errors in the logs, so Alpaca's corporate-actions data works on our plan. Follow-up:
   an expiry over 300 days out now names its year ("Dec 17, 2027").
+
+## 2026-12-04 ~18:50 UTC (daily polish walk, key `polish`): "vs S&P" and dividend dollars add up on screen
+- Moving now showed "S&P 500 -1.3%" over "stock 0.0%, +1.4 pts vs S&P": movers._vs_market now subtracts the moves as
+  shown (new movers._as_shown, 0.1%). Display only: Brain/grading excess returns untouched.
+- strategy.dividend_note: dollars = printed whole-share delta x dividend, halves up ("+81 shares x $0.65" -> $53).
+  Builder: test_dividend_note_signs_and_size_follow_the_options_delta was adjusted to match.
+- Files: backend/v4/movers.py, backend/v4/strategy.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

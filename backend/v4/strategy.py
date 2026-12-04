@@ -252,8 +252,12 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
     likely = "is set" if all(d["declared"] for d in s["before"]) else "is likely"
     count = "One ex-dividend date " + likely if n == 1 else f"{n} ex-dividend dates {'are set' if likely == 'is set' else 'are likely'}"
     g = position_greeks(opts, price, float(trade.get("vol") or 0.3), as_of)
-    delta = (g or {}).get("delta") or 0.0
+    # The whole-share delta the sentence prints, so "+81 shares x $0.65" reads as $53 (it said $52 from delta 80.6).
+    raw = (g or {}).get("delta") or 0.0
+    delta = math.copysign(math.floor(abs(raw) + 0.5), raw)
     effect = -delta * total
+    if abs(effect) >= 1:
+        effect = math.copysign(math.floor(abs(effect) + 0.5), effect)  # halves up, as people round
     lead = (f"{head} {count} before this expires on {exp_s}: {dates}"
             + (f" (${total:,.2f} a share in all)" if n > 1 else "") + ". The prices here leave dividends out")
     if abs(effect) < 1:

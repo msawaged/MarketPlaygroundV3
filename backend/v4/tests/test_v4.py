@@ -7714,7 +7714,8 @@ def test_dividend_note_signs_and_size_follow_the_options_delta():
     assert len(c["exercise"]) == len(call["exercise"]) + 1
     note = c["exercise"][1]
     d = strategy.position_greeks(call["trade_legs"], 280.0, call["vol"], as_of)["delta"]
-    assert f"${round(d * 0.27):,.0f} less" in note and "about Feb 9" in note and "0.4% a year" in note
+    assert f"${int(round(d) * 0.27 + 0.5):,} less" in note and "about Feb 9" in note and "0.4% a year" in note
+    assert f"delta of {round(d):+,} shares x $0.27" in note
     assert "more" in p["exercise"][1] and "worse than they should" in p["exercise"][1]
     # no dividend in the past year / no data / expiry before the next ex-date
     assert "hasn't paid" in strategy.with_dividends(call, "TSLA", 400.0, as_of, [])["exercise"][1]
@@ -7725,6 +7726,30 @@ def test_dividend_note_signs_and_size_follow_the_options_delta():
     assert ", 2027:" in strategy.with_dividends(year, "AAPL", 280.0, as_of, _AAPL_DIVS)["exercise"][1]
     # shares only: nothing to say
     assert strategy.dividend_note({"expiration": "2027-03-19", "trade_legs": []}, "AAPL", 280.0, as_of, _AAPL_DIVS) is None
+
+
+def test_dividend_note_dollar_figure_is_the_printed_delta_times_the_dividend(monkeypatch):
+    # Live 2026-12-04 check: delta 80.6 x $0.65 = $52.39 printed "$52" next to "+81 shares x $0.65" (= $52.65 -> $53).
+    as_of = date(2026, 12, 4)
+    divs = [{"ex_date": date(2026, m, 3), "rate": 0.65, "special": False} for m in (2, 5, 8, 11)]
+    trade = {"expiration": "2027-04-16", "vol": 0.3, "trade_legs": [
+        {"instrument": "option", "option_type": "Call", "action": "Buy", "strike_price": 300, "expiration": "2027-04-16"}]}
+    monkeypatch.setattr(strategy, "position_greeks", lambda *a, **k: {"delta": 80.6})
+    note = strategy.dividend_note(trade, "AVGO", 340.0, as_of, divs)
+    assert "delta of +81 shares x $0.65" in note and "roughly $53 less" in note
+    monkeypatch.setattr(strategy, "position_greeks", lambda *a, **k: {"delta": -50.0})  # 32.5 rounds half up
+    assert "roughly $33 more" in strategy.dividend_note(trade, "AVGO", 340.0, as_of, divs)
+
+
+def test_vs_market_is_the_gap_between_the_moves_as_shown():
+    from backend.v4 import movers
+    # Live 2026-12-04: "S&P 500 -1.3% today" over "stock 0.0% today, +1.4 pts vs S&P": each rounded on its own.
+    bench = {"change": -0.01345, "change_day": "2026-12-04"}
+    c = movers._vs_market({"ticker": "APTV", "change": 0.0004, "change_day": "2026-12-04"}, bench)
+    assert c["vs_market"] == 0.013  # 0.0% - (-1.3%) = +1.3 pts, as the reader would work it out
+    c = movers._vs_market({"ticker": "GSK", "change": 0.0094, "change_day": "2026-12-04"}, bench)
+    assert c["vs_market"] == 0.022  # +0.9 - (-1.3)
+    assert movers._as_shown(-0.00049) == 0.0 and movers._as_shown(0.0235) == 0.024 and movers._as_shown(-0.0235) == -0.024
 
 
 def test_cash_dividends_reads_alpaca_corporate_actions(monkeypatch):

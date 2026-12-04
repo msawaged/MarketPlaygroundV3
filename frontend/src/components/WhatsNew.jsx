@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: Moving now's \"vs S&P\" is worked out from the moves as shown, so the numbers add up (a stock at 0.0% on a -1.3% day showed +1.4 pts, not +1.3); an option card's dividend dollar figure is the delta it prints times the dividend",
   "New: option cards say what the stock's dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry, and roughly how much allowing for them would change the trade's value (prices still leave dividends out, and now say so with the rate they use)",
   "Fixed: \"If you'd believed this a year ago\" says when the trade and the market comparison disagree (a bearish call whose picks rose 40% while the S&P 500 rose 73% now says they trailed it by 33 pts; calls are graded against the S&P 500)",
   "Fixed: an options ticket puts each % next to its own number (a protective put showed 'worst case $1,645 · 19% of account': 19% is what it ties up, the worst case is 1.6%); Portfolio says how much cash is held for orders waiting for the open",

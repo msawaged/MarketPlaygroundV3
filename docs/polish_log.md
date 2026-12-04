@@ -2417,3 +2417,29 @@ Changed:
   unchanged. What's new line.
 
 Checks: vite build passes, frontend lib tests pass, backend tests 282 passed (fresh venv).
+
+## 2026-12-04 (~18:25 UTC = Fri 1:25 PM ET, market open)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades, /basket-builder, /journey on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest is #2). Render backend logs since 16:00 UTC: no tracebacks, no
+"[market] dividends" errors after the Builder's dividend deploy. Signed in locally (offline server, throwaway SQLite):
+NVDA $185/$202.50 Bull Call Spread $10.91 - $4.42 = $6.49 -> $649, max gain 1,750 - 649 = $1,101, breakeven $191.49,
++20% = +170%; CMG $33 cash-secured put: $130 credit, $3,170 set aside, breakeven $31.70, -20% = -$130 (-4% of cost),
+gamma by hand 0.0317 x 100 = 3.2 sh (card 3.1), delta +21 (card +22). NVDA dividend bullet reads correctly.
+
+Found:
+- Moving now: "S&P 500 -1.3% today" over "APTV stock 0.0% today, +1.4 pts vs S&P", GSK +0.9% -> +2.3 pts, JNJ +1.0%
+  -> +2.4 pts (should read +1.3, +2.2, +2.3). movers._vs_market subtracted the unrounded moves and the screen rounded
+  each of the three numbers on its own, so a reader's own subtraction was off by 0.1.
+- Option card dividend bullet: "roughly $52 less (the options' delta of +81 shares x $0.65)": 81 x 0.65 = $52.65.
+  The dollars came from the unrounded delta (80.6).
+
+Changed:
+- movers._as_shown (0.1%, halves away from zero, like signedPct); _vs_market takes the gap of the shown moves (used by
+  Moving now, custom stories and news search). Test: test_vs_market_is_the_gap_between_the_moves_as_shown.
+- strategy.dividend_note multiplies the whole-share delta it prints and rounds dollars half up. Test:
+  test_dividend_note_dollar_figure_is_the_printed_delta_times_the_dividend; the Builder's test now checks the same.
+- What's new line.
+
+Checks: vite build passes, frontend lib tests pass, backend tests 288 passed (fresh venv).
