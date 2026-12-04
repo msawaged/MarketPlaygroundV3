@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-03T23:40:00Z",
- "last_run": "The Brain page showed two different scores for the same real-time calls: our #1 read 0.0 points ahead on 495 calls in the live forward test and +0.1 on 499 in the 'Does it hold up in real time?' table. The table had slipped in 4 calls whose #1 was a 'big move either way' idea, which isn't graded on direction, and scored a different idea in its place (25 calls at 7 days). Now both use the same calls and show one number. The same row also compared live calls with the practice score that used hindsight (+1.5, 'cleared the bar'); it now uses the honest rebuilt one (+0.5, t 1.7, not cleared), the same as the scorecard at the top. And the page now says 'our average idea' everywhere, defined once (the average of all the belief's ideas, the #1 included), instead of mixing it with 'our other ideas'. Reporting only: picks, gates and grading unchanged.",
+ "updated_at": "2026-12-04T02:30:00Z",
+ "last_run": "Close Call after the close: a stock outside the 15 big ones (HOOD tonight) could read two different days' option smiles in one ladder. Lines near its old price used a smile saved Wednesday afternoon, the last time anyone asked in market hours, and the page called it 'saved in the last session' though Thursday was the last session; the lines below used tonight's wide quotes. Now any stock people asked about on Close Call this past week gets its closing smile saved in the last hour of trading, like the big ones (up to 8 more stocks), and a smile from an earlier day says which day ('last saved Wed 2:56 PM ET ... none was saved in Thursday's session'). Odds math, pricing and grading unchanged; practice money only.",
  "working_on": "Nothing open.",
- "next": "Check the Brain page after the deploy's research run (our #1's real-time row should read the forward test's number); then the next item from feature_ideas.md or a phone walk of Close Call.",
+ "next": "After Friday's close, check a non-big stock's after-hours ladder (e.g. HOOD) reads Friday's smile on every line; then a phone walk of chat and My beliefs.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Close Call after the close: a stock outside the 15 big ones (HOOD tonight) could read two different days' option smiles in one ladder. Lines near its old price used a smile saved Wednesday afternoon, the last time anyone asked in market hours, and the page called it 'saved in the last session' though Thursday was the last session; the lines below used tonight's wide quotes. Now any stock people asked about on Close Call this past week gets its closing smile saved in the last hour of trading, like the big ones (up to 8 more stocks), and a smile from an earlier day says which day ('last saved Wed 2:56 PM ET ... none was saved in Thursday's session'). Odds math, pricing and grading unchanged; practice money only.",
+   "at": "2026-12-04T02:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The Brain page showed two different scores for the same real-time calls: our #1 read 0.0 points ahead on 495 calls in the live forward test and +0.1 on 499 in the 'Does it hold up in real time?' table. The table had slipped in 4 calls whose #1 was a 'big move either way' idea, which isn't graded on direction, and scored a different idea in its place (25 calls at 7 days). Now both use the same calls and show one number. The same row also compared live calls with the practice score that used hindsight (+1.5, 'cleared the bar'); it now uses the honest rebuilt one (+0.5, t 1.7, not cleared), the same as the scorecard at the top. And the page now says 'our average idea' everywhere, defined once (the average of all the belief's ideas, the #1 included), instead of mixing it with 'our other ideas'. Reporting only: picks, gates and grading unchanged.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call's $150 line for NVDA (one of the default lines) cost a few points less than the odds it showed: \"Market's odds 55.4%\" but YES cost 52.2% of the payout on Dec 4 (2-3 points on Dec 7 and 9 too). NVDA lists $1 strikes up to $150 and $2.50 strikes above, so the trade was a $149/$152.50 spread, really a bet on a close above $150.75. Now a line sitting on a strike takes the pair whose middle is closest to it ($148/$152.50, a close above $150.25, about 1 point off), and the small print only says 'YES costs about the odds shown' when that's true. Checked 13 stocks' ladders tonight: no other line was off-centre. Practice money only; grading unchanged.",
    "at": "2026-12-02T23:45:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call could tell people a date had no options when the quote feed was only busy. Live today, asking a few questions quickly, it said \"No listed BA options expire on that date\" for BA Dec 4 lines right after pricing other BA Dec 4 lines, and the same for COIN and SOFI Dec 18. Asked again one at a time, they all priced. Now a busy answer from the feed is retried once, and if it still fails the page says live prices didn't load, with a Try again button, instead of saying nothing is listed. Also checked today's live ladders (SPY, NVDA, PLTR, HOOD, COIN): odds fall line by line and YES costs the odds. What's new on the welcome page is updated to Dec 2. Practice money only.",
-   "at": "2026-12-02T20:40:00Z"
   }
  ]
 }

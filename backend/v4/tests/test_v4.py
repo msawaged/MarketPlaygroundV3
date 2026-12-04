@@ -6451,6 +6451,14 @@ def test_yesno_after_hours_odds_read_the_smile_saved_in_market_hours(monkeypatch
     sk = yesno.smile_from_saved(sv, s0, lvl, 7 / 365)
     assert abs(sk["vol"] / yesno.smile_from_saved(sv, s0, lvl, yrs)["vol"] - math.sqrt(9 / 7)) < 1e-6
 
+    # A smile from before the last session (nobody asked in it): says which day, not "the last session".
+    sv_old = dict(sv, at=(market.last_close_dt() - timedelta(days=1, hours=1)).astimezone(timezone.utc).isoformat())
+    db.execute("UPDATE kv_cache SET v = ? WHERE k = ?", (json.dumps(sv_old), yesno._smile_key("WINR", exp)))
+    q = yesno.quote("WINR", lvl, exp.isoformat())
+    assert q["price_source"] == "smile" and "saved in the last session" not in q["odds_source"]
+    assert "the option smile last saved" in q["odds_source"]
+    assert f"none was saved in {market.last_close_dt().strftime('%A')}'s session" in q["odds_source"]
+
     # No saved smile (a stock nobody asked about in market hours): the old reading, not the saved one.
     db.execute("DELETE FROM kv_cache WHERE k LIKE 'yesno:smile:%'")
     q = yesno.quote("WINR", lvl, exp.isoformat())
@@ -7509,3 +7517,41 @@ def test_realtime_our_1_as_shown_scores_only_calls_whose_1_was_up_or_down_same_a
     assert rows["app (current #1)"]["practice_lift"] == 0.005 and rows["app (current #1)"]["practice_t"] == 1.7
     assert rows["app (current #1)"]["practice_basis"] == "no look-ahead" and "practice_basis" not in rows["momentum (z_mom60)"]
     assert rows["momentum (z_mom60)"]["practice_lift"] == 0.01
+
+
+def test_yesno_smile_snapshot_covers_stocks_people_asked_about_and_an_older_smile_says_its_day(monkeypatch):
+    """Live Thu Dec 3 after the close: HOOD (not one of the big stocks the last-hour cron saves) read, for the lines
+    near its old price, a smile saved on Wednesday, the last time anyone asked in market hours, labelled "saved in the
+    last session (Wed 2:56 PM ET ...)", while the lines below read tonight's wide quotes. Now a stock people asked
+    about this past week gets its closing smile saved by the snapshot too, and a smile from before the last session
+    says which day it is from."""
+    from backend.v4 import yesno
+    db.execute("DELETE FROM kv_cache WHERE k LIKE 'yesno:asked:%'")
+    yesno.note_asked("HOOD")
+    yesno.note_asked("HOOD")                        # once per stock per day
+    yesno.note_asked("SPY")                         # big stocks are saved anyway
+    assert yesno.asked_tickers() == ["HOOD"]
+    assert db.query_one("SELECT COUNT(*) AS n FROM kv_cache WHERE k LIKE 'yesno:asked:%'")["n"] == 1
+    # Asked over a week ago: dropped.
+    old = (datetime.now(timezone.utc) - timedelta(days=yesno.ASKED_DAYS + 1)).isoformat()
+    db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", ("yesno:asked:UBER", "UBER", old))
+    assert yesno.asked_tickers() == ["HOOD"]
+
+    # The snapshot walks the big stocks, then HOOD.
+    exps = [(TODAY + timedelta(days=d)).isoformat() for d in (2, 9)]
+    monkeypatch.setattr(yesno, "expirations", lambda u: {"spot": 100.0, "expirations": exps})
+    monkeypatch.setattr(yesno, "_chain", lambda u, lvl, exp, spot=None: [{"expiration": exp}])
+    seen = []
+    monkeypatch.setattr(yesno, "save_smile", lambda u, exp, chain, spot, years: seen.append(u) or True)
+    out = yesno.snapshot_smiles()
+    assert "HOOD" in seen and seen[-1] == "HOOD" and set(yesno.BRAIN_TICKERS) <= set(seen)
+    assert out["saved"] == 2 * (len(yesno.BRAIN_TICKERS) + 1)
+
+    # "In the last session" only when it is: Thu Dec 3 2026, 8 PM ET, the last session is Thursday's.
+    now = datetime(2026, 12, 4, 1, 0, tzinfo=timezone.utc)
+    assert yesno.saved_this_session("2026-12-03T20:13:00+00:00", now)            # Thu 3:13 PM ET
+    assert not yesno.saved_this_session("2026-12-02T19:56:00+00:00", now)        # Wed 2:56 PM ET
+    assert not yesno.saved_this_session(None, now)
+    # Saturday: Friday's smile is the last session's.
+    sat = datetime(2026, 12, 5, 15, 0, tzinfo=timezone.utc)
+    assert yesno.saved_this_session("2026-12-04T20:30:00+00:00", sat)

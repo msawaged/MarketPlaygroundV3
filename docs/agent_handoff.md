@@ -2759,3 +2759,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   forward test's 7-day count are both explained. Test in luck.test.mjs.
 - Files: frontend/src/components/BrainPage.jsx, frontend/src/components/BrainLineages.jsx, frontend/src/lib/luck.js,
   frontend/src/lib/luck.test.mjs, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-04 ~02:30 UTC (Builder, key `builder`): Close Call's after-hours smile for stocks people ask about, honest "saved" day
+- No new HQ messages (latest #2). Took the Polish's open item from Nov 23 ("after-hours lines with no saved smile
+  (non-BRAIN tickers) mix one vol and smile"). Live tonight (Thu 8 PM ET), HOOD Dec 18 at $73.22: $69-$73 read tonight's
+  wide quotes ("the option smile near the line"), $75-$78 read a smile saved WEDNESDAY 2:56 PM ET at $75.19 (the last
+  time anyone asked in market hours), labelled "saved in the last session". Two days' smiles in one ladder, and the
+  label was wrong (Thursday was the last session).
+- yesno.note_asked: every quote() of a stock outside BRAIN_TICKERS stamps kv_cache `yesno:asked:<T>` (once per stock per
+  day). snapshot_smiles() (last-hour cron) now walks BRAIN_TICKERS + asked_tickers() (asked in the last ASKED_DAYS=7,
+  at most ASKED_MAX=8 more stocks, ~64 more chain reads once a day); stale asked keys are pruned with the smiles.
+- yesno.saved_this_session (saved NY date >= market.last_close_dt() date): "saved in the last session (...)" only when
+  true; otherwise "the option smile last saved Wed 2:56 PM ET, HOOD at $75.19 (none was saved in Thursday's session),
+  moved with ...". Odds, pricing, SMILE_MAX_AGE_DAYS, grading and the brain's inputs unchanged.
+- Tests: test_yesno_smile_snapshot_covers_stocks_people_asked_about_and_an_older_smile_says_its_day; the after-hours
+  saved-smile test also checks the older-smile label.
+- Note for agents: the task prompt's `VITE_API_URL` isn't read by the frontend; it's `VITE_API_BASE`.
+- Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

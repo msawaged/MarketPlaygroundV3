@@ -593,6 +593,60 @@ def smile_from_saved(saved: dict, spot: float, level: float, years: float) -> Op
     return sk
 
 
+ASKED_DAYS = 7             # stocks people asked about on Close Call this past week get their closing smile saved too
+ASKED_MAX = 8              # at most this many beyond the big stocks (8 dates each: ~64 more chain reads, once a day)
+
+
+def _asked_key(u: str) -> str:
+    return f"yesno:asked:{u}"
+
+
+def note_asked(u: str) -> None:
+    """Remember that someone asked about this stock on Close Call (once per stock per day), so the last-hour snapshot
+    saves its smile too. Live Thu Dec 3 after the close, HOOD (not one of the big stocks) read a smile saved on
+    Wednesday, the last time anyone asked in market hours, for the lines near its old price, and tonight's wide
+    quotes for the lines below: two different days' smiles in one ladder."""
+    if not u or u in BRAIN_TICKERS:
+        return
+    now = datetime.now(timezone.utc).isoformat()
+    try:
+        row = db.query_one("SELECT created_at FROM kv_cache WHERE k = ?", (_asked_key(u),))
+        if row and str(row.get("created_at") or "")[:10] == now[:10]:
+            return
+        db.execute("DELETE FROM kv_cache WHERE k = ?", (_asked_key(u),))
+        db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (_asked_key(u), u, now))
+    except Exception:
+        pass
+
+
+def asked_tickers(days: int = ASKED_DAYS, limit: int = ASKED_MAX) -> list[str]:
+    """Stocks (not already among the big ones) people asked about on Close Call in the last `days` days, newest
+    first."""
+    cut = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    try:
+        rows = db.query("SELECT v FROM kv_cache WHERE k LIKE 'yesno:asked:%' AND created_at >= ? "
+                        "ORDER BY created_at DESC LIMIT ?", (cut, limit + len(BRAIN_TICKERS)))
+    except Exception:
+        return []
+    out = []
+    for r in rows:
+        u = str(r.get("v") or "").upper()
+        if u and u not in BRAIN_TICKERS and u not in out:
+            out.append(u)
+    return out[:limit]
+
+
+def saved_this_session(saved_at: Optional[str], now: Optional[datetime] = None) -> bool:
+    """True if a smile saved at `saved_at` comes from the most recent regular session (or a later one), so
+    "saved in the last session" is true. A stock nobody asked about can carry an older one (SMILE_MAX_AGE_DAYS)."""
+    try:
+        d = datetime.fromisoformat(str(saved_at))
+        d = d.astimezone(market.NY) if market.NY else d - timedelta(hours=5)
+        return d.date() >= market.last_close_dt(now).date()
+    except Exception:
+        return False
+
+
 def snapshot_smiles(tickers=None, max_exps: Optional[int] = None) -> dict:
     """Save the smile of each big stock's expirations (hourly cron, last hour of the session), so the odds after the
     close read the closing smile even if nobody asked about that stock today. Every expiration the page offers
@@ -601,7 +655,9 @@ def snapshot_smiles(tickers=None, max_exps: Optional[int] = None) -> dict:
     "above $725" 48.7% beside "above $730" 56.4%."""
     max_exps = max_exps or EXPIRATIONS_SHOWN
     saved, skipped = 0, 0
-    for u in (tickers or BRAIN_TICKERS):
+    # The big stocks, then any stock people asked about this past week (note_asked), so their after-hours odds read
+    # today's closing smile too.
+    for u in (tickers or (list(BRAIN_TICKERS) + asked_tickers())):
         try:
             e = expirations(u)
             spot = e["spot"]
@@ -618,6 +674,8 @@ def snapshot_smiles(tickers=None, max_exps: Optional[int] = None) -> dict:
     try:
         cut = (datetime.now(timezone.utc) - timedelta(days=SMILE_MAX_AGE_DAYS + 3)).isoformat()
         db.execute("DELETE FROM kv_cache WHERE k LIKE 'yesno:smile:%' AND created_at < ?", (cut,))
+        old = (datetime.now(timezone.utc) - timedelta(days=ASKED_DAYS + 7)).isoformat()
+        db.execute("DELETE FROM kv_cache WHERE k LIKE 'yesno:asked:%' AND created_at < ?", (old,))
     except Exception:
         pass
     return {"saved": saved, "skipped": skipped}
@@ -1015,6 +1073,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     t = _today()
     if not (t < exp <= t + timedelta(days=MAX_DAYS + 5)) or level <= 0:
         raise YesNoError("Pick a date in the next couple of months.")
+    note_asked(u)
     spot = float(market.latest_price(u))
     if not (0.5 * spot <= level <= 1.5 * spot):
         raise YesNoError(f"Pick a price within 50% of where {u} is now (${spot:,.2f}).")
@@ -1133,10 +1192,14 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     if spread_ok and not smile:
         m_p, odds_source = dig[0], odds_label(dig[3], level)
     elif smile and from_saved:
-        m_p, odds_source = sk["p"], (f"the option smile saved in the last session ({_when(sk.get('saved_at'))}, "
-                                     f"{u} at ${float(sk.get('saved_spot') or spot):,.2f}), moved with {u} to its last "
-                                     f"price ${spot:,.2f} (skew included; the market is closed and overnight option "
-                                     f"quotes are too wide to read)")
+        at, was = _when(sk.get("saved_at")), f"{u} at ${float(sk.get('saved_spot') or spot):,.2f}"
+        if saved_this_session(sk.get("saved_at")):
+            when = f"saved in the last session ({at}, {was})"
+        else:   # an older one (nobody asked about this stock in the last session): say which day, not "the last"
+            when = f"last saved {at}, {was} (none was saved in {market.last_close_dt().strftime('%A')}'s session)"
+        m_p, odds_source = sk["p"], (f"the option smile {when}, moved with {u} to its last price ${spot:,.2f} "
+                                     f"(skew included; the market is closed and overnight option quotes are too wide "
+                                     f"to read)")
     elif smile:
         why_not = ("the market is closed, and one spread's last quotes can blur its odds a few points" if closed
                    else "read off one curve for this date, so a higher line never shows higher odds")

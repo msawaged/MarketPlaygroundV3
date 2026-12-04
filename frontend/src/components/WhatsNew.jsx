@@ -2,8 +2,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 3';
+export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: after the close, Close Call reads the closing option smile for any stock people asked about this week, not just the big ones, and an older smile says which day it's from",
   "Fixed: on the Brain page, our #1's real-time score uses the same calls as the live forward test, so the two show one number",
   "New: the Brain page checks our strongest research rules again on calls made in real time, since practice calls were written with hindsight on companies that still trade today, and says when it's too early to judge",
   "New: Close Call checks whether the stocks swung as far as the options priced in, so the record's reason for favourites winning more comes from the data, not a textbook line",
