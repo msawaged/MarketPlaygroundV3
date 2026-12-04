@@ -729,3 +729,57 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   numbers must be shown as a preview, never as a verdict; 30+ call dates and date-clustered errors are the floor.
   Readers may take an early negative as proof a rule is dead; the copy should say "too early" until the floor is met.
   No gate, ranking or real-money path changes.
+
+---
+
+## 2026-12-04 — "After you sold": what each sold practice trade did next, and a sell-winners / keep-losers tally
+- **Area:** app (learning loop, behavioral honesty); no brain, ranking or grading change.
+- **Status:** proposed
+- **Problem:** Portfolio's "closed trades" list (`paper_trading.closed_trades`, `PracticePage.jsx` ClosedRow) shows
+  what a sold practice position cost, what it sold for and the gain, and then the story ends. Two things a practice
+  app should teach are invisible: (1) what the stock did *after* the user sold, measured the same way the app grades
+  calls (vs the S&P, over the ~90 days the brain holds a pick), and (2) whether the user, like most investors, sells
+  winners quickly and keeps losers (the disposition effect). The calls side already has calibration, "I'm wrong if"
+  and the outside view; the trading side has nothing that looks back at a sell decision. Evidence from our own data
+  is not reachable read-only today: practice trades live in the web service's SQLite (`closed_trades`, `positions`),
+  not in Postgres, so step 1 of the build is a small count (sold trades, users, share sold at a gain) in the Agent HQ
+  install-style counters so the next scout can quote real numbers.
+- **Evidence / sources:**
+  - Odean (1998), "Are Investors Reluctant to Realize Their Losses?", Journal of Finance 53(5): in 10,000 discount-
+    brokerage accounts, investors realized 14.8% of their paper gains but only 9.8% of their paper losses (PGR vs
+    PLR), and the winners they sold went on to beat the losers they kept, so the habit cost them:
+    https://faculty.haas.berkeley.edu/odean/papers/disposition/disposition.html ; summary with the numbers:
+    https://en.wikipedia.org/wiki/Disposition_effect
+  - Frydman & Rangel (2014), "Debiasing the disposition effect by reducing the saliency of information about a stock's
+    purchase price", Journal of Economic Behavior & Organization 107: in a randomized trading experiment, simply not
+    putting the purchase price front and center cut the disposition effect (PGR-PLR 6.8% with it shown vs -9.0%
+    without, p = 0.022), i.e. what the screen emphasizes changes how people sell:
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC4357845
+  - Together: the bias is large and costly, and the display is a lever. Our sold-trade row today emphasizes exactly
+    the purchase-price gain/loss and nothing about what came next.
+- **Build sketch (size M):**
+  - Backend (`backend/paper_trading.py` `closed_trades`, or a small helper in `backend/v4/` called from
+    `routes/paper_trading_router._closed_trades`): for each sold *long or short* share trade with `closed_at`, add
+    `after` = the stock's move from the exit price to today's close (or to `opened_at + 90 days` once that has passed,
+    then frozen), the S&P's (SPY) move over the same dates, and the difference, from `market.daily_closes` (already
+    cached; no new feed). Shorts flip the sign. Options are left out at first (their value depends on more than the
+    stock).
+  - A per-user tally over sold trades with a known cost (`pnl` not null) and at least ~10 trades: share of sales made
+    at a gain vs at a loss, and the average `after` of winners sold vs losers kept still open (open positions already
+    carry cost and price). Under 10 trades it says "too few sales to tell yet". This is Odean's PGR/PLR idea, cut down
+    to what a practice account has; the copy must not call it a diagnosis.
+  - Frontend (`PracticePage.jsx` ClosedRow): one line under each sold row, e.g. "Since you sold: NVDA +6.1%, S&P
+    +1.2%" or, after 90 days from opening, "By 90 days after you bought: ...". A small card above the list: "You've
+    sold 9 of 14 trades at a gain and 2 of 7 at a loss. The winners you sold have since gone +3.0% vs the S&P; the
+    losers you kept, -1.4%." Wording stays descriptive: no "you should have held", no advice to sell or hold.
+  - Tests: `after` uses closes after `closed_at` only and freezes at opened_at + 90 days; shorts flip; the tally needs
+    10+ trades; legacy rows with no cost are skipped.
+- **How we'd know it worked:** share of users with 3+ sold trades who open the closed list after this ships (counter),
+  and, over a month or two, whether the gap between "share sold at a gain" and "share sold at a loss" narrows for
+  users who have seen the card vs before. Honest caveat: with few users this will be anecdotal for a while; the main
+  value is the lesson on each row, not a statistic.
+- **Risks:** hindsight framing ("you sold too early") can feel like blame or push users to hold losers out of regret;
+  keep it neutral and pair every number with the S&P over the same dates. Short windows are noise: say "since you
+  sold (N days)" and only show the 90-day version once it is in. Practice money only; no real-money (`brokerage`,
+  `exits`), grading, research gate or look-ahead impact; price data reads only closes after the sale, shown after
+  they happen.

@@ -847,4 +847,47 @@ the app's (52.9%).
   month, which this score includes.
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `eslope`
   is out of `provisional` (coverage share >= 99%). Backfilled after `rmom` in the same loop.
+- **Result (run 2026-12-04 17:33 UTC, n=2,703, `eslope` coverage 100%, nothing provisional):** no edge. Raw lift
+  +0.35% (beat 49.8%, t 1.02, t_nw 0.54); risk-matched lift +0.58% (beat 51.7%, t 1.76, t_nw 1.18). lift_w +0.14%
+  (t 0.54). Ahead in only 2 of 4 stretches (-2.02%, +1.41%, +2.07%, latest -0.07%), the same up-down pattern as
+  "momentum (z_mom60)" (raw -0.14%, t -0.42; risk-matched 0.00%), so it is recent momentum with a slightly better
+  path filter, nothing more. Same #1 as the app 28% of the time, -0.25% behind it where they differ (n_diff 1,949,
+  t -0.43). Well under the luck bar (3.31, 55 tries); not in `clear`, `clear_adj`, `steady`. It won 3 of the 70 PBO
+  splits and joined the in-fold composite in 3 of 5 folds, but it is not a candidate on its own. The smoother 12-1
+  version ("frog in the pan": raw +0.88%, t 2.81) remains the better momentum read in this sample.
+
+### 24. Post-earnings drift via the earnings announcement return (Chan, Jegadeesh & Lakonishok; Brandt et al.)
+- **Added:** 2026-12-04
+- **Source:** Chan, Jegadeesh & Lakonishok (1996), "Momentum Strategies", Journal of Finance 51(5) (the 3-day return
+  around the latest earnings report predicts the next ~6 months); Brandt, Kishore, Santa-Clara & Venkatachalam
+  (2008), "Earnings Announcements are Full of Surprises" (EAR drift is at least as strong as the classic SUE drift);
+  and Lerman, Livnat & Mendenhall (2008), "The High-Volume Return Premium and Post-Earnings Announcement Drift", whose
+  EAR (days -1..+1 buy-and-hold return minus a benchmark) and abnormal-volume (days -1..+1 over days -63..-8)
+  definitions we follow: https://archive.nyu.edu/bitstream/2451/27578/2/SSRN-id1122463.pdf . Overview of the
+  anomaly: https://quantpedia.com/strategies/post-earnings-announcement-effect/
+- **Why:** post-earnings-announcement drift is one of the oldest and most robust anomalies: prices keep moving for
+  weeks to months in the direction of the market's first reaction to an earnings report. The drift runs over about
+  one quarter, which matches our ~90-day hold. Nothing in our 23 rows reads earnings events: momentum rows average
+  them away over 3-12 months, and rvol / cvvol read volume without the direction of the reaction.
+- **Computed as:** we have no earnings calendar, so the report day is proxied by volume. For each session d in the
+  last 63 sessions (~one quarter) whose day d+1 is on or before the pick's own date, abnormal volume = mean volume
+  over d-1..d+1 / mean volume over d-63..d-8 (positive volumes, at least 30 baseline days). Take the d with the
+  highest ratio; if it is under 2x, there is no clear event (typical of ETFs) and `ear` = 0.0 (neutral). Otherwise
+  `ear` = (close[d+1] / close[d-2] - 1) - the same for SPY over the same dates, clipped to [-0.5, 0.5]; 0.0 without
+  ~6 months of history or SPY on those dates. Closes and volumes up to the pick's own date only. Differences from the
+  papers, all data choices: the event day is the biggest volume spike, not a reported date (for single stocks this is
+  almost always the earnings day, but it can be other news such as an index add, guidance or M&A); the benchmark is
+  SPY, not a size/book-to-market portfolio; our volumes are the IEX slice, fine for a stock's own ratio.
+  `market.ear` / `market.ear_features`; stored for new picks via `market.features` and `nn.make_features` (not
+  MODEL_NUMERIC); backfilled for older picks by `research.enrich` (other features untouched). Directional (bearish
+  calls flip it, so the rule shorts the stock with the worst reaction to its latest report). Research rule:
+  `earnings announcement drift (z_ear)`; `z_ear` is also available to the learned ridge/gbm/net once its coverage
+  passes (learn_keys).
+- **What to look at:** raw and risk-matched lift, t, t_nw, lift_w, same_as_app / lift_diff, pos_blocks /
+  last_block_lift, and the luck bar (now 56 tries). Read it next to "heavy recent volume (rvol)" (volume without
+  direction) and "short-term reversal (-z_mom20)": a fresh report in the last month is part of mom20, so if EAR only
+  mirrors last month's return with the sign flipped, it is reversal by another name. zero_share for `ear` tells how
+  many calls had no clear event; if it is high (many ETFs), the rule mostly ties and the lift will be small.
+- **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `ear` is
+  out of `provisional` (coverage share >= 99%). Backfilled after `eslope` in the same loop.
 - **Result:** pending.

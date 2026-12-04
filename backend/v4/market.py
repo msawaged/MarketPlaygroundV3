@@ -1306,6 +1306,46 @@ def eslope_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"eslope": eslope(closes, i) if i >= 0 else 0.0}
 
 
+def ear(dates: list[str], closes: list[float], vols: list[float], sdates: list[str], scloses: list[float], i: int,
+        window: int = 63, min_ratio: float = 2.0) -> float:
+    """Earnings announcement return (Chan, Jegadeesh & Lakonishok 1996; Brandt, Kishore, Santa-Clara & Venkatachalam
+    2008; Lerman, Livnat & Mendenhall 2008): prices keep drifting for weeks in the direction of the market's 3-day
+    reaction to a company's latest earnings report. We have no earnings calendar, so the report day is proxied by the
+    session d in the last `window` sessions (~one quarter) with the highest abnormal volume, defined as in Lerman et
+    al.: mean volume over d-1..d+1 over mean volume over d-63..d-8. The score is the stock's buy-and-hold return over
+    d-1..d+1 (close of d-2 to close of d+1) minus SPY's over the same dates. d+1 must be on or before index i, so only
+    closes and volumes up to i are read. 0.0 (neutral) when the biggest spike is under `min_ratio` x normal volume (no
+    clear event, typical of ETFs), without ~6 months of history, or without SPY on those dates. Clipped to [-0.5, 0.5]."""
+    if i < 2 or i >= len(closes) or len(vols) != len(closes) or not sdates:
+        return 0.0
+    best, best_d = 0.0, -1
+    for d in range(max(65, i - window + 1), i):  # d + 1 <= i
+        base = [v for v in vols[d - 63:d - 7] if v and v > 0]
+        if len(base) < 30:
+            continue
+        ev = [v if v and v > 0 else 0.0 for v in vols[d - 1:d + 2]]
+        r = (sum(ev) / 3.0) / (sum(base) / len(base))
+        if r > best:
+            best, best_d = r, d
+    if best_d < 0 or best < min_ratio:
+        return 0.0
+    a, b = closes[best_d - 2], closes[best_d + 1]
+    spx = {dd: c for dd, c in zip(sdates, scloses)}
+    sa, sb = spx.get(dates[best_d - 2]), spx.get(dates[best_d + 1])
+    if not a or a <= 0 or not b or b <= 0 or not sa or sa <= 0 or not sb:
+        return 0.0
+    return max(-0.5, min(0.5, (b / a - 1.0) - (sb / sa - 1.0)))
+
+
+def ear_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"ear": ...} using closes and volumes (stock and SPY) up to as_of only."""
+    dates, closes = daily_closes(symbol)
+    vols = daily_volumes(symbol)
+    sdates, scloses = daily_closes("SPY")
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"ear": ear(dates, closes, vols, sdates, scloses, i) if i >= 0 else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1423,6 +1463,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "vov": vov(closes, i),
         "rmom": rmom(closes, i),
         "eslope": eslope(closes, i),
+        "ear": ear(dates, closes, daily_volumes(symbol), sdates, scloses, i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

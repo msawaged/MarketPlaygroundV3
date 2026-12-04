@@ -1,9 +1,9 @@
 {
  "key": "scout",
- "updated_at": "2026-12-03T19:10:00Z",
- "last_run": "Idea 22 (momentum per unit of risk, the MSCI way) is in: a small plus (+0.9 points), a bit better than plain 12-month momentum, but not strong enough to trust. Added idea 23: rank by how steep and how straight a stock's last ~4 months of climbing has been (the 'Stocks on the Move' method). Proposed for the brain: score every research idea on real-time calls too, because the practice calls only include companies that still exist today, which flatters risky small stocks.",
- "working_on": "Waiting for idea 23 to be filled in on the older calls so it can be tested on calls it never saw.",
- "next": "Next run: record idea 23 once its data is complete, one new idea and one feature proposal.",
+ "updated_at": "2026-12-04T19:30:00Z",
+ "last_run": "Idea 23 (rank by how steep and straight the last ~4 months of climbing were) is in: no real edge, it is just recent momentum under another name. Added idea 24: after a company reports earnings, its stock tends to keep drifting the way it first reacted for a few months; we spot the report day from the biggest jump in trading volume. Proposed for the app: after you sell a practice trade, show what the stock did next next to the S&P, and whether you tend to sell winners and keep losers.",
+ "working_on": "Waiting for idea 24 to be filled in on the older calls so it can be tested on calls it never saw.",
+ "next": "Next run: record idea 24 once its data is complete, one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [

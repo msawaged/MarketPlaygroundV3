@@ -74,13 +74,16 @@ FEATS = ("mom20", "mom60", "mom250", "rs60", "dist_high", "vol20", "vol60", "log
          "rmom",
          # exponential-regression momentum (Clenow 2015): annualized slope of ln(close) over 90 sessions x the fit's R^2
          "eslope",
+         # earnings announcement return (Chan, Jegadeesh & Lakonishok 1996; Brandt et al. 2008): stock minus SPY return
+         # over the 3 days around the biggest abnormal-volume day of the last ~quarter (a proxy for the earnings report)
+         "ear",
          # MuLine (MuLabs' trend line): which way it points, how far price is from it, how long since it turned, how choppy
          "mu_dist", "mu_slope", "mu_up", "mu_age", "mu_flips")
 # beta is directional: in a bearish call the low-alpha side is the high-beta stock (short it), so -z_beta reads
 # "low beta for longs, high beta for shorts", the betting-against-beta trade in either direction. max5 likewise:
 # lottery stocks tend to lag, so -z_max5 avoids them for longs and shorts them for bearish calls
 DIRECTIONAL = {"mom20", "mom60", "mom250", "rs60", "dist_high", "mom_12_1", "resid_mom", "beta", "max5", "mom_12_7", "mad",
-               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
+               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
                "mu_dist", "mu_slope", "mu_up"}
 VP_KEYS = ("vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value", "rvol")
 # market regime (same for every idea of a belief, so it only matters through interactions with the styles)
@@ -127,7 +130,8 @@ def enrich(limit: int = 300) -> dict:
                   OR p.features NOT LIKE '%"rskew"%' OR p.features NOT LIKE '%"coskew"%'
                   OR p.features NOT LIKE '%"cvvol"%' OR p.features NOT LIKE '%"hi_age"%'
                   OR p.features NOT LIKE '%"ldvol"%' OR p.features NOT LIKE '%"vov"%'
-                  OR p.features NOT LIKE '%"rmom"%' OR p.features NOT LIKE '%"eslope"%')
+                  OR p.features NOT LIKE '%"rmom"%' OR p.features NOT LIKE '%"eslope"%'
+                  OR p.features NOT LIKE '%"ear"%')
            LIMIT ?""", (DAYS, max(1, limit) * 2))
     def _need(r):
         num = (db.loads(r["features"], {}) or {}).get("num") or {}
@@ -137,7 +141,7 @@ def enrich(limit: int = 300) -> dict:
             or "seas" not in num or "dbeta" not in num or "ivol" not in num or "ltr" not in num or "delay" not in num \
             or "rskew" not in num or "coskew" not in num or "cvvol" not in num \
             or "hi_age" not in num or "ldvol" not in num or "vov" not in num or "rmom" not in num \
-            or "eslope" not in num
+            or "eslope" not in num or "ear" not in num
     missing = [r for r in rows if _need(r)]
     todo = missing[:limit]
     done = 0
@@ -191,6 +195,8 @@ def enrich(limit: int = 300) -> dict:
                 vp.update(market.rmom_features(r["ticker"], d0))
             if "eslope" not in have:
                 vp.update(market.eslope_features(r["ticker"], d0))
+            if "ear" not in have:
+                vp.update(market.ear_features(r["ticker"], d0))
         except Exception:
             continue
         f.setdefault("num", {}).update(vp)
@@ -1085,6 +1091,10 @@ def fixed_rules() -> dict:
         # idea log, added 2026-12-03: exponential-regression momentum (Clenow, "Stocks on the Move") — the stock with the
         # steepest, cleanest 90-session log-price trend (annualized slope x R^2) for a long (the weakest, for a short)
         "exponential-regression momentum (z_eslope)": lambda f: f["z_eslope"],
+        # idea log, added 2026-12-04: post-earnings drift via the earnings announcement return (Chan, Jegadeesh &
+        # Lakonishok 1996; Brandt et al. 2008) — the stock whose latest report day (proxied by its biggest volume spike
+        # of the last ~quarter) got the best 3-day reaction vs SPY for a long (the worst, for a short)
+        "earnings announcement drift (z_ear)": lambda f: f["z_ear"],
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],

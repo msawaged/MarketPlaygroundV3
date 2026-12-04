@@ -6017,6 +6017,82 @@ def test_exponential_regression_momentum_rule_and_enrich_backfill(monkeypatch):
     assert abs(num["eslope"] - market.eslope(calm, 299)) < 1e-9
     assert num["rmom"] == 1.1 and num["vov"] == 0.2
 
+def test_earnings_announcement_return_rule_and_enrich_backfill(monkeypatch):
+    from backend.v4 import market, research
+    import datetime as _dt, random as _r
+    rng = _r.Random(93)
+    n = 300
+    dates = [(_dt.date(2023, 1, 2) + _dt.timedelta(days=k)).isoformat() for k in range(n)]
+    spy = [400.0 * 1.0005 ** k for k in range(n)]
+    i = n - 1
+    def stock(event, jump, spike=5.0):
+        px, vol = [50.0], [1e5] * n
+        for k in range(1, n):
+            px.append(px[-1] * (1 + (jump if k == event else 0.0005)))
+        for k in (event - 1, event, event + 1):
+            vol[k] = 1e5 * spike
+        return px, vol
+    up_px, up_vol = stock(270, 0.10)
+    e = market.ear(dates, up_px, up_vol, dates, spy, i)
+    # 3-day return (close of day-2 to day+1) minus SPY's over the same dates
+    want = (up_px[271] / up_px[268] - 1) - (spy[271] / spy[268] - 1)
+    assert abs(e - want) < 1e-12 and 0.09 < e < 0.11
+    dn_px, dn_vol = stock(270, -0.12)
+    assert market.ear(dates, dn_px, dn_vol, dates, spy, i) < -0.1
+    # no clear volume spike (an ETF, say) -> neutral; a spike older than ~a quarter -> neutral
+    assert market.ear(dates, up_px, [1e5] * n, dates, spy, i) == 0.0
+    old_px, old_vol = stock(200, 0.10)
+    assert market.ear(dates, old_px, old_vol, dates, spy, i) == 0.0
+    # an event whose day+1 is the pick's own date is read with closes up to that date only
+    td_px, td_vol = stock(i - 1, 0.10)
+    assert abs(market.ear(dates, td_px, td_vol, dates, spy, i) - ((td_px[i] / td_px[i - 3] - 1) - (spy[i] / spy[i - 3] - 1))) < 1e-12
+    # no look-ahead: data after i does not change the value
+    later_px = up_px[:280] + [x * 1.5 for x in up_px[280:]]
+    later_vol = up_vol[:280] + [9e6] * (n - 280)
+    assert market.ear(dates, later_px, later_vol, dates, spy, 279) == market.ear(dates, up_px, up_vol, dates, spy, 279)
+    assert market.ear(dates, up_px, up_vol, [], [], i) == 0.0 and market.ear(dates, up_px, up_vol, dates, spy, 50) == 0.0
+    assert "ear" in research.FEATS and "ear" in research.DIRECTIONAL
+    # planted: a strong report reaction pays for longs, a weak one pays for shorts; z_ear finds it
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-ea-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            v = rng.uniform(-0.15, 0.15)
+            ex = -v * 0.3 if bear else v * 0.3
+            pid = f"p-ea-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0, db.dumps({"num": {"ear": v}}), q + 1))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.005), asof))
+    r = research.run(data=research.load())["results"]["earnings announcement drift (z_ear)"]
+    assert r["n"] > 100 and r["lift"] > 0.01 and r["lift_t"] > 3
+    # enrich backfills ear as of each pick's own date only, leaving the other features alone
+    monkeypatch.setattr(market, "daily_closes", lambda s: (dates, spy) if s == "SPY" else (dates, later_px))
+    monkeypatch.setattr(market, "daily_volumes", lambda s: later_vol)
+    for name in ("vp_features", "resid_features", "fip_features", "max_features", "echo_features", "mad_features",
+                 "amihud_features", "co_features", "seas_features", "dbeta_features", "ivol_features", "ltr_features",
+                 "delay_features", "rskew_features", "coskew_features", "cvvol_features", "hi_age_features",
+                 "ldvol_features", "vov_features", "rmom_features", "eslope_features"):
+        monkeypatch.setattr(market, name, lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    have = {"mom60": 0.1, "vp_poc_dist": 0.2, "reg_trend": 1.0, "mu_dist": 0.0, "fip_id": -0.3, "resid_mom": 1.0,
+            "beta": 1.2, "max5": 0.03, "mom_12_7": 0.4, "mad": 0.05, "amihud": 2.5, "co": 0.3, "seas": 0.02,
+            "dbeta": 0.1, "ivol": 0.25, "ltr": 0.4, "delay": 0.3, "rskew": 0.7, "coskew": -0.2, "cvvol": 0.9,
+            "hi_age": 0.4, "ldvol": 16.0, "vov": 0.2, "rmom": 1.1, "eslope": 0.6}
+    asof = dates[279]
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-eax", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-eax", "b-eax", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-eax", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-eax'")["features"])["num"]
+    assert abs(num["ear"] - market.ear(dates, up_px, up_vol, dates, spy, 279)) < 1e-12 and num["ear"] > 0.09
+    assert num["eslope"] == 0.6 and num["rmom"] == 1.1
+
+
 def test_ticker_must_still_be_the_company_the_idea_names():
     # Live pairs (Nov 2026): a reused ticker or a misread pairs an idea with another company. Renames and
     # abbreviations still count as the same company.

@@ -2932,3 +2932,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Builder: test_dividend_note_signs_and_size_follow_the_options_delta was adjusted to match.
 - Files: backend/v4/movers.py, backend/v4/strategy.py, backend/v4/tests/test_v4.py,
   frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+## 2026-12-04 ~19:30 UTC (daily CTO scout, key `scout`): research idea 24 (earnings announcement drift) + feature proposal
+- No new HQ messages for scout (latest #2, already answered).
+- Recorded idea 23 (exponential-regression momentum): no edge (raw +0.35%, t 1.02; recent momentum by another name).
+- New research feature `ear` (idea 24): stock minus SPY 3-day return around the biggest abnormal-volume day of the
+  last ~63 sessions (a proxy for the latest earnings report; 0.0 when no 2x volume spike). `market.ear` /
+  `ear_features`, stored for new picks via `market.features` + `nn.make_features` (not MODEL_NUMERIC), FEATS +
+  DIRECTIONAL, backfilled by `research.enrich` as of each pick's own date. Rule "earnings announcement drift (z_ear)".
+  Research only: `_passes` / `fit_production` untouched.
+- Proposal in docs/feature_ideas.md: "After you sold" (what each sold practice trade did next vs the S&P, plus a
+  sell-winners / keep-losers tally). Not built.
+- Files: backend/v4/market.py, backend/v4/nn.py, backend/v4/research.py, backend/v4/tests/test_v4.py,
+  docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.
