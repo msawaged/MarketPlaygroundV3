@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 4';
 export const UPDATES = [
+  "Fixed: Moving now calls a fund like QQQ a fund, not a stock, even after the app restarts",
   "Fixed: the share image on My beliefs shows the same score as the call's card (it had averaged the picks instead, so it could read ahead while the card said not playing out yet), and only once the call has a score",
   "Fixed: the brain's practice calls on Moving now stories keep to each story's own read of its companies (it had bought aircraft lessor AerCap on a story the card said hurts it)",
   "Fixed: See how to invest on a Moving now story never suggests betting a company the opposite way to the story's own read of it (a story that hurts DoorDash no longer suggests buying DoorDash)",

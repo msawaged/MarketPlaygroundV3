@@ -320,7 +320,7 @@ def build(client: Any = None) -> dict:
                 if (info and (not tagged or _names_company(info, c["ticker"], it))
                         and same_company(c.get("name") or "", info.get("name") or "", c["ticker"])
                         and _fits_story(c, it)):
-                    ok.append(c)
+                    ok.append(dict(c, fund=bool(info.get("is_etf"))))  # stored, so the label survives a restart
             except Exception:
                 ok.append(c)  # lookup down: keep it rather than empty the card
         it["companies"] = [{k: v for k, v in c.items() if k != "name"} for c in ok]
@@ -367,14 +367,24 @@ def _carry(fresh: list[dict], old: list[dict]) -> list[dict]:
         if it.get("headline") in seen or age is None or age > CARRY_HOURS or not it.get("companies"):
             continue
         # prices are re-read on every request; keep only what the story itself says
-        out.append(dict(it, companies=[{k: c.get(k) for k in ("ticker", "direction", "why")} for c in it["companies"]]))
-        for c in it["companies"]:  # fill the asset cache is_fund reads (a story carried over a restart said "stock" for QQQ)
+        out.append(dict(it, companies=[{k: c.get(k) for k in ("ticker", "direction", "why", "fund") if k in c}
+                                       for c in it["companies"]]))
+        seen.add(it.get("headline"))
+    _warm(out)
+    return out
+
+
+def _warm(items: Any) -> None:
+    """Fill the asset cache is_fund reads for every ticker on the stored cards. Runs only on a rebuild (at most every
+    TTL), never while serving; asset_info is cached per process, so after a restart each ticker is looked up once.
+    Live Dec 4 2026: after the 08:11 UTC restart the rebuilds kept the 07:36 curated feed (Claude found nothing new),
+    which skipped the lookups, so QQQ read "stock +0.9%" again."""
+    for it in items or []:
+        for c in it.get("companies") or []:
             try:
                 market.asset_info(c["ticker"])
             except Exception:
                 pass
-        seen.add(it.get("headline"))
-    return out
 
 
 ARCHIVE_KEY = "movers:archive"
@@ -489,6 +499,7 @@ def feed(client: Any = None) -> dict:
                         db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
                                    (KEY, json.dumps(fresh), fresh["built_at"]))
                         cur = fresh
+                    _warm((cur or {}).get("items"))
                 else:
                     cur = cur2
             finally:
@@ -501,7 +512,7 @@ def feed(client: Any = None) -> dict:
     cur["benchmark"] = ({"ticker": BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
                         if bench.get("change") is not None else None)
     cur["items"] = [dict(it, url=story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or [])),
-                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=is_fund(c["ticker"])), bench),
+                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=is_fund(c["ticker"]) or bool(c.get("fund"))), bench),
                                                      it.get("created_at"))
                                         for c in it["companies"]])
                     for it in cur["items"]]
@@ -573,7 +584,8 @@ def move_timing(created_at: Any, change_day: Any) -> Optional[str]:
 def is_fund(ticker: str) -> bool:
     """True for an ETF (QQQ, XLE), so a card can say "fund +0.9%" rather than "stock +0.9%". Reads only the
     per-process asset cache that build() fills when it checks each ticker: never a network call while serving.
-    A ticker not in the cache (a carried story after a restart) reads False, the old "stock" label."""
+    A ticker not in the cache reads False here; feed() also trusts the `fund` stored on the card at build time, and
+    every rebuild (including one that keeps the last curated feed) warms the cache for the stored cards (_warm)."""
     try:
         info = market._asset_cache.get(str(ticker or "").upper())
     except Exception:

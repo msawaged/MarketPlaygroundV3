@@ -2830,3 +2830,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Seen, not changed: My beliefs' summary says "Early days" whenever none of the calls is playing out, however old.
 - Files: frontend/src/lib/callShare.js, frontend/src/lib/callShare.test.mjs, frontend/src/components/MyCallsPage.jsx,
   frontend/src/components/WhatsNew.jsx, frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-04 ~09:55 UTC (daily polish walk, key `polish`): ETFs keep saying "fund" after a restart
+- Live: QQQ read "stock" again after the 08:11 UTC restart: rebuilds that keep the last curated feed skipped the asset
+  lookups. movers.build now stores `fund` per company, _carry keeps it, feed() trusts cache or stored flag, and
+  movers._warm fills the asset cache on every rebuild attempt (never while serving).
+- Options card wording: the shares link under the dollars/% spend box says "exact dollar amount, not whole contracts".
+- Files: backend/v4/movers.py, backend/v4/tests/test_v4.py, frontend/src/components/chat/StrategyCard.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

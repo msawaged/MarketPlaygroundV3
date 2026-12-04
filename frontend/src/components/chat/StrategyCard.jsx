@@ -570,7 +570,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                 </div>
                 {basePick.alt && (useAlt[basePick.pick_id] ? basePick.structure : basePick.alt.structure) === 'Buy Stock' && (
                   <button onClick={() => setUseAlt((u) => ({ ...u, [basePick.pick_id]: !u[basePick.pick_id] }))}
-                    className="mt-2 text-xs font-semibold text-blue-300 hover:text-blue-200">Want to invest a set dollar amount? Use shares instead →</button>
+                    className="mt-2 text-xs font-semibold text-blue-300 hover:text-blue-200">Want to put in an exact dollar amount, not whole contracts? Use shares instead →</button>
                 )}
               </div>
 

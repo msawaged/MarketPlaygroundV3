@@ -625,6 +625,42 @@ def test_movers_feed_calls_an_etf_a_fund_without_a_network_call_while_serving(mo
     assert qqq["fund"] is True and ndaq["fund"] is False and new["fund"] is False
 
 
+def test_an_etf_still_says_fund_after_a_restart_when_the_rebuild_keeps_the_last_curated_feed(monkeypatch):
+    import json
+    from datetime import datetime, timezone
+    from backend.v4 import movers, db
+    # Live Dec 4 2026: after the 08:11 UTC restart every rebuild kept the 07:36 curated feed (Claude found nothing new),
+    # which skipped the asset lookups, so the Nasdaq-100 card said "QQQ ... stock +0.9%" again.
+    now = datetime.now(timezone.utc).isoformat()
+    item = {"headline": "Anthropic joins the Nasdaq-100", "hunch": "x", "created_at": now,
+            "companies": [{"ticker": "QQQ", "direction": "up", "why": "w"}, {"ticker": "NDAQ", "direction": "up", "why": "w"}]}
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.KEY,))
+    db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
+               (movers.KEY, json.dumps({"items": [item], "built_at": now, "checked_at": "2000-01-01T00:00:00+00:00", "ai": True}), now))
+    names = {"QQQ": "Invesco QQQ Trust, Series 1", "NDAQ": "Nasdaq, Inc."}
+    for t in names:
+        monkeypatch.delitem(movers.market._asset_cache, t, raising=False)  # a fresh process
+    def lookup(s):
+        info = {"symbol": s, "name": names.get(s, s), "is_etf": movers.market._looks_like_etf(names.get(s, s))}
+        movers.market._asset_cache[s] = info
+        return info
+    monkeypatch.setattr(movers.market, "asset_info", lookup)
+    monkeypatch.setattr(movers.market, "headlines", lambda limit=6: [])  # nothing new: keep the curated feed
+    monkeypatch.setattr(movers.market, "clock", lambda: {"is_open": False})
+    monkeypatch.setattr(movers, "_snapshots", lambda syms: {})
+    qqq, ndaq = movers.feed()["items"][0]["companies"]
+    assert qqq["fund"] is True and ndaq["fund"] is False
+    # a card built after this change carries its own label, so even a cold cache reads it
+    for t in names:
+        movers.market._asset_cache.pop(t, None)
+    stored = dict(item, companies=[dict(item["companies"][0], fund=True), item["companies"][1]])
+    monkeypatch.setattr(movers, "_stored", lambda: {"items": [stored], "built_at": now, "checked_at": now, "ai": True})
+    monkeypatch.setattr(movers, "_age", lambda *a, **k: 0.0)
+    monkeypatch.setattr(movers.market, "asset_info", lambda s: (_ for _ in ()).throw(AssertionError("no lookups while serving")))
+    qqq, ndaq = movers.feed()["items"][0]["companies"]
+    assert qqq["fund"] is True and ndaq["fund"] is False
+
+
 def test_movers_feed_says_when_the_price_move_came_before_the_news(monkeypatch):
     from backend.v4 import movers
     # Tue Nov 17 2026 session: 9:30 AM-4 PM ET = 14:30-21:00 UTC

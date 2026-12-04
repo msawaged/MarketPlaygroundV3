@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-04T08:00:00Z",
- "last_run": "Walked every public page on a phone: nothing broken. Fixed the Brain page saying its real-time table and the live forward test count 'the same calls' when the forward test had already graded a newer day (634 vs 495 calls); it now says the table is rescored each evening. Moving now calls an ETF like QQQ a fund, not a stock.",
+ "updated_at": "2026-12-04T10:00:00Z",
+ "last_run": "Walked every public page on a phone and the signed-in chat, options card, paper trade, Portfolio and My beliefs locally: numbers add up, nothing broken. Fixed Moving now calling QQQ a 'stock' again after the morning restart (the fund label is now saved with each card). Reworded the options card's shares link so it no longer suggests you can't spend a dollar amount on options.",
  "working_on": "Nothing open.",
- "next": "Close Call and the share card at the next market open; signed-in screens (chat, options card, portfolio) again.",
+ "next": "Close Call during market hours; check the live QQQ label on the next news rebuild.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

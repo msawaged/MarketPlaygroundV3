@@ -2338,3 +2338,30 @@ Seen, not changed: the AI's "why" for QQQ ("drawing new fund buying into QQQ") i
 - Follow-up after deploy (8b2c470 live): the Brain note shows on the live page; QQQ still read "stock" because its story
   was carried over the restart, and only build()'s fresh tickers filled the asset cache. _carry now looks up carried
   tickers too (rebuild path only, cached). The carry test checks it.
+
+## 2026-12-04 (~09:30 UTC = Fri 4:30 AM ET, before the open)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new
+HQ messages from Murad (latest is #2). Signed in locally (scripts/dev_offline_server.py, throwaway SQLite): chat ->
+"Chip stocks will rally as AI spending keeps growing", $1,000, 3 months, Options, Limit my risk -> NVDA $185/$202.50 Bull
+Call Spread: $10.91 − $4.42 = $6.49 debit ($649), max gain 1,750 − 649 = $1,101, breakeven $191.49, +20% = +$1,101 /
++170%. Paper trade -> Portfolio invested $649 + cash $99,351 = $100,000. All add up. Brain page real-time table and
+forward test now agree (634 at 30 days, 3,657 at 7 days); strategist gap 2.6 − 0.9 = 1.7 matches.
+
+Found:
+- Moving now still said "QQQ ... stock +0.9% on Thu" after 0c682e0. Live /v4/movers: every company `fund: false`,
+  built_at 07:36 UTC, checked_at 09:20. Render: backend restarted 08:11 UTC (906623f deploy); every rebuild since kept
+  the 07:36 curated feed (Claude found nothing new), and that path never looked tickers up, so the per-process asset
+  cache is_fund reads stayed empty.
+- Options card: right under the new "Spend: Dollars / % of account" box, the link said "Want to invest a set dollar
+  amount? Use shares instead →", as if dollars weren't possible here (they are, rounded to whole contracts).
+
+Changed:
+- movers.build stores `fund` on each card company when it checks the ticker; _carry keeps it; feed() reads the cache or
+  the stored flag; new movers._warm runs on every rebuild attempt (including the keep-curated path), never while
+  serving. Test: test_an_etf_still_says_fund_after_a_restart_when_the_rebuild_keeps_the_last_curated_feed (fails
+  without _warm).
+- StrategyCard: "Want to put in an exact dollar amount, not whole contracts? Use shares instead →". What's new line.
+
+Checks: vite build passes, frontend lib tests pass, backend tests 281 passed (fresh venv).
