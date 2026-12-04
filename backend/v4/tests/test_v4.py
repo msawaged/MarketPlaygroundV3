@@ -1802,7 +1802,8 @@ def test_movers_keeps_todays_stories_when_a_rebuild_finds_few(monkeypatch):
     ai = {0: {"keep": True, "hunch": "Temu deal", "why": "", "companies": [{"ticker": "AMZN", "direction": "down", "why": "w"}]},
           1: {"keep": True, "hunch": "Chips face limits", "why": "", "companies": [{"ticker": "NVDA", "direction": "down", "why": "w"}]}}
     monkeypatch.setattr(market, "headlines", lambda limit=6: news)
-    monkeypatch.setattr(market, "asset_info", lambda s: {"symbol": s})
+    looked = []
+    monkeypatch.setattr(market, "asset_info", lambda s: looked.append(s) or {"symbol": s})
     monkeypatch.setattr(market, "clock", lambda: {"is_open": True})
     monkeypatch.setattr(movers, "_snapshots", lambda syms: {"DAL": {"price": 51.0, "change": -0.01}})
     monkeypatch.setattr(movers, "_ask_claude", lambda news, client=None: ai)
@@ -1812,6 +1813,7 @@ def test_movers_keeps_todays_stories_when_a_rebuild_finds_few(monkeypatch):
     assert out["items"][0]["companies"][0]["ticker"] == "AMZN"  # the fresh copy wins a duplicate
     carried = out["items"][2]["companies"][0]
     assert carried["price"] == 51.0 and carried["change"] == -0.01  # today's price, not the stored one
+    assert "DAL" in looked  # a carried story's tickers warm the asset cache is_fund reads ("fund" for an ETF)
     stored = json.loads(db.query_one("SELECT v FROM kv_cache WHERE k = ?", (movers.KEY,))["v"])
     assert "price" not in stored["items"][2]["companies"][0]
     # never past MAX_ITEMS

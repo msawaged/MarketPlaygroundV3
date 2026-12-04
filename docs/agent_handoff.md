@@ -2812,3 +2812,5 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
   frontend/src/components/MoversFeed.jsx, frontend/src/components/StoryViewer.jsx, backend/v4/movers.py,
   backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+- Follow-up: movers._carry also warms market.asset_info for carried stories' tickers (rebuild path only), so a story
+  carried across a restart gets `fund` too. File: backend/v4/movers.py, backend/v4/tests/test_v4.py.

@@ -368,6 +368,11 @@ def _carry(fresh: list[dict], old: list[dict]) -> list[dict]:
             continue
         # prices are re-read on every request; keep only what the story itself says
         out.append(dict(it, companies=[{k: c.get(k) for k in ("ticker", "direction", "why")} for c in it["companies"]]))
+        for c in it["companies"]:  # fill the asset cache is_fund reads (a story carried over a restart said "stock" for QQQ)
+            try:
+                market.asset_info(c["ticker"])
+            except Exception:
+                pass
         seen.add(it.get("headline"))
     return out
 

@@ -2335,3 +2335,6 @@ Changed:
   test_movers_feed_calls_an_etf_a_fund_without_a_network_call_while_serving.
 
 Seen, not changed: the AI's "why" for QQQ ("drawing new fund buying into QQQ") is loose (QQQ just tracks the index).
+- Follow-up after deploy (8b2c470 live): the Brain note shows on the live page; QQQ still read "stock" because its story
+  was carried over the restart, and only build()'s fresh tickers filled the asset cache. _carry now looks up carried
+  tickers too (rebuild path only, cached). The carry test checks it.
