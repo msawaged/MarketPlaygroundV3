@@ -11,7 +11,6 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import math
 import os
 import re
 import threading
@@ -542,8 +541,11 @@ def story_url(url: Any, tickers: list) -> str:
 
 
 def _as_shown(x: float) -> float:
-    """A move in fractions rounded the way signedPct shows it (0.1%, halves away from zero), as a fraction."""
-    v = math.floor(abs(x) * 1000 + 0.5) / 1000
+    """A move in fractions rounded exactly the way the screen shows it, as a fraction: signedPct is
+    (x * 100).toFixed(1), which rounds the exact binary value of x * 100 halves-up on its magnitude (live 2026-12-04:
+    -0.0095 * 100 is -0.94999... and shows "-0.9%", so a plain half-up of -0.95 made the gap 0.1 off)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    v = float(Decimal(abs(x * 100)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP) / 100)
     return v if x >= 0 else -v
 
 

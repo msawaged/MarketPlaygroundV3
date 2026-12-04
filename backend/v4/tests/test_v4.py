@@ -7825,7 +7825,12 @@ def test_vs_market_is_the_gap_between_the_moves_as_shown():
     assert c["vs_market"] == 0.013  # 0.0% - (-1.3%) = +1.3 pts, as the reader would work it out
     c = movers._vs_market({"ticker": "GSK", "change": 0.0094, "change_day": "2026-12-04"}, bench)
     assert c["vs_market"] == 0.022  # +0.9 - (-1.3)
-    assert movers._as_shown(-0.00049) == 0.0 and movers._as_shown(0.0235) == 0.024 and movers._as_shown(-0.0235) == -0.024
+    # the browser's (x * 100).toFixed(1): -0.0095 * 100 = -0.94999... -> "-0.9%" (live APTV, S&P -1.3% -> +0.4 pts)
+    assert movers._as_shown(-0.0095) == -0.009 and movers._as_shown(-0.00049) == 0.0
+    assert movers._as_shown(0.0087) == 0.009 and movers._as_shown(-0.0133) == -0.013
+    c = movers._vs_market({"ticker": "APTV", "change": -0.0095, "change_day": "2026-12-04"},
+                          {"change": -0.0133, "change_day": "2026-12-04"})
+    assert c["vs_market"] == 0.004
 
 
 def test_cash_dividends_reads_alpaca_corporate_actions(monkeypatch):

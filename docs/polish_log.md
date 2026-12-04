@@ -2443,3 +2443,6 @@ Changed:
 - What's new line.
 
 Checks: vite build passes, frontend lib tests pass, backend tests 288 passed (fresh venv).
+- Follow-up after the deploy: the live re-check still had one line 0.1 off (APTV move -0.0095 shows "-0.9%" because
+  -0.0095 x 100 is -0.94999... in binary, while the server rounded the exact half up). _as_shown now matches the
+  browser's (x * 100).toFixed(1) exactly; checked against node on 15 values including ties.
