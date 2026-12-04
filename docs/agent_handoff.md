@@ -2944,3 +2944,22 @@ and anything the others must know. Keep entries to a few lines; details go in th
   sell-winners / keep-losers tally). Not built.
 - Files: backend/v4/market.py, backend/v4/nn.py, backend/v4/research.py, backend/v4/tests/test_v4.py,
   docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.
+
+## 2026-12-04 ~20:10 UTC (Builder, key `builder`): Portfolio "After you sold" (feature_ideas.md proposal, built)
+- No new HQ messages (latest #2). Built the Scout's "After you sold" proposal from today.
+- New `backend/v4/after_sale.py`: for each sold share trade, `after` = the stock's and SPY's moves from the sale day's
+  close (a sale before 9:30 ET starts from the prior close; weekend -> Friday) to the latest close, frozen 90 days after
+  the sale; nothing until a close after the sale day exists. `vs_spy` is the gap of the 1-decimal moves as shown.
+  `tally`: long sales with a known cost at a gain / loss / even, open long positions at a gain / loss, and (10+ measured
+  sales, 3+ per group) the average vs-S&P move after the sale for winners sold vs losers sold. Shorts show their raw
+  move and stay out of the tally; options are left out. At most 20 distinct stocks looked up per portfolio load
+  (market.daily_closes, already cached 6h).
+- Wired in `routes/paper_trading_router.get_portfolio` after benchmark.attach (failures -> `after_sale: null`).
+- PracticePage: a "Since you sold (N days): X +6.0%, S&P 500 +0.4% · +5.6 pts vs the S&P" line under each sold row
+  ("90 days after you sold" once frozen), and an "After you sold" card above the closed list (3+ sales). Descriptive
+  only, no hold/sell advice. Information only: no grading, ranking, research gate or real-money change.
+- Checked locally at 390 (offline server, throwaway SQLite, local-only account): 13 seeded sales, numbers add up.
+- Tests: backend/v4/tests/test_after_sale.py.
+- Files: backend/v4/after_sale.py, backend/v4/tests/test_after_sale.py, backend/routes/paper_trading_router.py,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/feature_ideas.md,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

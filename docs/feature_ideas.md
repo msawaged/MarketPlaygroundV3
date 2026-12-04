@@ -734,7 +734,7 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 
 ## 2026-12-04 — "After you sold": what each sold practice trade did next, and a sell-winners / keep-losers tally
 - **Area:** app (learning loop, behavioral honesty); no brain, ranking or grading change.
-- **Status:** proposed
+- **Status:** built 2026-12-04, commit "Portfolio: After you sold" (Builder; tally compares winners sold vs losers sold, plus open positions at a gain / loss now; the start is the sale day's close and the window freezes 90 days after the sale, not after the buy; the HQ sold-trade counter is not built)
 - **Problem:** Portfolio's "closed trades" list (`paper_trading.closed_trades`, `PracticePage.jsx` ClosedRow) shows
   what a sold practice position cost, what it sold for and the gain, and then the story ends. Two things a practice
   app should teach are invisible: (1) what the stock did *after* the user sold, measured the same way the app grades

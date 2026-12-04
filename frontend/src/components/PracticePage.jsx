@@ -90,6 +90,59 @@ function BenchmarkCard({ b }) {
   );
 }
 
+// "+6.1%" with one decimal; a move that rounds to zero reads "0.0%", never "−0.0%".
+const pct1 = (v) => { const r = Number((Number(v) || 0).toFixed(1)); return r === 0 ? '0.0%' : `${r > 0 ? '+' : '−'}${Math.abs(r).toFixed(1)}%`; };
+const pts1 = (v) => { const r = Number((Number(v) || 0).toFixed(1)); return r === 0 ? '0.0 pts' : `${r > 0 ? '+' : '−'}${Math.abs(r).toFixed(1)} pts`; };
+const dayCount = (n) => `${n} day${n === 1 ? '' : 's'}`;
+
+// What the stock did after the sale, beside the S&P 500 over the same days. A look back, not a grade or advice.
+function AfterLine({ t }) {
+  const a = t.after;
+  if (!a) return null;
+  const verb = t.position_type === 'short' ? 'covered' : 'sold';
+  const head = a.final ? `90 days after you ${verb}` : `Since you ${verb} (${dayCount(a.days)})`;
+  return (
+    <div className="text-[11px] text-slate-500">
+      {head}: {t.ticker} <span className="text-slate-300">{pct1(a.stock_pct)}</span>, <span className="whitespace-nowrap">S&amp;P 500 {pct1(a.spy_pct)}</span>
+      {t.position_type === 'short'
+        ? <span className="text-slate-500"> (a short gains when the stock falls)</span>
+        : <span className="whitespace-nowrap"> · {pts1(a.vs_spy)} vs the S&amp;P</span>}
+    </div>
+  );
+}
+
+// Sold at a gain vs at a loss, and what each group did next (the disposition effect, described, not diagnosed).
+function AfterSaleCard({ a }) {
+  if (!a || a.sold < 3) return null;
+  const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  const both = a.winners_after != null && a.losers_after != null;
+  return (
+    <Card className="mt-2">
+      <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">After you sold</div>
+      <p className="mt-1.5 text-sm text-slate-200">
+        You've sold {n(a.sold_gain, 'stock')} at a gain and {a.sold_loss} at a loss{a.even ? ` (${a.even} about even)` : ''}.
+        {(a.open_gain + a.open_loss) > 0 && <> You're holding {a.open_gain} at a gain and {a.open_loss} at a loss right now.</>}
+      </p>
+      {both ? (
+        <p className="mt-1 text-sm text-slate-300">
+          After the sale, the ones you sold at a gain went <b className="text-slate-100">{pts1(a.winners_after)}</b> vs the S&amp;P 500 on average ({n(a.winners_n, 'sale')});
+          the ones sold at a loss, <b className="text-slate-100">{pts1(a.losers_after)}</b> ({n(a.losers_n, 'sale')}).
+        </p>
+      ) : (
+        <p className="mt-1 text-sm text-slate-300">
+          Each sale below shows what the stock did next. {a.measured < a.min_tally
+            ? `${a.measured} of your sales can be measured so far: too few to see a habit. At ${a.min_tally} this compares the two groups.`
+            : 'Too few sales on one side to compare the two groups yet.'}
+        </p>
+      )}
+      <p className="mt-1.5 text-[11px] text-slate-500">
+        Many investors sell winners quickly and hold on to losers (the disposition effect). Measured from the stock's close on the day you sold
+        to its latest close, for up to 90 days, beside the S&amp;P 500 over the same days. Shorts and older sales with no recorded cost are left out. A look back, not advice.
+      </p>
+    </Card>
+  );
+}
+
 // One sold / closed / expired trade: what it cost, what came back, the gain. These are the numbers that moved the cash.
 function ClosedRow({ t }) {
   const known = t.pnl != null;
@@ -125,6 +178,7 @@ function ClosedRow({ t }) {
       </div>
       {t.belief && <p className="mt-1.5 text-xs text-slate-400 italic truncate">“{t.belief}”</p>}
       <div className="mt-1"><SpyLine v={t.vs_spy} /></div>
+      {!opt && <AfterLine t={t} />}
     </Card>
   );
 }
@@ -452,6 +506,7 @@ export default function PracticePage() {
               </span>
             )}
           </div>
+          <AfterSaleCard a={s.data?.after_sale} />
           <div className="mt-2 space-y-2">
             {closedShown.map((t) => <ClosedRow key={`${t.kind}-${t.id}`} t={t} />)}
           </div>

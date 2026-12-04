@@ -269,6 +269,12 @@ def get_portfolio(user_id: str, force_refresh: bool = Query(True, description="B
         except Exception as e:
             logger.warning(f"S&P comparison skipped: {e}")
             portfolio["benchmark"] = None
+        try:  # what each sold stock did next vs the S&P, and a gain / loss tally of sales (information only)
+            from backend.v4 import after_sale
+            after_sale.attach(portfolio)
+        except Exception as e:
+            logger.warning(f"after-sale lookback skipped: {e}")
+            portfolio["after_sale"] = None
         return JSONResponse(
             content=portfolio,
             headers={
