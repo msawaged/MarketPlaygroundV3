@@ -92,6 +92,20 @@ def _open_after(ticker: str, after_iso: str):
     return _m.session_open_after(ticker, after)
 
 
+def _short_aware(position_type, qty, avg, cur):
+    """(market_value, unrealized_pnl, counts_toward_account) for one share position, in Decimal.
+    A long is worth qty x price. A short's market_value is what it would cost to buy the shares back (shown as a size),
+    its gain is (sold price - price now) x qty, and only that gain counts toward the account: opening a practice short
+    leaves cash unchanged and sets margin aside from buying power, so cash + the short's gain is the account."""
+    qty, avg, cur = Decimal(str(qty)), Decimal(str(avg)), Decimal(str(cur))
+    mv = qty * cur
+    if position_type == PositionType.SHORT.value:
+        pnl = (avg - cur) * qty
+        return mv, pnl, pnl
+    pnl = mv - qty * avg
+    return mv, pnl, mv
+
+
 class PaperTradingEngine:
     def __init__(self, db_path: str = None):
         # MP_DATA_DIR points at a persistent disk on Render so practice portfolios survive deploys.
@@ -492,8 +506,7 @@ class PaperTradingEngine:
             old_avg = Decimal(str(existing['avg_price']))
             total_quantity = old_q + fq
             new_avg_price = ((old_q * old_avg) + (fq * fp)) / total_quantity
-            market_value = total_quantity * cp
-            unrealized_pnl = market_value - (total_quantity * new_avg_price)
+            market_value, unrealized_pnl, _ = _short_aware(order.position_type.value, total_quantity, new_avg_price, cp)
 
             conn.execute("""
                 UPDATE positions 
@@ -504,8 +517,9 @@ class PaperTradingEngine:
                   float(market_value), float(unrealized_pnl), existing['position_id']))
         else:
             # Create new position
-            market_value = order.filled_quantity * current_price
-            unrealized_pnl = market_value - (order.filled_quantity * order.filled_price)
+            market_value, unrealized_pnl, _ = _short_aware(order.position_type.value, order.filled_quantity,
+                                                           order.filled_price, current_price)
+            market_value, unrealized_pnl = float(market_value), float(unrealized_pnl)
             
             conn.execute("""
                 INSERT INTO positions 
@@ -646,22 +660,24 @@ class PaperTradingEngine:
             portfolio_positions = []
             total_equity = Decimal('0.00')
             total_unrealized_pnl = Decimal('0.00')
-            
+            short_margin = Decimal('0.00')
+
             for pos in positions:
                 try:
                     current_price = self._get_real_market_price(pos['ticker'])
                 except ValueError:  # feed down: keep the last mark rather than break the whole portfolio
                     current_price = Decimal(str(pos['current_price'] or pos['avg_price']))
-                market_value = Decimal(str(pos['quantity'])) * current_price
-                unrealized_pnl = market_value - (Decimal(str(pos['quantity'])) * Decimal(str(pos['avg_price'])))
-
+                market_value, unrealized_pnl, counts = _short_aware(pos['position_type'], pos['quantity'],
+                                                                    pos['avg_price'], current_price)
+                if pos['position_type'] == PositionType.SHORT.value:
+                    short_margin += Decimal(str(pos['quantity'])) * Decimal(str(pos['avg_price'])) * self.margin_requirement
                 
                 # Update position in database
                 conn.execute("""
                     UPDATE positions 
                     SET current_price = ?, market_value = ?, unrealized_pnl = ?
                     WHERE position_id = ?
-                """, (current_price, market_value, unrealized_pnl, pos['position_id']))
+                """, (float(current_price), float(market_value), float(unrealized_pnl), pos['position_id']))
                 
                 position_data = {
                     'position_id': pos['position_id'],
@@ -679,7 +695,7 @@ class PaperTradingEngine:
                 }
                 portfolio_positions.append(position_data)
                 
-                total_equity += market_value
+                total_equity += counts
                 total_unrealized_pnl += unrealized_pnl
             
             # Calculate portfolio metrics
@@ -693,6 +709,7 @@ class PaperTradingEngine:
                 "side": "sell" if o['order_type'] == 'close' else ("buy" if o['position_type'] == 'long' else "short"),
                 "quantity": o['quantity'], "est_price": float(o['price']), "placed_at": o['created_at'],
             } for o in self._pending(conn, user_id)]
+            held_for_orders = Decimal(str(user_data['cash_balance'])) - Decimal(str(user_data['buying_power'])) - short_margin
             return {
                 "user_id": user_id,
                 "market": {"is_open": bool(clk.get("is_open")), "next_open": clk.get("next_open"),
@@ -703,6 +720,8 @@ class PaperTradingEngine:
                     "equity_value": float(total_equity),
                     "total_value": float(total_value),
                     "buying_power": float(user_data['buying_power']),
+                    "short_margin": round(float(short_margin), 2),
+                    "held_for_orders": round(max(0.0, float(held_for_orders)), 2),
                     "day_pnl": float(user_data['day_pnl']),
                     "total_pnl": float(total_return),
                     "total_return_pct": float(total_return_pct)
@@ -738,7 +757,9 @@ class PaperTradingEngine:
         with self._get_db_connection() as conn:
             users = conn.execute("""
                 SELECT user_id, cash_balance,
-                       (SELECT COALESCE(SUM(market_value), 0) FROM positions WHERE user_id = users.user_id) as equity_value
+                       (SELECT COALESCE(SUM(CASE WHEN position_type = 'short' THEN (avg_price - current_price) * quantity
+                                                ELSE market_value END), 0)
+                          FROM positions WHERE user_id = users.user_id) as equity_value
                 FROM users
             """).fetchall()
 
@@ -849,12 +870,20 @@ class PaperTradingEngine:
         if position['position_type'] == 'long':
             realized_pnl = (current_price - avg) * qty_d
             proceeds = qty_d * current_price
-        else:  # short
+        else:  # short: buying back costs qty x price now
             realized_pnl = (avg - current_price) * qty_d
             proceeds = qty_d * current_price
-        
+
         commission = Decimal(str(self._calculate_commission(qty_d, current_price)))
         net_proceeds = proceeds - commission
+        if position['position_type'] == 'long':
+            cash_in = net_proceeds
+            power_in = net_proceeds
+        else:
+            # Opening the short left cash unchanged and set margin aside from buying power, so covering adds only the
+            # gain (or takes the loss) to cash, and gives the margin back. (It used to credit the whole buy-back price.)
+            cash_in = realized_pnl - commission
+            power_in = qty_d * avg * self.margin_requirement + realized_pnl - commission
         
         # Create closing order
         order_id = str(uuid.uuid4())
@@ -891,7 +920,7 @@ class PaperTradingEngine:
                 buying_power = buying_power + ?,
                 total_pnl = total_pnl + ?
             WHERE user_id = ?
-        """, (float(net_proceeds), float(net_proceeds), float(realized_pnl), user_id))
+        """, (float(cash_in), float(power_in), float(realized_pnl), user_id))
         
         # Remove the position, or keep what's left of it (same cost per share)
         if partial:

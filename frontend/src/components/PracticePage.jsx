@@ -250,11 +250,35 @@ function ClosedRow({ t }) {
 // (fractional, to 4 decimals) and sells all of it when less than $1 would be left.
 const pctTxt = weightTxt;
 
+// Closing a short means buying the shares back. Cash moves by the short's gain or loss, not by the buy-back price.
+function CoverSheet({ p, plan, ready, mode, setMode, raw, setRaw, closedMarket, busy, onKeep, onSell }) {
+  const gain = ready ? (Number(p.avg_price) - Number(p.current_price)) * plan.qty : 0;
+  return (
+    <div className="mt-3 rounded-xl border border-slate-700 bg-slate-950/50 p-3">
+      <SizeInput title="Buy back" modes={['pos', 'usd']} mode={mode} onMode={(m) => { setMode(m); setRaw(''); }} raw={raw} onRaw={setRaw}
+        picks={{ pos: [25, 33, 50, 100] }} accent="red">
+        {!ready ? `You're short ${shares(p.quantity)}; buying them all back costs ${usd(p.market_value, 2)} now. Type any % of it or a dollar amount.`
+          : `${plan.all ? `All ${shares(plan.qty)}` : `${shares(plan.qty)} (${pctTxt(plan.pctOfPosition)} of the short)`}, about ${usd(plan.value, 2)} to buy back. You sold them at ${usd(p.avg_price, 2)}, so your cash ${gain >= 0 ? 'gains' : 'loses'} about ${usd(Math.abs(gain), 2)} and the margin comes back.${plan.all ? '' : ` You stay short ${shares(plan.left)}.`}`}
+        {ready && closedMarket ? ' The market is closed, so it happens at the opening price, which can be different.' : ''}
+      </SizeInput>
+      <div className="mt-3 flex gap-2">
+        <button onClick={onKeep} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700">Cancel</button>
+        <button onClick={() => onSell(plan.all ? {} : mode === 'pos' ? { fraction: Math.min(100, parseAmount(raw)) / 100 } : { amount_usd: parseAmount(raw) })}
+          disabled={busy || !ready}
+          className="flex-1 rounded-xl px-3 py-2 text-xs font-bold bg-red-600 hover:bg-red-500 disabled:opacity-60">
+          {busy ? 'Buying back…' : closedMarket ? `Buy back ${plan.all ? 'all' : shares(plan.qty)} at the open` : `Buy back ${plan.all ? 'all' : shares(plan.qty)}`}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function SellSheet({ p, closedMarket, busy, onKeep, onSell }) {
   const [mode, setMode] = useState('pos');
   const [raw, setRaw] = useState('');
   const plan = sellPlan(p, mode === 'pos' ? 'pct' : 'usd', raw);
   const ready = plan.qty > 0;
+  if (p.position_type === 'short') return <CoverSheet p={p} plan={plan} ready={ready} mode={mode} setMode={setMode} raw={raw} setRaw={setRaw} closedMarket={closedMarket} busy={busy} onKeep={onKeep} onSell={onSell} />;
   return (
     <div className="mt-3 rounded-xl border border-slate-700 bg-slate-950/50 p-3">
       <SizeInput title="Sell" modes={['pos', 'usd']} mode={mode} onMode={(m) => { setMode(m); setRaw(''); }} raw={raw} onRaw={setRaw}
@@ -331,9 +355,10 @@ export default function PracticePage() {
         setTimeout(() => setToast(null), 5000);
       } else {
         const pnl = Number(r?.realized_pnl ?? 0);
+        const verb = p.position_type === 'short' ? 'Bought back' : 'Sold';
         setToast(r?.remaining > 0
-          ? `Sold ${shares(r.quantity)} of ${p.ticker}: ${signed(pnl)}. ${shares(r.remaining)} left.`
-          : `Sold ${p.ticker}: ${signed(pnl)} `);
+          ? `${verb} ${shares(r.quantity)} of ${p.ticker}: ${signed(pnl)}. ${shares(r.remaining)} ${p.position_type === 'short' ? 'still short' : 'left'}.`
+          : `${verb} ${p.ticker}: ${signed(pnl)} `);
         setTimeout(() => setToast(null), 3500);
       }
       load();
@@ -423,7 +448,10 @@ export default function PracticePage() {
             <span>Cash {usd(a.cash_balance)}</span>
           </div>
           {heldForOrders(a) > 0 && (
-            <p className="mt-1 text-right text-[11px] text-slate-400">{usd(Math.round(a.cash_balance) - Math.round(a.buying_power))} of it is held for orders waiting for the open; {usd(a.buying_power)} is free to trade.</p>
+            <p className="mt-1 text-right text-[11px] text-slate-400">{usd(heldForOrders(a))} of it is held for orders waiting for the open; {usd(a.buying_power)} is free to trade.</p>
+          )}
+          {Number(a.short_margin) >= 0.5 && (
+            <p className="mt-1 text-right text-[11px] text-slate-400">{usd(a.short_margin)} of it is set aside as margin for your short{positions.filter((p) => p.position_type === 'short').length > 1 ? 's' : ''} (25% of what you sold); {usd(a.buying_power)} is free to trade.</p>
           )}
         </Card>
       )}
@@ -487,7 +515,7 @@ export default function PracticePage() {
                   {p.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{p.belief}”</p>}
                   <div className="mt-1"><SpyLine v={p.vs_spy} /></div>
                   <div className="mt-3 flex items-center justify-between">
-                    <span className="text-xs text-slate-500">Worth {usd(p.market_value)}</span>
+                    <span className="text-xs text-slate-500">{p.position_type === 'short' ? `Buying back costs ${usd(p.market_value)}` : `Worth ${usd(p.market_value)}`}</span>
                     {confirm !== p.position_id && adding !== p.position_id && (
                       <span className="flex gap-2">
                         {p.position_type === 'long' && (
@@ -495,7 +523,7 @@ export default function PracticePage() {
                         )}
                         {sellQueued.has(p.ticker)
                           ? <span className="rounded-xl px-3 py-2 text-xs font-semibold bg-amber-400/10 border border-amber-300/30 text-amber-100">Sale queued</span>
-                          : <button onClick={() => setConfirm(p.position_id)} disabled={!p.position_id} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700 hover:border-red-400">Sell</button>}
+                          : <button onClick={() => setConfirm(p.position_id)} disabled={!p.position_id} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700 hover:border-red-400">{p.position_type === 'short' ? 'Buy back' : 'Sell'}</button>}
                       </span>
                     )}
                   </div>

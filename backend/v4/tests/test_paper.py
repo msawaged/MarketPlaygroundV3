@@ -580,3 +580,44 @@ def test_sell_part_of_a_position_by_percent_or_dollars(tmp_path, monkeypatch):
     assert sorted(t["quantity"] for t in trades) == [3, 5, 6, 6]
     # every share bought was sold once: cash = start + gains (5x10 + 3x10 + 6x20 + 6x10)
     assert abs(eng.get_portfolio("u7")["account"]["cash_balance"] - (cash0 + 260)) < 1e-6
+
+
+def test_a_short_counts_only_its_gain_and_covering_does_not_create_cash(tmp_path, monkeypatch):
+    """Opening a short leaves cash alone and sets 25% margin aside; the account moves by the short's gain only,
+    and covering adds that gain to cash (it used to add the whole buy-back price, making money from nothing)."""
+    monkeypatch.setenv("MP_DATA_DIR", str(tmp_path))
+    import backend.paper_trading as pt
+    monkeypatch.setattr(pt, "_clock", lambda: {"is_open": True})
+    eng = pt.PaperTradingEngine(db_path=str(tmp_path / "s.db"))
+    prices = {"HI": Decimal("100")}
+    monkeypatch.setattr(eng, "_get_real_market_price", lambda t: prices[t])
+    r = eng.execute_paper_trade("u3", {"ticker": "HI", "type": "Short Stock", "asset_class": "equity",
+                                       "trade_legs": [{"action": "Sell", "ticker": "HI", "quantity": 10}]}, "falls")
+    assert r["status"] == "success"
+    a = eng.get_portfolio("u3")["account"]
+    assert a["total_value"] == 100000 and a["cash_balance"] == 100000
+    assert a["short_margin"] == 250.0 and a["held_for_orders"] == 0 and a["buying_power"] == 99750
+
+    prices["HI"] = Decimal("90")  # the stock falls 10%: the short is up $100, and the account with it
+    p = eng.get_portfolio("u3")
+    pos = p["positions"][0]
+    assert pos["unrealized_pnl"] == 100.0 and pos["market_value"] == 900.0 and pos["unrealized_pnl_pct"] == 10.0
+    assert p["account"]["total_value"] == 100100 and p["account"]["total_pnl"] == 100
+    lb = {u["user_id"]: u for u in eng.get_leaderboard()["leaderboard"]}
+    assert lb["u3"]["total_value"] == 100100
+
+    c = eng.close_position("u3", pos["position_id"], fraction=0.4)  # cover 4 of 10 at $90: +$40
+    assert c["status"] == "success" and abs(c["realized_pnl"] - 40.0) < 1e-9
+    a = eng.get_portfolio("u3")["account"]
+    assert a["cash_balance"] == 100040 and a["total_value"] == 100100 and a["short_margin"] == 150.0
+
+    prices["HI"] = Decimal("120")  # then rises: covering the last 6 at $120 loses $120
+    pos = eng.get_portfolio("u3")["positions"][0]
+    assert pos["unrealized_pnl"] == -120.0
+    c = eng.close_position("u3", pos["position_id"])
+    assert abs(c["realized_pnl"] + 120.0) < 1e-9
+    p = eng.get_portfolio("u3")
+    assert p["positions"] == []
+    a = p["account"]
+    assert a["cash_balance"] == 99920 and a["total_value"] == 99920 and a["buying_power"] == 99920
+    assert a["short_margin"] == 0 and a["held_for_orders"] == 0

@@ -86,3 +86,5 @@ assert.equal(heldForOrders({ cash_balance: 100000, buying_power: 96500.0071 }), 
 assert.equal(heldForOrders({ cash_balance: 100000, buying_power: 100000 }), 0);
 assert.equal(heldForOrders({ cash_balance: 50000, buying_power: 49999.8 }), 0); // rounding dust isn't "held"
 assert.equal(heldForOrders(null), 0);
+assert.equal(heldForOrders({ cash_balance: 100000, buying_power: 99750, short_margin: 250 }), 0); // short margin isn't an order
+assert.equal(heldForOrders({ cash_balance: 100000, buying_power: 98750, short_margin: 250 }), 1000);

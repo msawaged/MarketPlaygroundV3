@@ -3023,3 +3023,25 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/market.py, movers.py, newssearch.py, yesno.py, engine.py, share.py, backend/v4/tests/test_fund_label.py,
   backend/v4/tests/test_v4.py, frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-05 ~02:30 UTC (Builder, key `builder`): practice share shorts counted correctly
+- No new HQ messages (latest #2). No "proposed" items in feature_ideas.md. Fixed the latent short bug found last run.
+- `paper_trading.py`: new `_short_aware(position_type, qty, avg, cur)`. A short's `unrealized_pnl` is now
+  (sold price - price now) x qty (it was the long formula, so a falling stock showed the short losing), and only that
+  gain counts toward `equity_value` / `total_value` (before: the whole buy-back value was ADDED, so a $3,700 short showed
+  the account +$3,700 and rising with the stock). Model, unchanged at open: opening a short leaves cash alone and sets 25%
+  margin aside from buying power. Covering (`_close_at`, also queued covers) now adds only realized gain - commission to
+  cash and gives margin + gain back to buying power (before: credited the full buy-back price = money from nothing).
+  `get_leaderboard` values shorts the same way. Account gains `short_margin` and `held_for_orders`.
+- `market_value` stays positive for shorts (the cost to buy back), so risk.py's sign-by-position_type keeps working.
+- Frontend PracticePage: short cards say "Buying back costs $X" and a "Buy back" button opens `CoverSheet` (what it
+  costs, the cash gain or loss, margin returned); header line for short margin; `heldForOrders` leaves short margin out;
+  toasts say "Bought back".
+- NOT changed: accounts that covered a short before this fix kept the over-credited cash (closed_trades rows with
+  position_type 'short' show where; the excess was proceeds - realized_pnl). The app hasn't offered share shorts in the UI
+  for a while (only the API took Sell legs), so likely none or few. Practice money only; no real-money path touched.
+- Checked locally at 390 (offline server, throwaway SQLite, local-only signup): DAL long + NVDA short 20 @ $200, now $185
+  -> short +$300 (+7.5%), account $100,573 = $95,000 cash + $5,273 DAL + $300.
+- Tests: backend/v4/tests/test_paper.py (open, partial cover, full cover, leaderboard), frontend/src/lib/sizing.test.mjs.
+- Files: backend/paper_trading.py, backend/v4/tests/test_paper.py, frontend/src/components/PracticePage.jsx,
+  frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, docs/agent_handoff.md, docs/hq/status/builder.json.

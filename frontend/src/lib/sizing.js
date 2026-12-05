@@ -93,7 +93,8 @@ export function optionTicket(n, perContract, worstPerContract, accountValue) {
 export function heldForOrders(account) {
   const cash = Number(account?.cash_balance), bp = Number(account?.buying_power);
   if (!Number.isFinite(cash) || !Number.isFinite(bp)) return 0;
-  const held = cash - bp;
+  // Margin set aside for a practice short isn't waiting for the open, so it's left out here (shown on its own line).
+  const held = cash - bp - (Number(account?.short_margin) || 0);
   return held >= 0.5 ? held : 0;
 }
 
