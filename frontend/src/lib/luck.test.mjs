@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/luck.test.mjs
 import assert from 'node:assert/strict';
-import { luckGlance, luckSubject, fadeView } from './luck.js';
+import { luckGlance, luckSubject, fadeView, rankerWho, ruleLabel } from './luck.js';
 
 // Live numbers from Nov 23: the stored #1 looks better than its no-peek rebuild, so the glance judges the rebuild.
 const sk = {
@@ -189,3 +189,17 @@ console.log('luck tests ok');
   assert.equal(ov.mark, 'fail');
   assert.match(ov.value, /^t 3\.25 \(needs 3\.33\)/);
 }
+
+// A fixed research rule ordering the live #1 (2026-12-05 brain upgrade) is named as the rule, never "retrained".
+{
+  const rr = { active: true, kind: 'rule', model: 'rule:avoid right-skewed stocks (-z_rskew)', rule: 'avoid right-skewed stocks (-z_rskew)', oos: { n: 900, lift: 0.0145 } };
+  const w = rankerWho(rr);
+  assert.equal(w.rule, true);
+  assert.equal(w.name, 'the research rule “avoid right-skewed stocks”');
+  assert.equal(w.dated, 'last re-checked');
+  assert.equal(luckSubject({ ranker: rr }).who, 'the research rule “avoid right-skewed stocks”');
+  assert.equal(rankerWho({ kind: 'mlp', model: 'mlp_adj' }).short, 'the retrained model');
+  assert.equal(rankerWho({ model: 'rule:x (-z_mom)' }).name, 'the research rule “x”'); // older payload without kind
+  assert.equal(ruleLabel('flow (vp_ofi)'), 'flow');
+}
+console.log('rule ranker naming ok');

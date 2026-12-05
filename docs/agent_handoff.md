@@ -3260,3 +3260,20 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (`luck.bar_ever`). Wired into luckGlance's plain/overlap rows and BrainPage's luck-check paragraphs. Display only.
 - Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
   docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-05 ~23:15 UTC (Builder, key `builder`): Brain page names a research rule as a rule, not "the retrained model"
+- No new HQ messages (latest #2). Picked up the brain upgrade's note: once a fixed rule (`rule:<name>`, kind "rule")
+  orders the live #1, the Brain page would have called it "the retrained model", "last retrained", "trained
+  separately" and "a smarter #1 pick", which is false for a rule with nothing fitted.
+- backend/v4/brain.py `_skill()["ranker"]` adds `kind`, `rule` (name without the prefix, else None) and `live`
+  (`_live_summary`: candidate, ok, n, needed, days, alone, ours/app = the two #1s' avg vs the S&P on those real-time
+  calls, need). Public, display only; nothing reads it back. Gates, `fit_production`, `live_check` untouched.
+- frontend/src/lib/luck.js: `ruleLabel(name)` (drops the "(-z_...)" tag) and `rankerWho(r)` -> {rule, name, short,
+  dated, label}; `luckSubject` names the rule. BrainPage uses it in the luck-check sentence, the overlap t paragraph,
+  the PBO sentence, the ranker card (heading "New: a research rule picks the #1 · last re-checked", plus a "Not a
+  trained model." paragraph with the stricter bar and the real-time proof when `live.candidate === model`), and the
+  training-runs note. Learned-model wording unchanged (checked with today's prod payload, model "mlp").
+- Checked at 390 with prod's /v4/brain mocked into a rule-live state: no overflow, no page errors.
+- Files: backend/v4/brain.py, backend/v4/tests/test_brain_rule_ranker.py, frontend/src/lib/luck.js,
+  frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

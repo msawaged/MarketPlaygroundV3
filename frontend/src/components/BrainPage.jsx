@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, luckGlance, realtimeView, scoreHeadline } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, luckGlance, rankerWho, realtimeView, scoreHeadline } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -396,6 +396,7 @@ export default function BrainPage({ viewOnly = false }) {
           const peek = pit?.n > 0 && stored && (stored.lift || 0) > (pit.lift || 0) + 0.002 ? pit : null;
           const peekClears = peek && Number(peek.lift_t || 0) >= Number(sk.luck?.bar_ever || 99);
           const H = scoreHeadline(sk);
+          const RW = rankerWho(sk.ranker); // a retrained model or, since Dec 5, a fixed research rule
           const edge = H.edge * 100;
           const noPeek = H.basis === 'nopeek';
           return (
@@ -443,7 +444,7 @@ export default function BrainPage({ viewOnly = false }) {
                     {' '}Try enough ways and one will look great by chance, so a result has to reach t {fmtBar(sk.luck.bar_ever)} (not the usual 2) before we call it more than luck.
                     {' '}{sk.luck.app_t_nw != null ? 'Counting each call as independent, ' : ''}{(sk.luck.clear || []).length} of {sk.luck.tries_ever} cleared it
                     {sk.ranker?.active
-                      ? `${sk.luck.app_clears ? ', including the old way of picking the #1' : "; the old way of picking the #1 hasn't yet"} (${sk.ranker.mix !== false ? "today's #1 also mixes in the retrained model below" : "today's #1 now comes from the retrained model below"})`
+                      ? `${sk.luck.app_clears ? ', including the old way of picking the #1' : "; the old way of picking the #1 hasn't yet"} (${sk.ranker.mix !== false ? `today's #1 also mixes in ${RW.short} below` : `today's #1 now comes from ${RW.short} below`})`
                       : (sk.luck.app_clears
                         ? (peek && !peekClears ? `, including the way we pick the #1 as stored, but not once the peek above is removed (t ${Number(peek.lift_t || 0).toFixed(1)})` : ', including the way we pick the #1 you see today')
                         : "; the way we pick today's #1 hasn't yet")}
@@ -508,7 +509,7 @@ export default function BrainPage({ viewOnly = false }) {
                       {' '}Counted that way, {sk.ranker?.active ? 'the old way of picking the #1' : (peek ? 'the way we pick the #1, as stored,' : "the way we pick today's #1")} scores t {fmtT(sk.luck.app_t_nw, sk.luck.bar_ever)} (t {fmtT(sk.luck.app_t || 0, sk.luck.bar_ever)} the plain way)
                       {sk.luck.app_clears_nw ? ' and still clears the bar' : " and doesn't clear the bar"}; {(sk.luck.clear_nw || []).length} of {sk.luck.tries_ever} ways {(sk.luck.clear_nw || []).length === 1 ? 'does' : 'do'}.
                       {sk.ranker?.active && sk.ranker.oos?.lift_t_nw != null && (
-                        <> The retrained model scores t {fmtT(sk.ranker.oos.lift_t_nw, sk.luck.bar_ever)} counted that way (t {fmtT(sk.ranker.oos.lift_t || 0, sk.luck.bar_ever)} the plain way){Number(sk.ranker.oos.lift_t_nw) >= Number(sk.luck.bar_ever || 99) ? ', clearing the bar' : ', short of the bar'}
+                        <> {RW.rule ? 'The research rule' : 'The retrained model'} scores t {fmtT(sk.ranker.oos.lift_t_nw, sk.luck.bar_ever)} counted that way (t {fmtT(sk.ranker.oos.lift_t || 0, sk.luck.bar_ever)} the plain way){Number(sk.ranker.oos.lift_t_nw) >= Number(sk.luck.bar_ever || 99) ? ', clearing the bar' : ', short of the bar'}
                           {sk.ranker.risk_check && sk.ranker.oos.lift_adj_t_nw != null
                             ? <>; matched for each stock's risk, it scores t {fmtT(sk.ranker.oos.lift_adj_t_nw, sk.luck.bar_ever)} counted that way{Number(sk.ranker.oos.lift_adj_t_nw) >= Number(sk.luck.bar_ever || 99) ? ', clearing it.' : ', short of it.'}</>
                             : '.'}</>
@@ -594,7 +595,9 @@ export default function BrainPage({ viewOnly = false }) {
                         {' '}(median {pts(Number(P.oos_lift_med || 0))} pts there; behind our average idea in {Math.round(Number(P.p_loss || 0) * 100)}% of tries).
                         {verdict}
                         {L?.pbo != null && (sk.ranker?.active
-                          ? ` Among just the ${L.n_methods} retrained models the new ranker chooses from: ${Math.round(Number(L.pbo) * 100)}%.`
+                          ? (RW.rule
+                            ? ` Among just the ${L.n_methods} retrained models that compete with the rule now ordering the #1: ${Math.round(Number(L.pbo) * 100)}%.`
+                            : ` Among just the ${L.n_methods} retrained models the new ranker chooses from: ${Math.round(Number(L.pbo) * 100)}%.`)
                           : ` Among just the ${L.n_methods} retrained models a new ranker would choose from (switched off: it hasn't passed its test against the way we pick today's #1): ${Math.round(Number(L.pbo) * 100)}%.`)}
                         {top && ` Chosen most often: “${label(top[0])}”, ${top[1]} of ${P.n_splits}.`}
                         {' '}Many of our ways are near-copies of each other, which makes this look better than it is, and each stretch is only a few months, so read it as a rough guide.
@@ -722,9 +725,13 @@ export default function BrainPage({ viewOnly = false }) {
                 // "Smarter" only when it out-scores the old way's stored numbers; those carry look-ahead on practice
                 // calls (d856c72), so when they look better we say why and show the old way rebuilt without it.
                 const ahead = (o.lift || 0) >= (old.lift || 0) && (o.beat || 0) >= (old.beat || 0);
+                // A fixed research rule (research.rule_candidates): nothing trained, but chosen after many tries, so it
+                // went live only after the stricter bar and real-time calls (r.live, research.live_check with need=).
+                const lv = r.live && r.live.candidate === r.model && r.live.n > 0 ? r.live : null;
+                const head = RW.rule ? 'New: a research rule picks the #1' : (ahead ? 'New: a smarter #1 pick' : 'Updated #1 pick');
                 return (
                 <div className="mt-3 rounded-xl border border-green-500/30 bg-green-500/10 p-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-green-300">{ahead ? 'New: a smarter #1 pick' : 'Updated #1 pick'} · last retrained {new Date(r.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-green-300">{head} · {RW.dated} {new Date(r.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
                   <div className="mt-1 text-xs text-slate-200">
                     Tested on {Number(o.n).toLocaleString()} past calls it never saw: its #1 pick beat the S&P {Math.round(o.beat * 100)}% of the time
                     and beat our average idea by {pts(o.lift)} pts.
@@ -736,6 +743,17 @@ export default function BrainPage({ viewOnly = false }) {
                     )}
                     {' '}The numbers above update as new calls get graded.
                   </div>
+                  {RW.rule && (
+                    <div className="mt-2 text-xs text-slate-300">
+                      <span className="font-semibold text-slate-200">Not a trained model.</span>
+                      {' '}Today's #1 is ordered by one fixed rule from our research list{RW.label ? <>, “{RW.label}”</> : ''}, with nothing fitted to past results.
+                      {' '}But it was chosen after testing many rules, so it had to pass more than a trained model does: clear the luck bar both plain and matched for each stock's risk, stay ahead in every stretch of time, and do at least as well as the old way on calls made in real time.
+                      {lv && lv.ours != null && lv.app != null && (
+                        <> On {Number(lv.n).toLocaleString()} real-time calls{lv.days ? `, ${lv.days} days after each` : ''} (it needs {Number(lv.needed || 0).toLocaleString()}), its #1 did {pts(lv.ours)} pts vs the S&P 500 on average; the old way's #1 did {pts(lv.app)} pts on the same calls.</>
+                      )}
+                      {' '}It has no confidence badge: that test is run for trained models only.
+                    </div>
+                  )}
                   {fadeView(o) && (
                     <div className="mt-2 text-xs text-slate-300">
                       <span className="font-semibold text-slate-200">Is its lead fading?</span> {fadeView(o).text}
@@ -984,7 +1002,9 @@ export default function BrainPage({ viewOnly = false }) {
               <>
                 <p className="text-xs text-slate-400">{total} training runs so far · {kept ? `${kept} of the latest ${versions.length} earned a vote` : `none of the latest ${versions.length} has earned a vote`}. Newest first:</p>
                 {d?.skill?.ranker?.active && d.skill.ranker.since && (
-                  <p className="text-xs text-slate-400">These are the nightly brain's runs. The #1 pick model in the scorecard above is trained separately, on its own schedule (last retrained {new Date(d.skill.ranker.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}), so its date can be newer than the runs below.</p>
+                  <p className="text-xs text-slate-400">These are the nightly brain's runs. {rankerWho(d.skill.ranker).rule
+                    ? <>Today's #1 comes from a fixed research rule, not from these runs; it is re-checked on its own schedule (last {new Date(d.skill.ranker.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}).</>
+                    : <>The #1 pick model in the scorecard above is trained separately, on its own schedule (last retrained {new Date(d.skill.ranker.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}), so its date can be newer than the runs below.</>}</p>
                 )}
                 {same >= 2 && (
                   <p className="text-xs text-slate-400">The last {same} retrains used the same {newest.n_train.toLocaleString()} graded calls. This brain learns from 90-day results, and no new ones have come in{first90 ? ` (the first real-time calls reach 90 days on ${first90})` : ' since'}. So read these as the same brain re-checked, not new ones.</p>

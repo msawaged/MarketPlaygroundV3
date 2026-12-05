@@ -1,7 +1,7 @@
 // "At a glance" for the Brain page's luck check: one row per check, each with a plain pass / mixed / fail / too-early
 // mark, all about the SAME version of the #1 pick. Reporting only: nothing here feeds a gate or today's #1.
 //
-// Which version: the retrained ranker's out-of-sample result when it is live; otherwise our #1 rebuilt without the
+// Which version: the live ranker's out-of-sample result (a retrained model or a fixed research rule) when it is on; otherwise our #1 rebuilt without the
 // look-ahead peek (ranker.old_pit) when the stored version looks better than it (d856c72); otherwise the #1 as stored.
 // The paragraphs under the glance still describe each check in full, including the stored version.
 
@@ -30,9 +30,26 @@ export function fmtT(t, bar) {
   return x.toFixed(3);
 }
 
+/** A research rule's name without its formula tag: "avoid right-skewed stocks (-z_rskew)" -> "avoid right-skewed stocks". */
+export function ruleLabel(name) {
+  return String(name || '').replace(/\s*\((?:-?z_|vp|rvol|frog)[^)]*\)\s*$/, '');
+}
+
+/**
+ * How to name whatever orders the live #1 when ranker v2 is on (/v4/brain skill.ranker). Since 2026-12-05 that can be a
+ * fixed research rule (kind "rule", model "rule:<name>"), which has nothing trained: it must not read as "the retrained
+ * model". {rule, name: full noun phrase, short: "the research rule" | "the retrained model", dated: "last re-checked" | "last retrained"}
+ */
+export function rankerWho(r) {
+  const rule = r?.kind === 'rule' || String(r?.model || '').startsWith('rule:');
+  if (!rule) return { rule: false, name: 'the retrained model', short: 'the retrained model', dated: 'last retrained' };
+  const nm = ruleLabel(r?.rule || String(r?.model || '').slice(5));
+  return { rule: true, name: nm ? `the research rule \u201c${nm}\u201d` : 'a fixed research rule', short: 'the research rule', dated: 'last re-checked', label: nm };
+}
+
 export function luckSubject(sk) {
   const r = sk?.ranker || {};
-  if (r.active && r.oos?.n > 0) return { who: 'the retrained ranker', m: r.oos };
+  if (r.active && r.oos?.n > 0) return { who: rankerWho(r).rule ? rankerWho(r).name : 'the retrained ranker', m: r.oos };
   const pit = r.old_pit, stored = r.old;
   if (pit?.n > 0 && stored && (stored.lift || 0) > (pit.lift || 0) + 0.002) return { who: 'our #1 rebuilt without the peek', m: pit };
   if (stored?.n > 0) return { who: 'our #1 pick', m: stored };

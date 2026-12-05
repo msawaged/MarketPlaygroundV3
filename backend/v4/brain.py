@@ -146,6 +146,24 @@ def health(public: bool = True) -> dict:
     return out
 
 
+def _rule_name(model) -> str | None:
+    """The research rule's name when a fixed rule orders the live #1 (research.RULE_PREFIX), else None."""
+    from . import research
+    m = str(model or "")
+    return m[len(research.RULE_PREFIX):] if m.startswith(research.RULE_PREFIX) else None
+
+
+def _live_summary(live) -> dict | None:
+    """The real-time check the ranker last ran (research.live_check), cut to what the Brain page shows: which
+    candidate, how many real-time calls, how many it needs, and the two #1s' average result vs the S&P on them."""
+    if not isinstance(live, dict):
+        return None
+    mix, app = live.get("mix") or {}, live.get("app") or {}
+    return {"candidate": live.get("candidate"), "ok": bool(live.get("ok")), "n": int(live.get("n") or 0),
+            "needed": live.get("needed"), "days": live.get("days"), "alone": bool(live.get("alone")),
+            "ours": mix.get("avg"), "app": app.get("avg"), "need": live.get("need")}
+
+
 def _skill() -> dict:
     """The honest scorecard, at the horizon the brain learns on: does the app's #1 pick beat the S&P 500, and does
     it beat the app's own other ideas for the same belief (the part that is skill, not market luck)?"""
@@ -164,6 +182,9 @@ def _skill() -> dict:
                              "old_pit": rv.get("old_pit"),
                              "risk_check": bool(rv.get("risk_check")), "model": rv.get("model"),
                              "mix": bool(rv.get("mix")),  # False: the model alone orders the #1 (as tested)
+                             "kind": rv.get("kind"),  # "rule": a fixed research rule orders the #1 (nothing trained)
+                             "rule": _rule_name(rv.get("model")),
+                             "live": _live_summary(rv.get("live")),
                              "confidence": rv.get("confidence")}
     except Exception:
         pass
