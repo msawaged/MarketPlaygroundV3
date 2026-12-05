@@ -3148,3 +3148,23 @@ and anything the others must know. Keep entries to a few lines; details go in th
   ticker and says the average is points vs the S&P 500 (dir_excess), not a return. Frontend wording only.
 - Files: frontend/src/components/StoryViewer.jsx, frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-05 ~14:30 UTC (Builder, key `builder`): option cards show the chances their own prices imply
+- No new HQ messages (latest #2). No "proposed" items in feature_ideas.md. Gap a derivatives reviewer would note: option
+  cards showed max gain / max loss / breakeven but no probability of getting there (every broker shows a "probability
+  of profit"), so a 22%-likely max gain sat beside a 51%-likely max loss with nothing to weigh them.
+- `strategy.expiry_odds(trade, price, as_of)` -> {gain, full_gain (None if unlimited), full_loss, days, rate, skew,
+  vols}: risk-neutral % chances at expiry of ending with a gain, at the max gain, at the max loss. The price line is
+  split at every strike and breakeven (payoff is piecewise linear); each stretch's chance comes from
+  `strategy.chance_above` = N(d2(sigma_x)) - e^{rT} vega dsigma/dK (Close Call's digital formula), sigma_x on a straight
+  line through the legs' own vols (`_smile`, flat outside) for implied_strike cards, else the card's one vol. So the
+  chances reproduce the card's own leg prices (tested: e^{-rT} x the integral = the call spread's BS price). None for
+  shares or mixed expiries. Wired in engine `mk()` for live cards only (`trade["odds"]`); older cards show nothing.
+- StrategyCard `OddsPanel` under "Per contract ... Max loss": 2-3 tiles + a footnote saying risk-neutral, not our
+  forecast, which vol it's read from, no dividends, held to the end, leans toward falls vs real-world odds.
+- Checked locally at 390 (offline server, throwaway SQLite, local-only signup): CMG call spread 39% / 22% / 51%; NVDA
+  cash-secured put 77% / 72% (no max-loss tile: its max loss is only at $0); DAL long call 37% / 42%. No overflow, no
+  page errors. Display only: prices, grading, research gates untouched.
+- Files: backend/v4/strategy.py, backend/v4/engine.py, backend/v4/tests/test_expiry_odds.py,
+  frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/WhatsNew.jsx, docs/expert_review.md,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

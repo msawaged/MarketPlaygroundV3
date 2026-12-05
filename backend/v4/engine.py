@@ -403,6 +403,13 @@ def process_belief(
                                                  market.cash_dividends(v["ticker"]))
                 except Exception as e:
                     print(f"[engine] dividend note {v['ticker']}: {e}")
+            if live_card:
+                try:  # risk-neutral chances of a gain / the max gain / the max loss, from the card's own vols
+                    odds = strategy.expiry_odds(t_, float(v["price"]), date.fromisoformat(v["entry_date"]))
+                    if odds:
+                        t_["odds"] = odds
+                except Exception as e:
+                    print(f"[engine] odds {v['ticker']}: {e}")
             return t_
         trade = mk(structure, tp if structure == "Long Call Butterfly" else 0.0)
         if prefs.get("budget_usd") and not backfill:

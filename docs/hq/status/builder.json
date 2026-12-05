@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-05T11:30:00Z",
- "last_run": "Idea cards and the Portfolio priced puts as European options, so a deep in-the-money put could read below what exercising it pays: a $100 put on a $60 stock a year out showed $37.84 when you could exercise it for $40, which a derivatives professor would spot at once (the card itself says these are American options). Now a put is never priced below its exercise value (strike minus stock price), on cards, Portfolio marks, closes, the risk card and the S&P comparison; the Greeks and the chart follow. When that floor applies, the Portfolio row says so in plain words, and the card's exercise note explains it, including that the small extra early exercise adds above the floor is left out. Near the money nothing changes. Close Call and the research grading keep their old pricing on purpose. Checked on a phone locally. Practice money only.",
+ "updated_at": "2026-12-05T14:40:00Z",
+ "last_run": "Option idea cards showed max gain, max loss and breakeven but not how likely each is, which every broker shows and a finance professor would ask about. Now each option card has a 'What option prices imply, at expiration' box: the chance the trade ends with a gain, reaches its max gain, and hits its max loss (e.g. a CMG call spread: 39% / 22% / 51%). They're read from the same volatility the card's prices use (each strike's own, skew included, when listed quotes exist), so they match the card's own prices, and the card says plainly they're risk-neutral odds, not our forecast, with no dividends and held to the end. New cards only. Checked on a phone locally. Display only: prices, grading and research unchanged.",
  "working_on": "Nothing open.",
- "next": "Check a live idea card and Portfolio after the deploy; then more finishing touches (Close Call, Brain page) or a new proposal from the Scout.",
+ "next": "Check a live option card's chances after the deploy (Monday, with quotes); then more finishing touches or a new Scout proposal.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Option idea cards showed max gain, max loss and breakeven but not how likely each is, which every broker shows and a finance professor would ask about. Now each option card has a 'What option prices imply, at expiration' box: the chance the trade ends with a gain, reaches its max gain, and hits its max loss (e.g. a CMG call spread: 39% / 22% / 51%). They're read from the same volatility the card's prices use (each strike's own, skew included, when listed quotes exist), so they match the card's own prices, and the card says plainly they're risk-neutral odds, not our forecast, with no dividends and held to the end. New cards only. Checked on a phone locally. Display only: prices, grading and research unchanged.",
+   "at": "2026-12-05T14:40:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Idea cards and the Portfolio priced puts as European options, so a deep in-the-money put could read below what exercising it pays: a $100 put on a $60 stock a year out showed $37.84 when you could exercise it for $40, which a derivatives professor would spot at once (the card itself says these are American options). Now a put is never priced below its exercise value (strike minus stock price), on cards, Portfolio marks, closes, the risk card and the S&P comparison; the Greeks and the chart follow. When that floor applies, the Portfolio row says so in plain words, and the card's exercise note explains it, including that the small extra early exercise adds above the floor is left out. Near the money nothing changes. Close Call and the research grading keep their old pricing on purpose. Checked on a phone locally. Practice money only.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "My beliefs' summary card said 'Early days' whenever none of your calls was ahead, however old they were, and 'Nice instincts so far' on as few as 1 of 1 or 2 of 3 calls, which luck alone explains. Now 'Early days' shows only while all your calls are under a week old. With fewer than 5 calls it says plainly how they're doing ('Mixed so far', 'Not playing out yet') and that it's too few to judge your instincts. With 5 or more it compares you with a coin flip, which would get about half. Checked on a phone locally: 2 of 3 calls, 8-20 days old, now reads 'Mixed so far' instead of 'Nice instincts so far'. Display only; grading unchanged.",
    "at": "2026-12-04T11:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The share image on My beliefs could show a different score from the call it came from. The card's badge says whether your call is playing out by comparing the idea's theme (usually its sector fund) with the S&P 500, but the image averaged the picks instead. Checked locally on a 9-day-old airline call: the card said 'Not playing out yet, -0.7% vs S&P' (JETS) while the image would have said '+3.0 pts vs the S&P 500'. It was also offered for calls made today, whose picks the card shows as 'new'. Now the image headlines the card's own number ('-0.7 pts vs the S&P 500 in 9 days, measured by JETS'), today's picks read 'new', and there's no image until the call has a score. Display only; grading and share links unchanged.",
-   "at": "2026-12-04T08:12:00Z"
   }
  ]
 }

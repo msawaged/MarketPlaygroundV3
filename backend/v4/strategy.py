@@ -388,6 +388,94 @@ def pick_expiry(as_of: date, horizon_days: int) -> date:
     return exp
 
 
+def _smile(points: list[tuple[float, float]]):
+    """(vol at x, d vol / d strike at x) on a straight line between the legs' own (strike, vol) points, flat beyond
+    the outer strikes. One point (or a one-vol card) = the same vol everywhere."""
+    pts = sorted(points)
+
+    def at(x: float) -> tuple[float, float]:
+        if x <= pts[0][0]:
+            return pts[0][1], 0.0
+        for (k0, v0), (k1, v1) in zip(pts, pts[1:]):
+            if x <= k1:
+                s = (v1 - v0) / (k1 - k0) if k1 > k0 else 0.0
+                return v0 + s * (x - k0), s
+        return pts[-1][1], 0.0
+    return at
+
+
+def chance_above(spot: float, x: float, t_years: float, vol_at) -> float:
+    """Risk-neutral chance the stock ends above x at expiry, read from the same vols the card's prices use.
+    With the vol varying by strike this is the digital with its skew term, N(d2(sigma_x)) - e^(rT) vega dsigma/dK
+    (the same formula Close Call uses, yesno.skew_odds), so the chances reproduce the card's own leg prices: e^(-rT)
+    times the chance integrated between two strikes is exactly the call spread's Black-Scholes price."""
+    if x <= 0:
+        return 1.0
+    sig, slope = vol_at(x)
+    if t_years <= 0 or sig <= 0 or spot <= 0:
+        return 1.0 if spot > x else 0.0
+    sq = sig * math.sqrt(t_years)
+    d1 = (math.log(spot / x) + (RISK_FREE + 0.5 * sig * sig) * t_years) / sq
+    d2 = d1 - sq
+    vega = spot * math.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi) * math.sqrt(t_years)
+    p = _ncdf(d2) - math.exp(RISK_FREE * t_years) * vega * slope
+    return min(1.0, max(0.0, p))
+
+
+def expiry_odds(trade: dict, price: float, as_of: date) -> Optional[dict]:
+    """The risk-neutral chances behind an option card: that it ends with a gain at expiration, that it pays its
+    full max gain, and that it loses its full max loss (in %), read from the vols the card's own prices use.
+
+    The payoff at expiry is piecewise linear with kinks at strikes, so the price line splits at every strike and
+    breakeven into stretches that are wholly a gain, a loss, the max gain or the max loss; each stretch's chance is
+    the risk-neutral chance of ending in it (chance_above). Risk-neutral, not a forecast: it's what option prices
+    imply, before bid/ask, with no dividends and no early exercise (the same assumptions as the prices). Display only:
+    grading never reads it. None when there are no option legs or the legs expire on different days."""
+    legs = trade.get("trade_legs") or []
+    opts = [l for l in legs if l.get("instrument") == "option"]
+    base = float(trade.get("vol") or 0)
+    if not opts or price <= 0 or base <= 0 or len({l["expiration"] for l in opts}) != 1:
+        return None
+    days = max((date.fromisoformat(opts[0]["expiration"]) - as_of).days, 1)
+    t = days / 365.0
+    per_strike = trade.get("vol_source") == "implied_strike" and all(l.get("vol") for l in opts)
+    pts = sorted({(float(l["strike_price"]), float(l["vol"])) for l in opts}) if per_strike else [(price, base)]
+    vol_at = _smile(pts)
+    econ = library.economics(legs, price)
+    bes = [float(b) for b in str(econ["break_even"]).split(" / ")] if econ.get("break_even") else []
+    ks = sorted({float(l["strike_price"]) for l in opts})
+    edges = sorted({0.0, *ks, *[b for b in bes if b > 0]})
+    # chance of ending above each edge, kept non-increasing (a steep smile can nudge one past its neighbour)
+    above, run = [], 1.0
+    for x in edges:
+        run = min(run, chance_above(price, x, t, vol_at))
+        above.append(run)
+    above.append(0.0)
+    unlimited = econ["max_profit"] == "Unlimited"
+    top = None if unlimited else float(econ["max_profit"])
+    worst = -float(econ["max_loss"])
+    tol = 0.5  # dollars a contract: rounding in the premiums
+    gain = full_gain = full_loss = 0.0
+    for i, a in enumerate(edges):
+        b = edges[i + 1] if i + 1 < len(edges) else None
+        mid = (a + b) / 2 if b is not None else a * 1.5 + 1.0
+        p = max(0.0, above[i] - above[i + 1])
+        y = library.payoff_at_expiry(legs, mid, price)
+        y_a = library.payoff_at_expiry(legs, a, price)
+        y_b = library.payoff_at_expiry(legs, b, price) if b is not None else library.payoff_at_expiry(legs, mid + 1.0, price)
+        flat = abs(y_a - y_b) < 1e-6 if b is not None else abs(y - y_b) < 1e-6
+        if y > tol / 100:
+            gain += p
+        if flat and top is not None and abs(y - top) <= tol:
+            full_gain += p
+        if flat and abs(y - worst) <= tol and worst < 0:
+            full_loss += p
+    pct = lambda v: round(100 * v, 1)
+    return {"gain": pct(gain), "full_gain": None if unlimited else pct(full_gain), "full_loss": pct(full_loss),
+            "days": days, "rate": RISK_FREE, "skew": bool(per_strike and len(pts) > 1),
+            "vols": [round(v, 4) for _, v in pts]}
+
+
 def build_trade(structure: str, ticker: str, price: float, vol: float, as_of: date, horizon_days: int,
                 target_price: float = 0.0) -> dict:
     """Legs + estimated economics for one structure."""

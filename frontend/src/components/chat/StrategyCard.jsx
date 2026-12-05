@@ -546,6 +546,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
               {isOptions && (
                 <p className="text-[11px] text-slate-500 -mt-2">Per contract (100 shares). Max loss per contract: {money(Math.abs(sum.maxLoss))}.</p>
               )}
+              {isOptions && pick.trade?.odds && <OddsPanel odds={pick.trade.odds} trade={pick.trade} />}
 
               {isOptions ? (<>
               {/* Options: how many contracts */}
@@ -738,6 +739,38 @@ function volNote(trade) {
   }
   if (trade?.vol_source === 'implied') return `Priced at the market's at-the-money implied volatility${trade?.vol ? ` (${Math.round(trade.vol * 100)}% a year)` : ''}, one number for every strike.`;
   return `Priced at the stock's past volatility${trade?.vol ? ` (${Math.round(trade.vol * 100)}% a year)` : ''}, since there were no live option quotes.`;
+}
+
+// Risk-neutral chances at expiration (backend strategy.expiry_odds), read from the same vols the card's prices use.
+// What option prices imply, not a forecast: said on the card, with what that leans toward and what it leaves out.
+function OddsPanel({ odds, trade }) {
+  const pc = (v) => (v < 1 && v > 0 ? '<1%' : v > 99 && v < 100 ? '>99%' : `${Math.round(v)}%`);
+  const tiles = [
+    { k: 'Ends with a gain', v: odds.gain, t: 'text-green-300' },
+    odds.full_gain != null && odds.full_gain > 0 && { k: 'Reaches its max gain', v: odds.full_gain, t: 'text-green-300' },
+    odds.full_loss > 0 && { k: 'Hits its max loss', v: odds.full_loss, t: 'text-red-300' },
+  ].filter(Boolean);
+  const src = trade?.vol_source === 'implied_strike' ? "each strike's own implied volatility from listed options (skew included)"
+    : trade?.vol_source === 'implied' ? "the market's at-the-money implied volatility"
+    : "the stock's past volatility (no live option quotes)";
+  return (
+    <div className="rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2.5 -mt-1">
+      <div className="text-xs font-semibold text-slate-200">What option prices imply, at expiration</div>
+      <div className={`mt-2 grid gap-2 ${tiles.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {tiles.map((x) => (
+          <div key={x.k} className="rounded-md bg-slate-900/50 p-2 text-center">
+            <div className={`text-base font-bold tabular-nums ${x.t}`}>{pc(x.v)}</div>
+            <div className="text-[10.5px] leading-snug text-slate-400">{x.k}</div>
+          </div>
+        ))}
+      </div>
+      <p className="text-[10.5px] leading-snug text-slate-500 mt-2">
+        Risk-neutral: what this card's prices imply, not our forecast. From {src}, {odds.days} days to go, no
+        dividends, held to the end. Real-world odds lean a little more toward rises, since investors pay extra to insure
+        against falls. A smaller chance of a gain comes with a bigger gain: the prices balance the two.
+      </p>
+    </div>
+  );
 }
 
 function GreeksPanel({ g, n, ticker, vols }) {
