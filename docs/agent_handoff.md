@@ -3011,3 +3011,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, backend/routes/paper_trading_router.py,
   frontend/src/components/PracticePage.jsx, frontend/src/components/ui/Term.jsx, frontend/src/components/WhatsNew.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-05 ~00:50 UTC (daily polish walk, key `polish`): "fund" label only for real funds
+- No new HQ messages (latest #2).
+- `market._looks_like_etf` (pick `is_etf`) tags companies named "... Trust" and Invesco Ltd as ETFs (DLR, VNO, ESS, CPT,
+  FR, IRT, NTRS, IVZ). Reader-facing labels now use the new `market.looks_like_fund` / `is_fund_info` (movers, newssearch,
+  yesno move wording, engine My-beliefs simple-choice benchmark, share `_measured_on` wording).
+- NOT changed, for the brain/research sessions to decide: `is_etf` as a ranker / nn / lineage feature and
+  `grader._is_etf`, which makes DLR "the theme's fund" benchmark for belief_right on data-center beliefs. Fixing the
+  classifier there shifts features and grades, so it needs a deliberate brain change.
+- Files: backend/v4/market.py, movers.py, newssearch.py, yesno.py, engine.py, share.py, backend/v4/tests/test_fund_label.py,
+  backend/v4/tests/test_v4.py, frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

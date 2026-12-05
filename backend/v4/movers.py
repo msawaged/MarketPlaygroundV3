@@ -320,7 +320,7 @@ def build(client: Any = None) -> dict:
                 if (info and (not tagged or _names_company(info, c["ticker"], it))
                         and same_company(c.get("name") or "", info.get("name") or "", c["ticker"])
                         and _fits_story(c, it)):
-                    ok.append(dict(c, fund=bool(info.get("is_etf"))))  # stored, so the label survives a restart
+                    ok.append(dict(c, fund=market.is_fund_info(info)))  # stored, so the label survives a restart
             except Exception:
                 ok.append(c)  # lookup down: keep it rather than empty the card
         it["companies"] = [{k: v for k, v in c.items() if k != "name"} for c in ok]
@@ -512,7 +512,7 @@ def feed(client: Any = None) -> dict:
     cur["benchmark"] = ({"ticker": BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
                         if bench.get("change") is not None else None)
     cur["items"] = [dict(it, url=story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or [])),
-                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=is_fund(c["ticker"]) or bool(c.get("fund"))), bench),
+                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=_fund_label(c)), bench),
                                                      it.get("created_at"))
                                         for c in it["companies"]])
                     for it in cur["items"]]
@@ -592,16 +592,28 @@ def move_timing(created_at: Any, change_day: Any) -> Optional[str]:
     return None
 
 
+def _cached_fund(ticker: str) -> Optional[bool]:
+    """The fund flag from the per-process asset cache, or None when the ticker isn't cached (never a network call)."""
+    try:
+        info = market._asset_cache.get(str(ticker or "").upper())
+    except Exception:
+        return None
+    return market.is_fund_info(info) if info else None
+
+
 def is_fund(ticker: str) -> bool:
     """True for an ETF (QQQ, XLE), so a card can say "fund +0.9%" rather than "stock +0.9%". Reads only the
     per-process asset cache that build() fills when it checks each ticker: never a network call while serving.
     A ticker not in the cache reads False here; feed() also trusts the `fund` stored on the card at build time, and
     every rebuild (including one that keeps the last curated feed) warms the cache for the stored cards (_warm)."""
-    try:
-        info = market._asset_cache.get(str(ticker or "").upper())
-    except Exception:
-        return False
-    return bool(info and info.get("is_etf"))
+    return bool(_cached_fund(ticker))
+
+
+def _fund_label(c: dict) -> bool:
+    """The cache's answer when it has the ticker (so a card stored when Digital Realty Trust read as a fund is
+    corrected), else the flag stored on the card."""
+    f = _cached_fund(c.get("ticker"))
+    return f if f is not None else bool(c.get("fund"))
 
 
 def _with_timing(c: dict, created_at: Any) -> dict:

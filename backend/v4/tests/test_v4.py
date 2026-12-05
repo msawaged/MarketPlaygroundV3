@@ -6884,7 +6884,8 @@ def test_share_card_shows_only_stored_grades_and_its_own_tags():
     for i, (t, shown, ret, edge) in enumerate([("EAT", 1, -0.03, 0.01), ("DRI", 1, 0.04, -0.03), ("CAKE", 0, 0.0, 0.0),
                                                ("XLY", 0, 0.01, None)]):
         db.execute("INSERT INTO picks (id, belief_id, ticker, name, direction, entry_date, entry_price, final_rank, shown) "
-                   "VALUES (?,?,?,?,?,?,?,?,?)", (f"q{i}", "b-aaaa000000000004", t, t, "bearish", "2026-09-01", 1.0, i, shown))
+                   "VALUES (?,?,?,?,?,?,?,?,?)", (f"q{i}", "b-aaaa000000000004", t,
+                                                       "Consumer Discretionary Select Sector SPDR Fund" if t == "XLY" else t, "bearish", "2026-09-01", 1.0, i, shown))
         db.execute("""INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at,
                       bench_ret, belief_right, bench_kind, sel_edge) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
                    (f"q{i}", 7, "2026-09-08", 1.0, ret, -0.04, 0.0, "2026-09-09", 0.01, 0, "fund", edge))

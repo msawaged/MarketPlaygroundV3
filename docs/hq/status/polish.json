@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-04T21:50:00Z",
- "last_run": "Walked every public page on a phone after the close (no errors, nothing cut off) and checked the signed-in Portfolio, the new 'After you sold' card and a Delta options card by hand; the numbers add up. Fixed idea cards showing raw listing names like 'Coinbase Global, Inc. Class A Common Stock' (now 'Coinbase Global, Inc.'), and made the After-you-sold card count sales rather than 'stocks'.",
+ "updated_at": "2026-12-05T01:00:00Z",
+ "last_run": "Walked every public page on a phone after Friday's close: no errors, nothing cut off. Found Moving now calling Digital Realty Trust (a real-estate company) a 'fund'; the app's fund check matched any name with 'Trust' or 'Invesco'. Labels on Moving now, news search, Close Call wording, My beliefs and share cards now call only real funds funds.",
  "working_on": "Nothing open.",
- "next": "Basket builder's 'What this exact mix did' card on real prices (needs sign-in on the live site, and the offline server can't build baskets).",
+ "next": "The same mix-up still sits in the brain's data (a pick's is_etf flag, and grading a data-center belief against DLR as 'the theme's fund'); left in the handoff for the brain session, since changing it shifts grades. Basket builder's 'What this exact mix did' card on real prices.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

@@ -242,6 +242,7 @@ def asset_info(symbol: str) -> Optional[dict]:
                 "tradable": True,
                 "fractionable": bool(a.get("fractionable")),
                 "is_etf": _looks_like_etf(name),
+                "fund": looks_like_fund(name),
             }
     elif r.status_code not in (404, 422):
         raise MarketDataError(f"asset lookup {symbol}: HTTP {r.status_code}")
@@ -253,6 +254,33 @@ def asset_info(symbol: str) -> Optional[dict]:
 def _looks_like_etf(name: str) -> bool:
     n = name.lower()
     return any(k in n for k in (" etf", "trust", "fund", "ishares", "spdr", "vaneck", "invesco", "proshares"))
+
+
+# What a reader is told: "fund" vs "stock". Stricter than _looks_like_etf (kept as is: it is a ranker/research input
+# and the grader's theme benchmark), which also calls real-estate companies (Digital Realty Trust, Vornado Realty
+# Trust, Camden Property Trust), banks (Northern Trust Corporation) and Invesco Ltd itself funds.
+_FUND_NAME = re.compile(r"\betfs?\b|exchange[- ]traded|ishares|spdr|proshares|direxion|currencyshares|\bfunds?\b", re.I)
+_TRUST_WORD = re.compile(r"\btrust\b", re.I)
+_COMPANY_WORD = re.compile(r"\b(inc|corp|corporation|company|ltd|plc|common stock|bancorp|bank|bancshares|financial|realty|"
+                           r"property|properties|reit|residential|royalty|holdings)\b", re.I)
+
+
+def looks_like_fund(name: str) -> bool:
+    """True for an ETF or other fund (SPDR S&P 500 ETF Trust, Invesco QQQ Trust, Series 1, United States Oil Fund);
+    False for companies whose names say Trust (Digital Realty Trust, Inc.; Northern Trust Corporation) or Invesco."""
+    n = name or ""
+    if _FUND_NAME.search(n):
+        return True
+    return bool(_TRUST_WORD.search(n)) and not _COMPANY_WORD.search(n)
+
+
+def is_fund_info(info: Optional[dict]) -> bool:
+    """The reader-facing fund flag for an asset_info dict (from its name; older dicts without one fall back)."""
+    if not info:
+        return False
+    if info.get("name"):
+        return looks_like_fund(info["name"])
+    return bool(info.get("fund", info.get("is_etf")))
 
 
 # Bond-fund wording that says "short" without betting against anything ("Short-Term", "Ultra-Short Income").

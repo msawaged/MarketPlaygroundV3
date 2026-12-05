@@ -209,7 +209,7 @@ def headlines_for(sym: str) -> list[dict]:
     except Exception:
         return []
     try:
-        fund = bool((market.asset_info(sym) or {}).get("is_etf"))
+        fund = market.is_fund_info(market.asset_info(sym))
     except Exception:
         fund = False
     out, seen = [], set()

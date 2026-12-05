@@ -2478,3 +2478,27 @@ day's open-to-close move out of both "Same money in the S&P" (which ends at the 
 stated on the card ("from the stock's close on the day you sold"); starting from the sale price would need raw
 (unadjusted) closes to stay right across splits. Moving now: "Boeing Nears First 737 Max 7 Delivery" read as
 "production snags will keep delaying deliveries" (AI judgement, one-off).
+
+## 2026-12-05 (~00:25 UTC = Fri 7:25 PM ET, after the close)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /hot-trades, /basket-builder, /journey on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest is #2). Read the Builder's new Portfolio risk card (backend/v4/risk.py,
+RiskCard): beta = sum of shown weight x shown beta, 10% fall = beta x -10% x account, shown % = the same ratio; holds.
+
+Found:
+- Moving now, "Equinix Issues Statement on U.S. Energy Grid Reforms": "DLR ... fund -1.1% today". Digital Realty Trust
+  is a REIT (a company), not a fund. market._looks_like_etf matches any name containing "trust" or "invesco". Live picks
+  since Nov 1 with is_etf = 1 include DLR (88), VNO (18), ESS (11), CPT (10), IVZ "Invesco LTD" (7), FR (4), NTRS
+  "Northern Trust Corporation" (2), IRT (2). The same flag drives the "fund" label in news search, the Close Call
+  "news like a Fed decision" wording, My beliefs' "simple choice" ("usually the sector fund") and the share card's
+  "Graded on DLR, the theme's fund".
+
+Changed (reader-facing only; `is_etf` itself is a ranker/research input and the grader's theme benchmark, left as is):
+- market.looks_like_fund(name) / is_fund_info(info): ETF / fund words (ETF, exchange-traded, iShares, SPDR, ProShares,
+  Direxion, CurrencyShares, Fund) or "Trust" without company words (Inc, Corporation, Ltd, Realty, Property, Bank, ...).
+  asset_info also carries `fund`. Used by Moving now (stored cards are corrected from the asset cache when it has the
+  ticker), news search, Close Call move wording, My beliefs' simple-choice benchmark (engine), share card label
+  ("DLR, the theme's benchmark" when the grader's "fund" is really a company).
+- Tests: backend/v4/tests/test_fund_label.py (the 31 names above); share test's XLY gets its real fund name.
+- What's new line.

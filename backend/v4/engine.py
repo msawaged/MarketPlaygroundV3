@@ -848,7 +848,8 @@ def my_beliefs(user_id: str, limit: int = 30) -> dict:
         bench: dict = {}
         for d in {p["direction"] for p in ps}:
             g = [p for p in ps if p["direction"] == d]
-            funds = [p for p in g if p.get("is_etf")]
+            # a real fund: the stored is_etf also tags companies named "... Trust" (Digital Realty Trust) as funds
+            funds = [p for p in g if p.get("is_etf") and market.looks_like_fund(p.get("name") or "")]
             if funds:
                 bench[d] = (sum(p["ret"] for p in funds) / len(funds), funds[0]["ticker"], {p["id"] for p in funds})
             elif len([p for p in g if p["shown"]]) > 1:

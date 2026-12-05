@@ -1297,7 +1297,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
             # ET, AMD Dec 18: "usual outside market hours" with the market open)
             "market_closed": closed,
             "spread_note": spread_note(u, k1, k2, width, level),
-            "move": dict(move, lines=move_text(u, move, exp, isinstance(info, dict) and bool(info.get("is_etf")))) if move else None}
+            "move": dict(move, lines=move_text(u, move, exp, isinstance(info, dict) and market.is_fund_info(info))) if move else None}
 
 
 def _when(at: Optional[str]) -> str:

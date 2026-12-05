@@ -26,7 +26,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
-from . import db
+from . import db, market
 
 router = APIRouter()
 
@@ -110,7 +110,7 @@ def _measured_on(belief_id: str, core: str, cp: int) -> Optional[str]:
     """What the grade was measured on (grader._group_scores): the theme's fund(s) among the picks if there are any,
     else the average of every related stock found (shown or not), else the one stock. The card names the shown picks,
     so without this a reader takes "+1.7 pts" for the first ticker's own result, which it isn't."""
-    rows = db.query("""SELECT p.ticker, o.bench_kind AS kind, o.sel_edge AS edge FROM picks p JOIN outcomes o ON o.pick_id = p.id
+    rows = db.query("""SELECT p.ticker, p.name, o.bench_kind AS kind, o.sel_edge AS edge FROM picks p JOIN outcomes o ON o.pick_id = p.id
                        WHERE p.belief_id = ? AND p.direction = ? AND o.checkpoint_days = ? AND o.belief_right IS NOT NULL
                        ORDER BY p.final_rank""", (belief_id, core, cp))
     if not rows:
@@ -118,7 +118,11 @@ def _measured_on(belief_id: str, core: str, cp: int) -> Optional[str]:
     kind = rows[0].get("kind")
     tickers = [r["ticker"] for r in rows]
     if kind == "fund":
-        funds = [r["ticker"] for r in rows if r.get("edge") is None]
+        bench = [r for r in rows if r.get("edge") is None]
+        funds = [r["ticker"] for r in bench]
+        if not all(market.looks_like_fund(r.get("name") or "") for r in bench):
+            # the grader's fund flag also tags companies named "... Trust" (Digital Realty Trust): don't call them funds
+            return f"{', '.join(funds)}, the theme's benchmark"
         return f"{', '.join(funds)}, the theme's fund" if len(funds) == 1 else f"{', '.join(funds)}, the theme's funds"
     if len(tickers) > 1:
         return f"the average of {len(tickers)} related stocks"
