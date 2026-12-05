@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-05T15:45:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off. Signed in locally and checked the new 'chances at expiration' panel on option cards by hand: the percentages match the math. Fixed two small things on option cards: the panel no longer says 'option prices' when the prices are our estimates, and the Spend box now shows the amount you already chose instead of $0.",
+ "updated_at": "2026-12-05T18:35:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off, the numbers add up. Checked the new 'chances from here' panel on open options trades in Portfolio: it matches the idea cards. Fixed option expiration dates around market holidays: June 2027 options really expire Thursday June 17 (the market is closed Friday the 18th for Juneteenth), and cards would have started showing the wrong date in about two weeks.",
  "working_on": "Nothing open.",
- "next": "Walk signed-in screens with the market open (Monday) to check live option quotes, the odds panel on listed vols, and order fills.",
+ "next": "Walk signed-in screens with the market open (Monday) to check live option quotes, the odds panels on listed vols, and order fills.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

@@ -780,7 +780,7 @@ def test_replay_one_year():
 def test_options_never_short_fuse():
     for h in (7, 14, 21, 30):
         exp = strategy.pick_expiry(TODAY, h)
-        assert (exp - TODAY).days >= 30 and exp.weekday() == 4
+        assert (exp - TODAY).days >= 30 and exp.weekday() in (3, 4)  # Thursday when the Friday is a holiday
 
 
 def test_interpretation_has_exit_plan_and_optional_question():

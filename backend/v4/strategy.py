@@ -365,11 +365,34 @@ def round_strike(x: float, price: float) -> float:
     return max(step, round(round(x / step) * step, 2))  # never $0 or below on cheap, jumpy stocks
 
 
+def _easter(year: int) -> date:
+    """Western Easter Sunday (anonymous Gregorian algorithm)."""
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 19 * l) // 433
+    month = (h + l - 7 * m + 90) // 25
+    return date(year, month, (h + l - 7 * m + 33 * month + 19) % 32)
+
+
+def _exchange_holiday_friday(d: date) -> bool:
+    """US exchanges closed on this Friday? Only the holidays that can land on a 15th-21st Friday matter here:
+    Good Friday, and Juneteenth (since 2022; observed on Friday the 18th when the 19th is a Saturday, e.g. 2027)."""
+    if d == _easter(d.year) - timedelta(days=2):
+        return True
+    return d.year >= 2022 and d.month == 6 and d.day in (18, 19) and (d.day == 19 or date(d.year, 6, 19).weekday() == 5)
+
+
 def third_friday(year: int, month: int) -> date:
+    """The standard monthly expiration: the third Friday, or the Thursday before it when exchanges are closed that
+    Friday (June 2027: Juneteenth is observed Fri Jun 18, so June's options expire Thu Jun 17)."""
     d = date(year, month, 15)
     while d.weekday() != 4:
         d += timedelta(days=1)
-    return d
+    return d - timedelta(days=1) if _exchange_holiday_friday(d) else d
 
 
 MIN_DAYS_TO_EXPIRY = 30

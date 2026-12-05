@@ -3207,3 +3207,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
   ranker v2's test stretches read +2.28 / +1.51 / +1.08 / +0.68%.
 - Files: backend/v4/market.py, backend/v4/nn.py, backend/v4/research.py, backend/v4/tests/test_v4.py,
   docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.
+
+## 2026-12-05 ~18:30 UTC (daily polish walk, key `polish`): monthly expiry skips exchange-holiday Fridays
+- No new HQ messages (latest #2). Builder's Portfolio odds panel (65677fd) checked locally on 3 spreads: matches the
+  idea cards; no change made to it.
+- `strategy.third_friday` now returns Thursday when the third Friday is Good Friday or Juneteenth (observed). Matters
+  from ~Dec 18: June 2027's monthly expiry is Thu Jun 17 (NYSE closed Fri Jun 18, 2027). Anything that builds
+  expirations should go through `third_friday` / `pick_expiry`, not its own Friday loop.
+- Files: backend/v4/strategy.py, backend/v4/tests/test_expiry_holidays.py, backend/v4/tests/test_v4.py,
+  docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

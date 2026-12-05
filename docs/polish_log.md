@@ -2633,3 +2633,30 @@ Found:
 Changed (StrategyCard only): heading reads "What these estimated prices imply, at expiration" unless the card uses
 listed implied vols; the Spend box starts at the chosen budget, so it reads "$1,000 fits 1 contract ($648), leaving
 $352 unspent." (CMG: 5 contracts, $900, $100 left). "Not sure" budget still starts empty.
+
+## 2026-12-05 (~18:20 UTC = Sat 1:20 PM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /hot-trades, /brain on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new HQ
+messages from Murad (latest #2). Moving now: DAL -0.8% = +0.7 pts + S&P -1.5%, XOM +0.6% = +2.1 pts: add up. Brain
+forward test by confidence: 1,130 + 742 + 695 = 2,567 calls, weighted +0.3 pts = the stated total.
+
+Signed in locally (offline server, throwaway SQLite, local-only signup), checked Builder's new Portfolio odds panel
+(65677fd) on three opened call spreads: NVDA 2x $185/$205 41% / 25% / 49%, max gain $2,524, breakeven $192.38; CMG 3x
+$38/$44 39 / 22 / 51; AVGO 1x $340/$385 39 / 23 / 50. Same as the idea cards they came from, dollars x contracts
+right, no overflow at 375. All library structures have capped losses, so the "Max loss, $X" tile is never a finite
+number on an unlimited loss.
+
+Found:
+- Option expirations are built as "the third Friday" with no holiday check. NYSE is closed Fri Jun 18, 2027
+  (Juneteenth observed, per NYSE Group's 2026-2028 calendar), which is June 2027's third Friday, so June 2027 monthly
+  options expire Thu Jun 17. No card has used that month yet (DB: shown expirations since Nov 1 reach 2027-05-21), but
+  ~6-month horizons will start landing on it from about Dec 18, right around the review: cards would read "expires
+  Jun 18, 2027" (a day the market is shut, one day too many in the odds and prices) and the live-quote lookup for
+  that date would find no listed contracts.
+
+Changed (backend): `strategy.third_friday` returns the Thursday before when the third Friday is an exchange holiday
+(Good Friday via the Easter date, or Juneteenth incl. Friday-observed). Only those two can land on a 15th-21st Friday.
+Test backend/v4/tests/test_expiry_holidays.py (Easter 2025/2027/2028, Jun 2027 -> 17th, Apr 2025 -> 17th, ordinary
+months unchanged, a 180-day card from Dec 18 gets 2027-06-17 legs); test_v4's never-short-fuse check allows Thursday.
+- Checks: vite build passes, backend tests 333 passed (fresh venv).
