@@ -3052,3 +3052,28 @@ and anything the others must know. Keep entries to a few lines; details go in th
   so Invested + Shorts + Cash = Account value. Queued-orders line no longer repeats "free to trade" when the
   short-margin line shows. Frontend only. Files: frontend/src/components/PracticePage.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-05 ~05:40 UTC (Builder, key `builder`): risk card counts options by delta, reprices them for the 10% fall
+- No new HQ messages (latest #2). No "proposed" items in feature_ideas.md. Finishing touch on yesterday's risk card.
+- Before: options counted in sizes only ("not in beta or swings"), so an account of Close Calls / option trades read
+  beta 0 and a 10% fall of $0.
+- `practice_options.unit_delta(legs, spot, vol, on)`: Black-Scholes delta in shares per unit (options x100, each leg
+  at its own vol and expiry, the same marks as `unit_value`; a leg at/past expiry = payoff slope 100/0). `positions()`
+  now also returns `delta` (x contracts) and `pricing_vol`.
+- `risk.measure`: each option row gets `delta`, `exposure` (delta x spot), `exposure_pct` and its stock's `beta`; the
+  account beta adds options at exposure_pct x beta, and the vol replay includes them at today's delta. The 10% fall is
+  stocks: stock beta x -10% x account; options: full reprice via `unit_value` at spot x (1 + beta x -10%), same vols
+  and day (`_option_shock`), so a spread never shows losing more than it's worth. Also `shock_stocks_usd`,
+  `shock_options_usd`, `shock_options_linear_usd` (the straight-line delta estimate, shown in the footnote),
+  `unmeasured_options`, `options_measured`, `options_unmeasured_pct`. Settling trades count at 0 exposure. Display only.
+- PracticePage RiskCard: under each option row "Acts like about 12 shares of SPY today ($8,092, 8.1% of your account)
+  · if the S&P 500 fell 10%: -$535"; headline names the options' share of the fall; footnote explains delta and the
+  reprice. New Term 'delta'. What's new line.
+- Checked locally at 390 (offline server, throwaway SQLite, local-only signup): Close Call YES SPY $670/$680, $557:
+  delta 11.9 sh, exposure $8,092, 10% fall -$535 (linear estimate -$810, more than it's worth); NVDA long put x2
+  delta -67.4 sh; DAL shares. Headline and rows add up.
+- Tests: backend/v4/tests/test_risk.py (delta = slope of the marks, exposure/beta sum, reprice vs linear, settling,
+  unmeasured underlying).
+- Files: backend/v4/practice_options.py, backend/v4/risk.py, backend/v4/tests/test_risk.py,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/ui/Term.jsx, frontend/src/components/WhatsNew.jsx,
+  docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.

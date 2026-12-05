@@ -19,7 +19,7 @@ from decimal import Decimal
 from typing import Optional
 
 from . import library, market
-from .strategy import bs_price
+from .strategy import RISK_FREE, bs_price
 
 MAX_LEGS = 4
 MAX_CONTRACTS = 1000
@@ -125,6 +125,31 @@ def unit_value(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
         px = bs_price(spot, l["strike_price"], t, l.get("vol") or vol, l["option_type"].lower())
         total += sign * (px if whole else round(px, 2)) * 100 * l["quantity"]
     return round(total, 2) if whole else total
+
+
+def unit_delta(legs: list[dict], spot: float, vol: float, on: Optional[date] = None) -> float:
+    """How many shares one unit of the trade acts like right now (Black-Scholes delta, options x100, bought legs +,
+    sold legs -), at the same spot, vols and per-leg expiry `unit_value` prices with. A leg at or past its expiry
+    counts as its payoff's slope: 100 shares in the money, 0 out of it."""
+    on = on or market.today()
+    total = 0.0
+    for l in legs:
+        sign = 1 if l["action"] == "Buy" else -1
+        if l["instrument"] == "stock":
+            total += sign * l["quantity"]
+            continue
+        k = float(l["strike_price"])
+        call = l["option_type"].lower() == "call"
+        t = max(0, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
+        lv = float(l.get("vol") or vol)
+        if t <= 0 or lv <= 0 or spot <= 0 or k <= 0:
+            d = (1.0 if spot > k else 0.0) if call else (-1.0 if spot < k else 0.0)
+        else:
+            d1 = (math.log(spot / k) + (RISK_FREE + 0.5 * lv * lv) * t) / (lv * math.sqrt(t))
+            n = 0.5 * (1.0 + math.erf(d1 / math.sqrt(2.0)))
+            d = n if call else n - 1.0
+        total += sign * d * 100 * l["quantity"]
+    return total
 
 
 def _priced(legs: list[dict], spot: float, vol: float) -> list[dict]:
@@ -327,6 +352,9 @@ def positions(user_id: str) -> list[dict]:
                     "pnl": round(pnl, 2), "pnl_pct": round(pnl / max(1.0, r["set_aside"] * r["contracts"]) * 100, 2),
                     "expiration": max(l["expiration"] for l in legs if l["instrument"] == "option"),
                     "opened_at": r["opened_at"], "estimated": True, "settling": bool(done),
+                    # for the risk card: the shares the trade acts like today, and the vol its marks use
+                    "delta": round(unit_delta(legs, spot, r["vol"], on=exp) * r["contracts"], 1),
+                    "pricing_vol": r["vol"],
                 })
     return out
 

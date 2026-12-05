@@ -2,8 +2,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 4';
+export const UPDATED = 'Dec 5';
 export const UPDATES = [
+  "New: Portfolio's risk card counts your options trades by the shares they act like today (their delta), and works out a 10% market fall by repricing each one, so a $557 Close Call shows losing at most $557, not the $810 a straight-line estimate says",
   "Fixed: companies whose names say Trust (Digital Realty Trust, Northern Trust) are called stocks, not funds, on Moving now, news search and My beliefs",
   "New: Portfolio shows how much risk you hold: how much your account has tended to move when the S&P 500 moves 1% (its beta), roughly what a 10% market fall would mean in dollars, how much today's mix swung over the past year, and how concentrated it is",
   "Fixed: idea cards name the company the plain way (\"Coinbase Global, Inc.\", not \"Coinbase Global, Inc. Class A Common Stock\")",

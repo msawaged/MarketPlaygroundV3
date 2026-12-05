@@ -17,8 +17,13 @@ How it's measured (daily closes only, no look-ahead: everything is backward-look
 - beta and volatility use the last 252 sessions of daily returns matched to SPY's dates; under 120 matched returns
   the stock is "not measured" (never a made-up 1.0);
 - shorts count with a minus sign (a short gains when the stock falls);
-- practice options count in the account's value and in concentration, but not in beta or volatility (their exposure
-  changes with the stock price and time, which daily closes of the stock don't capture); the card says so.
+- practice options count in concentration at their value, and in beta and volatility at the stock exposure they act
+  like today: their delta in shares x the stock price (the "delta-adjusted" exposure a risk desk uses), times the
+  stock's own beta. That exposure changes as the stock moves and time passes (gamma, theta), so for the 10% fall the
+  options are not scaled by beta: each trade is repriced with the same Black-Scholes marks the Portfolio uses, at the
+  stock price a beta-sized move would give (stock x (1 + its beta x -10%)), nothing else changed. A spread can't lose
+  more than it can lose; a straight-line delta estimate could say it does. Trades past expiry that are waiting for
+  their settlement close count at 0 exposure (their value is set by that close).
 
 Information only: it never feeds ranking, research, grading or anything that trades. No advice to buy or sell.
 """
@@ -100,19 +105,59 @@ def measure(portfolio: dict, bars: Optional[Callable] = None) -> Optional[dict]:
                      "weight": round(w * 100, 1), "beta": st["beta"] if st else None,
                      "vol": st["vol"] if st else None, "_w": w, "_t": t})
     for o in opts:
-        rows.append({"ticker": str(o.get("ticker") or "").upper(), "kind": "options", "structure": o.get("structure"),
-                     "value": round(float(o["value"]), 2), "weight": round(float(o["value"]) / total * 100, 1),
-                     "beta": None, "vol": None, "_w": 0.0, "_t": None})
+        t = str(o.get("ticker") or "").upper()
+        row = {"ticker": t, "kind": "options", "structure": o.get("structure"),
+               "value": round(float(o["value"]), 2), "weight": round(float(o["value"]) / total * 100, 1),
+               "beta": None, "vol": None, "delta": None, "exposure": None, "exposure_pct": None, "shock_usd": None,
+               "_w": 0.0, "_t": None}
+        rows.append(row)
+        try:
+            delta = 0.0 if o.get("settling") else float(o["delta"])
+            spot = float(o["spot"])
+        except (KeyError, TypeError, ValueError):
+            continue  # no delta on this trade: counted in size only
+        if not (math.isfinite(delta) and spot > 0):
+            continue
+        if t not in series:
+            series[t] = None
+            if spy and len(series) <= MAX_TICKERS:
+                try:
+                    series[t] = _returns(*bars(t))
+                except Exception:
+                    series[t] = None
+        st = stats(series[t], spy) if series[t] else None
+        exp_usd = delta * spot
+        row.update({"delta": round(delta, 1), "exposure": round(exp_usd, 2),
+                    "exposure_pct": round(exp_usd / total * 100, 1)})
+        if not st:
+            continue
+        row.update({"beta": st["beta"], "_w": exp_usd / total, "_t": t})
+        try:
+            row["shock_usd"] = 0.0 if o.get("settling") else _option_shock(o, spot, st["beta"])
+        except Exception:
+            row.update({"beta": None, "_w": 0.0, "_t": None})  # can't reprice it: counted in size only
 
     sizes = [abs(r["value"]) for r in rows]
     s = sum(sizes)
     top = max(rows, key=lambda r: abs(r["value"]))
-    measured = [r for r in rows if r["kind"] != "options" and r["beta"] is not None]
+    measured = [r for r in rows if r["beta"] is not None and (r["kind"] != "options" or r["shock_usd"] is not None)]
+    m_stocks = [r for r in measured if r["kind"] != "options"]
+    m_opts = [r for r in measured if r["kind"] == "options"]
     unmeasured = [r["ticker"] for r in rows if r["kind"] != "options" and r["beta"] is None]
+    in_m = {id(r) for r in m_opts}
+    unmeasured_opts = sorted({r["ticker"] for r in rows if r["kind"] == "options" and id(r) not in in_m})
 
     # from the weights and betas as shown (and rounded as shown), so the table adds up to the headline and
-    # "beta 0.70" and "about -$7,000 on a $100,000 account" add up on screen
-    beta = round(sum(r["weight"] / 100 * r["beta"] for r in measured) + 0.0, 2) if measured else None
+    # "beta 0.70" and "about -$7,000 on a $100,000 account" add up on screen; options at the exposure they act like
+    def _contrib(r):
+        return (r["exposure_pct"] if r["kind"] == "options" else r["weight"]) / 100 * r["beta"]
+
+    beta = round(sum(_contrib(r) for r in measured) + 0.0, 2) if measured else None
+    stock_beta = round(sum(_contrib(r) for r in m_stocks) + 0.0, 2) if m_stocks else 0.0
+    opt_shock = round(sum(r["shock_usd"] for r in m_opts)) if m_opts else 0
+    opt_linear = round(sum(_contrib(r) for r in m_opts) * SHOCK * total) if m_opts else 0
+    for r in m_opts:
+        r["shock_usd"] = round(r["shock_usd"])
     out = {
         "symbol": SYMBOL, "account": round(total, 2),
         "cash_pct": round(float(acc.get("cash_balance") or 0) / total * 100, 1),
@@ -121,15 +166,23 @@ def measure(portfolio: dict, bars: Optional[Callable] = None) -> Optional[dict]:
         "effective_n": round(s * s / sum(x * x for x in sizes), 1) if s > 0 else None,
         "beta": round(beta, 2) if beta is not None else None,
         "shock_pct": round(SHOCK * 100),
-        "shock_usd": round(beta * SHOCK * total) if beta is not None else None,
-        "measured_pct": round(sum(abs(r["_w"]) for r in measured) * 100, 1),
+        # stocks: beta x -10% x their share of the account; options: repriced (see the docstring)
+        "shock_usd": round(stock_beta * SHOCK * total) + opt_shock if beta is not None else None,
+        "shock_stocks_usd": round(stock_beta * SHOCK * total) if beta is not None else None,
+        "shock_options_usd": opt_shock if m_opts else None,
+        "shock_options_linear_usd": opt_linear if m_opts else None,
+        "measured_pct": round(sum(abs(r["value"]) for r in measured) / total * 100, 1),
         "unmeasured": unmeasured,
+        "unmeasured_options": unmeasured_opts,
+        "options_measured": len(m_opts),
         "options_pct": round(sum(r["value"] for r in rows if r["kind"] == "options") / total * 100, 1),
+        "options_unmeasured_pct": round(sum(r["value"] for r in rows if r["kind"] == "options" and id(r) not in in_m)
+                                        / total * 100, 1),
         "vol": None, "spy_vol": None, "vol_days": 0,
         "window": WINDOW, "min_returns": MIN_RETURNS,
     }
 
-    # today's mix replayed: only days every measured stock has a return, cash at 0, options left out
+    # today's mix replayed: only days every measured holding has a return, cash at 0, options at today's delta
     if measured:
         days = sorted(d for d in spy if all(d in series[r["_t"]] for r in measured))
         if len(days) >= MIN_RETURNS:
@@ -143,6 +196,18 @@ def measure(portfolio: dict, bars: Optional[Callable] = None) -> Optional[dict]:
         r.pop("_t", None)
     out["rows"] = rows
     return out
+
+
+def _option_shock(o: dict, spot: float, beta: float) -> float:
+    """Dollar change in one practice options trade if its stock moved beta x SHOCK, repriced with the Portfolio's
+    own marks (same vols, same day; only the stock price changes)."""
+    from .practice_options import unit_value
+    legs, n = o.get("legs") or [], float(o.get("contracts") or 0)
+    vol = float(o.get("pricing_vol") or 0)
+    if not legs or n <= 0 or vol <= 0:
+        return 0.0
+    moved = spot * max(0.01, 1.0 + beta * SHOCK)
+    return (unit_value(legs, moved, vol) - unit_value(legs, spot, vol)) * n
 
 
 def attach(portfolio: dict, bars: Optional[Callable] = None) -> dict:

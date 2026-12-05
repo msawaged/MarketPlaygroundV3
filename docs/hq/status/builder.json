@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-05T02:30:00Z",
- "last_run": "Practice share shorts were counted wrong. A short added its whole buy-back value to the account (a $3,700 short showed the account $3,700 richer, and richer still as the stock rose), its gain had the wrong sign (a falling stock showed the short losing), and buying it back put the full buy-back price into cash, which made money from nothing. Now a short counts only its gain: 20 NVDA sold at $200, now $185, shows +$300 and the account moves by $300. Buying back adds the gain (or takes the loss) and returns the 25% margin; the Portfolio card says 'Buying back costs $3,700', its button reads 'Buy back' and explains what happens to cash, and the header says how much is set aside as margin. The leaderboard counts shorts the same way. The app's screens don't offer share shorts today (only the API took them), so few accounts if any are affected; covers made before this fix keep their extra cash. Checked on a phone locally. Practice money only.",
+ "updated_at": "2026-12-05T05:45:00Z",
+ "last_run": "Portfolio's risk card left options out: an account holding only Close Calls or option trades read beta 0 and '$0 if the S&P 500 fell 10%'. Now each options trade counts by the shares it acts like today (its delta): a $557 Close Call YES on SPY acts like about 12 shares ($8,092 of exposure) and goes into the account's beta and swings at that size. For the 10% fall, each options trade is repriced at the lower stock price with the same estimated prices the Portfolio uses, rather than scaled in a straight line: that Close Call shows -$535, close to its most it can lose ($557), where a straight-line estimate would say -$810, more than it's worth. The card shows both. Checked on a phone locally with a Close Call, an NVDA put and DAL shares. Display only: prices, trades and grading unchanged.",
  "working_on": "Nothing open.",
- "next": "Check the live Portfolio after the deploy; then finishing touches on the newest features (Close Call, Brain page, risk card on a real account).",
+ "next": "Check the live risk card after the deploy; then more finishing touches (Close Call, Brain page) or a new proposal from the Scout.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Portfolio's risk card left options out: an account holding only Close Calls or option trades read beta 0 and '$0 if the S&P 500 fell 10%'. Now each options trade counts by the shares it acts like today (its delta): a $557 Close Call YES on SPY acts like about 12 shares ($8,092 of exposure) and goes into the account's beta and swings at that size. For the 10% fall, each options trade is repriced at the lower stock price with the same estimated prices the Portfolio uses, rather than scaled in a straight line: that Close Call shows -$535, close to its most it can lose ($557), where a straight-line estimate would say -$810, more than it's worth. The card shows both. Checked on a phone locally with a Close Call, an NVDA put and DAL shares. Display only: prices, trades and grading unchanged.",
+   "at": "2026-12-05T05:45:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Practice share shorts were counted wrong. A short added its whole buy-back value to the account (a $3,700 short showed the account $3,700 richer, and richer still as the stock rose), its gain had the wrong sign (a falling stock showed the short losing), and buying it back put the full buy-back price into cash, which made money from nothing. Now a short counts only its gain: 20 NVDA sold at $200, now $185, shows +$300 and the account moves by $300. Buying back adds the gain (or takes the loss) and returns the 25% margin; the Portfolio card says 'Buying back costs $3,700', its button reads 'Buy back' and explains what happens to cash, and the header says how much is set aside as margin. The leaderboard counts shorts the same way. The app's screens don't offer share shorts today (only the API took them), so few accounts if any are affected; covers made before this fix keep their extra cash. Checked on a phone locally. Practice money only.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Close Call after the close: a stock outside the 15 big ones (HOOD tonight) could read two different days' option smiles in one ladder. Lines near its old price used a smile saved Wednesday afternoon, the last time anyone asked in market hours, and the page called it 'saved in the last session' though Thursday was the last session; the lines below used tonight's wide quotes. Now any stock people asked about on Close Call this past week gets its closing smile saved in the last hour of trading, like the big ones (up to 8 more stocks), and a smile from an earlier day says which day ('last saved Wed 2:56 PM ET ... none was saved in Thursday's session'). Odds math, pricing and grading unchanged; practice money only.",
    "at": "2026-12-04T02:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The Brain page showed two different scores for the same real-time calls: our #1 read 0.0 points ahead on 495 calls in the live forward test and +0.1 on 499 in the 'Does it hold up in real time?' table. The table had slipped in 4 calls whose #1 was a 'big move either way' idea, which isn't graded on direction, and scored a different idea in its place (25 calls at 7 days). Now both use the same calls and show one number. The same row also compared live calls with the practice score that used hindsight (+1.5, 'cleared the bar'); it now uses the honest rebuilt one (+0.5, t 1.7, not cleared), the same as the scorecard at the top. And the page now says 'our average idea' everywhere, defined once (the average of all the belief's ideas, the #1 included), instead of mixing it with 'our other ideas'. Reporting only: picks, gates and grading unchanged.",
-   "at": "2026-12-03T23:40:00Z"
   }
  ]
 }

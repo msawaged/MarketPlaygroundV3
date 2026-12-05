@@ -1,5 +1,5 @@
 // Practice portfolio: pretend money, real prices.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, LineChart } from 'lucide-react';
@@ -152,22 +152,26 @@ function RiskCard({ r }) {
   const stocks = r.rows.filter((x) => x.kind !== 'options');
   const left = [];
   if (r.unmeasured?.length) left.push(`${r.unmeasured.join(', ')} ${r.unmeasured.length === 1 ? "doesn't" : "don't"} have 6 months of prices yet`);
-  if (r.options_pct > 0) left.push(`options (${p1(r.options_pct)} of the account) aren't included`);
+  if (r.options_unmeasured_pct > 0) left.push(`options on ${(r.unmeasured_options || []).join(', ') || 'some stocks'} (${p1(r.options_unmeasured_pct)} of the account) aren't included, since their stock can't be measured yet`);
+  const optsIn = r.options_measured > 0 && r.shock_options_usd != null;
   const shockPct = r.shock_usd != null ? (r.shock_usd / r.account) * 100 : null;
   return (
     <Card className="mt-6">
       <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">How much risk you hold</div>
       {r.beta != null ? (
         <p className="mt-1.5 text-sm text-slate-200">
-          When the S&amp;P 500 moves 1%, your account has tended to move about{' '}
+          When the S&amp;P 500 moves 1%, {optsIn ? "today's holdings would tend to move your account" : 'your account has tended to move'} about{' '}
           <b className="text-slate-50">{Math.abs(r.beta).toFixed(2)}%</b>{r.beta < 0 ? ' the other way' : ''} (its <Term k="beta">beta</Term>, {b2(r.beta)}).
           {' '}If the S&amp;P 500 fell 10%, that's roughly{' '}
-          <b className={r.shock_usd < 0 ? 'text-red-300' : r.shock_usd > 0 ? 'text-green-300' : 'text-slate-200'}>{signed(r.shock_usd, 0)}</b> ({pct1(shockPct)} of your account).
+          <b className={r.shock_usd < 0 ? 'text-red-300' : r.shock_usd > 0 ? 'text-green-300' : 'text-slate-200'}>{signed(r.shock_usd, 0)}</b> ({pct1(shockPct)} of your account){!optsIn ? '.'
+            : r.measured_pct > r.options_pct - r.options_unmeasured_pct + 0.05
+              ? <>, of which <b className="text-slate-100">{signed(r.shock_options_usd, 0)}</b> on your options, repriced at the lower stock price.</>
+              : <>, from repricing your options at the lower stock price.</>}
         </p>
       ) : stocks.length > 0 ? (
         <p className="mt-1.5 text-sm text-slate-300">Your stocks don't have enough price history to measure how they move with the S&amp;P 500 yet.</p>
       ) : null}
-      {r.beta != null && left.length > 0 && <p className="mt-1 text-xs text-slate-400">That covers the {p1(r.measured_pct)} of your account in stocks we could measure; {left.join('; ')}.</p>}
+      {r.beta != null && left.length > 0 && <p className="mt-1 text-xs text-slate-400">That covers the {p1(r.measured_pct)} of your account we could measure; {left.join('; ')}.</p>}
       {r.vol != null && (
         <p className="mt-1.5 text-sm text-slate-300">
           Today's mix, replayed over the past year, swung about <b className="text-slate-100">{p1(r.vol)}</b> a year (<Term k="volatility">volatility</Term>), vs {p1(r.spy_vol)} for the S&amp;P 500 over the same days.
@@ -188,18 +192,29 @@ function RiskCard({ r }) {
         </thead>
         <tbody className="text-slate-300">
           {r.rows.map((x, i) => (
-            <tr key={`${x.ticker}-${x.kind}-${i}`} className="border-t border-slate-800">
-              <td className="py-1 font-bold text-slate-100">{x.ticker}{x.kind === 'options' ? <span className="font-normal text-slate-400"> options</span> : x.kind === 'short' ? <span className="font-normal text-slate-400"> short</span> : null}</td>
-              <td className="py-1 text-right">{p1(Math.abs(x.weight))}</td>
-              <td className="py-1 text-right">{x.beta != null ? b2(x.beta) : '—'}</td>
-              <td className="py-1 text-right">{x.vol != null ? p1(x.vol) : '—'}</td>
-            </tr>
+            <Fragment key={`${x.ticker}-${x.kind}-${i}`}>
+              <tr className="border-t border-slate-800">
+                <td className="py-1 font-bold text-slate-100">{x.ticker}{x.kind === 'options' ? <span className="font-normal text-slate-400"> options</span> : x.kind === 'short' ? <span className="font-normal text-slate-400"> short</span> : null}</td>
+                <td className="py-1 text-right">{p1(Math.abs(x.weight))}</td>
+                <td className="py-1 text-right">{x.beta != null ? b2(x.beta) : '—'}</td>
+                <td className="py-1 text-right">{x.vol != null ? p1(x.vol) : '—'}</td>
+              </tr>
+              {x.kind === 'options' && x.delta != null && (
+                <tr><td colSpan={4} className="pb-1.5 text-[11px] leading-snug text-slate-400">
+                  {Math.abs(x.delta) < 0.05
+                    ? 'No stock exposure right now.'
+                    : <>Acts like {x.delta < 0 ? 'a short of ' : ''}<b className="text-slate-200">{Math.abs(x.delta) >= 10 ? `about ${shares(Math.round(Math.abs(x.delta)))}` : shares(Math.abs(x.delta))}</b> of {x.ticker} today ({usd(Math.abs(x.exposure))}, {p1(Math.abs(x.exposure_pct))} of your account{x.delta < 0 ? ', against the market' : ''}){x.shock_usd != null ? <> · if the S&amp;P 500 fell 10%: <span className={x.shock_usd < 0 ? 'text-red-300' : x.shock_usd > 0 ? 'text-green-300' : ''}>{signed(x.shock_usd, 0)}</span></> : null}.</>}
+                </td></tr>
+              )}
+            </Fragment>
           ))}
         </tbody>
       </table>
       <p className="mt-2 text-[11px] text-slate-500">
         From each stock's daily closes over the past year beside the S&amp;P 500 ({r.symbol || 'SPY'}). The account's beta is each holding's beta times its share of the account, added up; cash counts as 0 and shorts count against.
-        Stocks also move on their own news, which beta doesn't capture, so this is a guide to how the account has moved with the market, not a forecast. Options count in the sizes but not in beta or swings. A description, not advice.
+        Stocks also move on their own news, which beta doesn't capture, so this is a guide to how the account has moved with the market, not a forecast. {optsIn
+          ? <> Options count at the shares they act like today (their <Term k="delta">delta</Term>): that exposure times the stock's beta goes into the account's beta and swings. That exposure changes as the stock moves, so for the 10% fall each options trade is repriced at the price the stock would reach (its beta times 10% lower), with the same estimated prices as above{r.shock_options_linear_usd != null && Math.abs(r.shock_options_linear_usd - r.shock_options_usd) >= 1 ? `; a straight-line delta estimate would have said ${signed(r.shock_options_linear_usd, 0)} on them` : ''}.</>
+          : r.options_pct > 0 ? ' Options count in the sizes; their stock exposure needs 6 months of prices for that stock.' : ''} A description, not advice.
       </p>
     </Card>
   );

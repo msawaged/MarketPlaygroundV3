@@ -71,16 +71,78 @@ def test_short_counts_against_the_market_and_short_history_is_not_guessed():
     assert r["unmeasured"] == ["NEW"] and r["measured_pct"] == 10.0
 
 
-def test_options_count_in_size_not_in_beta_and_empty_accounts_show_nothing():
+def test_options_without_a_delta_count_in_size_only_and_empty_accounts_show_nothing():
     pf = _pf([{"ticker": "HI", "market_value": 10000, "position_type": "long"}], 100000, 80000,
              opts=[{"ticker": "LO", "structure": "call spread", "value": 10000}])
     r = risk.measure(pf, bars)
     assert r["options_pct"] == 10.0 and r["holdings"] == 2 and r["beta"] == 0.2
-    assert r["effective_n"] == 2.0
+    assert r["effective_n"] == 2.0 and r["options_measured"] == 0 and r["options_unmeasured_pct"] == 10.0
     assert risk.measure(_pf([], 100000, 100000), bars) is None
     # market data down: rows still show, nothing measured, no crash
     r = risk.measure(_pf([{"ticker": "HI", "market_value": 10000}], 100000, 90000), lambda t: 1 / 0)
     assert r["beta"] is None and r["shock_usd"] is None and r["vol"] is None and r["unmeasured"] == ["HI"]
+
+
+EXP = (date.today() + timedelta(days=30)).isoformat()
+SPREAD = [{"instrument": "option", "action": "Buy", "option_type": "Call", "strike_price": 600.0, "expiration": EXP, "quantity": 1},
+          {"instrument": "option", "action": "Sell", "option_type": "Call", "strike_price": 620.0, "expiration": EXP, "quantity": 1}]
+
+
+def _opt(ticker, legs, contracts, spot, vol, **kw):
+    from backend.v4 import practice_options as po
+    unit = po.unit_value(legs, spot, vol)
+    return dict({"ticker": ticker, "structure": "Bull Call Spread", "legs": legs, "contracts": contracts, "spot": spot,
+                 "pricing_vol": vol, "value": round(unit * contracts, 2),
+                 "delta": round(po.unit_delta(legs, spot, vol) * contracts, 1)}, **kw)
+
+
+def test_unit_delta_is_the_slope_of_the_practice_marks():
+    from backend.v4 import practice_options as po
+    for legs in (SPREAD, [dict(SPREAD[0], option_type="Put", action="Buy")]):
+        d = po.unit_delta(legs, 610.0, 0.3)
+        fd = (po.unit_value(legs, 611.0, 0.3) - po.unit_value(legs, 609.0, 0.3)) / 2.0
+        assert d == pytest.approx(fd, abs=1.0)  # marks round each leg to the cent
+    assert 0 < po.unit_delta(SPREAD, 610.0, 0.3) < 100
+    # at or past expiry a leg is its payoff's slope: 100 shares in the money, 0 out of it
+    today = date.fromisoformat(EXP)
+    assert po.unit_delta(SPREAD, 610.0, 0.3, on=today) == 100.0
+    assert po.unit_delta(SPREAD, 630.0, 0.3, on=today) == 0.0
+    assert po.unit_delta([dict(SPREAD[0], option_type="Put")], 590.0, 0.3, on=today) == -100.0
+
+
+def test_options_count_at_the_exposure_they_act_like_and_are_repriced_for_the_fall():
+    from backend.v4 import practice_options as po
+    o = _opt("HI", SPREAD, 2, 600.0, 0.3)
+    pf = _pf([{"ticker": "LO", "market_value": 20000, "position_type": "long"}], 100000, 100000 - 20000 - o["value"], opts=[o])
+    r = risk.measure(pf, bars)
+    row = next(x for x in r["rows"] if x["kind"] == "options")
+    lo = next(x for x in r["rows"] if x["ticker"] == "LO")
+    # acts like delta shares of HI: exposure = delta x price, beta = HI's own (2)
+    assert row["beta"] == 2.0 and row["delta"] == o["delta"]
+    assert row["exposure"] == pytest.approx(o["delta"] * 600.0, abs=0.01)
+    assert row["exposure_pct"] == round(o["delta"] * 600.0 / 100000 * 100, 1)
+    assert row["weight"] == round(o["value"] / 100000 * 100, 1)        # sizes still use what it's worth
+    # the headline adds up from the table: stocks at their share, options at their exposure
+    assert r["beta"] == round(lo["weight"] / 100 * lo["beta"] + row["exposure_pct"] / 100 * 2.0, 2)
+    # the fall: stocks scale by beta; the spread is repriced with HI down 2 x 10% = 20%
+    want = round((po.unit_value(SPREAD, 480.0, 0.3) - po.unit_value(SPREAD, 600.0, 0.3)) * 2)
+    assert r["shock_options_usd"] == want == row["shock_usd"]
+    assert r["shock_usd"] == r["shock_stocks_usd"] + want
+    assert r["shock_stocks_usd"] == round(round(lo["weight"] / 100 * lo["beta"], 2) * -0.10 * 100000)
+    # a long spread can't lose more than it's worth; the straight-line delta estimate says it would
+    assert -o["value"] - 1 <= want < 0
+    assert r["shock_options_linear_usd"] < -o["value"]
+    assert r["options_measured"] == 1 and r["measured_pct"] == round((20000 + o["value"]) / 100000 * 100, 1)
+    assert r["vol"] is not None  # the replay includes the option at today's delta
+
+
+def test_settling_and_unmeasured_options():
+    settling = _opt("HI", SPREAD, 1, 600.0, 0.3, settling=True)
+    new = _opt("NEW", SPREAD, 1, 600.0, 0.3)
+    r = risk.measure(_pf([], 100000, 99000, opts=[settling, new]), bars)
+    s = next(x for x in r["rows"] if x["ticker"] == "HI")
+    assert s["exposure"] == 0 and s["shock_usd"] == 0 and r["beta"] == 0.0
+    assert r["unmeasured_options"] == ["NEW"] and r["options_measured"] == 1
 
 
 def test_stats_matches_a_textbook_beta():
