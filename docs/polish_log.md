@@ -2530,3 +2530,29 @@ Seen, not changed: the offline dev server's synthetic option chain offers Fri De
 live uses real listed dates, so dev-only. Risk card shows a short's weight as a positive % (footnote says shorts count
 against): deliberate, left.
 - Checks: vite build passes, frontend lib tests pass, backend tests 303 passed (fresh venv).
+
+## 2026-12-05 (~06:25 UTC = Sat 1:25 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /hot-trades, /basket-builder, /journey, /brain on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest is #2). Moving now: SBUX 0.0% = +1.5 pts + S&P -1.5%, HUM -0.5% = +1.0,
+UNH -0.2% = +1.3: add up. /live next grading "Tue 12:13 AM ET, once Monday's close is final" (Sat 1:25 AM now, the
+Friday grading ran 1h ago); regime "In between" fits -3.7% / -6.5% / 27.3% vol against the stated thresholds;
+strategist leader +2.6 vs app #1 (no peek) +0.9 = "1.7 pts ahead".
+
+Signed in locally (offline server, throwaway SQLite, local-only signup):
+- Bearish belief, CMG Bear Put Spread $38/$33, 104 days: $2.48 - $0.68 = $180/contract, max gain $320, breakeven
+  $36.20, 5 contracts $900 / +$1,600; -20% -> +178%. Greeks "delta -134 sh, theta -$1.60/day" re-derived by hand
+  (Black-Scholes, 33% vol, r 3.8%): theta -$1.65/day. Holds. Shares tab on a bearish pick says shares only gain on a
+  rise and points to Options: honest.
+- Close Call SPY $675 Fri Dec 11: YES $561.31 + $438.69 = $1,000, breakevens $675.61 / $675.62, ask-based 59% / 46%,
+  round trips $63 / $41 from the quoted bid/ask. Holds.
+- Basket builder ("What this exact mix did", yesterday's "next"): couldn't be walked offline before (the fake Claude had
+  no basket reply, so the page showed "couldn't build a basket"). Added one; walked it at 390: no overflow, chart and
+  table fit; $83,957 end value = +739.6% in all, 5-year rate +53.1% (synthetic prices, layout check only). The math
+  in basket.mix_history (monthly rebalance, CAGR, drawdown dating, recovery) reads right.
+
+Nothing broken or misleading found; no "proposed" items in feature_ideas.md. Changed (dev tooling only):
+- scripts/dev_offline_server.py: FakeClaude answers the Basket builder's schema (SPY 50 / SMH 30 / NVDA 20), so future
+  walks can check that screen signed in without keys.
+- Checks: vite build passes, backend tests 306 passed (fresh venv).

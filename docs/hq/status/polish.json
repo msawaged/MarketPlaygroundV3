@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-05T03:45:00Z",
- "last_run": "Walked every public page on a phone Friday night: no errors, nothing cut off, numbers match the brain's data. Checked the options card, Close Call and Portfolio signed in (locally): the math holds. With a short open, Portfolio's 'Invested' figure quietly included the short's loss, so it matched nothing on screen; it now shows Invested, Shorts and Cash separately, and they add up to the account value.",
+ "updated_at": "2026-12-05T06:50:00Z",
+ "last_run": "Walked every public page on a phone early Saturday: no errors, nothing cut off, and the news moves, grading times and market-regime numbers add up. Signed in locally, re-checked an options trade (cost, max gain, breakeven, and the delta/theta figures by hand), Close Call and the Basket builder's 'what this mix did' card: all hold. Nothing broken, so the only change is a dev tool that lets the Basket builder be tested offline.",
  "working_on": "Nothing open.",
- "next": "Basket builder's 'What this exact mix did' card on real prices; the brain-side 'fund' label (is_etf) is still with the brain sessions.",
+ "next": "Keep walking signed-in screens with the market open (Monday) to check live option quotes and order fills.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

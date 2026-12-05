@@ -3077,3 +3077,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/practice_options.py, backend/v4/risk.py, backend/v4/tests/test_risk.py,
   frontend/src/components/PracticePage.jsx, frontend/src/components/ui/Term.jsx, frontend/src/components/WhatsNew.jsx,
   docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-05 ~06:50 UTC (daily polish walk, key `polish`): nothing broken; offline server can now build a basket
+- No new HQ messages (latest #2). Live public pages clean at 390; options card (bear put spread incl. greeks), Close Call
+  and Basket builder checked signed in locally: numbers hold.
+- scripts/dev_offline_server.py: FakeClaude returns a basket (SPY/SMH/NVDA) for the Basket builder schema, so the
+  "What this exact mix did" card can be walked offline. Dev-only; no app code changed.
+- Files: scripts/dev_offline_server.py, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

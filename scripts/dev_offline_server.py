@@ -170,7 +170,13 @@ class FakeClaude:
         import re
         m = re.search(r"Belief: ([^\n\\]*)", json.dumps(kw.get("messages", "")))
         msg = (m.group(1) if m else "").lower()  # just the user's belief
-        if "beliefs" in json.dumps(kw.get("extra_body", {})):
+        if "historical_note" in json.dumps(kw.get("extra_body", {})):  # Basket builder
+            out = {"basket": [{"ticker": "SPY", "type": "etf", "allocation_pct": 50, "rationale": "Broad US stocks."},
+                              {"ticker": "SMH", "type": "etf", "allocation_pct": 30, "rationale": "Chip makers."},
+                              {"ticker": "NVDA", "type": "stock", "allocation_pct": 20, "rationale": "AI chips."}],
+                   "goal": "Growth with a tilt to chips", "risk_profile": "aggressive",
+                   "historical_note": "Moves mostly with chip stocks."}
+        elif "beliefs" in json.dumps(kw.get("extra_body", {})):
             out = {"beliefs": ["people will travel more next summer"]}
         else:
             key = next((k for k in TOPICS if k in msg), "travel")
