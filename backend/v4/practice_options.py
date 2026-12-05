@@ -54,8 +54,13 @@ def init(conn) -> None:
         )""")
     # The stock's official close a trade settled at on expiration day (NULL for trades closed by hand, and for
     # trades that expired before this column existed until closed() looks them up once).
-    if "settle_price" not in {c[1] for c in conn.execute("PRAGMA table_info(option_positions)").fetchall()}:
+    cols = {c[1] for c in conn.execute("PRAGMA table_info(option_positions)").fetchall()}
+    if "settle_price" not in cols:
         conn.execute("ALTER TABLE option_positions ADD COLUMN settle_price REAL")
+    # The stock price the trade was priced at when it opened (NULL for trades opened before this column existed),
+    # so the S&P comparison can size the trade by the shares it acted like at the start (benchmark.py).
+    if "open_spot" not in cols:
+        conn.execute("ALTER TABLE option_positions ADD COLUMN open_spot REAL")
 
 
 def _clean_legs(raw: list, ticker: str, keep_leg_vols: bool = False) -> list[dict]:
@@ -239,10 +244,10 @@ def open_trade(user_id: str, ticker: str, structure: str, legs_in: list, contrac
             conn.execute("UPDATE users SET cash_balance = cash_balance - ?, buying_power = buying_power - ? WHERE user_id = ?",
                          (Decimal(str(round(need, 2))), Decimal(str(round(need, 2))), user_id))
             conn.execute("""INSERT INTO option_positions (position_id, user_id, ticker, structure, legs, contracts, entry_value,
-                            set_aside, vol, belief, status, opened_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            set_aside, vol, belief, status, opened_at, open_spot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                          (pid, user_id, q["ticker"], (structure or "Options")[:40], json.dumps(q["legs"]), contracts,
                           q["unit_value"], q["unit_set_aside"], q["vol"], (belief or "")[:300], "open",
-                          _now_utc()))
+                          _now_utc(), q["spot"]))
     try:  # practice options open right away, even when the market is closed (unlike practice shares): say so
         closed = not market.clock().get("is_open", True)
     except Exception:
@@ -254,6 +259,14 @@ def open_trade(user_id: str, ticker: str, structure: str, legs_in: list, contrac
                           else "Priced with the market's implied volatility." if q.get("vol_source") == "market" else "Prices are estimates.")
                        + (" The market is closed, so it opened now at an estimate from the last prices; it doesn't wait for the open."
                           if closed else "")}
+
+
+def _open_spot(r) -> Optional[float]:
+    try:
+        v = r["open_spot"]
+    except (IndexError, KeyError):
+        return None
+    return float(v) if v else None
 
 
 def _now_utc() -> str:
@@ -354,7 +367,7 @@ def positions(user_id: str) -> list[dict]:
                     "opened_at": r["opened_at"], "estimated": True, "settling": bool(done),
                     # for the risk card: the shares the trade acts like today, and the vol its marks use
                     "delta": round(unit_delta(legs, spot, r["vol"], on=exp) * r["contracts"], 1),
-                    "pricing_vol": r["vol"],
+                    "pricing_vol": r["vol"], "open_spot": _open_spot(r),
                 })
     return out
 
@@ -443,5 +456,6 @@ def closed(user_id: str, limit: int = 50) -> list[dict]:
                 "settle_price": round(float(settle), 2) if settle is not None else None,
                 "opened_at": opened.isoformat() if opened else r["opened_at"],
                 "closed_at": shut.isoformat() if shut else r["closed_at"], "estimated": True,
+                "pricing_vol": r["vol"], "open_spot": _open_spot(r),
             })
     return out

@@ -59,6 +59,9 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   exposure (delta shares x stock price x the stock's beta) in beta and volatility, and for the 10% market fall reprices
   each trade at spot x (1 + beta x -10%) with the Portfolio's own marks instead of a straight-line delta, so a long
   spread never shows losing more than it's worth; the footnote shows the straight-line figure beside it.
+  Done 2026-12-05 later (Builder): "You vs the S&P 500" no longer compares an options trade with the same cash in
+  SPY (that counts leverage as skill). Each options trade's S&P leg is its delta at the open x the opening stock
+  price x the stock's beta: a static hedge set at the start, labelled as a first-order match.
 - **Statistics.** Out-of-sample only, embargoed, risk-matched; overlapping 90-day windows inflate t-stats (see the
   Newey-West proposal in feature_ideas.md). Never round a coin-flip into an "edge".
 - **Greeks and payoff diagrams** on option ideas must match the numbers on the card (max loss, max gain, breakeven).

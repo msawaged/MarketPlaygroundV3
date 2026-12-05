@@ -3084,3 +3084,27 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - scripts/dev_offline_server.py: FakeClaude returns a basket (SPY/SMH/NVDA) for the Basket builder schema, so the
   "What this exact mix did" card can be walked offline. Dev-only; no app code changed.
 - Files: scripts/dev_offline_server.py, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-05 ~08:30 UTC (Builder, key `builder`): options trades vs the S&P 500 at the amount that moved like them
+- No new HQ messages (latest #2). No "proposed" items in feature_ideas.md. Found misleading: Portfolio's "You vs the
+  S&P 500" compared every options trade with the SAME CASH in SPY. A $502 SPY call spread acting like ~13 shares
+  moves like ~$8,600 of the S&P, so "same money" ($502 in SPY) credited leverage as beating the market (or blamed it).
+- benchmark.py: an options trade's S&P leg is now `option_match` = delta at the open (practice_options.unit_delta,
+  the trade's own marks/vols, on the opening NY day, at the opening stock price) x that price x the stock's beta to
+  SPY (risk.stats over the past year; SPY = 1). Negative for bearish trades (a short S&P position). A static hedge
+  set at the start, labelled "a match at the start, not for the whole trade". Rows carry `matched` {delta, spot,
+  beta, amount}; summary `options_matched` / `options_unmatched`. Options with no beta (<6 months of prices) or no
+  opening price are left out (said in the footnote), never compared at same money. Shares unchanged (dollar for dollar).
+- practice_options: new column `open_spot` (ALTER TABLE like settle_price), stored at open; positions()/closed() return
+  `open_spot` and `pricing_vol`. Older trades: the stock's 5-minute bar at the open moment, else its last close before
+  (`_five_minute_bars` / `_price_at_factory` now take a symbol; cache bounded at 400 entries).
+- PracticePage: option rows say "Moved like $8,607 of the S&P 500 when it opened. That much S&P since: +$X (+y%) ·
+  ahead/behind" and "12.7 shares of SPY at $680.00 (its delta then) x beta 1.00"; BenchmarkCard column reads "The S&P
+  500 instead" when options are in it, footnote explains. What's new line; expert_review.md line.
+- Checked locally at 390 (offline server, throwaway SQLite, local-only signup): SPY call spread, NVDA call spread,
+  NVDA put; backdated + no stored spot to exercise the fallback. Display only: grading, prices, gates untouched.
+- Tests: backend/v4/tests/test_benchmark.py (match math, put negative, missing pieces, fallback opening price,
+  unmatched count; existing tests updated for the new rule).
+- Files: backend/v4/benchmark.py, backend/v4/practice_options.py, backend/v4/tests/test_benchmark.py,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/expert_review.md,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

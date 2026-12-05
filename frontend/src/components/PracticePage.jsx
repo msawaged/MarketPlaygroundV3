@@ -47,22 +47,39 @@ const shortDate = (iso) => {
 const isEven = (ahead) => Math.abs(Number(ahead) || 0) < 0.5;
 
 // "S&P 500 same days: +$30 (+3.0%)": what the same money would have done in the index over the same days.
-function SpyLine({ v }) {
+// An options trade is compared with the S&P amount that moved like it when it opened (`matched`), not its cash.
+function SpyLine({ v, ticker }) {
   if (!v) return null;
+  const m = v.matched;
+  const ahead = isEven(v.ahead)
+    ? <span className="whitespace-nowrap text-slate-400">even with it</span>
+    : <span className={`whitespace-nowrap ${v.ahead >= 0 ? 'text-green-400/80' : 'text-red-400/80'}`}>{v.ahead >= 0 ? 'ahead' : 'behind'} by {usd(Math.abs(v.ahead))}</span>;
+  if (m) {
+    const amt = Number(m.amount) || 0;
+    return (
+      <div className="text-[11px] text-slate-500">
+        <div>
+          Moved like {amt < 0 ? <>a {usd(Math.abs(amt))} short in</> : <>{usd(amt)} of</>} the S&amp;P 500 when it opened.
+          That much S&amp;P since: {signed(v.spy_gain)} ({amt < 0 ? 'S&P ' : ''}{fmtPct(v.spy_ret)}) · {ahead}
+        </div>
+        <div className="text-slate-600">{Math.abs(m.delta) < 0.05 ? 'About 0' : `${m.delta < 0 ? '−' : ''}${Math.abs(m.delta).toFixed(1)}`} shares of {ticker || 'the stock'} at {usd(m.spot, 2)} (its <Term k="delta">delta</Term> then) × <Term k="beta">beta</Term> {Number(m.beta).toFixed(2)}</div>
+      </div>
+    );
+  }
   return (
     <div className="text-[11px] text-slate-500">
-      Same money in the S&amp;P 500: {signed(v.spy_gain)} ({fmtPct(v.spy_ret)}) ·{' '}
-      {isEven(v.ahead)
-        ? <span className="whitespace-nowrap text-slate-400">even with it</span>
-        : <span className={`whitespace-nowrap ${v.ahead >= 0 ? 'text-green-400/80' : 'text-red-400/80'}`}>{v.ahead >= 0 ? 'ahead' : 'behind'} by {usd(Math.abs(v.ahead))}</span>}
+      Same money in the S&amp;P 500: {signed(v.spy_gain)} ({fmtPct(v.spy_ret)}) · {ahead}
     </div>
   );
 }
 
-// The whole practice record next to the S&P 500, dollar for dollar. Cash left uninvested isn't counted.
+// The whole practice record next to the S&P 500. Shares: dollar for dollar. Options: the S&P amount that moved like
+// them when they opened. Cash left uninvested isn't counted.
 function BenchmarkCard({ b }) {
   if (!b) return null;
   const ahead = b.ahead >= 0;
+  const opts = b.options_matched || 0;
+  const unmatched = b.options_unmatched || 0;
   return (
     <Card className="mt-4">
       <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">You vs the S&amp;P 500</div>
@@ -72,7 +89,7 @@ function BenchmarkCard({ b }) {
           <div className={`text-xl font-extrabold tabular-nums ${b.gain >= 0 ? 'text-green-300' : 'text-red-300'}`}>{signed(b.gain, 0)}</div>
         </div>
         <div>
-          <div className="text-[11px] text-slate-400">Same money in the S&amp;P 500</div>
+          <div className="text-[11px] text-slate-400">{opts ? 'The S&P 500 instead' : 'Same money in the S&P 500'}</div>
           <div className={`text-xl font-extrabold tabular-nums ${b.spy_gain >= 0 ? 'text-green-300' : 'text-red-300'}`}>{signed(b.spy_gain, 0)}</div>
         </div>
       </div>
@@ -83,8 +100,11 @@ function BenchmarkCard({ b }) {
         <span className="text-slate-300"> on {usd(b.money)} put to work in {b.trades} trade{b.trades === 1 ? '' : 's'}{b.open ? ` (${b.open} still open)` : ''}. {b.beat} of {b.trades} beat the index.</span>
       </p>
       <p className="mt-1.5 text-[11px] text-slate-500">
-        Each trade's money is compared with {b.symbol}, an S&amp;P 500 fund, from its price when the trade opened to its price when it closed (or now).
-        During market hours that's {b.symbol}'s price within 5 minutes of the trade; while the market is closed, its last close. Cash you didn't invest isn't counted{b.skipped_short ? '; shorts are left out' : ''}.
+        {opts
+          ? <>Shares are compared with the same money in {b.symbol}, an S&amp;P 500 fund. An options trade moves like more (or less) stock than the cash it ties up, so each of your {opts} options trade{opts === 1 ? '' : 's'} is compared with the amount of {b.symbol} that moved like it when it opened: the shares it acted like then (its <Term k="delta">delta</Term>) × the stock's price × the stock's <Term k="beta">beta</Term>. Its delta changes as the stock moves and time passes, so that's a match at the start, not for the whole trade. </>
+          : <>Each trade's money is compared with {b.symbol}, an S&amp;P 500 fund, </>}
+        {opts ? 'Each comparison runs ' : ''}from {b.symbol}'s price when the trade opened to its price when it closed (or now).
+        During market hours that's {b.symbol}'s price within 5 minutes of the trade; while the market is closed, its last close. Cash you didn't invest isn't counted{b.skipped_short ? '; shorts are left out' : ''}{unmatched ? `; ${unmatched} options trade${unmatched === 1 ? ' is' : 's are'} left out (its stock has under 6 months of prices to measure a beta, or its opening price isn't known)` : ''}.
       </p>
     </Card>
   );
@@ -254,7 +274,7 @@ function ClosedRow({ t }) {
         )}
       </div>
       {t.belief && <p className="mt-1.5 text-xs text-slate-400 italic truncate">“{t.belief}”</p>}
-      <div className="mt-1"><SpyLine v={t.vs_spy} /></div>
+      <div className="mt-1"><SpyLine v={t.vs_spy} ticker={t.ticker} /></div>
       {!opt && <AfterLine t={t} />}
     </Card>
   );
@@ -584,7 +604,7 @@ export default function PracticePage() {
                 </div>
               </div>
               {o.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{o.belief}”</p>}
-              <div className="mt-1"><SpyLine v={o.vs_spy} /></div>
+              <div className="mt-1"><SpyLine v={o.vs_spy} ticker={o.ticker} /></div>
               {o.settling ? (
                 <p className="mt-3 text-xs text-slate-400">Expired. It settles at {o.ticker}'s official close on {new Date(o.expiration + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, not at a later price; the cash comes back here once that close is in (usually the next morning). Until then it's shown at the latest price, about {usd(o.value)}.</p>
               ) : (

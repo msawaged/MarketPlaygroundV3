@@ -9,6 +9,15 @@ the S&P 500; this does the same for the practice account, dollar for dollar.
 
 How it's measured (no look-ahead, daily data only):
 - money = what the trade put to work (shares: quantity x average price; options: the cash set aside).
+- shares are compared dollar for dollar: the same money in SPY. An options trade is not: its cash moves like a
+  different amount of stock (a $557 Close Call on SPY that acts like 12 shares moves like ~$8,000 of the S&P), so
+  "same money" would credit leverage as skill, or blame it. Each options trade is compared with the S&P 500 amount
+  that moved like it when it opened: its delta in shares at the open (same marks as the Portfolio, at the stock price
+  it opened at) x that price x the stock's beta to SPY (risk.stats, past year of daily returns; SPY itself = 1).
+  Negative for a bearish trade (a short S&P position). That is a static hedge set at the start, so the difference is
+  what the trade made beyond the market exposure it began with; delta changes as the stock moves and time passes, so
+  it's a first-order match, labelled as such. A trade whose stock has under 6 months of prices (no beta) or whose
+  opening price can't be found isn't compared.
 - the S&P leg runs from SPY's price when the trade opened to its price when it closed, or to SPY's live price if it's
   still open. A moment inside regular hours (9:30-4pm New York) uses SPY's 5-minute bar it falls in (the bar's open,
   so within 5 minutes and never later than the moment); a moment while the market is closed uses the last close before
@@ -98,6 +107,9 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
         cost, pnl = t.get("cost"), t.get("pnl")
         if cost is None or pnl is None or cost <= 0 or t.get("position_type") == "short":
             continue
+        opt = t.get("position_type") == "options"
+        if opt and t.get("match") is None:
+            continue  # an options trade is only compared at the S&P amount that moved like it (see the docstring)
         a = level_at(t.get("opened_at"), dates, closes, at)
         if a is None:
             continue
@@ -111,9 +123,12 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
                 continue
             end_on, end = "now", float(live)
         spy_ret = end / a[1] - 1.0
-        spy_gain = cost * spy_ret
+        base = float(t["match"]["amount"]) if opt else cost
+        spy_gain = base * spy_ret
         rows[t["id"]] = {"spy_ret": round(spy_ret * 100, 2), "spy_gain": round(spy_gain, 2),
                          "ahead": round(pnl - spy_gain, 2), "from": a[0], "to": end_on}
+        if opt:
+            rows[t["id"]]["matched"] = t["match"]
     if not rows:
         return {"rows": rows, "summary": None}
     used = [t for t in trades if t["id"] in rows]
@@ -126,6 +141,9 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
         "beat": sum(1 for t in used if rows[t["id"]]["ahead"] >= EVEN),  # under 50 cents ahead reads "even", not a win
         "open": sum(1 for t in used if not t.get("closed_at")),
         "skipped_short": sum(1 for t in trades if t.get("position_type") == "short"),
+        "options_matched": sum(1 for t in used if t.get("position_type") == "options"),
+        "options_unmatched": sum(1 for t in trades if t.get("position_type") == "options" and t.get("match") is None
+                                 and (t.get("cost") or 0) > 0 and t.get("pnl") is not None),
         "since": min(rows[t["id"]]["from"] for t in used)}}
 
 
@@ -137,12 +155,81 @@ def _trades(portfolio: dict) -> list[dict]:
                     "opened_at": p.get("opened_at"), "closed_at": None, "position_type": p.get("position_type")})
     for o in portfolio.get("option_positions") or []:
         out.append({"id": f"opt:{o.get('position_id')}", "cost": o.get("set_aside"), "pnl": o.get("pnl"),
-                    "opened_at": o.get("opened_at"), "closed_at": None, "position_type": "options"})
+                    "opened_at": o.get("opened_at"), "closed_at": None, "position_type": "options", "_opt": o})
     for c in portfolio.get("closed_trades") or []:
         out.append({"id": f"{c.get('kind')}:{c.get('id')}", "cost": c.get("cost"), "pnl": c.get("pnl"),
                     "opened_at": c.get("opened_at"), "closed_at": c.get("closed_at"),
-                    "position_type": c.get("position_type") or c.get("kind")})
+                    "position_type": c.get("position_type") or c.get("kind"),
+                    "_opt": c if c.get("kind") == "options" else None})
     return out
+
+
+def _open_day(ts):
+    d = _aware(ts)
+    if d is None:
+        return None
+    return (d.astimezone(market.NY) if market.NY else d - timedelta(hours=5)).date()
+
+
+def option_match(o: dict, spot0: Optional[float], beta: Optional[float]) -> Optional[dict]:
+    """The S&P 500 amount that moved like this options trade when it opened: delta (shares, all contracts) at the
+    opening stock price `spot0`, on the opening day, with the trade's own marks (unit_delta, the Portfolio's vols)
+    x spot0 x the stock's beta. None if anything is missing."""
+    from .practice_options import unit_delta
+    legs, n = o.get("legs") or [], float(o.get("contracts") or 0)
+    vol = float(o.get("pricing_vol") or 0)
+    day = _open_day(o.get("opened_at"))
+    if not legs or n <= 0 or vol <= 0 or not spot0 or spot0 <= 0 or beta is None or day is None:
+        return None
+    try:
+        delta = unit_delta(legs, float(spot0), vol, on=day) * n
+    except Exception:
+        return None
+    return {"delta": round(delta, 1), "spot": round(float(spot0), 2), "beta": round(float(beta), 2),
+            "amount": round(delta * float(spot0) * float(beta), 2)}
+
+
+def _betas(tickers: set, bars: Callable) -> dict:
+    """{ticker: beta to SPY over the past year} (risk.stats; None under ~6 months of prices). SPY is 1 by definition."""
+    from . import risk
+    out = {}
+    try:
+        spy = risk._returns(*bars(SYMBOL))
+    except Exception:
+        spy = {}
+    for t in sorted(tickers)[:risk.MAX_TICKERS]:
+        if t == SYMBOL:
+            out[t] = 1.0
+            continue
+        try:
+            st = risk.stats(risk._returns(*bars(t)), spy) if spy else None
+        except Exception:
+            st = None
+        out[t] = st["beta"] if st else None
+    return out
+
+
+def _attach_matches(trades: list[dict], bars: Callable, at_for: Optional[Callable]) -> None:
+    """Sets t["match"] on each options trade it can size (see option_match)."""
+    opts = [t for t in trades if t.get("_opt")]
+    if not opts:
+        return
+    betas = _betas({str(t["_opt"].get("ticker") or "").upper() for t in opts}, bars)
+    ats: dict = {}
+    for t in opts:
+        o = t["_opt"]
+        tk = str(o.get("ticker") or "").upper()
+        spot0 = o.get("open_spot")
+        if not spot0:  # opened before the price was stored: the stock at that moment (5-minute bar, else last close)
+            try:
+                if at_for is not None and tk not in ats:
+                    ats[tk] = at_for(tk)
+                d, c = bars(tk)
+                got = level_at(o.get("opened_at"), d, c, ats.get(tk))
+                spot0 = got[1] if got else None
+            except Exception:
+                spot0 = None
+        t["match"] = option_match(o, spot0, betas.get(tk))
 
 
 _bars5: dict[str, tuple[float, list]] = {}
@@ -150,28 +237,31 @@ _bars5_lock = threading.Lock()
 MAX_DAYS_FETCHED = 12  # per portfolio load; beyond that, moments fall back to the last close
 
 
-def _five_minute_bars(day: str) -> list[tuple[datetime, float]]:
-    """SPY's 5-minute bars (start, open) for one New York trading day, adjusted like the daily closes. Cached:
-    a past day for 6 hours, today for 2 minutes."""
+def _five_minute_bars(day: str, symbol: str = SYMBOL) -> list[tuple[datetime, float]]:
+    """A symbol's (SPY's by default) 5-minute bars (start, open) for one New York trading day, adjusted like the daily
+    closes. Cached: a past day for 6 hours, today for 2 minutes."""
     ttl = 120 if day == market.today().isoformat() else 6 * 3600
+    key = day if symbol == SYMBOL else f"{symbol}:{day}"
     with _bars5_lock:
-        hit = _bars5.get(day)
+        hit = _bars5.get(key)
         if hit and _clock.time() - hit[0] < ttl:
             return hit[1]
     start = market._session_open_dt(day)
-    r = market._session.get(f"{market._data_base()}/v2/stocks/{SYMBOL}/bars", headers=market._headers(), params={
+    r = market._session.get(f"{market._data_base()}/v2/stocks/{symbol}/bars", headers=market._headers(), params={
         "timeframe": "5Min", "start": start.isoformat(), "end": (start + timedelta(hours=6, minutes=30)).isoformat(),
         "adjustment": "all", "feed": os.getenv("ALPACA_DATA_FEED", "iex"), "limit": 200}, timeout=8)
     if r.status_code != 200:
-        raise market.MarketDataError(f"5Min bars {SYMBOL} {day}: HTTP {r.status_code}")
+        raise market.MarketDataError(f"5Min bars {symbol} {day}: HTTP {r.status_code}")
     out = sorted((datetime.fromisoformat(b["t"].replace("Z", "+00:00")), float(b["o"]))
                  for b in (r.json().get("bars") or []))
     with _bars5_lock:
-        _bars5[day] = (_clock.time(), out)
+        if len(_bars5) > 400:  # bounded: SPY days plus a few option stocks' opening days
+            _bars5.clear()
+        _bars5[key] = (_clock.time(), out)
     return out
 
 
-def _price_at_factory(fetch: Callable = _five_minute_bars) -> Callable:
+def _price_at_factory(fetch: Callable = _five_minute_bars, symbol: str = SYMBOL) -> Callable:
     """at(ny_moment) -> the open of the 5-minute bar the moment falls in (or the last bar that started before it)."""
     days: dict[str, Optional[list]] = {}
 
@@ -181,7 +271,7 @@ def _price_at_factory(fetch: Callable = _five_minute_bars) -> Callable:
             if len(days) >= MAX_DAYS_FETCHED:
                 return None
             try:
-                days[day] = fetch(day)
+                days[day] = fetch(day) if symbol == SYMBOL else fetch(day, symbol)
             except Exception:
                 days[day] = None
         bars = days[day]
@@ -206,6 +296,8 @@ def attach(portfolio: dict, bars: Optional[Callable] = None, live: Optional[Call
         now = float((live or market.latest_price)(SYMBOL))
     except Exception:
         now = None  # open trades are skipped rather than measured against a stale price
+    _attach_matches(trades, bars or market.daily_closes,
+                    (lambda tk: at) if at is not None else (lambda tk: _price_at_factory(symbol=tk)))
     res = compare(trades, dates, closes, now, at if at is not None else _price_at_factory())
     rows = res["rows"]
     for p in portfolio.get("positions") or []:

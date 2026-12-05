@@ -22,8 +22,12 @@ def test_same_money_in_the_sp500_adds_up_and_skips_what_it_cannot_measure():
         # $1,000 Tue 2pm -> Thu 5pm ET: S&P 600 -> 618 = +3.0% = +$30; the trade made +$50
         {"id": "a", "cost": 1000.0, "pnl": 50.0, "opened_at": "2026-11-10T19:00:00+00:00",
          "closed_at": "2026-11-12T22:00:00+00:00", "position_type": "long"},
-        # $2,000 options set aside Tue 4:30pm ET, still open: 606 -> live 636.3 = +5.0% = +$100; the trade lost $40
+        # $2,000 options set aside Tue 4:30pm ET, still open, moved like $2,000 of the S&P at the start:
+        # 606 -> live 636.3 = +5.0% = +$100; the trade lost $40
         {"id": "b", "cost": 2000.0, "pnl": -40.0, "opened_at": "2026-11-10T21:30:00+00:00",
+         "closed_at": None, "position_type": "options", "match": {"amount": 2000.0}},
+        # an options trade with no S&P match (no beta / opening price) isn't compared at "same money"
+        {"id": "u", "cost": 900.0, "pnl": 300.0, "opened_at": "2026-11-10T21:30:00+00:00",
          "closed_at": None, "position_type": "options"},
         {"id": "s", "cost": 500.0, "pnl": 20.0, "opened_at": "2026-11-10T19:00:00+00:00",
          "closed_at": None, "position_type": "short"},                       # shorts don't fit a long benchmark
@@ -36,6 +40,7 @@ def test_same_money_in_the_sp500_adds_up_and_skips_what_it_cannot_measure():
     assert r["rows"]["b"]["spy_gain"] == 100.0 and r["rows"]["b"]["ahead"] == -140.0 and r["rows"]["b"]["to"] == "now"
     s = r["summary"]
     assert s["trades"] == 2 and s["money"] == 3000.0 and s["open"] == 1 and s["skipped_short"] == 1
+    assert s["options_matched"] == 1 and s["options_unmatched"] == 1
     assert s["gain"] == 10.0 and s["spy_gain"] == 130.0 and s["ahead"] == -120.0 and s["beat"] == 1
     assert s["since"] == "2026-11-09"
     # no live price: open trades are left out rather than measured against a stale price
@@ -48,13 +53,21 @@ def test_portfolio_rows_get_their_sp500_comparison():
         "positions": [{"position_id": "p1", "quantity": 10, "avg_price": 100.0, "unrealized_pnl": 25.0,
                        "opened_at": "2026-11-10T19:00:00+00:00", "position_type": "long"}],
         "option_positions": [],
-        "closed_trades": [{"kind": "options", "id": "o1", "cost": 500.0, "pnl": -500.0,
+        # an SPY call that expired worthless; it opened with the stock at $600, 100 shares x 0.5 delta-ish
+        "closed_trades": [{"kind": "options", "id": "o1", "ticker": "SPY", "contracts": 1, "pricing_vol": 0.2,
+                           "open_spot": 600.0, "cost": 500.0, "pnl": -500.0,
+                           "legs": [{"action": "Buy", "instrument": "option", "option_type": "Call",
+                                     "strike_price": 600.0, "expiration": "2026-12-18", "quantity": 1}],
                            "opened_at": "2026-11-10T19:00:00+00:00", "closed_at": "2026-11-13T21:00:00+00:00"}],
     }
     benchmark.attach(pf, bars=lambda s: (DATES, CLOSES), live=lambda s: 612.0, at=lambda ny: None)
     assert pf["positions"][0]["vs_spy"]["spy_gain"] == 20.0          # $1,000 x (612/600 - 1)
-    assert pf["closed_trades"][0]["vs_spy"]["spy_gain"] == 25.0      # $500 x (630/600 - 1)
-    assert pf["benchmark"]["gain"] == -475.0 and pf["benchmark"]["spy_gain"] == 45.0
+    m = pf["closed_trades"][0]["vs_spy"]["matched"]
+    assert 50 < m["delta"] < 60 and m["beta"] == 1.0 and m["spot"] == 600.0
+    assert abs(m["amount"] - m["delta"] * 600.0) <= 30.1   # delta shown to 0.1 share
+    # the S&P leg is the matched amount, not the $500 set aside: amount x (630/600 - 1)
+    assert abs(pf["closed_trades"][0]["vs_spy"]["spy_gain"] - m["amount"] * 0.05) < 0.01
+    assert pf["benchmark"]["gain"] == -475.0 and pf["benchmark"]["options_matched"] == 1
     empty = benchmark.attach({"positions": [], "option_positions": [], "closed_trades": []})
     assert empty["benchmark"] is None
 
@@ -91,8 +104,77 @@ def test_a_trade_opened_during_market_hours_starts_from_spy_at_that_moment_not_t
 def test_a_trade_within_50_cents_of_the_sp500_is_even_not_a_win():
     # $70 Close Call opened Mon after the close (SPY 600), now 600.6: S&P leg +$0.07; the trade +$0.20 -> "even"
     trades = [{"id": "e", "cost": 70.0, "pnl": 0.2, "opened_at": "2026-11-09T22:00:00+00:00",
-               "closed_at": None, "position_type": "options"}]
+               "closed_at": None, "position_type": "options", "match": {"amount": 70.0}}]
     s = benchmark.compare(trades, DATES, CLOSES, live=600.6)["summary"]
     assert abs(s["ahead"]) < benchmark.EVEN and s["beat"] == 0
     trades[0]["pnl"] = 5.0
     assert benchmark.compare(trades, DATES, CLOSES, live=600.6)["summary"]["beat"] == 1
+
+
+def _spy_call_spread(**kw):
+    o = {"ticker": "SPY", "contracts": 1, "pricing_vol": 0.15, "open_spot": 600.0,
+         "opened_at": "2026-11-10T21:30:00+00:00",
+         "legs": [{"action": "Buy", "instrument": "option", "option_type": "Call", "strike_price": 595.0,
+                   "expiration": "2026-11-20", "quantity": 1, "whole_cents": True},
+                  {"action": "Sell", "instrument": "option", "option_type": "Call", "strike_price": 605.0,
+                   "expiration": "2026-11-20", "quantity": 1, "whole_cents": True}]}
+    o.update(kw)
+    return o
+
+
+def test_an_options_trade_is_compared_with_the_sp500_amount_that_moved_like_it_not_the_same_money():
+    """A $500 call spread on SPY that acts like ~26 shares moves like ~$16,000 of the S&P. 'Same money' credited that
+    leverage as skill: SPY +1% made the spread ~+$160, 'ahead by $155' of $5 in the index."""
+    from backend.v4.practice_options import unit_delta
+    from datetime import date
+    o = _spy_call_spread()
+    m = benchmark.option_match(o, 600.0, 1.0)
+    d = unit_delta(o["legs"], 600.0, 0.15, on=date(2026, 11, 10))
+    assert m["delta"] == round(d, 1) and 20 < d < 35
+    assert abs(m["amount"] - d * 600.0) < 0.01 and m["beta"] == 1.0
+    # a stock with beta 1.5: 1.5x the S&P dollars; a bearish trade (put) is a negative amount (a short S&P position)
+    assert abs(benchmark.option_match(o, 600.0, 1.5)["amount"] - d * 600.0 * 1.5) < 0.01
+    put = _spy_call_spread(legs=[dict(o["legs"][0], option_type="Put")])
+    assert benchmark.option_match(put, 600.0, 1.0)["amount"] < 0
+    # nothing to size it with: no beta, no opening price, no vol, no legs
+    assert benchmark.option_match(o, 600.0, None) is None
+    assert benchmark.option_match(o, None, 1.0) is None
+    assert benchmark.option_match(dict(o, pricing_vol=0), 600.0, 1.0) is None
+    assert benchmark.option_match(dict(o, legs=[]), 600.0, 1.0) is None
+
+    # SPY 606 -> 612.06 (+1%) while the spread made $160 on $500 set aside
+    t = [{"id": "x", "cost": 500.0, "pnl": 160.0, "opened_at": o["opened_at"], "closed_at": None,
+          "position_type": "options", "match": m}]
+    row = benchmark.compare(t, DATES, CLOSES, live=612.06)["rows"]["x"]
+    assert abs(row["spy_gain"] - m["amount"] * 0.01) < 0.02 and row["spy_gain"] > 140   # ~$157, not $5
+    assert abs(row["ahead"] - (160.0 - m["amount"] * 0.01)) < 0.02
+    assert row["matched"] == m
+
+
+def test_portfolio_options_use_the_stored_opening_price_or_the_stocks_price_when_it_opened():
+    nvda_dates = DATES
+    nvda = [100.0, 104.0, 104.0, 106.0, 110.0]
+
+    def bars(sym):
+        if sym == "SPY":
+            return DATES, CLOSES
+        if sym == "NEW":
+            return DATES[-2:], [10.0, 11.0]   # too little history for a beta
+        return nvda_dates, nvda
+    old = _spy_call_spread(ticker="NVDA", open_spot=None, position_id="old", set_aside=500.0, pnl=100.0,
+                           legs=[{"action": "Buy", "instrument": "option", "option_type": "Call", "strike_price": 105.0,
+                                  "expiration": "2026-12-18", "quantity": 1}])
+    new = dict(old, ticker="NEW", position_id="new", open_spot=10.0)
+    pf = {"positions": [], "closed_trades": [], "option_positions": [old, new]}
+    from backend.v4 import risk
+    real = risk.MIN_RETURNS
+    risk.MIN_RETURNS = 3
+    try:
+        benchmark.attach(pf, bars=bars, live=lambda s: 612.0, at=lambda ny: None)
+    finally:
+        risk.MIN_RETURNS = real
+    m = pf["option_positions"][0]["vs_spy"]["matched"]
+    assert m["spot"] == 104.0                     # no stored price: NVDA's last close before Tue 4:30pm ET
+    assert m["beta"] is not None
+    assert pf["option_positions"][1]["vs_spy"] is None   # no beta: not compared rather than at "same money"
+    assert pf["benchmark"]["options_matched"] == 1 and pf["benchmark"]["options_unmatched"] == 1
