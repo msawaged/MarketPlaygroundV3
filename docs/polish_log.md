@@ -2610,3 +2610,26 @@ Changed (frontend wording only):
 - StrategyCard: "Track record: past NVDA picks on this theme beat the S&P 500 in 58% of 12 (on average +1.2 pts vs the
   S&P 500 after 3 months)", adding ", a fall counting as a win" on bearish picks.
 - Checks: vite build passes, frontend lib tests pass, backend tests 314 passed (fresh venv).
+
+## 2026-12-05 (~15:30 UTC = Sat 10:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /hot-trades, /basket-builder, /journey, /brain on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest #2).
+
+Signed in locally (offline server, throwaway SQLite, local-only signup), focused on the Builder's new odds panel
+(7ab75f5), re-derived by hand (Black-Scholes, r 4%, 104 days):
+- NVDA $185/$202.50 Bull Call Spread at $185, 25% vol: $10.85 - $4.37 = $648, max gain $1,102, breakeven $191.48.
+  N(d2) at $191.48 = 40.5%, at $202.50 = 25.5%, 1 - N(d2 at $185) = 49.3% -> card's 41% / 26% / 49%. Holds.
+- CMG $38/$33 Bear Put Spread at $38, 33% vol: N(-d2) at $36.20 = 40.0%, at $33 = 21.8%, N(d2 at $38) = 49.1% ->
+  card's 40% / 22% / 49%. Holds.
+
+Found:
+- The panel's heading said "What option prices imply" even on cards priced from the stock's past volatility (no live
+  option quotes), where the prices are our estimates, not market option prices.
+- Option cards: the budget picked before asking ("Fits your $1,000: 1 contract for $648") wasn't in the Spend box, which
+  sat at "$ 0" with "Type dollars..." under a contract count already fitted to $1,000.
+
+Changed (StrategyCard only): heading reads "What these estimated prices imply, at expiration" unless the card uses
+listed implied vols; the Spend box starts at the chosen budget, so it reads "$1,000 fits 1 contract ($648), leaving
+$352 unspent." (CMG: 5 contracts, $900, $100 left). "Not sure" budget still starts empty.

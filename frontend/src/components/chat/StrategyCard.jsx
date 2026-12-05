@@ -204,7 +204,8 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
     setSizeMode(m);
   };
   const [optMode, setOptMode] = useState('usd');
-  const [optRaw, setOptRaw] = useState('');
+  // the budget typed before asking ("Fits your $1,000") starts in the Spend box, so the box and the count agree
+  const [optRaw, setOptRaw] = useState(budget ? String(budget) : '');
   const [status, setStatus] = useState({}); // pick_id -> 'up' | 'down' | 'traded' | 'tracking' | 'error:...'
   const [busy, setBusy] = useState(false);
   const [useAlt, setUseAlt] = useState({}); // pick_id -> true when showing the other version
@@ -755,7 +756,8 @@ function OddsPanel({ odds, trade }) {
     : "the stock's past volatility (no live option quotes)";
   return (
     <div className="rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2.5 -mt-1">
-      <div className="text-xs font-semibold text-slate-200">What option prices imply, at expiration</div>
+      <div className="text-xs font-semibold text-slate-200">{trade?.vol_source === 'implied' || trade?.vol_source === 'implied_strike'
+        ? 'What option prices imply, at expiration' : 'What these estimated prices imply, at expiration'}</div>
       <div className={`mt-2 grid gap-2 ${tiles.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
         {tiles.map((x) => (
           <div key={x.k} className="rounded-md bg-slate-900/50 p-2 text-center">

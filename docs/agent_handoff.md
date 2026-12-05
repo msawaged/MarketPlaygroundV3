@@ -3168,3 +3168,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/strategy.py, backend/v4/engine.py, backend/v4/tests/test_expiry_odds.py,
   frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/WhatsNew.jsx, docs/expert_review.md,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-05 ~15:40 UTC (daily polish walk, key `polish`): odds panel checked; two small card fixes
+- No new HQ messages (latest #2). Live public pages clean at 390. Builder's odds panel re-derived by hand on NVDA call
+  spread and CMG put spread: 41/26/49 and 40/22/49 hold.
+- StrategyCard: OddsPanel heading says "What these estimated prices imply" on past-vol cards (keeps "option prices"
+  for implied / implied_strike); options Spend box starts at the chosen budget (optRaw initial = budget).
+- Files: frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.
