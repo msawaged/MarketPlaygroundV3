@@ -8,6 +8,28 @@
 const pts = (v) => `${v >= 0 ? '+' : ''}${(Number(v) * 100).toFixed(1)}`;
 const num = (v) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v));
 
+/** The luck bar as research stores it (3.33, not "3.3"), so a t just under it never reads as equal to it. */
+export function fmtBar(bar) {
+  return String(Number(Number(bar).toFixed(2)));
+}
+
+/**
+ * A t-stat shown next to the bar it is judged against: one decimal, or more when one decimal would make a miss look
+ * like a pass or a tie (t 3.25 vs bar 3.33 -> "3.25", not "3.3 (needs 3.3)").
+ */
+export function fmtT(t, bar) {
+  const x = Number(t), b = num(bar);
+  if (b == null) return x.toFixed(1);
+  const shown = fmtBar(b), br = Number(shown);
+  // Near the bar, use at least as many decimals as the bar shows, so the two read on the same scale.
+  const start = Math.abs(x - b) < 0.1 ? Math.max(1, (shown.split('.')[1] || '').length) : 1;
+  for (let d = start; d <= 3; d += 1) {
+    const xr = Number(x.toFixed(d));
+    if ((x >= b) === (xr >= br) && xr !== br) return x.toFixed(d);
+  }
+  return x.toFixed(3);
+}
+
 export function luckSubject(sk) {
   const r = sk?.ranker || {};
   if (r.active && r.oos?.n > 0) return { who: 'the retrained ranker', m: r.oos };
@@ -41,7 +63,7 @@ export function luckGlance(sk, forward) {
   if (t != null) {
     rows.push({
       key: 'plain', mark: t >= bar ? 'pass' : 'fail', label: 'Clear of luck, each call counted alone',
-      value: `t ${t.toFixed(1)} (needs ${bar.toFixed(1)}, since we tried ${tries} ways)`,
+      value: `t ${fmtT(t, bar)} (needs ${fmtBar(bar)}, since we tried ${tries} ways)`,
     });
   }
   const tn = num(m.lift_t_nw);
@@ -49,7 +71,7 @@ export function luckGlance(sk, forward) {
     const k = (L.clear_nw || []).length;
     rows.push({
       key: 'overlap', mark: tn >= bar ? 'pass' : 'fail', label: 'Clear of luck, overlapping calls counted honestly',
-      value: `t ${tn.toFixed(1)} (needs ${bar.toFixed(1)}); ${k} of ${tries} ways clear it`,
+      value: `t ${fmtT(tn, bar)} (needs ${fmtBar(bar)}); ${k} of ${tries} ways clear it`,
     });
   }
   const w = num(m.lift_w), sh = num(m.top10_share);

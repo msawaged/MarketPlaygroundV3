@@ -3253,3 +3253,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   `skill.ranker.model` starts with `rule:`, that wording should say a fixed research rule instead (not changed here).
 - Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md,
   docs/hq/status/brain.json.
+
+## 2026-12-05 ~21:30 UTC (daily polish walk, key `polish`): luck bar shown as 3.33, t near it with 2 decimals
+- No new HQ messages (latest #2). Live glance read "t 3.3 (needs 3.3)" ✗ (real: t 3.25 vs bar 3.33).
+- `lib/luck.js` exports `fmtBar(bar)` and `fmtT(t, bar)`; use them wherever a t is shown next to the luck bar
+  (`luck.bar_ever`). Wired into luckGlance's plain/overlap rows and BrainPage's luck-check paragraphs. Display only.
+- Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
+  docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

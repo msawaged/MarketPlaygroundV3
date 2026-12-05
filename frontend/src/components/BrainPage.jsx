@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, luckGlance, realtimeView, scoreHeadline } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, luckGlance, realtimeView, scoreHeadline } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -440,7 +440,7 @@ export default function BrainPage({ viewOnly = false }) {
                   <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">The luck check · we count every try</div>
                   <div className="mt-1 text-xs text-slate-300">
                     We've tested {Number(sk.luck.tries_ever).toLocaleString()} ways to pick the #1{sk.luck.n ? ` on ${Number(sk.luck.n).toLocaleString()} past calls they never saw` : ''}.
-                    {' '}Try enough ways and one will look great by chance, so a result has to reach t {Number(sk.luck.bar_ever).toFixed(1)} (not the usual 2) before we call it more than luck.
+                    {' '}Try enough ways and one will look great by chance, so a result has to reach t {fmtBar(sk.luck.bar_ever)} (not the usual 2) before we call it more than luck.
                     {' '}{sk.luck.app_t_nw != null ? 'Counting each call as independent, ' : ''}{(sk.luck.clear || []).length} of {sk.luck.tries_ever} cleared it
                     {sk.ranker?.active
                       ? `${sk.luck.app_clears ? ', including the old way of picking the #1' : "; the old way of picking the #1 hasn't yet"} (${sk.ranker.mix !== false ? "today's #1 also mixes in the retrained model below" : "today's #1 now comes from the retrained model below"})`
@@ -505,12 +505,12 @@ export default function BrainPage({ viewOnly = false }) {
                       {' '}Calls made close together ride the same market for most of their {sk.days || 90} days, so they aren't independent.
                       {sk.luck.n ? ` Those ${Number(sk.luck.n).toLocaleString()} calls` : ' The test calls'} were made on {Number(sk.luck.app_dates).toLocaleString()} different days
                       {sk.luck.app_n_eff ? `, worth about ${Number(sk.luck.app_n_eff).toLocaleString()} independent calls` : ''}.
-                      {' '}Counted that way, {sk.ranker?.active ? 'the old way of picking the #1' : (peek ? 'the way we pick the #1, as stored,' : "the way we pick today's #1")} scores t {Number(sk.luck.app_t_nw).toFixed(1)} (t {Number(sk.luck.app_t || 0).toFixed(1)} the plain way)
+                      {' '}Counted that way, {sk.ranker?.active ? 'the old way of picking the #1' : (peek ? 'the way we pick the #1, as stored,' : "the way we pick today's #1")} scores t {fmtT(sk.luck.app_t_nw, sk.luck.bar_ever)} (t {fmtT(sk.luck.app_t || 0, sk.luck.bar_ever)} the plain way)
                       {sk.luck.app_clears_nw ? ' and still clears the bar' : " and doesn't clear the bar"}; {(sk.luck.clear_nw || []).length} of {sk.luck.tries_ever} ways {(sk.luck.clear_nw || []).length === 1 ? 'does' : 'do'}.
                       {sk.ranker?.active && sk.ranker.oos?.lift_t_nw != null && (
-                        <> The retrained model scores t {Number(sk.ranker.oos.lift_t_nw).toFixed(1)} counted that way (t {Number(sk.ranker.oos.lift_t || 0).toFixed(1)} the plain way){Number(sk.ranker.oos.lift_t_nw) >= Number(sk.luck.bar_ever || 99) ? ', clearing the bar' : ', short of the bar'}
+                        <> The retrained model scores t {fmtT(sk.ranker.oos.lift_t_nw, sk.luck.bar_ever)} counted that way (t {fmtT(sk.ranker.oos.lift_t || 0, sk.luck.bar_ever)} the plain way){Number(sk.ranker.oos.lift_t_nw) >= Number(sk.luck.bar_ever || 99) ? ', clearing the bar' : ', short of the bar'}
                           {sk.ranker.risk_check && sk.ranker.oos.lift_adj_t_nw != null
-                            ? <>; matched for each stock's risk, it scores t {Number(sk.ranker.oos.lift_adj_t_nw).toFixed(1)} counted that way{Number(sk.ranker.oos.lift_adj_t_nw) >= Number(sk.luck.bar_ever || 99) ? ', clearing it.' : ', short of it.'}</>
+                            ? <>; matched for each stock's risk, it scores t {fmtT(sk.ranker.oos.lift_adj_t_nw, sk.luck.bar_ever)} counted that way{Number(sk.ranker.oos.lift_adj_t_nw) >= Number(sk.luck.bar_ever || 99) ? ', clearing it.' : ', short of it.'}</>
                             : '.'}</>
                       )}
                     </div>

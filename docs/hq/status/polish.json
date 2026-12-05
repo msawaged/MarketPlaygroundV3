@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-05T18:35:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off, the numbers add up. Checked the new 'chances from here' panel on open options trades in Portfolio: it matches the idea cards. Fixed option expiration dates around market holidays: June 2027 options really expire Thursday June 17 (the market is closed Friday the 18th for Juneteenth), and cards would have started showing the wrong date in about two weeks.",
+ "updated_at": "2026-12-05T21:40:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off, the moving-now and confidence numbers add up. Fixed the Brain and Live pages' luck check, which read 't 3.3 (needs 3.3)' with a red X: the real numbers are 3.25 vs a bar of 3.33, so it now shows them that way.",
  "working_on": "Nothing open.",
  "next": "Walk signed-in screens with the market open (Monday) to check live option quotes, the odds panels on listed vols, and order fills.",
  "needs_from_murad": [],

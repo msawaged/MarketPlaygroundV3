@@ -172,3 +172,20 @@ assert.deepEqual(luckGlance({}).rows, []);
   assert.ok(f && f.mark === 'mixed');
 }
 console.log('luck tests ok');
+
+// A t just under the luck bar never reads as equal to it (prod Dec 5: t 3.25 vs bar 3.33 showed "t 3.3 (needs 3.3)" ✗).
+{
+  const { fmtT, fmtBar } = await import('./luck.js');
+  assert.equal(fmtBar(3.33), '3.33');
+  assert.equal(fmtBar(3.3), '3.3');
+  assert.equal(fmtT(3.25, 3.33), '3.25');
+  assert.equal(fmtT(3.77, 3.33), '3.8');
+  assert.equal(fmtT(0.99, 3.33), '1.0');
+  assert.equal(fmtT(3.326, 3.33), '3.326');
+  assert.equal(fmtT(3.34, 3.33), '3.34');
+  const g = luckGlance({ ranker: { active: true, oos: { n: 2703, lift: 0.012, lift_t: 3.77, lift_t_nw: 3.25 } },
+    luck: { bar_ever: 3.33, tries_ever: 57, clear_nw: ['x'] } });
+  const ov = g.rows.find((r) => r.key === 'overlap');
+  assert.equal(ov.mark, 'fail');
+  assert.match(ov.value, /^t 3\.25 \(needs 3\.33\)/);
+}

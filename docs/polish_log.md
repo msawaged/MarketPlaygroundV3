@@ -2660,3 +2660,22 @@ Changed (backend): `strategy.third_friday` returns the Thursday before when the 
 Test backend/v4/tests/test_expiry_holidays.py (Easter 2025/2027/2028, Jun 2027 -> 17th, Apr 2025 -> 17th, ordinary
 months unchanged, a 180-day card from Dec 18 gets 2027-06-17 legs); test_v4's never-short-fuse check allows Thursday.
 - Checks: vite build passes, backend tests 333 passed (fresh venv).
+
+## 2026-12-05 (~21:30 UTC = Sat 4:30 PM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new HQ
+messages from Murad (latest #2). Moving now: DKNG -1.3% = +0.2 pts + S&P -1.5%, BAK +2.6% = +4.1 pts: add up. Brain
+confidence split (1,130 / 742 / 695 calls at +0.4 / +0.1 / +0.4) weights to the stated +0.3 pts. Builder's new
+"Not fading over time" row reads ~ (trend -0.3 pts a year, t -0.5): consistent with its rule.
+
+Found:
+- Brain and Live luck glance: "Clear of luck, overlapping calls counted honestly · t 3.3 (needs 3.3)" marked ✗. A
+  reviewer sees a pass marked as a fail. /v4/brain: ranker.oos.lift_t_nw 3.25, luck.bar_ever 3.33; both rounded to one
+  decimal. The paragraphs also said "has to reach t 3.3".
+
+Changed (frontend only): `lib/luck.js` `fmtBar` (the bar as stored, "3.33") and `fmtT(t, bar)` (one decimal, more
+when near the bar so a miss never reads as a tie or pass). Used in the glance's two luck rows and BrainPage's
+"has to reach t", "scores t ... counted that way" sentences. Now: "t 3.25 (needs 3.33)", "t 3.8 (needs 3.33, ...)".
+Test in lib/luck.test.mjs (prod numbers). Checked locally against the prod API at 390: no overflow.
+- Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv).
