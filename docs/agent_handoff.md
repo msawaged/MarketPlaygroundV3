@@ -3045,3 +3045,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Tests: backend/v4/tests/test_paper.py (open, partial cover, full cover, leaderboard), frontend/src/lib/sizing.test.mjs.
 - Files: backend/paper_trading.py, backend/v4/tests/test_paper.py, frontend/src/components/PracticePage.jsx,
   frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-05 ~03:45 UTC (daily polish walk, key `polish`): Portfolio bar adds up with a short open
+- No new HQ messages (latest #2). Checked the Builder's short fix (88459c6) locally: cash, margin, P&L all add up.
+- PracticePage account bar: "Invested" is now shares + options only; a "Shorts ±$X" item appears when a short is open,
+  so Invested + Shorts + Cash = Account value. Queued-orders line no longer repeats "free to trade" when the
+  short-margin line shows. Frontend only. Files: frontend/src/components/PracticePage.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

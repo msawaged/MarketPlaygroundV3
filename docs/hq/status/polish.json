@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-05T01:00:00Z",
- "last_run": "Walked every public page on a phone after Friday's close: no errors, nothing cut off. Found Moving now calling Digital Realty Trust (a real-estate company) a 'fund'; the app's fund check matched any name with 'Trust' or 'Invesco'. Labels on Moving now, news search, Close Call wording, My beliefs and share cards now call only real funds funds.",
+ "updated_at": "2026-12-05T03:45:00Z",
+ "last_run": "Walked every public page on a phone Friday night: no errors, nothing cut off, numbers match the brain's data. Checked the options card, Close Call and Portfolio signed in (locally): the math holds. With a short open, Portfolio's 'Invested' figure quietly included the short's loss, so it matched nothing on screen; it now shows Invested, Shorts and Cash separately, and they add up to the account value.",
  "working_on": "Nothing open.",
- "next": "The same mix-up still sits in the brain's data (a pick's is_etf flag, and grading a data-center belief against DLR as 'the theme's fund'); left in the handoff for the brain session, since changing it shifts grades. Basket builder's 'What this exact mix did' card on real prices.",
+ "next": "Basket builder's 'What this exact mix did' card on real prices; the brain-side 'fund' label (is_etf) is still with the brain sessions.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

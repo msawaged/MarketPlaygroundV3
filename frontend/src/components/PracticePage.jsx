@@ -410,7 +410,12 @@ export default function PracticePage() {
   const mkt = s.data?.market;
   const sellQueued = new Set(queued.filter((o) => o.side === 'sell').map((o) => o.ticker));
   const start = s.data?.summary?.starting_balance || 100000;
-  const investedPct = a ? Math.min(100, (a.equity_value / Math.max(1, a.total_value)) * 100) : 0;
+  // A practice short adds only its gain or loss to the account (opening it left cash alone), so the legend shows it on its
+  // own: Invested (shares + options) + Shorts (their gain or loss) + Cash = Account value.
+  const shortPnl = positions.filter((p) => p.position_type === 'short').reduce((t, p) => t + (Number(p.unrealized_pnl) || 0), 0);
+  const hasShorts = positions.some((p) => p.position_type === 'short');
+  const invested = a ? Number(a.equity_value) - shortPnl : 0;
+  const investedPct = a ? Math.max(0, Math.min(100, (invested / Math.max(1, a.total_value)) * 100)) : 0;
 
   return (
     <Page
@@ -444,11 +449,12 @@ export default function PracticePage() {
             <motion.div className="h-full bg-blue-400" initial={{ width: 0 }} animate={{ width: `${investedPct}%` }} transition={{ duration: 0.8 }} />
           </div>
           <div className="mt-1.5 flex justify-between text-xs text-slate-300">
-            <span><span className="inline-block w-2 h-2 rounded-full bg-blue-400 mr-1" />Invested {usd(a.equity_value)}</span>
+            <span><span className="inline-block w-2 h-2 rounded-full bg-blue-400 mr-1" />Invested {usd(invested)}</span>
+            {hasShorts && <span className={shortPnl >= 0 ? 'text-green-300' : 'text-red-300'}>Shorts {signed(shortPnl, 0)}</span>}
             <span>Cash {usd(a.cash_balance)}</span>
           </div>
           {heldForOrders(a) > 0 && (
-            <p className="mt-1 text-right text-[11px] text-slate-400">{usd(heldForOrders(a))} of it is held for orders waiting for the open; {usd(a.buying_power)} is free to trade.</p>
+            <p className="mt-1 text-right text-[11px] text-slate-400">{usd(heldForOrders(a))} of it is held for orders waiting for the open{Number(a.short_margin) >= 0.5 ? '.' : <>; {usd(a.buying_power)} is free to trade.</>}</p>
           )}
           {Number(a.short_margin) >= 0.5 && (
             <p className="mt-1 text-right text-[11px] text-slate-400">{usd(a.short_margin)} of it is set aside as margin for your short{positions.filter((p) => p.position_type === 'short').length > 1 ? 's' : ''} (25% of what you sold); {usd(a.buying_power)} is free to trade.</p>

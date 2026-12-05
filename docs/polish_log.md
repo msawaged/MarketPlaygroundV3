@@ -2503,3 +2503,30 @@ Changed (reader-facing only; `is_etf` itself is a ranker/research input and the 
 - Tests: backend/v4/tests/test_fund_label.py (the 31 names above); share test's XLY gets its real fund name.
 - What's new line.
 - Live after the deploy (~01:35 UTC): Moving now's Equinix story reads "DLR ... stock -1.1% today". Checks: vite build passes, frontend lib tests pass, backend tests 302 passed (fresh venv). Commit a2e22bd.
+
+## 2026-12-05 (~03:25 UTC = Fri 10:25 PM ET)
+
+Walked /welcome, /trending, /live, /story (all slides), /account, /close-call, /hot-trades, /basket-builder on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request).
+No new HQ messages from Murad (latest is #2). Moving now: NVDA -9.3% = -7.8 pts + S&P -1.5%; live NVDA $136.52 fits
+November's reported slide. /live next grading "Sat 12:13 AM ET" matches /v4/brain next.grading 05:13 UTC. Live Close
+Call SPY expiries are real listed dates (Dec 7-16). Signed in locally (offline server, throwaway SQLite): NVDA Bull Call
+Spread $185/$202.50: $10.91 - $4.42 = $6.49 -> $649, max gain $1,750 - $649 = $1,101, breakeven $191.49, delta +26 sh;
+Close Call YES $556.58 + $443.42 = $1,000, breakeven $675.57 both sides, ask-based 58.9% / 46.6%. Portfolio with a DAL
+buy, the spread and an API-placed AMD short (to check the Builder's 88459c6): cash $97,443.42 = $100,000 - $1,907.58 -
+$649; margin $571 = 25% x $2,283.60; short -$116.40 = -5.10%; total P&L -$23.99 = +$92.41 - $116.40. Holds.
+
+Found:
+- Portfolio account bar: "Invested $2,533 · Cash $97,443" with a short open. $2,533 is shares + options ($2,649) netted
+  with the short's -$116 loss, so the "Invested" figure matched nothing on the page.
+- With both a queued order and short margin, two lines each ended "$X is free to trade".
+
+Changed (PracticePage only):
+- Legend: Invested (shares + options) · Shorts ±$X (only when a short is open) · Cash, which add up to Account value
+  ($2,649 - $116 + $97,443 = $99,976); the bar fill uses the invested part.
+- The queued-orders line drops its "free to trade" clause when the short-margin line (which repeats it) is shown.
+
+Seen, not changed: the offline dev server's synthetic option chain offers Fri Dec 25 / Fri Jan 1 expiries (holidays);
+live uses real listed dates, so dev-only. Risk card shows a short's weight as a positive % (footnote says shorts count
+against): deliberate, left.
+- Checks: vite build passes, frontend lib tests pass, backend tests 303 passed (fresh venv).
