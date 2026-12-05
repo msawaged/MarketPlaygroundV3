@@ -1,9 +1,9 @@
 {
  "key": "scout",
- "updated_at": "2026-12-04T19:30:00Z",
- "last_run": "Idea 23 (rank by how steep and straight the last ~4 months of climbing were) is in: no real edge, it is just recent momentum under another name. Added idea 24: after a company reports earnings, its stock tends to keep drifting the way it first reacted for a few months; we spot the report day from the biggest jump in trading volume. Proposed for the app: after you sell a practice trade, show what the stock did next next to the S&P, and whether you tend to sell winners and keep losers.",
- "working_on": "Waiting for idea 24 to be filled in on the older calls so it can be tested on calls it never saw.",
- "next": "Next run: record idea 24 once its data is complete, one new idea and one feature proposal.",
+ "updated_at": "2026-12-05T19:00:00Z",
+ "last_run": "Idea 24 (the earnings-report reaction) is still being filled in on older calls (92% done), so no verdict yet. Added idea 25: favor stocks whose climb is speeding up (the last 6 months beat the 6 months before). Proposed for the brain: a plain warning on the Brain page if the new ranker's edge is fading; its lead has shrunk in each of the four test periods (2.3% down to 0.7%).",
+ "working_on": "Waiting for ideas 24 and 25 to be filled in on the older calls so they can be tested on calls they never saw.",
+ "next": "Next run: record ideas 24 and 25 once their data is complete, one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [

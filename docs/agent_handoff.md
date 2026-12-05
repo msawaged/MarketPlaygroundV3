@@ -3197,3 +3197,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/strategy.py, backend/v4/practice_options.py, backend/v4/tests/test_position_odds.py,
   frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/expert_review.md,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-05 ~19:00 UTC (daily CTO scout, key `scout`): research idea 25 (return acceleration); proposal: is the edge fading?
+- No new HQ messages (latest #2). Idea 24 (`ear`) still provisional at 92.1% coverage: result not recorded yet.
+- New research rule `return acceleration (z_acc)` (Ardila-Alvarez, Forro & Sornette): last ~6 months' return minus the
+  ~6 months before. New feature `acc` in market.acc / acc_features / features(), nn.make_features (not MODEL_NUMERIC),
+  research.FEATS + DIRECTIONAL, research.enrich backfill (after `ear`, as of each pick's own date). Gates untouched.
+- feature_ideas.md: proposal "Is the edge fading?" (decay slope + CUSUM alarm on the live ranker, reporting only):
+  ranker v2's test stretches read +2.28 / +1.51 / +1.08 / +0.68%.
+- Files: backend/v4/market.py, backend/v4/nn.py, backend/v4/research.py, backend/v4/tests/test_v4.py,
+  docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.

@@ -146,6 +146,8 @@ def make_features(
         "eslope": market.get("eslope", 0.0),
         # earnings announcement return proxy: 3-day excess return around the biggest volume spike of the last quarter (research + ranker v2 only; not MODEL_NUMERIC)
         "ear": market.get("ear", 0.0),
+        # return acceleration: last ~6 months' return minus the 6 months before (research + ranker v2 only; not MODEL_NUMERIC)
+        "acc": market.get("acc", 0.0),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),

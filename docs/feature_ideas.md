@@ -783,3 +783,54 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   sold (N days)" and only show the 90-day version once it is in. Practice money only; no real-money (`brokerage`,
   `exits`), grading, research gate or look-ahead impact; price data reads only closes after the sale, shown after
   they happen.
+
+## 2026-12-05 — "Is the edge fading?": a decay trend and a CUSUM alarm on the live ranker's edge (reporting only)
+- **Area:** brain (honesty of the Brain page, model monitoring). Reporting only: no change to `_passes`,
+  `fit_production`, `live_veto` or ranker v2's activation rules; any use of it as a switch is Murad's call via
+  docs/brain_upgrades.md.
+- **Status:** proposed
+- **Problem:** ranker v2 switched on today (`skill.ranker.since` 2026-12-05 17:27 UTC, model mlp, out-of-sample lift
+  +1.39%, t 4.35, t_nw 3.32, n 2,703). Its four chronological test stretches read **+2.28%, +1.51%, +1.08%, +0.68%**:
+  every one positive (pos_blocks 4/4, so it passes "does it hold every year?"), but shrinking every stretch, and the
+  latest stretch's beat rate is 45.9%, under a coin flip. The old app's #1 shows the same shape (+3.14, +1.98, +1.57,
+  -0.74%). Nothing on the Brain page or in the kv says whether that slide is noise or a trend, and once the ranker is
+  live, `live_veto` is a fixed-sample check (after 300 real-time calls over 30 days, is the average at least the
+  app's?), which can't say *when* an edge stopped and can take months to fire. A practice app that grades honestly
+  should say plainly "the edge has been getting smaller" when its own numbers say so.
+- **Evidence / sources:**
+  - McLean & Pontiff (2016), "Does Academic Research Destroy Stock Return Predictability?", Journal of Finance 71(1):
+    anomaly returns are ~26% lower out of sample and ~58% lower after publication: edges decay, so a monitor is part of
+    running one. https://onlinelibrary.wiley.com/doi/10.1111/jofi.12365
+  - Falck, Rej & Thesmar (2022), "When systematic strategies decay", Quantitative Finance 22(11): decay is predictable
+    from publication year and overfitting measures (complexity, outlier sensitivity); later strategies decay more.
+    https://arxiv.org/pdf/2105.01380 (RePEc: https://econpapers.repec.org/paper/arxpapers/2105.01380.htm)
+  - Philips, Yashchin & Stein (2003), "Using Statistical Process Control to Monitor Active Managers", Journal of
+    Portfolio Management 30(1): a CUSUM on excess returns flags a manager whose edge has gone to zero in about 40
+    months instead of decades, faster for real underperformance, and for a given false-alarm rate no rule detects the
+    change sooner (Page 1954 / Lorden optimality); it is robust to the shape of the return distribution.
+    https://researcher.ibm.com/publications/using-statistical-process-control-to-monitor-active-managers ; CUSUM
+    background: https://en.wikipedia.com/wiki/CUSUM
+- **Build sketch (size S-M):**
+  - `research._decay(picks)`: on the same test calls `_metrics` already sees, regress per-call-date mean lift on time
+    (years since the first test date), slope with overlap-honest errors (`_se_overlap`, the same date clustering).
+    Store `decay_slope` (lift per year), `decay_t_nw`, and `half_life` only when the slope is negative and |t_nw| >= 2.
+    Added to `_metrics` for the fixed rules and to `skill.ranker.oos` / `old` / `old_pit`. Cheap: one pass over dates.
+  - `research.cusum(lifts, k, h)`: Page's one-sided lower CUSUM S_t = min(0, S_{t-1} + (x_t - k)) on per-date mean
+    lift x_t in date order, alarm when S_t < -h. Reference k = half the edge the ranker was switched on with
+    (`oos.lift` / 2), h set so a ranker with exactly its tested edge would false-alarm about once in ~4 years of dates
+    (calibrated by resampling its own test dates with replacement, fixed seed; no new data). Run (a) over the
+    walk-forward test (backtest view: when, if ever, it would have alarmed) and (b) over real-time graded calls since
+    `since` with 90-day outcomes (live view; empty until mid-March 2027). Stored in kv `research:ranker` as
+    `luck.decay` and `skill.ranker.cusum` {s, h, k, alarm_date, n_dates}.
+  - Brain page (`BrainPage.jsx`, luck card + ranker card): one line, e.g. "Is the edge fading? Its lead shrank in every
+    stretch (2.3% → 0.7%); trend -1.0% a year (t -1.9): not yet clear." and, once live, "Real-time alarm: none
+    (n dates)" or "Alarm on <date>: its real-time edge looks gone." Wording descriptive.
+  - Tests: planted steady edge → slope ~0, no alarm at the calibrated h; planted edge that goes to zero halfway → alarm
+    after the change, not before; dates only in order, outcomes only once graded (no look-ahead).
+- **How we'd know it worked:** in the backtest view, the alarm fires on planted breaks and rarely on resampled steady
+  edges (false-alarm rate near the calibration); on our data it tells Murad whether today's 2.3 → 0.7% slide is a
+  trend (|t_nw| >= 2) or noise, and the live view gives a dated alarm months before 300 calls / 30 days would.
+- **Risks:** a decay slope over 4-8 blocks of ~100 dates each is noisy; say "not yet clear" below |t_nw| 2. A CUSUM
+  alarm is a flag for a human, not a switch: making it veto the ranker would change activation rules (Murad's call).
+  Market regimes can mimic decay (the last stretch, Feb-Jul 2026, was weak for the old app too), so show the app's
+  own trend beside the ranker's. No look-ahead (closes and grades in date order only), no real-money effect.

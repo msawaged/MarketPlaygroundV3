@@ -1374,6 +1374,27 @@ def ear_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"ear": ear(dates, closes, vols, sdates, scloses, i) if i >= 0 else 0.0}
 
 
+def acc(closes: list[float], i: int, half: int = 126) -> float:
+    """Return acceleration (Ardila-Alvarez, Forro & Sornette 2015/2021, "The acceleration effect and Gamma factor in
+    asset pricing"): the change in momentum, i.e. the return over the last `half` sessions (~6 months) minus the return
+    over the `half` sessions before that. Positive = the trend is speeding up (or a fall is easing), negative = it is
+    slowing (or a fall is deepening). Simple returns, closes up to index i only. Clipped to [-2, 2]; 0.0 (neutral)
+    without 2 * `half` sessions of positive closes."""
+    if i < 0 or i >= len(closes) or i - 2 * half < 0:
+        return 0.0
+    a, b, c = closes[i - 2 * half], closes[i - half], closes[i]
+    if not a or a <= 0 or not b or b <= 0 or not c or c <= 0:
+        return 0.0
+    return max(-2.0, min(2.0, (c / b - 1.0) - (b / a - 1.0)))
+
+
+def acc_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"acc": ...} using closes up to as_of only."""
+    dates, closes = daily_closes(symbol)
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"acc": acc(closes, i) if i >= 0 else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1492,6 +1513,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "rmom": rmom(closes, i),
         "eslope": eslope(closes, i),
         "ear": ear(dates, closes, daily_volumes(symbol), sdates, scloses, i),
+        "acc": acc(closes, i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

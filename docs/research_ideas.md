@@ -890,4 +890,36 @@ the app's (52.9%).
   many calls had no clear event; if it is high (many ETFs), the rule mostly ties and the lift will be small.
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `ear` is
   out of `provisional` (coverage share >= 99%). Backfilled after `eslope` in the same loop.
+- **Result:** pending. Run 2026-12-05 17:26 UTC: `ear` still provisional (coverage 92.1% of test calls, 32.0% read
+  0.0 = no clear volume spike or not yet filled); not recorded until it passes 99%.
+
+### 25. Return acceleration: momentum that is speeding up (Ardila-Alvarez, Forro & Sornette)
+- **Added:** 2026-12-05
+- **Source:** Ardila-Alvarez, Forro & Sornette (2021), "The acceleration effect and Gamma factor in asset pricing",
+  Physica A 569 (SSRN 2645882, 2015): https://ideas.repec.org/p/chf/rpseri/rp1530.html ; summaries with the
+  definition and numbers: https://cxoadvisory.com/momentum-investing/return-acceleration-more-effective-than-momentum
+  and https://rpc.cfainstitute.org/blogs/enterprising-investor/2016/dumb-alpha-accelerating-momentum . US stocks
+  1963-2013: a decile long/short on acceleration earned ~12% a year (Sharpe ~0.46 vs ~0.09 for momentum), beat
+  momentum in 12 of 13 sectors and in about two-thirds of the parameter variants; momentum-sorted portfolios are
+  explained by the Gamma factor but not the reverse. Best variant: 6-month ranking, 6-month holding. Caveats from the
+  sources: gross of costs, some parameter snooping, weaker in the first half of the sample; Wes Gray (Alpha
+  Architect) found it weaker than frog-in-the-pan momentum in their tests.
+- **Why:** every momentum row we have reads a *level* (a return over some window, its smoothness, or its risk-adjusted
+  size). Acceleration reads the *change*: is the latest half-year better than the half-year before it? A stock up 30%
+  in both halves scores 0; one up 5% then 30% scores high. Our echo row (mom_12_7) reads only the older half and
+  12-1 reads both together, so neither captures the difference. 6-month windows fit our ~90-day hold.
+- **Computed as:** `acc` = (close[i] / close[i-126] - 1) - (close[i-126] / close[i-252] - 1), i = the pick's own date
+  (closes up to it only), clipped to [-2, 2]; 0.0 (neutral) without 252 sessions of positive closes. Simple returns,
+  as in the paper's "first difference of successive returns". `market.acc` / `market.acc_features`; stored for new
+  picks via `market.features` and `nn.make_features` (not MODEL_NUMERIC); backfilled for older picks by
+  `research.enrich` (other features untouched). Directional (bearish calls flip it, so the rule shorts the stock whose
+  trend is slowing the most). Research rule: `return acceleration (z_acc)`; `z_acc` is also available to the learned
+  ridge/gbm/net once its coverage passes (learn_keys).
+- **What to look at:** raw and risk-matched lift, t, t_nw, lift_w, same_as_app / lift_diff, pos_blocks /
+  last_block_lift, and the luck bar (now 57 tries). Read it next to "momentum (z_mom60)", 12-1 momentum and the echo
+  (z_mom_12_7): acceleration is roughly "recent half minus older half", so if it just mirrors mom60 it adds nothing;
+  if the echo row is positive and this is too, they contradict each other (one rewards the older half, the other
+  penalizes it), and the stronger one tells which half carries the information in our sample.
+- **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `acc` is
+  out of `provisional` (coverage share >= 99%). Backfilled after `ear` in the same loop (cheap: closes only).
 - **Result:** pending.
