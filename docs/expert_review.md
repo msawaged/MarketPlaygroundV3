@@ -73,6 +73,8 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   at that vol; per-strike cards use a straight line through the legs' vols (flat outside) with the digital's skew term,
   N(d2(sigma_x)) - e^{rT} vega dsigma/dK, so e^{-rT} x the chance integrated between two strikes reproduces the card's
   own call-spread price (tested). Labelled risk-neutral, not a forecast, no dividends, held to expiry; display only.
+  Done 2026-12-05 later (Builder): open practice options trades show the same chances from today to expiry in the
+  Portfolio (`strategy.position_odds`), with a gain measured against what the trade cost to open and the marks' own vols.
 - **Statistics.** Out-of-sample only, embargoed, risk-matched; overlapping 90-day windows inflate t-stats (see the
   Newey-West proposal in feature_ideas.md). Never round a coin-flip into an "edge".
 - **Greeks and payoff diagrams** on option ideas must match the numbers on the card (max loss, max gain, breakeven).

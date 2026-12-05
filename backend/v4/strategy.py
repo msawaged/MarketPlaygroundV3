@@ -476,6 +476,86 @@ def expiry_odds(trade: dict, price: float, as_of: date) -> Optional[dict]:
             "vols": [round(v, 4) for _, v in pts]}
 
 
+def position_odds(legs: list[dict], entry_value: float, spot: float, vol: float, as_of: date,
+                  contracts: int = 1) -> Optional[dict]:
+    """The same risk-neutral chances as an idea card's (expiry_odds), for a practice options trade already open:
+    from today's stock price and the days left, the chance it ends at expiration with a gain on what was paid to
+    open it (`entry_value`, one unit, as stored: bought legs +, sold legs -, stock legs at the open price), at its
+    full max gain, at its full max loss. Read from the vols the Portfolio marks it with (each leg's own vol when
+    every option leg carries one, e.g. Close Call; else the trade's one vol), so the odds and the marks agree.
+
+    Returns max gain / max loss / breakevens in dollars for the whole trade (x contracts). None when there are no
+    option legs, legs expire on different days, or it expires today or earlier. Display only."""
+    opts = [l for l in legs if l.get("instrument") == "option"]
+    if not opts or spot <= 0 or vol <= 0 or len({l["expiration"] for l in opts}) != 1:
+        return None
+    days = (date.fromisoformat(opts[0]["expiration"]) - as_of).days
+    if days < 1:
+        return None
+    t = days / 365.0
+    per_leg = all(l.get("vol") for l in opts)
+    pts = sorted({(float(l["strike_price"]), float(l["vol"])) for l in opts}) if per_leg else [(spot, vol)]
+    vol_at = _smile(pts)
+
+    def pnl(s: float) -> float:  # one unit's gain at expiration if the stock ends at s
+        v = 0.0
+        for l in legs:
+            sign = 1.0 if l["action"] == "Buy" else -1.0
+            if l.get("instrument") == "stock":
+                v += sign * s * l.get("quantity", 100)
+            else:
+                k = float(l["strike_price"])
+                iv = max(0.0, s - k) if l["option_type"].lower() == "call" else max(0.0, k - s)
+                v += sign * iv * 100 * l.get("quantity", 1)
+        return v - entry_value
+
+    ks = sorted({float(l["strike_price"]) for l in opts})
+    hi = max([spot * 3] + [k * 1.5 for k in ks])
+    xs = sorted({0.0, *ks, hi})
+    ys = [pnl(x) for x in xs]
+    unlimited = pnl(hi + 1.0) - ys[-1] > 1e-6
+    top = None if unlimited else max(ys)
+    worst = min(ys)
+    bes = []
+    for i in range(1, len(xs)):
+        y0, y1 = ys[i - 1], ys[i]
+        if (y0 < 0) != (y1 < 0) and y1 != y0:
+            bes.append(xs[i - 1] + y0 / (y0 - y1) * (xs[i] - xs[i - 1]))
+    edges = sorted({0.0, *ks, *[b for b in bes if b > 0]})
+    above, run = [], 1.0
+    for x in edges:
+        run = min(run, chance_above(spot, x, t, vol_at))
+        above.append(run)
+    above.append(0.0)
+    tol = 0.5  # dollars a unit: cent rounding in the stored prices
+    gain = full_gain = full_loss = 0.0
+    for i, a in enumerate(edges):
+        b = edges[i + 1] if i + 1 < len(edges) else None
+        mid = (a + b) / 2 if b is not None else a * 1.5 + 1.0
+        p = max(0.0, above[i] - above[i + 1])
+        y = pnl(mid)
+        flat = abs(pnl(a) - (pnl(b) if b is not None else pnl(mid + 1.0))) < 1e-6
+        if y > tol:
+            gain += p
+        if flat and top is not None and top > tol and abs(y - top) <= tol:
+            full_gain += p
+        if flat and worst < -tol and abs(y - worst) <= tol:
+            full_loss += p
+    pct = lambda v: round(100 * v, 1)
+    n = max(1, int(contracts or 1))
+    bpos = [b for b in bes if b > 0]
+    side = None  # where the stock has to end for a gain, read off the breakevens
+    if len(bpos) == 1:
+        side = "above" if pnl(bpos[0] + 1.0) > pnl(bpos[0] - min(1.0, bpos[0] / 2)) else "below"
+    elif len(bpos) == 2:
+        side = "between" if pnl((bpos[0] + bpos[1]) / 2) > 0 else "outside"
+    return {"gain": pct(gain), "full_gain": None if top is None or top <= tol else pct(full_gain),
+            "full_loss": pct(full_loss) if worst < -tol else None,
+            "max_gain_usd": None if top is None else round(top * n, 2), "max_loss_usd": round(max(0.0, -worst) * n, 2),
+            "break_even": [round(b, 2) for b in bpos], "days": days, "rate": RISK_FREE,
+            "gain_side": side, "skew": bool(per_leg and len(pts) > 1), "per_leg_vols": per_leg}
+
+
 def build_trade(structure: str, ticker: str, price: float, vol: float, as_of: date, horizon_days: int,
                 target_price: float = 0.0) -> dict:
     """Legs + estimated economics for one structure."""

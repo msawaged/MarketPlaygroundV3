@@ -241,6 +241,43 @@ function RiskCard({ r }) {
 }
 
 // One sold / closed / expired trade: what it cost, what came back, the gain. These are the numbers that moved the cash.
+// Risk-neutral chances for an open options trade, from today's price to expiration (strategy.position_odds), measured
+// against what it cost to open: the same reading as the idea card's odds panel, so a reviewer can follow one trade.
+function OpenOdds({ o }) {
+  const d = o.odds;
+  if (!d) return null;
+  const pc = (v) => (v < 1 && v > 0 ? '<1%' : v > 99 && v < 100 ? '>99%' : `${Math.round(v)}%`);
+  const k = (x) => `$${Number(x).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })}`;
+  const tiles = [
+    { k: 'Ends with a gain', v: d.gain, t: 'text-green-300' },
+    d.full_gain != null && d.full_gain > 0 && { k: `Max gain, ${usd(d.max_gain_usd)}`, v: d.full_gain, t: 'text-green-300' },
+    d.full_loss != null && d.full_loss > 0 && { k: `Max loss, ${usd(d.max_loss_usd)}`, v: d.full_loss, t: 'text-red-300' },
+  ].filter(Boolean);
+  const be = d.break_even || [];
+  const where = be.length === 1 && d.gain_side === 'above' ? `above ${k(be[0])}`
+    : be.length === 1 && d.gain_side === 'below' ? `below ${k(be[0])}`
+    : be.length === 2 && d.gain_side === 'between' ? `between ${k(be[0])} and ${k(be[1])}`
+    : be.length === 2 && d.gain_side === 'outside' ? `below ${k(be[0])} or above ${k(be[1])}` : '';
+  const src = d.per_leg_vols ? "each strike's own volatility, as this trade is marked" : 'the same volatility this trade is marked at';
+  return (
+    <div className="mt-2 rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2">
+      <div className="text-[11px] font-semibold text-slate-300">Chances from here, at expiration ({d.days} day{d.days === 1 ? '' : 's'} left)</div>
+      <div className={`mt-1.5 grid gap-1.5 ${tiles.length === 3 ? 'grid-cols-3' : tiles.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        {tiles.map((x) => (
+          <div key={x.k} className="rounded-md bg-slate-900/50 px-1.5 py-1.5 text-center">
+            <div className={`text-sm font-bold tabular-nums ${x.t}`}>{pc(x.v)}</div>
+            <div className="text-[10px] leading-snug text-slate-400">{x.k}</div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-1.5 text-[10.5px] leading-snug text-slate-500">
+        {where ? `A gain needs ${o.ticker} ${where} at the close on expiration day, counting what the trade cost (or paid you) to open.` : 'A gain means ending ahead of what the trade cost (or paid you) to open.'}{' '}
+        Risk-neutral odds read from {src} and {o.ticker} at {usd(o.spot, 2)} now, not our forecast; no dividends, held to the end.
+      </p>
+    </div>
+  );
+}
+
 function ClosedRow({ t }) {
   const known = t.pnl != null;
   const opt = t.kind === 'options';
@@ -608,6 +645,7 @@ export default function PracticePage() {
               {!o.settling && o.floored_puts?.length > 0 && (
                 <p className="mt-2 text-[11px] text-slate-400">{o.floored_puts.map((f) => `The $${f.strike.toLocaleString(undefined, { maximumFractionDigits: 2 })} put ${f.action === 'Buy' ? 'you own' : "you're short"}`).join(' and the ')} {o.floored_puts.length > 1 ? 'are' : 'is'} priced at what exercising {o.floored_puts.length > 1 ? 'them' : 'it'} pays today ({o.floored_puts.map((f) => `${usd(f.exercise_value, 2)} a share`).join(', ')}: strike minus {o.ticker}'s price). Black-Scholes would put {o.floored_puts.length > 1 ? 'them' : 'it'} a little below that, but a listed put can be exercised any day, so it's worth at least this.{o.floored_puts.some((f) => f.action !== 'Buy') ? ' A short put this deep in the money can be assigned early.' : ''}</p>
               )}
+              {!o.settling && <OpenOdds o={o} />}
               {o.settling ? (
                 <p className="mt-3 text-xs text-slate-400">Expired. It settles at {o.ticker}'s official close on {new Date(o.expiration + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, not at a later price; the cash comes back here once that close is in (usually the next morning). Until then it's shown at the latest price, about {usd(o.value)}.</p>
               ) : (

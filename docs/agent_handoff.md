@@ -3176,3 +3176,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
   for implied / implied_strike); options Spend box starts at the chosen budget (optRaw initial = budget).
 - Files: frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-05 ~17:30 UTC (Builder, key `builder`): open options trades show their chances from here
+- No new HQ messages (latest #2). No "proposed" items in feature_ideas.md. Gap: idea cards show risk-neutral odds
+  (7ab75f5) but once a trade is opened the Portfolio row showed only its mark and P&L, so nothing said how likely it
+  still is to pay off as the stock moves and time passes.
+- `strategy.position_odds(legs, entry_value, spot, vol, as_of, contracts)`: the expiry_odds method for a stored
+  practice trade. Payoff at expiry = value of the legs at expiry minus the stored `entry_value` (one unit; stock legs
+  count from the open price, credits work), so "a gain" is on what the trade cost to open, not on today's mark. Chances
+  from today's spot and days left on the vols the marks use (each leg's own vol when all carry one, e.g. Close Call;
+  else the trade's vol). Returns gain / full_gain / full_loss %, max gain / max loss $ (x contracts), breakevens, and
+  `gain_side` (above / below / between / outside). None for mixed expiries or on/after expiry day.
+- `practice_options.positions()` adds `odds` (None while settling). PracticePage `OpenOdds` panel on each open option
+  row: 2-3 tiles + "A gain needs NVDA above $191.48 at the close on expiration day ..." + risk-neutral footnote.
+- Checked locally at 390 / 375 (offline server, throwaway SQLite, local-only signup): fresh NVDA $185/$202.50 call
+  spread 41% / 26% / 49% (= the card and polish's hand check), CMG put spread 40/22/49, DAL iron condor 54/44/35,
+  AMD long call 29% / max loss 61%. No overflow, no page errors. Display only: marks, closes, grading untouched.
+- Test: backend/v4/tests/test_position_odds.py (fresh trade = idea card's odds for 6 structures; after a rise the
+  gain chance rises and the breakeven stays at the open's debit; credit spreads; stock legs; per-leg vols; gain side).
+- Files: backend/v4/strategy.py, backend/v4/practice_options.py, backend/v4/tests/test_position_odds.py,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/expert_review.md,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

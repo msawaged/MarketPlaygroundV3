@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 5';
 export const UPDATES = [
+  "New: each open options trade in your Portfolio shows the same chances from today to expiration: that it ends with a gain on what it cost to open, at its max gain or at its max loss (in dollars), and where the stock has to close for a gain, read from the volatility the trade is marked at",
   "New: option idea cards show the chances their own prices imply at expiration: that the trade ends with a gain, reaches its max gain, or hits its max loss (risk-neutral odds, read from the same volatility as the prices and labelled as not our forecast)",
   "Fixed: a put is never priced below what exercising it pays, on idea cards and in your Portfolio (a $100 put on a $60 stock read $37.84, under the $40 you could exercise it for); listed US options can be exercised any day",
   "Fixed: Portfolio's \"vs the S&P 500\" compares an options trade with the amount of S&P 500 that moved like it when it opened, not the same cash: a $502 SPY call spread acting like 13 shares is matched with about $8,600 of the S&P, so leverage isn't counted as beating the market",

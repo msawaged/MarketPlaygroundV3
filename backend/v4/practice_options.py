@@ -352,6 +352,14 @@ def _settle_price(ticker: str, exp: date) -> Optional[float]:
     return float(got[1]) if got else None
 
 
+def _odds(legs: list[dict], entry_value: float, spot: float, vol: float, contracts: int) -> Optional[dict]:
+    try:
+        from .strategy import position_odds
+        return position_odds(legs, float(entry_value), spot, float(vol), market.today(), contracts)
+    except Exception:
+        return None
+
+
 def positions(user_id: str) -> list[dict]:
     """Open option trades with what they're worth now. Trades past expiration settle here, at the expiration-day
     close; until that close is in, they show as 'settling' at their value at today's price."""
@@ -392,6 +400,8 @@ def positions(user_id: str) -> list[dict]:
                     "delta": round(unit_delta(legs, spot, r["vol"], on=exp) * r["contracts"], 1),
                     "pricing_vol": r["vol"], "open_spot": _open_spot(r),
                     "floored_puts": [] if done else floored_puts(legs, spot, r["vol"]),
+                    # risk-neutral chances from here to expiration, on the same vols as the marks (display only)
+                    "odds": None if done else _odds(legs, r["entry_value"], spot, r["vol"], r["contracts"]),
                 })
     return out
 

@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-05T14:40:00Z",
- "last_run": "Option idea cards showed max gain, max loss and breakeven but not how likely each is, which every broker shows and a finance professor would ask about. Now each option card has a 'What option prices imply, at expiration' box: the chance the trade ends with a gain, reaches its max gain, and hits its max loss (e.g. a CMG call spread: 39% / 22% / 51%). They're read from the same volatility the card's prices use (each strike's own, skew included, when listed quotes exist), so they match the card's own prices, and the card says plainly they're risk-neutral odds, not our forecast, with no dividends and held to the end. New cards only. Checked on a phone locally. Display only: prices, grading and research unchanged.",
+ "updated_at": "2026-12-05T17:30:00Z",
+ "last_run": "Option idea cards show the chances their prices imply, but once you opened the trade the Portfolio only showed what it's worth now. Now each open options trade in the Portfolio has a 'Chances from here, at expiration' box: from today's stock price and the days left, the chance it ends with a gain on what it cost to open, reaches its max gain and hits its max loss (with the dollar amounts), and where the stock has to close for a gain (e.g. 'NVDA above $191.48'). Read from the same volatility the row is marked at, labelled risk-neutral and not our forecast. A just-opened NVDA call spread reads 41% / 26% / 49%, the same as its idea card. Checked on a phone locally. Display only: marks, closes and grading unchanged.",
  "working_on": "Nothing open.",
- "next": "Check a live option card's chances after the deploy (Monday, with quotes); then more finishing touches or a new Scout proposal.",
+ "next": "Check a live open option trade's chances after the deploy (Monday, with quotes); then more finishing touches or a new Scout proposal.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Option idea cards show the chances their prices imply, but once you opened the trade the Portfolio only showed what it's worth now. Now each open options trade in the Portfolio has a 'Chances from here, at expiration' box: from today's stock price and the days left, the chance it ends with a gain on what it cost to open, reaches its max gain and hits its max loss (with the dollar amounts), and where the stock has to close for a gain (e.g. 'NVDA above $191.48'). Read from the same volatility the row is marked at, labelled risk-neutral and not our forecast. A just-opened NVDA call spread reads 41% / 26% / 49%, the same as its idea card. Checked on a phone locally. Display only: marks, closes and grading unchanged.",
+   "at": "2026-12-05T17:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Option idea cards showed max gain, max loss and breakeven but not how likely each is, which every broker shows and a finance professor would ask about. Now each option card has a 'What option prices imply, at expiration' box: the chance the trade ends with a gain, reaches its max gain, and hits its max loss (e.g. a CMG call spread: 39% / 22% / 51%). They're read from the same volatility the card's prices use (each strike's own, skew included, when listed quotes exist), so they match the card's own prices, and the card says plainly they're risk-neutral odds, not our forecast, with no dividends and held to the end. New cards only. Checked on a phone locally. Display only: prices, grading and research unchanged.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 · 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
    "at": "2026-12-04T14:58:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "My beliefs' summary card said 'Early days' whenever none of your calls was ahead, however old they were, and 'Nice instincts so far' on as few as 1 of 1 or 2 of 3 calls, which luck alone explains. Now 'Early days' shows only while all your calls are under a week old. With fewer than 5 calls it says plainly how they're doing ('Mixed so far', 'Not playing out yet') and that it's too few to judge your instincts. With 5 or more it compares you with a coin flip, which would get about half. Checked on a phone locally: 2 of 3 calls, 8-20 days old, now reads 'Mixed so far' instead of 'Nice instincts so far'. Display only; grading unchanged.",
-   "at": "2026-12-04T11:30:00Z"
   }
  ]
 }
