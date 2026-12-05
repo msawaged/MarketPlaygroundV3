@@ -442,8 +442,8 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
             </div>
             {track && track.n > 0 && (
               <p className="text-xs text-slate-400">
-                <Term k="track record">Track record</Term> on this theme: beat the S&amp;P 500 in {Math.round(track.hit * 100)}% of {track.n} past picks
-                ({track.mean >= 0 ? '+' : ''}{(track.mean * 100).toFixed(1)}% on average after 3 months).
+                <Term k="track record">Track record</Term>: past {pick.ticker} picks on this theme beat the S&amp;P 500 in {Math.round(track.hit * 100)}% of {track.n}
+                (on average {track.mean >= 0 ? '+' : ''}{(track.mean * 100).toFixed(1)} pts vs the S&amp;P 500 after 3 months{pick.direction === 'bearish' ? ', a fall counting as a win' : ''}).
               </p>
             )}
           </div>

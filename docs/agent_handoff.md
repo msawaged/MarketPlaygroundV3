@@ -3140,3 +3140,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   backend/v4/tests/test_american_floor.py, frontend/src/lib/payoff.js, frontend/src/lib/payoff.test.mjs,
   frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/expert_review.md,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-05 ~12:45 UTC (daily polish walk, key `polish`): two honest-wording fixes
+- No new HQ messages (latest #2). Live public pages clean at 390 and 375; share sizing, year-ago replay and Close Call
+  re-checked signed in locally: numbers hold.
+- StoryViewer: last card no longer promises "the smartest way to play it". StrategyCard: track record line names the
+  ticker and says the average is points vs the S&P 500 (dir_excess), not a return. Frontend wording only.
+- Files: frontend/src/components/StoryViewer.jsx, frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

@@ -182,7 +182,7 @@ function cards(data, navigate, reel = false, launched = false) {
       <Label>Your call</Label>
       <p className={`mt-5 font-black leading-tight text-white ${item.custom ? 'text-2xl' : 'text-3xl'}`}>“{item.hunch.replace(/\.$/, '')}.”</p>
       {item.custom ? <div className="mt-4"><StoryPlays q={item.q} dark compact /></div>
-        : <p className="mt-3 text-slate-400">Believe it or doubt it. Either way, we'll show you the smartest way to play it.</p>}
+        : <p className="mt-3 text-slate-400">Believe it or doubt it. Either way, we'll show you the companies it moves and ways to trade it.</p>}
       <button onClick={(e) => { e.stopPropagation(); navigate(believeUrl(item.hunch)); }}
         className={`${item.custom ? 'mt-5' : 'mt-8'} w-full rounded-2xl bg-blue-600 py-4 text-lg font-black text-white hover:bg-blue-500`}>I believe it →</button>
       <button onClick={(e) => { e.stopPropagation(); navigate(doubtUrl(item.hunch)); }}

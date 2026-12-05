@@ -2583,3 +2583,30 @@ make money on a rise, so these use options to bet on a fall" (or "a big move", "
 "Options fit each of these better than shares." Checked locally: the restaurants belief reads the fall line; "People
 will travel more next summer" (DAL/BKNG shares, UAL options) still reads the mix line.
 - Checks: vite build passes, frontend lib tests pass, backend tests 308 passed (fresh venv).
+
+## 2026-12-05 (~12:30 UTC = Sat 7:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story (all 6 cards), /account, /close-call, /hot-trades, /basket-builder, /journey,
+/brain on the live site at 390x844 and again at 375: no page errors, no 4xx/5xx, no horizontal overflow (only the
+sandbox-proxy-blocked third-party request). No new HQ messages from Murad (latest #2; its dollar / % sizing is live on
+share cards and Close Call). Moving now: MU -4.5% = -3.0 pts + S&P -1.5%, ZIP +4.8% = +6.3 pts: add up. Lineages:
+leader +2.6 vs app #1 (no peek) +0.9 = "1.7 pts ahead"; "live: none yet" matches the 100-live-call rule.
+
+Signed in locally (offline server, throwaway SQLite, local-only signup): chip belief, Shares, $1,000 -> NVDA 5.4054 sh
+at $185 = $1,000, 1.0% of $100,000, $99,000 cash left, +/-20% = +/-$200; order queued for Monday's open. Travel belief,
+"What if you'd believed this a year ago": DAL -42.0, BKNG -41.3, UAL +43.9 -> -13.1% average, as stated. Close Call
+SPY $725 Dec 11: YES $77.72 (8%) / NO $921.62, both breakevens $720.78 ($720 + $0.78 = $730 - $9.22); $625: YES
+$966.76 / NO $32.59, breakevens $629.67. Holds. /learning 403s for a non-owner (owner-only page, says so).
+
+Found:
+- Story mode's last card promised "we'll show you the smartest way to play it", while the Brain page says the #1 pick
+  isn't clear of luck yet. An overclaim a reviewer would note.
+- Idea cards' track record line read "beat the S&P 500 in 58% of 12 past picks (+1.2% on average after 3 months)":
+  the +1.2% is the average lead over the S&P in the direction called (outcomes.dir_excess, checked in the DB), not a
+  return, and the line didn't say whose picks it counts.
+
+Changed (frontend wording only):
+- StoryViewer: "Either way, we'll show you the companies it moves and ways to trade it."
+- StrategyCard: "Track record: past NVDA picks on this theme beat the S&P 500 in 58% of 12 (on average +1.2 pts vs the
+  S&P 500 after 3 months)", adding ", a fall counting as a win" on bearish picks.
+- Checks: vite build passes, frontend lib tests pass, backend tests 314 passed (fresh venv).
