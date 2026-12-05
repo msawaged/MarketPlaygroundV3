@@ -141,6 +141,19 @@ export default function ChatInterface() {
     send(belief, undefined, p, { asked: true });
   };
 
+  // "Let the AI decide": say what it actually chose, so an all-options answer isn't called a mix.
+  const autoMixLine = (picks = []) => {
+    const kinds = picks.map((p) => (p.structure === 'Buy Stock' ? 'shares' : p.structure === 'Sell / Avoid' ? 'out' : 'options'));
+    const opt = kinds.filter((k) => k === 'options').length, sh = kinds.filter((k) => k === 'shares').length;
+    if (opt && sh) return "Here's the best mix of shares and options.";
+    if (sh) return 'Shares fit each of these best.';
+    if (opt && picks.every((p) => p.structure === 'Buy Stock' || p.structure === 'Sell / Avoid' || p.direction === 'bearish' || p.direction === 'volatile'))
+      return `Shares only make money on a rise, so these use options to bet on ${
+        !picks.some((p) => p.direction === 'bearish') ? 'a big move' : picks.some((p) => p.direction === 'volatile') ? 'a fall or a big move' : 'a fall'}.`;
+    if (opt) return 'Options fit each of these better than shares.';
+    return "Here's how you could trade that.";
+  };
+
   const send = async (text, riskOverride, prefsOverride, opts = {}) => {
     const belief = (text ?? input).trim();
     if (!belief || loading) return;
@@ -169,7 +182,7 @@ export default function ChatInterface() {
       } else {
         setMessages((m) => [...m, {
           id: Date.now() + 1, role: 'ai', data, belief, risk: useRisk, prefs: usePrefs,
-          text: opts.asked ? ({ shares: "Here it is with shares.", options: "Here it is with options.", auto: "Here's the best mix of shares and options." }[usePrefs?.instrument] || "Here's how you could trade that.") : prefsOverride ? "Here it is with the strategy you picked." : riskOverride ? `Here's a ${RISK_LABEL[useRisk].toLowerCase()} version.` : "Here's how you could trade that.",
+          text: opts.asked ? ({ shares: "Here it is with shares.", options: "Here it is with options.", auto: autoMixLine(data.picks) }[usePrefs?.instrument] || "Here's how you could trade that.") : prefsOverride ? "Here it is with the strategy you picked." : riskOverride ? `Here's a ${RISK_LABEL[useRisk].toLowerCase()} version.` : "Here's how you could trade that.",
         }]);
       }
     } catch (e) {

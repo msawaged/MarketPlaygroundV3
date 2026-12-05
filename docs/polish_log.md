@@ -2556,3 +2556,30 @@ Nothing broken or misleading found; no "proposed" items in feature_ideas.md. Cha
 - scripts/dev_offline_server.py: FakeClaude answers the Basket builder's schema (SPY 50 / SMH 30 / NVDA 20), so future
   walks can check that screen signed in without keys.
 - Checks: vite build passes, backend tests 306 passed (fresh venv).
+
+## 2026-12-05 (~09:20 UTC = Sat 4:20 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /hot-trades, /basket-builder, /journey, /brain on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party
+request). No new HQ messages from Murad (latest is #2). /live: confidence split High +0.4 (1,130) / Medium +0.1 (742) /
+Low +0.4 (695) weights to +0.3, matching "+0.3 pts on all 3,786"; forward test and "Our #1 as shown" rows agree.
+
+Signed in locally (offline server, throwaway SQLite, local-only signup), focused on the Builder's new options-vs-S&P
+match (179a4cb): SPY $680/$700 call spread $867 -> "moved like $9,526 of the S&P" = 14.0 sh x $680 x beta 1.00; NVDA
+$180 put x2 $722 -> "-67.2 sh x $185 x beta 0.06 = a $746 short" (beta tiny on synthetic prices). Invested $1,589 =
+$867 + $722, cash $98,411, $1,000 held for the queued DAL order. Risk card: 10% fall -$719 + $78 = -$641, beta 0.095
+- 0.007 = 0.09. Close Call SPY $675 Dec 11: YES $561.31 / NO $438.03, each side risk + gain = $1,000, breakevens
+$675.61 / $675.62; YES + NO = $999.34 = $1,000 discounted at 3.8% for 6 days (put-call parity), fine. CMG Bear Put
+Spread re-checked: $900 / +$1,600 / $36.20 hold.
+
+Found:
+- Chat, "Let the AI decide" on a bearish belief ("Restaurants will struggle..."): the reply said "Here's the best mix
+  of shares and options." above three cards that are all options (shares can't gain on a fall), so the line
+  contradicted the cards right under it.
+
+Changed (ChatInterface only): the auto-style line now says what was chosen: a real mix keeps "Here's the best mix of
+shares and options."; all shares -> "Shares fit each of these best."; all options on bearish / ↕ picks -> "Shares only
+make money on a rise, so these use options to bet on a fall" (or "a big move", "a fall or a big move"); otherwise
+"Options fit each of these better than shares." Checked locally: the restaurants belief reads the fall line; "People
+will travel more next summer" (DAL/BKNG shares, UAL options) still reads the mix line.
+- Checks: vite build passes, frontend lib tests pass, backend tests 308 passed (fresh venv).

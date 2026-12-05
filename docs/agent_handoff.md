@@ -3108,3 +3108,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/benchmark.py, backend/v4/practice_options.py, backend/v4/tests/test_benchmark.py,
   frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/expert_review.md,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-05 ~09:50 UTC (daily polish walk, key `polish`): chat's "Let the AI decide" line says what it chose
+- No new HQ messages (latest #2). Live public pages clean at 390; the Builder's options-vs-S&P match, risk card,
+  Close Call and the options card re-checked signed in locally: numbers hold.
+- ChatInterface: with the auto style, the reply line no longer says "best mix of shares and options" when every card
+  is options (e.g. a bearish belief) or every card is shares; it names the choice instead. Frontend wording only.
+- Files: frontend/src/components/ChatInterface.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
