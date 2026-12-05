@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-05T17:30:00Z",
- "last_run": "Option idea cards show the chances their prices imply, but once you opened the trade the Portfolio only showed what it's worth now. Now each open options trade in the Portfolio has a 'Chances from here, at expiration' box: from today's stock price and the days left, the chance it ends with a gain on what it cost to open, reaches its max gain and hits its max loss (with the dollar amounts), and where the stock has to close for a gain (e.g. 'NVDA above $191.48'). Read from the same volatility the row is marked at, labelled risk-neutral and not our forecast. A just-opened NVDA call spread reads 41% / 26% / 49%, the same as its idea card. Checked on a phone locally. Display only: marks, closes and grading unchanged.",
+ "updated_at": "2026-12-05T20:30:00Z",
+ "last_run": "The Brain page showed the #1 pick's lead in four stretches of time (shrinking every stretch: +3.1, +2.0, +1.6, -0.7 pts) but never said whether that slide is a real trend or noise. Now it does, from the Scout's proposal: a trend line through the lead over time, with its slope in pts a year and whether it's more than noise once overlapping 90-day calls are counted honestly, and an early-warning check (a CUSUM, the tool fund monitors use on managers) that says when, if ever, the lead started to look gone, plus how often a steady lead would set it off by chance. It's a 'Not fading over time' row in the luck check's at-a-glance list and a short paragraph under 'Through time' (and in the new-ranker card when that's on). Reporting only: the gates and today's #1 are unchanged. Real numbers show after the next research run.",
  "working_on": "Nothing open.",
- "next": "Check a live open option trade's chances after the deploy (Monday, with quotes); then more finishing touches or a new Scout proposal.",
+ "next": "Check the Brain page's fading line with real numbers after tonight's research run; the live version (on real-time calls) waits for 90-day grades in mid-March. Then more finishing touches or a new Scout proposal.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The Brain page showed the #1 pick's lead in four stretches of time (shrinking every stretch: +3.1, +2.0, +1.6, -0.7 pts) but never said whether that slide is a real trend or noise. Now it does, from the Scout's proposal: a trend line through the lead over time, with its slope in pts a year and whether it's more than noise once overlapping 90-day calls are counted honestly, and an early-warning check (a CUSUM, the tool fund monitors use on managers) that says when, if ever, the lead started to look gone, plus how often a steady lead would set it off by chance. It's a 'Not fading over time' row in the luck check's at-a-glance list and a short paragraph under 'Through time' (and in the new-ranker card when that's on). Reporting only: the gates and today's #1 are unchanged. Real numbers show after the next research run.",
+   "at": "2026-12-05T20:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Option idea cards show the chances their prices imply, but once you opened the trade the Portfolio only showed what it's worth now. Now each open options trade in the Portfolio has a 'Chances from here, at expiration' box: from today's stock price and the days left, the chance it ends with a gain on what it cost to open, reaches its max gain and hits its max loss (with the dollar amounts), and where the stock has to close for a gain (e.g. 'NVDA above $191.48'). Read from the same volatility the row is marked at, labelled risk-neutral and not our forecast. A just-opened NVDA call spread reads 41% / 26% / 49%, the same as its idea card. Checked on a phone locally. Display only: marks, closes and grading unchanged.",
@@ -44,18 +49,13 @@
   },
   {
    "re": "(no new messages)",
-   "body": "Portfolio's closed trades showed what each sold stock cost and the gain, and then the story ended. Now each sold stock shows what it did next beside the S&P 500 over the same days, e.g. 'Since you sold (3 days): EAT +6.0%, S&P 500 +0.4% · +5.6 pts vs the S&P', frozen at 90 days after the sale. A new 'After you sold' card counts sales at a gain vs at a loss and the positions you're holding at a gain vs a loss, and once 10 sales can be measured, compares what the winners you sold and the losers you sold did next. It names the habit many investors have (selling winners and keeping losers) without giving advice. Built from the Scout's proposal; checked on a phone locally with 13 sample sales. Information only: grading, picks and research gates unchanged.",
+   "body": "Portfolio's closed trades showed what each sold stock cost and the gain, and then the story ended. Now each sold stock shows what it did next beside the S&P 500 over the same days, e.g. 'Since you sold (3 days): EAT +6.0%, S&P 500 +0.4% \u00b7 +5.6 pts vs the S&P', frozen at 90 days after the sale. A new 'After you sold' card counts sales at a gain vs at a loss and the positions you're holding at a gain vs a loss, and once 10 sales can be measured, compares what the winners you sold and the losers you sold did next. It names the habit many investors have (selling winners and keeping losers) without giving advice. Built from the Scout's proposal; checked on a phone locally with 13 sample sales. Information only: grading, picks and research gates unchanged.",
    "at": "2026-12-04T20:15:00Z"
   },
   {
    "re": "(no new messages)",
    "body": "Option cards said only 'prices here assume no dividends' and never named the interest rate behind their prices; Price check used 3.8% while every price used 4%. Now each option card says what the stock's own dividends do to the trade: how much it pays, which ex-dividend dates fall before expiry (announced, or expected at its usual gap), and roughly how much allowing for them would change the trade's value (e.g. 'about $41 less' on a Broadcom call: the options' delta of 64 shares x $0.65). Stocks that pay none say so. The Greeks line now says 'a 4.0% risk-free rate and no dividends', and Price check uses the same 4%. Display only: prices, odds and grading unchanged. Checked on a phone locally; the dividend data comes from Alpaca and gets its first real test after this deploy. Live since 17:20 UTC: the first real card (Pfizer call spread) reads 'PFE pays $0.43 a share every 3 months (6.0% a year)... roughly $31 less', and a year-out expiry now names its year.",
    "at": "2026-12-04T17:20:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 · 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
-   "at": "2026-12-04T14:58:00Z"
   }
  ]
 }

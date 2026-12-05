@@ -77,6 +77,11 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   Portfolio (`strategy.position_odds`), with a gain measured against what the trade cost to open and the marks' own vols.
 - **Statistics.** Out-of-sample only, embargoed, risk-matched; overlapping 90-day windows inflate t-stats (see the
   Newey-West proposal in feature_ideas.md). Never round a coin-flip into an "edge".
+  Done 2026-12-05 (Builder): edge decay is monitored, not assumed away. Every dated research result carries `decay`
+  (OLS slope of per-date mean lift on time, overlap-honest Bartlett errors over the 90-day window, half-life only at
+  |t| >= 2) and `cusum` (Page's lower CUSUM at k = half the result's own edge; h from a moving-block bootstrap of its
+  own per-date lifts so a steady edge alarms about once in 7 years; the false-alarm share for a test of that length is
+  shown). Brain page: a "Not fading over time" glance row and an "Is the lead fading?" paragraph. Reporting only.
 - **Greeks and payoff diagrams** on option ideas must match the numbers on the card (max loss, max gain, breakeven).
   Done 2026-11-14 (Builder): every option card has a "Greeks today" panel (`strategy.position_greeks`: delta in
   shares, gamma, theta $/day, vega $/vol pt, Black-Scholes at the card's own vol and expiry, scaled to the contract

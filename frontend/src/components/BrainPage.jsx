@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { luckGlance, realtimeView, scoreHeadline } from '../lib/luck';
+import { fadeView, luckGlance, realtimeView, scoreHeadline } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -548,6 +548,7 @@ export default function BrainPage({ viewOnly = false }) {
                     const who = sk.ranker?.active ? 'the old way of picking the #1' : (peek ? 'the #1 as stored' : 'our #1 pick');
                     const nc = (sk.luck.clear || []).length, ns = (sk.luck.steady || []).length;
                     return (
+                      <>
                       <div className="mt-2 text-xs text-slate-300">
                         <span className="font-semibold text-slate-200">Through time.</span>
                         {' '}Split into {K} stretches of about {Math.round(A.blocks.reduce((s, b) => s + b.n, 0) / K).toLocaleString()} calls each, {who} was ahead of our average idea in {A.pos_blocks} of {K}:
@@ -556,6 +557,19 @@ export default function BrainPage({ viewOnly = false }) {
                         {nc > 0 && ` Of the ${nc} ${nc === 1 ? 'way' : 'ways'} that cleared the bar counting each call as independent, ${ns} ${ns === 1 ? 'was' : 'were'} ahead in at least ${sk.luck.steady_min || 3} of ${K} stretches.`}
                         {' '}A result ahead in only one or two stretches may be one good spell, not an edge. Each stretch is only a few months, so one weak stretch alone isn't a failure.
                       </div>
+                      {fadeView(A) && (() => {
+                        // "Is the edge fading?" (research._decay / _cusum_backtest, reporting only)
+                        const F = fadeView(A), FP = peek ? fadeView(P) : null;
+                        return (
+                          <div className="mt-2 text-xs text-slate-300">
+                            <span className="font-semibold text-slate-200">Is the lead fading?</span>
+                            {' '}For {who}: {F.text}
+                            {FP && ` Rebuilt without the peek: ${FP.value}.`}
+                            {' '}Leads found in past data tend to shrink once they're in use (McLean & Pontiff, 2016), and a weak spell for the market can look the same. Reporting only: this never changes today's #1.
+                          </div>
+                        );
+                      })()}
+                      </>
                     );
                   })()}
                   {sk.luck.pbo?.pbo != null && (() => {
@@ -722,6 +736,12 @@ export default function BrainPage({ viewOnly = false }) {
                     )}
                     {' '}The numbers above update as new calls get graded.
                   </div>
+                  {fadeView(o) && (
+                    <div className="mt-2 text-xs text-slate-300">
+                      <span className="font-semibold text-slate-200">Is its lead fading?</span> {fadeView(o).text}
+                      {fadeView(pit?.n ? pit : old) ? ` The old way${pit?.n ? ', rebuilt without the peek,' : ''} on the same test calls: ${fadeView(pit?.n ? pit : old).value}.` : ''}
+                    </div>
+                  )}
                 </div>
                 );
               })()}

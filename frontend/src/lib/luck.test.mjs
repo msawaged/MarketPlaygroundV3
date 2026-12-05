@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/luck.test.mjs
 import assert from 'node:assert/strict';
-import { luckGlance, luckSubject } from './luck.js';
+import { luckGlance, luckSubject, fadeView } from './luck.js';
 
 // Live numbers from Nov 23: the stored #1 looks better than its no-peek rebuild, so the glance judges the rebuild.
 const sk = {
@@ -151,5 +151,24 @@ assert.deepEqual(luckGlance({}).rows, []);
   rt.by_days[30].status = 'ok';
   Object.values(rt.by_days[30].rules).forEach((x, i) => { x.verdict = ['holds', 'unclear', 'reversed'][i % 3]; });
   assert.equal(realtimeView(rt).verdict, 'After 30 days, 2 of 6 ways held up (t 2 or more), 2 are unclear and 2 reversed.');
+}
+{
+  // "Is the edge fading?": trend line + CUSUM alarm (research._decay / _cusum_backtest)
+  assert.equal(fadeView({}), null);
+  const base = { decay: { slope: -0.012, t_nw: -1.4, start: 0.024, now: 0.005, half_life: null, from: '2024-12-03', to: '2026-07-24' } };
+  const a = fadeView({ ...base, cusum: { k: 0.007, h: 0.21, alarm_date: null, alarm: false, n_dates: 429, false_rate: 0.28 } });
+  assert.equal(a.mark, 'mixed');
+  assert.equal(a.value, 'trend -1.2 pts a year (t -1.4); alarm never went off');
+  assert.match(a.text, /^A straight line through it runs from \+2\.4 pts \(Dec '24\) to \+0\.5 pts \(Jul '26\), -1\.2 pts a year: not yet clear from noise/);
+  assert.match(a.text, /never went off over the 429 test days\. A steady lead would set it off by chance in about 28% of tests this long\.$/);
+  const b = fadeView({ decay: { ...base.decay, t_nw: -2.6, half_life: 0.21 }, cusum: { k: 0.007, h: 0.21, alarm_date: '2026-05-04', alarm: true, n_dates: 429 } });
+  assert.equal(b.mark, 'fail');
+  assert.match(b.text, /real downward trend, not just noise \(t -2\.6, overlap counted\); at that pace the lead halves in about 3 months/);
+  assert.match(b.text, /went off on May 4, 2026 and is still on/);
+  assert.equal(fadeView({ decay: { ...base.decay, slope: 0.004, t_nw: 0.5 } }).mark, 'pass');
+  // rides into the glance for the subject
+  const g2 = luckGlance({ ...sk, ranker: { ...sk.ranker, old_pit: { ...sk.ranker.old_pit, ...base } } });
+  const f = g2.rows.find((r) => r.key === 'fade');
+  assert.ok(f && f.mark === 'mixed');
 }
 console.log('luck tests ok');

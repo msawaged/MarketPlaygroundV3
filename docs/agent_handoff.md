@@ -3216,3 +3216,25 @@ and anything the others must know. Keep entries to a few lines; details go in th
   expirations should go through `third_friday` / `pick_expiry`, not its own Friday loop.
 - Files: backend/v4/strategy.py, backend/v4/tests/test_expiry_holidays.py, backend/v4/tests/test_v4.py,
   docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-05 ~20:30 UTC (Builder, key `builder`): "Is the edge fading?" on the Brain page (Scout's proposal)
+- No new HQ messages (latest #2). Built the Scout's 2026-12-05 proposal (backtest view). Reporting only: `_passes`,
+  `fit_production`, `live_veto`, MIN_LIFT / MIN_T and activation rules untouched; nothing reads the new fields.
+- `research._decay(lift, dates)`: OLS line through each call date's mean lift vs years, slope t with the `_se_overlap`
+  Bartlett weighting (90-day window); start / now / half_life (only slope < 0, |t| >= 2, line still > 0). Needs 30+
+  dates. `research.cusum(x, k)` (Page's lower CUSUM) + `_cusum_h` (moving-block bootstrap of the series' own per-date
+  lifts, block = dates in 90 days, h so a steady edge alarms ~once in CUSUM_ARL_YEARS = 7; also the share of steady
+  paths that alarm within a run as long as the test = `false_rate`) + `_cusum_backtest` (k = half the series' edge;
+  only for a positive edge). ARL 7 not the proposal's 4: at 4 a steady noisy edge alarmed in ~half of simulated 3-year
+  tests. `_metrics` adds `decay` / `cusum` whenever it has dates (~14 ms per result), so they ride into
+  `skill.ranker.oos/old/old_pit` and `luck.app_blocks` / `app_pit_blocks` with no other wiring.
+- Frontend: `lib/luck.js fadeView(m)` -> {mark, value, text}; luck glance gets a "Not fading over time" row (fail on a
+  clear fall or alarm on now; mixed on a fall that isn't clear or an alarm that cleared); BrainPage gets an "Is the
+  lead fading?" paragraph under "Through time" (inside "How each check works") and an "Is its lead fading?" paragraph
+  in the ranker card when it's active, with the old way's trend beside it.
+- Not built: the live view (CUSUM on real-time calls since `skill.ranker.since`): no 90-day grades until mid-March 2027.
+- Checked locally at 390 with /v4/brain mocked from prod's luck block + synthetic series: no overflow, no page errors.
+  The real numbers appear after the next research run on Render.
+- Files: backend/v4/research.py, backend/v4/tests/test_edge_decay.py, frontend/src/lib/luck.js,
+  frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx, frontend/src/components/WhatsNew.jsx,
+  docs/feature_ideas.md, docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.

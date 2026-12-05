@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 5';
 export const UPDATES = [
+  "New: the Brain page asks whether the #1 pick's lead is fading: a trend line through its lead over time (and whether that trend is more than noise), plus an early-warning check that says when, if ever, the lead started to look gone",
   "New: each open options trade in your Portfolio shows the same chances from today to expiration: that it ends with a gain on what it cost to open, at its max gain or at its max loss (in dollars), and where the stock has to close for a gain, read from the volatility the trade is marked at",
   "New: option idea cards show the chances their own prices imply at expiration: that the trade ends with a gain, reaches its max gain, or hits its max loss (risk-neutral odds, read from the same volatility as the prices and labelled as not our forecast)",
   "Fixed: a put is never priced below what exercising it pays, on idea cards and in your Portfolio (a $100 put on a $60 stock read $37.84, under the $40 you could exercise it for); listed US options can be exercised any day",

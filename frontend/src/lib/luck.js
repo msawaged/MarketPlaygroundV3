@@ -20,7 +20,8 @@ export function luckSubject(sk) {
   return {
     who: 'our #1 pick',
     m: { n: L.n, lift: L.app_lift, lift_t: L.app_t, lift_t_nw: L.app_t_nw, lift_w: L.app_lift_w, top10_share: L.app_top10_share,
-      pos_blocks: L.app_blocks?.pos_blocks, n_blocks: L.app_blocks?.n_blocks, last_block_lift: L.app_blocks?.last_block_lift },
+      pos_blocks: L.app_blocks?.pos_blocks, n_blocks: L.app_blocks?.n_blocks, last_block_lift: L.app_blocks?.last_block_lift,
+      decay: L.app_blocks?.decay, cusum: L.app_blocks?.cusum },
   };
 }
 
@@ -69,6 +70,8 @@ export function luckGlance(sk, forward) {
       value: `ahead in ${pb} of ${nb} stretches${lb != null ? `, latest ${pts(lb)} pts` : ''}`,
     });
   }
+  const fv = fadeView(m);
+  if (fv) rows.push({ key: 'fade', mark: fv.mark, label: 'Not fading over time', value: fv.value });
   const pbo = num(L.pbo?.pbo);
   if (pbo != null) {
     rows.push({
@@ -96,6 +99,62 @@ export function luckGlance(sk, forward) {
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monYr = (d) => {
+  const [y, mo] = String(d).split('-').map(Number);
+  return `${MON[mo - 1]} '${String(y).slice(2)}`;
+};
+const longDate = (d) => {
+  const [y, mo, dd] = String(d).split('-').map(Number);
+  return `${MON[mo - 1]} ${dd}, ${y}`;
+};
+
+/**
+ * "Is the edge fading?" (research._decay / _cusum_backtest, reporting only) for one result (a _metrics dict with
+ * `decay` and maybe `cusum`). Returns null without a trend line, else {mark, value, text}:
+ * - mark: 'fail' when the line falls clearly (|t| >= 2, overlap counted) or the alarm is on now; 'mixed' when it falls
+ *   but not clearly, or the alarm went off once and the lead came back; else 'pass'.
+ * - text: the sentence for the Brain page. Descriptive only: an alarm is a flag for a person, never a switch.
+ */
+export function fadeView(m) {
+  const d = m?.decay;
+  if (!d || num(d.slope) == null) return null;
+  const c = m.cusum;
+  const slope = Number(d.slope), t = num(d.t_nw) ?? 0, clear = Math.abs(t) >= 2;
+  const half = num(d.half_life);
+  let trend;
+  if (clear && slope < 0) {
+    trend = `that's a real downward trend, not just noise (t ${t.toFixed(1)}, overlap counted)`
+      + (half != null ? `; at that pace the lead halves in about ${half < 1 ? `${Math.max(1, Math.round(half * 12))} months` : `${half.toFixed(1)} years`}` : '');
+  } else if (clear) {
+    trend = `a real upward trend (t ${t.toFixed(1)}, overlap counted)`;
+  } else {
+    trend = `not yet clear from noise (t ${t.toFixed(1)}, overlap counted; a trend needs 2)`;
+  }
+  let text = `A straight line through it runs from ${pts(d.start)} pts (${monYr(d.from)}) to ${pts(d.now)} pts (${monYr(d.to)}), ${pts(slope)} pts a year: ${trend}.`;
+  let alarm = null;
+  if (c && num(c.h) != null) {
+    const fr = num(c.false_rate);
+    const chance = fr != null ? ` A steady lead would set it off by chance in about ${Math.round(fr * 100)}% of tests this long.` : '';
+    const yrs = num(c.arl_years) ?? 7;
+    const what = ` An early-warning check (a CUSUM: a running total of each test day's shortfall below half the lead, ${pts(c.k)} pts, that goes off at a depth a steady lead would reach only about once in ${yrs} years)`;
+    if (!c.alarm_date) {
+      alarm = 'never';
+      text += `${what} never went off over the ${Number(c.n_dates).toLocaleString()} test days.${chance}`;
+    } else if (c.alarm) {
+      alarm = 'on';
+      text += `${what} went off on ${longDate(c.alarm_date)} and is still on: on the latest test calls the lead looks gone.${chance}`;
+    } else {
+      alarm = 'cleared';
+      text += `${what} went off on ${longDate(c.alarm_date)}, then the lead came back.${chance}`;
+    }
+  }
+  const mark = (clear && slope < 0) || alarm === 'on' ? 'fail' : slope < 0 || alarm === 'cleared' ? 'mixed' : 'pass';
+  const value = `trend ${pts(slope)} pts a year (t ${t.toFixed(1)})`
+    + (alarm === 'never' ? '; alarm never went off' : alarm === 'on' ? `; alarm on since ${monYr(c.alarm_date)}` : alarm === 'cleared' ? `; alarm went off ${monYr(c.alarm_date)}, then cleared` : '');
+  return { mark, value, text };
+}
 
 /**
  * The honest scorecard's two headline tiles. When the #1 as stored flatters (practice calls scored each stock with

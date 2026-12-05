@@ -484,7 +484,9 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window
     calls contribute (None unless the summed lift is positive). With `cuts` and winsorized belief means (6th item):
     lift_w / lift_w_t (/ lift_w_t_nw) = the same lift with every outcome clipped to the cuts. Reporting only.
     Time blocks (with dates, _time_blocks): blocks = per-stretch n / lift / beat, pos_blocks = stretches with lift > 0
-    (of n_blocks), last_block_lift, block_spread = best minus worst stretch. Reporting only."""
+    (of n_blocks), last_block_lift, block_spread = best minus worst stretch. Reporting only.
+    Is the edge fading? (with dates, _decay / _cusum_backtest): decay = a trend line through each date's mean lift with
+    an overlap-honest t; cusum = when, if ever, Page's CUSUM would have flagged the lead as gone. Reporting only."""
     if not picks:
         return {"n": 0}
     def tstat(x):
@@ -514,6 +516,12 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window
             ls = [b["lift"] for b in bl]
             out.update({"blocks": bl, "pos_blocks": sum(1 for v in ls if v > 0), "n_blocks": len(bl),
                         "last_block_lift": ls[-1], "block_spread": round(max(ls) - min(ls), 4)})
+        dec = _decay(lift, dts, window)
+        if dec:  # "is the edge fading?" (reporting only)
+            out["decay"] = dec
+            cs = _cusum_backtest(lift, dts, window)
+            if cs:
+                out["cusum"] = cs
     if len(picks[0]) >= 4:
         exa = np.array([p[2] for p in picks]); lifta = np.array([p[2] - p[3] for p in picks])
         out.update({"beat_adj": round(float((exa > 0).mean()), 4), "avg_adj": round(float(exa.mean()), 4),
@@ -551,6 +559,113 @@ def _time_blocks(lift: np.ndarray, ex: np.ndarray, dates: list[str], k: int = TI
         out.append({"from": ds[0], "to": ds[-1], "n": int(m.sum()), "lift": round(float(lift[m].mean()), 4),
                     "beat": round(float((ex[m] > 0).mean()), 4)})
     return out
+
+
+DECAY_MIN_DATES = 30   # call dates before a trend line is fitted
+DECAY_T = 2.0          # |t| (overlap-honest) before a trend is called a trend rather than "not yet clear"
+CUSUM_ARL_YEARS = 7.0  # a steady edge should raise the alarm about once in this many years of call dates (Philips,
+#                        Yashchin & Stein 2003 use ~84 months for a manager with an edge). At 4 years a steady edge
+#                        alarmed in about half of simulated 3-year test runs, too often to mean anything
+CUSUM_PATHS = 400
+
+
+def _per_date(x: np.ndarray, dates: list[str]) -> tuple[list[str], np.ndarray]:
+    """Mean of x per call date, in date order."""
+    by: dict[str, list[float]] = {}
+    for d, v in zip(dates, x):
+        by.setdefault(d, []).append(float(v))
+    keys = sorted(by)
+    return keys, np.array([np.mean(by[k]) for k in keys])
+
+
+def _decay(lift: np.ndarray, dates: list[str], window: int = DAYS) -> dict | None:
+    """"Is the edge fading?" (docs/feature_ideas.md 2026-12-05; McLean & Pontiff 2016, Falck, Rej & Thesmar 2022).
+    A straight line through each call date's mean lift against time (years). The slope's error counts overlapping
+    windows the _se_overlap way (each pair of dates weighted 1 - gap/window), so 90-day windows that share a market path
+    are not counted as independent. slope = lift per year; start / now = the line's value at the first and last date;
+    half_life = years until the line halves from `now`, only when the slope is negative with |t_nw| >= DECAY_T and the
+    line is still above 0. Reporting only: no gate reads it."""
+    keys, x = _per_date(lift, dates)
+    nd = len(keys)
+    if nd < DECAY_MIN_DATES:
+        return None
+    o = np.array([date.fromisoformat(k).toordinal() for k in keys], dtype=float)
+    t = (o - o[0]) / 365.25
+    if t[-1] < 0.25:
+        return None
+    tb = t.mean()
+    sxx = float(((t - tb) ** 2).sum())
+    b = float(((t - tb) * (x - x.mean())).sum() / sxx)
+    a = float(x.mean() - b * tb)
+    e = x - a - b * t
+    s = (t - tb) * e
+    w = np.clip(1.0 - np.abs(o[:, None] - o[None, :]) / float(window), 0.0, None)
+    var = float(s @ w @ s) / sxx ** 2 * nd / (nd - 2)
+    se = math.sqrt(var) if var > 0 else 0.0
+    tn = b / se if se > 0 else 0.0
+    now = float(a + b * t[-1])
+    half = 0.5 * now / -b if b < 0 and abs(tn) >= DECAY_T and now > 0 else None
+    return {"slope": round(b, 4), "t_nw": round(tn, 2), "start": round(a, 4), "now": round(now, 4),
+            "half_life": round(half, 2) if half is not None else None, "dates": nd,
+            "from": keys[0], "to": keys[-1], "clear": abs(tn) >= DECAY_T}
+
+
+def cusum(x: np.ndarray, k: float) -> np.ndarray:
+    """Page's (1954) one-sided lower CUSUM: S_t = min(0, S_{t-1} + x_t - k), S_0 = 0. x in date order. It drifts down
+    only while x runs below k, and an alarm is S_t < -h (Philips, Yashchin & Stein 2003, for managers' excess
+    returns). Works on a 1-d series or column-wise on a 2-d array (paths in columns)."""
+    s = np.zeros(x.shape[1:]) if x.ndim > 1 else 0.0
+    out = np.empty_like(x, dtype=float)
+    for i in range(len(x)):
+        s = np.minimum(0.0, s + x[i] - k)
+        out[i] = s
+    return out
+
+
+def _cusum_h(x: np.ndarray, k: float, length: int, block: int, paths: int = CUSUM_PATHS, seed: int = 7,
+             run: int | None = None) -> tuple[float, float | None]:
+    """The alarm line h: resample the series' own per-date lifts in blocks of `block` consecutive dates (moving-block
+    bootstrap, so the overlap between nearby dates is kept), `paths` paths of `length` dates each, all with the edge it
+    actually had. h is set so about 63% of those steady paths alarm within `length` dates, i.e. the average time to a
+    false alarm is about `length` dates (for a roughly geometric wait, P(no alarm by its mean) ~ 1/e). With `run`: also
+    the share of those steady paths that alarm within their first `run` dates (how often a test this long would alarm
+    on a steady edge by chance)."""
+    rng = np.random.default_rng(seed)
+    n = len(x)
+    block = max(1, min(block, n))
+    nb = -(-length // block)
+    starts = rng.integers(0, n - block + 1, size=(nb, paths))
+    idx = (starts[:, None, :] + np.arange(block)[None, :, None]).reshape(nb * block, paths)[:length]
+    path = cusum(x[idx], k)
+    h = float(-np.quantile(path.min(axis=0), 1 - math.exp(-1)))
+    false = float((path[:run].min(axis=0) < -h).mean()) if run else None
+    return h, false
+
+
+def _cusum_backtest(lift: np.ndarray, dates: list[str], window: int = DAYS) -> dict | None:
+    """The CUSUM run over the walk-forward test, in date order: when, if ever, would an alarm have said the edge looked
+    gone? Reference k = half the edge the series had (its mean per-date lift); h from _cusum_h at CUSUM_ARL_YEARS of
+    dates. Only for a positive edge (there is nothing to watch fade otherwise). Reporting only: an alarm is a flag for a
+    person, never a switch."""
+    keys, x = _per_date(lift, dates)
+    nd = len(keys)
+    edge = float(x.mean()) if nd else 0.0
+    if nd < DECAY_MIN_DATES or edge <= 0:
+        return None
+    span = (date.fromisoformat(keys[-1]) - date.fromisoformat(keys[0])).days
+    if span < 90:
+        return None
+    per_year = nd / (span / 365.25)
+    k = edge / 2
+    h, false = _cusum_h(x, k, max(nd, int(round(CUSUM_ARL_YEARS * per_year))), int(round(per_year * window / 365.25)),
+                        run=nd)
+    s = cusum(x, k)
+    hit = np.nonzero(s < -h)[0]
+    i_low = int(np.argmin(s))
+    return {"k": round(k, 4), "h": round(h, 4), "s": round(float(s[-1]), 4), "low": round(float(s[i_low]), 4),
+            "low_date": keys[i_low], "alarm_date": keys[int(hit[0])] if len(hit) else None,
+            "alarm": bool(s[-1] < -h), "n_dates": nd, "arl_years": CUSUM_ARL_YEARS,
+            "false_rate": round(false, 3) if false is not None else None}
 
 
 PBO_BLOCKS = 8  # "would we have picked the winner?": CSCV blocks (C(8,4) = 70 in-sample / out-of-sample splits)
@@ -958,7 +1073,8 @@ def luck(results: dict, tries_ever: int | None = None) -> dict:
     bl = {k: results[k] for k in names if results[k].get("pos_blocks") is not None}
     if bl:
         ok = lambda k: k in bl and bl[k]["pos_blocks"] >= min(STEADY_MIN, bl[k].get("n_blocks") or TIME_BLOCKS)
-        pick = lambda r: {q: (r or {}).get(q) for q in ("blocks", "pos_blocks", "n_blocks", "last_block_lift", "block_spread")}
+        pick = lambda r: {q: (r or {}).get(q) for q in ("blocks", "pos_blocks", "n_blocks", "last_block_lift", "block_spread",
+                                                         "decay", "cusum")}
         out.update({"steady": [k for k in out["clear"] if ok(k)], "steady_min": STEADY_MIN,
                     "app_blocks": pick(results.get("app (current #1)")), "app_pit_blocks": pick(results.get(VS_APP_BASE))})
         if "clear_nw" in out:

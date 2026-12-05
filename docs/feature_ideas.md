@@ -788,7 +788,9 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 - **Area:** brain (honesty of the Brain page, model monitoring). Reporting only: no change to `_passes`,
   `fit_production`, `live_veto` or ranker v2's activation rules; any use of it as a switch is Murad's call via
   docs/brain_upgrades.md.
-- **Status:** proposed
+- **Status:** built 2026-12-05, commit "Brain page: is the #1 pick's lead fading?" (backtest view: `decay` + `cusum` on every dated research result, Brain page
+  glance row and paragraph; ARL 7 years, not 4: at 4 a steady edge alarmed in about half of simulated 3-year tests.
+  The live view on real-time calls since `since` is not built yet: it has no 90-day grades until mid-March 2027)
 - **Problem:** ranker v2 switched on today (`skill.ranker.since` 2026-12-05 17:27 UTC, model mlp, out-of-sample lift
   +1.39%, t 4.35, t_nw 3.32, n 2,703). Its four chronological test stretches read **+2.28%, +1.51%, +1.08%, +0.68%**:
   every one positive (pos_blocks 4/4, so it passes "does it hold every year?"), but shrinking every stretch, and the
