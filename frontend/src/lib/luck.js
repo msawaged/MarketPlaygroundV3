@@ -222,6 +222,47 @@ export function scoreHeadline(sk) {
 }
 
 /**
+ * The scorecard's plain-words sentence under its two tiles: {lead, which}. `lead` says whether the #1 shown in the tiles
+ * is ahead and clear of luck, with its own t beside the bar when overlap counting is what fails it. `which` says which
+ * #1 the tiles describe when that isn't today's #1: the graded picks as stored were chosen the old way, while the
+ * luck check's at-a-glance box (luckSubject) grades the retrained ranker (or research rule) once it picks the #1, so
+ * without this the page read "the luck check below can't rule out luck" right above a box marking that check passed.
+ */
+export function scorecardNote(sk) {
+  const H = scoreHeadline(sk);
+  if (!H) return null;
+  const L = sk.luck || {}, r = sk.ranker || {};
+  const bar = num(L.bar_ever) ?? 3.3;
+  const edge = H.edge * 100;
+  const tNw = num(L.app_t_nw);
+  let lead;
+  if (edge <= 0.5) {
+    lead = "Not there yet: the #1 pick isn't reliably beating our average idea. That gap is what the brain and the strategists below are working to open.";
+  } else if (H.clears) {
+    lead = 'The #1 pick is beating our average idea: that gap is the skill the brain has learned so far.';
+  } else if (H.basis === 'stored' && tNw != null) {
+    lead = `The #1 pick is ahead of our average idea so far, but once calls made close together are counted as the same bet (they ride the same market), that lead isn't clear of luck yet: t ${fmtT(tNw, bar)}${num(L.n) ? ` on ${Number(L.n).toLocaleString('en-US')} past test calls` : ''}, needs ${fmtBar(bar)}.`;
+  } else {
+    lead = "The #1 pick is ahead of our average idea so far, but the luck check below can't yet rule out luck once overlapping calls are counted honestly.";
+  }
+  let which = null;
+  if (H.basis === 'stored' && r.active && r.oos?.n > 0) {
+    const RW = rankerWho(r);
+    if (r.mix !== false) {
+      which = `These are our #1 picks as they were chosen at the time; today's #1 also mixes in ${RW.short} below, which the luck check grades.`;
+    } else {
+      const t = num(r.oos.lift_t_nw) ?? num(r.oos.lift_t);
+      const n = Number(r.oos.n).toLocaleString('en-US');
+      which = `These are our #1 picks as they were chosen at the time, the old way. Today's #1 comes from ${RW.short} below`
+        + (t == null ? ', graded in the luck check.'
+          : t >= bar ? `, which does clear that bar on ${n} past calls it never saw (t ${fmtT(t, bar)}).`
+            : `, which doesn't clear that bar yet either (t ${fmtT(t, bar)} on ${n} past calls it never saw).`);
+    }
+  }
+  return { lead, which };
+}
+
+/**
  * "Does it hold up in real time?" (research.realtime_store, reporting only). Every research number comes from practice
  * calls, written with hindsight on companies still trading today; real-time calls have neither problem.
  * `rt` is /v4/brain's skill.realtime. Returns null when no checkpoint has been scored yet, else

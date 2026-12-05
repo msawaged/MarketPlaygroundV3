@@ -3277,3 +3277,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/brain.py, backend/v4/tests/test_brain_rule_ranker.py, frontend/src/lib/luck.js,
   frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-06 ~00:30 UTC (Builder, key `builder`): Brain scorecard says which #1 its numbers are
+- No new HQ messages (latest #2). No "proposed" items left in feature_ideas.md; picked a misleading spot on /brain.
+- Live: the scorecard tiles are the stored graded #1 picks (4,398, the old way), and its sentence said "the luck check
+  below can't yet rule out luck once overlapping calls are counted honestly" (old way: luck.app_t_nw 1.91 < 3.33).
+  Right below, the at-a-glance box grades the retrained ranker (today's #1, `mix` false) and marks that exact check
+  ✓ (oos lift_t_nw 3.36). A reader saw "fails" then "passes" for the same check.
+- frontend/src/lib/luck.js `scorecardNote(sk)` -> {lead, which}: lead gives the stored #1's own overlap t beside the bar
+  ("t 1.9 on 2,703 past test calls, needs 3.33"); which (only when basis is 'stored' and the ranker is active) says the
+  tiles are the picks as chosen at the time, the old way, and that today's #1 comes from `rankerWho(r).short` below,
+  clearing the bar or not (with its t); with `mix` true it says today's #1 "also mixes in" it. Other states unchanged.
+- BrainPage uses it in place of the inline ternary. Display only; tiles, gates, research untouched.
+- Checked at 390 with prod's /v4/brain served locally: no overflow, no page errors.
+- Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

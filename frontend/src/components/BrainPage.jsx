@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, luckGlance, rankerWho, realtimeView, scoreHeadline } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, luckGlance, rankerWho, realtimeView, scoreHeadline, scorecardNote } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -396,6 +396,7 @@ export default function BrainPage({ viewOnly = false }) {
           const peek = pit?.n > 0 && stored && (stored.lift || 0) > (pit.lift || 0) + 0.002 ? pit : null;
           const peekClears = peek && Number(peek.lift_t || 0) >= Number(sk.luck?.bar_ever || 99);
           const H = scoreHeadline(sk);
+          const SN = scorecardNote(sk); // which #1 the tiles describe, and its own luck number (lib/luck.js)
           const RW = rankerWho(sk.ranker); // a retrained model or, since Dec 5, a fixed research rule
           const edge = H.edge * 100;
           const noPeek = H.basis === 'nopeek';
@@ -419,11 +420,8 @@ export default function BrainPage({ viewOnly = false }) {
                 </div>
               )}
               <p className="mt-3 text-xs text-slate-400">
-                {edge > 0.5
-                  ? (!H.clears
-                    ? "The #1 pick is ahead of our average idea so far, but the luck check below can't yet rule out luck once overlapping calls are counted honestly."
-                    : 'The #1 pick is beating our average idea: that gap is the skill the brain has learned so far.')
-                  : "Not there yet: the #1 pick isn't reliably beating our average idea. That gap is what the brain and the strategists below are working to open."}
+                {SN.lead}
+                {SN.which ? ` ${SN.which}` : ''}
                 {' '}Most professional funds trail the S&P 500 over 10 years, so we show the real number.
                 {noPeek ? '' : ` Based on ${Number(H.n).toLocaleString()} graded #1 picks, mostly practice calls.`}
               </p>

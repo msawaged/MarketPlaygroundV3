@@ -203,3 +203,37 @@ console.log('luck tests ok');
   assert.equal(ruleLabel('flow (vp_ofi)'), 'flow');
 }
 console.log('rule ranker naming ok');
+
+// Scorecard sentence (Dec 5 live numbers): the tiles are the stored #1 picks (the old way, overlap t 1.91 < 3.33),
+// while today's #1 comes from the retrained model (mix false), which clears the bar (overlap t 3.36). The sentence
+// must say which is which, so "can't rule out luck" no longer sits above a luck box marked as passing.
+{
+  const { scorecardNote } = await import('./luck.js');
+  const live = {
+    top: { n: 4398, beat_rate: 0.534, avg_excess: 0.0229 }, rest: { n: 18881, beat_rate: 0.513, avg_excess: 0.011 },
+    luck: { bar_ever: 3.33, tries_ever: 57, n: 2703, app_t: 4.54, app_t_nw: 1.91, app_clears: true, app_clears_nw: false },
+    ranker: {
+      active: true, mix: false, model: 'mlp', kind: 'mlp',
+      oos: { n: 2703, lift: 0.0115, lift_t: 3.66, lift_t_nw: 3.36, beat: 0.5261, avg: 0.0209 },
+      old: { n: 2703, lift: 0.0149, lift_t: 4.54, lift_t_nw: 1.91 },
+      old_pit: { n: 2703, lift: 0.0053, lift_t: 1.7, lift_t_nw: 0.99, beat: 0.5224, avg: 0.0147 },
+    },
+  };
+  const n = scorecardNote(live);
+  assert.match(n.lead, /isn't clear of luck yet: t 1\.9 on 2,703 past test calls, needs 3\.33\./);
+  assert.match(n.which, /the old way\. Today's #1 comes from the retrained model below, which does clear that bar on 2,703 past calls it never saw \(t 3\.36\)\./);
+  // A ranker that misses the bar says so, with its t near the bar shown on the same scale.
+  const miss = JSON.parse(JSON.stringify(live)); miss.ranker.oos.lift_t_nw = 3.25;
+  assert.match(scorecardNote(miss).which, /doesn't clear that bar yet either \(t 3\.25 on 2,703/);
+  // A research rule is named as the rule; a mixing ranker only "mixes in".
+  const rule = JSON.parse(JSON.stringify(live)); Object.assign(rule.ranker, { kind: 'rule', model: 'rule:avoid right-skewed stocks (-z_rskew)' });
+  assert.match(scorecardNote(rule).which, /comes from the research rule below/);
+  const mix = JSON.parse(JSON.stringify(live)); mix.ranker.mix = true;
+  assert.match(scorecardNote(mix).which, /also mixes in the retrained model below/);
+  // No active ranker: no "which" line; a clearing stored #1 reads as skill.
+  const off = JSON.parse(JSON.stringify(live)); off.ranker.active = false; off.luck.app_clears_nw = true;
+  off.ranker.old_pit.lift = 0.0145;
+  assert.equal(scorecardNote(off).which, null);
+  assert.match(scorecardNote(off).lead, /^The #1 pick is beating/);
+  assert.equal(scorecardNote({}), null);
+}

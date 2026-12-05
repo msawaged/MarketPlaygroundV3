@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-05T23:15:00Z",
- "last_run": "The brain can now let a simple research rule (today's candidate: 'avoid right-skewed stocks') pick the #1 idea once it proves itself on real calls. If that happens, the Brain page would have called it 'the retrained model' and 'last retrained', which isn't true: nothing is trained in a rule. Now the page names the rule, says plainly it's not a trained model, explains the stricter test it had to pass (luck bar plain and risk-matched, ahead in every stretch of time, at least as good as the old way on real calls), and shows that real-call result (e.g. 'On 318 real-time calls its #1 did +0.6 pts vs the S&P; the old way's +0.3'). Nothing changes on the page while a trained model picks the #1, as it does today. Checked on a phone locally.",
+ "updated_at": "2026-12-06T00:30:00Z",
+ "last_run": "The Brain page's scorecard contradicted itself: under its two big numbers it said the luck check below \"can't yet rule out luck\" once overlapping calls are counted honestly, and right below, the luck check marked that same test as passed. Both were true but about different #1 picks: the big numbers are the picks as chosen at the time (the old way, t 1.9 vs a bar of 3.33), while the luck box grades the retrained model that picks today's #1 (t 3.36, clears it). Now the scorecard says so in plain words, with both numbers. Checked on a phone locally with the live numbers. Display only: no numbers or gates changed.",
  "working_on": "Nothing open.",
- "next": "Check the Brain page's fading line and, if the research rule goes live in the next day or two, its new wording with real numbers. Then more finishing touches or a new Scout proposal.",
+ "next": "Keep checking the Brain page as the research rule's real-call test resolves; more finishing touches or a new Scout proposal.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The Brain page's scorecard contradicted itself: under its two big numbers it said the luck check below \"can't yet rule out luck\" once overlapping calls are counted honestly, and right below, the luck check marked that same test as passed. Both were true but about different #1 picks: the big numbers are the picks as chosen at the time (the old way, t 1.9 vs a bar of 3.33), while the luck box grades the retrained model that picks today's #1 (t 3.36, clears it). Now the scorecard says so in plain words, with both numbers. Checked on a phone locally with the live numbers. Display only: no numbers or gates changed.",
+   "at": "2026-12-06T00:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The brain can now let a simple research rule (today's candidate: 'avoid right-skewed stocks') pick the #1 idea once it proves itself on real calls. If that happens, the Brain page would have called it 'the retrained model' and 'last retrained', which isn't true: nothing is trained in a rule. Now the page names the rule, says plainly it's not a trained model, explains the stricter test it had to pass (luck bar plain and risk-matched, ahead in every stretch of time, at least as good as the old way on real calls), and shows that real-call result (e.g. 'On 318 real-time calls its #1 did +0.6 pts vs the S&P; the old way's +0.3'). Nothing changes on the page while a trained model picks the #1, as it does today. Checked on a phone locally.",
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "Portfolio showed what your trades made and how that compared with the S&P 500, but nothing about how much risk you took to get it. Now a 'How much risk you hold' card says how much your account has tended to move when the S&P 500 moves 1% (its beta, worked out from each holding's past year of daily prices, with cash counting as 0), roughly what a 10% market fall would mean in dollars, how much today's mix swung over the past year next to the S&P 500, the largest holding and cash as a share of the account, and how many equal-sized holdings the positions behave like. A small table lists each holding's share, beta and yearly swings, and the headline is that table added up. Stocks with under 6 months of prices say 'not measured' instead of a guess. Checked on a phone locally: 4 holdings, beta 1.12, about -$11,698 on a 10% fall. Information only, no advice. Also found an old bug in how share shorts are counted (a short adds to the account's value); the app hasn't offered share shorts for a while, so it's written up for a later fix.",
    "at": "2026-12-04T22:50:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Portfolio's closed trades showed what each sold stock cost and the gain, and then the story ended. Now each sold stock shows what it did next beside the S&P 500 over the same days, e.g. 'Since you sold (3 days): EAT +6.0%, S&P 500 +0.4% \u00b7 +5.6 pts vs the S&P', frozen at 90 days after the sale. A new 'After you sold' card counts sales at a gain vs at a loss and the positions you're holding at a gain vs a loss, and once 10 sales can be measured, compares what the winners you sold and the losers you sold did next. It names the habit many investors have (selling winners and keeping losers) without giving advice. Built from the Scout's proposal; checked on a phone locally with 13 sample sales. Information only: grading, picks and research gates unchanged.",
-   "at": "2026-12-04T20:15:00Z"
   }
  ]
 }
