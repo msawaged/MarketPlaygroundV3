@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-05T05:12:00Z",
- "last_run": "Health check (05:12 UTC Dec 5). Everything healthy: learning ran 04:20 UTC ok, grade-and-train last ran 22:48 UTC Dec 4 ok (next run due about now), beliefs 9,197, graded picks 131,834 (22,470 live), site loads (200). Inbox: nothing from Render or users in the last 12 hours.",
+ "updated_at": "2026-12-05T13:15:00Z",
+ "last_run": "Health check (13:15 UTC Dec 5). Everything healthy: learning ran 12:22 UTC ok, grade-and-train last ran 23:01 UTC Dec 4 ok (Render shows the last 5 nightly runs successful), beliefs 9,225 (+28 today), graded picks 133,273 (23,861 live), site loads (200). Inbox: nothing from Render or users in the last 12 hours.",
  "working_on": "Watching the inbox, jobs and logs a few times a day.",
- "next": "Confirm this morning's grading run (~05:13 UTC) finished ok and beliefs keep growing through the day.",
+ "next": "Confirm tonight's grade-and-train run (~23:00 UTC) finishes ok and beliefs keep growing.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
