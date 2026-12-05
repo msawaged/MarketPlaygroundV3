@@ -3115,3 +3115,28 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - ChatInterface: with the auto style, the reply line no longer says "best mix of shares and options" when every card
   is options (e.g. a bearish belief) or every card is shares; it names the choice instead. Frontend wording only.
 - Files: frontend/src/components/ChatInterface.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-05 ~11:15 UTC (Builder, key `builder`): puts never priced below their exercise value (American floor)
+- No new HQ messages (latest #2). No "proposed" items in feature_ideas.md. Found misleading (expert-review bar):
+  idea cards and practice marks priced puts as European Black-Scholes, so a deep in-the-money put read below what
+  exercising it pays ($60 stock, $100 put, 1y, 40% vol: $37.84 vs $40; $80/$100 6 months: $19.70 vs $20), an
+  arbitrage a derivatives reviewer spots at once, while the card's own note says the options are American.
+- `strategy.option_value(S, K, t, vol, kind)` = bs_price, but a put = max(bs_price, K - S); `put_floored()`. Used by
+  card premiums (`leg()` and `price_at_strike_vols`), `position_greeks` (a floored put = -100 shares, no gamma/theta/
+  vega), `practice_options.unit_value` / `_priced` / `unit_delta` (so Portfolio marks, closes, the risk card's 10% fall
+  and the S&P match all follow), and frontend `payoff.optionValue` (the chart's today-curve). Near the money nothing
+  changes, so cards and practice still open at the same debit.
+- NOT changed: Close Call legs (`whole_cents`) keep plain bs_price (it settles at the close; YES + NO = discounted
+  payout still holds); research grading `strategy.structure_return` keeps bs_price (no research data touched); yesno's
+  vol inversions keep bs_price. A bound, not a full American price: the early-exercise premium above the floor is left
+  out (about $2 a contract on a 30-day ATM put), and the exercise note says so.
+- New `practice_options.floored_puts()`; positions() returns `floored_puts`; Portfolio option rows say "The $60 put
+  you own is priced at what exercising it pays today ($22.00 a share ...)". Exercise note's first line on put trades
+  explains the floor (placed before the dividend sentence so `strategy.dividend_note`'s swap still finds it).
+- Checked locally at 390 (offline server, throwaway SQLite, local-only signup): CMG $60 put on a $38 stock opens and
+  marks at $2,200 = intrinsic, with the line shown; NVDA $190/$170 put spread unchanged. No overflow, no page errors.
+- Tests: backend/v4/tests/test_american_floor.py; frontend/src/lib/payoff.test.mjs.
+- Files: backend/v4/strategy.py, backend/v4/practice_options.py, backend/v4/library.py,
+  backend/v4/tests/test_american_floor.py, frontend/src/lib/payoff.js, frontend/src/lib/payoff.test.mjs,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/expert_review.md,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

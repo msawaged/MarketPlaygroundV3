@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 5';
 export const UPDATES = [
+  "Fixed: a put is never priced below what exercising it pays, on idea cards and in your Portfolio (a $100 put on a $60 stock read $37.84, under the $40 you could exercise it for); listed US options can be exercised any day",
   "Fixed: Portfolio's \"vs the S&P 500\" compares an options trade with the amount of S&P 500 that moved like it when it opened, not the same cash: a $502 SPY call spread acting like 13 shares is matched with about $8,600 of the S&P, so leverage isn't counted as beating the market",
   "New: Portfolio's risk card counts your options trades by the shares they act like today (their delta), and works out a 10% market fall by repricing each one, so a $557 Close Call shows losing at most $557, not the $810 a straight-line estimate says",
   "Fixed: companies whose names say Trust (Digital Realty Trust, Northern Trust) are called stocks, not funds, on Moving now, news search and My beliefs",

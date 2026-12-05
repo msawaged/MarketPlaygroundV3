@@ -605,6 +605,9 @@ export default function PracticePage() {
               </div>
               {o.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{o.belief}”</p>}
               <div className="mt-1"><SpyLine v={o.vs_spy} ticker={o.ticker} /></div>
+              {!o.settling && o.floored_puts?.length > 0 && (
+                <p className="mt-2 text-[11px] text-slate-400">{o.floored_puts.map((f) => `The $${f.strike.toLocaleString(undefined, { maximumFractionDigits: 2 })} put ${f.action === 'Buy' ? 'you own' : "you're short"}`).join(' and the ')} {o.floored_puts.length > 1 ? 'are' : 'is'} priced at what exercising {o.floored_puts.length > 1 ? 'them' : 'it'} pays today ({o.floored_puts.map((f) => `${usd(f.exercise_value, 2)} a share`).join(', ')}: strike minus {o.ticker}'s price). Black-Scholes would put {o.floored_puts.length > 1 ? 'them' : 'it'} a little below that, but a listed put can be exercised any day, so it's worth at least this.{o.floored_puts.some((f) => f.action !== 'Buy') ? ' A short put this deep in the money can be assigned early.' : ''}</p>
+              )}
               {o.settling ? (
                 <p className="mt-3 text-xs text-slate-400">Expired. It settles at {o.ticker}'s official close on {new Date(o.expiration + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, not at a later price; the cash comes back here once that close is in (usually the next morning). Until then it's shown at the latest price, about {usd(o.value)}.</p>
               ) : (

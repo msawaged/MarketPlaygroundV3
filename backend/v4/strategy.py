@@ -127,10 +127,29 @@ def bs_price(spot: float, strike: float, t_years: float, vol: float, kind: str) 
     return strike * disc * _ncdf(-d2) - spot * _ncdf(-d1)
 
 
+def option_value(spot: float, strike: float, t_years: float, vol: float, kind: str) -> float:
+    """What a listed (American-style) option is worth by our estimate: Black-Scholes, except that a put is never
+    worth less than exercising it right now pays (strike - stock price). A deep in-the-money European put can sit
+    below that (Black-Scholes: $60 stock, $100 put, a year out at 40% vol = $37.84), but an American put can be
+    exercised today for $40, so pricing it at $37.84 would be an arbitrage. Calls need no floor: with no dividends
+    a call is worth at least S - K e^(-rT) > S - K, and early exercise never pays. Bounded below, not a full
+    American price: the small extra an American put is worth before the floor is reached is left out (said in the
+    app). Used for idea cards and practice marks; research grading (structure_return) and Close Call (a contract
+    that settles at the close on expiry) keep plain bs_price."""
+    p = bs_price(spot, strike, t_years, vol, kind)
+    return max(p, strike - spot) if kind == "put" else p
+
+
+def put_floored(spot: float, strike: float, t_years: float, vol: float) -> bool:
+    """True when option_value prices this put at its exercise value (the floor), so it acts like -100 shares."""
+    return strike > spot and bs_price(spot, strike, t_years, vol, "put") < strike - spot
+
+
 def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date) -> Optional[dict]:
     """
     Black-Scholes Greeks of one unit of the position (options x100, stock legs in shares), at the same spot,
-    vol and time to expiry the card's prices use. delta: share-equivalents; gamma: change in delta per $1 move;
+    vol and time to expiry the card's prices use. A put priced at its exercise value (option_value's floor) counts
+    as -100 shares with no gamma, theta or vega, the slope of the price the card shows. delta: share-equivalents; gamma: change in delta per $1 move;
     theta: $ per calendar day; vega: $ per 1 vol point. None if there are no option legs.
     """
     opts = [l for l in legs if l.get("instrument") == "option"]
@@ -155,6 +174,9 @@ def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date) -> O
         d2 = d1 - sq
         pdf = math.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi)
         decay = -spot * pdf * lv / (2 * math.sqrt(t))
+        if kind == "put" and put_floored(spot, k, t, lv):
+            delta += m * -1.0  # priced at its exercise value (option_value): moves 1:1 with the stock, no time value
+            continue
         if kind == "call":
             dl, th = _ncdf(d1), decay - RISK_FREE * k * disc * _ncdf(d2)
         else:
@@ -316,7 +338,7 @@ def price_at_strike_vols(trade: dict, price: float, as_of: date, iv_row) -> dict
     for l in legs:
         if id(l) in vols:
             v = vols[id(l)]
-            l = dict(l, vol=round(v, 4), est_premium=round(bs_price(price, float(l["strike_price"]), t, v,
+            l = dict(l, vol=round(v, 4), est_premium=round(option_value(price, float(l["strike_price"]), t, v,
                                                                    l["option_type"].lower()), 2))
         new_legs.append(l)
     econ = library.economics(new_legs, price)
@@ -390,7 +412,7 @@ def build_trade(structure: str, ticker: str, price: float, vol: float, as_of: da
 
     def leg(action: str, kind: str, k: float, qty: int = 1) -> dict:
         k = max(strike_step(price), round(k, 2))  # a strike can't be $0 or negative
-        prem = bs_price(price, k, t, vol, kind)
+        prem = option_value(price, k, t, vol, kind)
         legs.append({
             "action": action, "ticker": ticker, "option_type": kind.capitalize(),
             "strike_price": k, "expiration": exp.isoformat(), "quantity": qty,

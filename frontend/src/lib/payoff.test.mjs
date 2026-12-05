@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/payoff.test.mjs
 import assert from 'node:assert/strict';
-import { bsPrice, buildModel, unitPnl, summarize, sizePosition, scenarios, money } from './payoff.js';
+import { bsPrice, optionValue, buildModel, unitPnl, summarize, sizePosition, scenarios, money } from './payoff.js';
 
 const today = new Date('2026-10-27T15:00:00Z');
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} !~ ${b} (±${tol})`);
@@ -188,3 +188,9 @@ console.log('payoff tests passed');
   assert.ok(!/stays (above|below)|until Feb/.test(t.join(' ') + b));
   console.log('credit spreads at expiration ok');
 }
+
+// An American put never reads below what exercising it pays; above that floor it is Black-Scholes, calls unchanged.
+assert.ok(bsPrice(60, 100, 1, 0.4, 'put') < 40);
+assert.equal(optionValue(60, 100, 1, 0.4, 'put'), 40);
+assert.equal(optionValue(95, 100, 0.25, 0.3, 'put'), bsPrice(95, 100, 0.25, 0.3, 'put'));
+assert.equal(optionValue(140, 100, 1, 0.4, 'call'), bsPrice(140, 100, 1, 0.4, 'call'));

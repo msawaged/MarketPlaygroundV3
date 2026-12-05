@@ -1,7 +1,8 @@
 """
 Practice options: buy or sell a multi-leg options trade with practice money, value it as the stock moves, close it.
 
-Prices are estimates (Black-Scholes on the stock's live price and its 60-day volatility); the app says so. The server
+Prices are estimates (Black-Scholes on the stock's live price and its 60-day volatility, a put never below what
+exercising it pays: strategy.option_value); the app says so. The server
 re-prices every leg itself, so the client only chooses which contracts, never what they cost.
 
 Money: opening sets aside the trade's worst case (or its cost, whichever is larger) from practice cash.
@@ -19,7 +20,7 @@ from decimal import Decimal
 from typing import Optional
 
 from . import library, market
-from .strategy import RISK_FREE, bs_price
+from .strategy import RISK_FREE, bs_price, option_value, put_floored
 
 MAX_LEGS = 4
 MAX_CONTRACTS = 1000
@@ -127,7 +128,11 @@ def unit_value(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
         t = max(0, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
         # Option prices are quoted in whole cents, the same way the idea card shows them, so a spread the card
         # prices at $3.44 - $0.99 = $245 costs $245 here too (not $246 from unrounded model prices).
-        px = bs_price(spot, l["strike_price"], t, l.get("vol") or vol, l["option_type"].lower())
+        # Listed options are American: a put never marks below what exercising it pays (strategy.option_value).
+        # Close Call's spreads (whole_cents) settle at the close on expiry, so they keep plain Black-Scholes and
+        # YES + NO still adds up to the discounted payout.
+        price = bs_price if whole else option_value
+        px = price(spot, l["strike_price"], t, l.get("vol") or vol, l["option_type"].lower())
         total += sign * (px if whole else round(px, 2)) * 100 * l["quantity"]
     return round(total, 2) if whole else total
 
@@ -135,7 +140,7 @@ def unit_value(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
 def unit_delta(legs: list[dict], spot: float, vol: float, on: Optional[date] = None) -> float:
     """How many shares one unit of the trade acts like right now (Black-Scholes delta, options x100, bought legs +,
     sold legs -), at the same spot, vols and per-leg expiry `unit_value` prices with. A leg at or past its expiry
-    counts as its payoff's slope: 100 shares in the money, 0 out of it."""
+    counts as its payoff's slope: 100 shares in the money, 0 out of it; so does a put marked at its exercise value."""
     on = on or market.today()
     total = 0.0
     for l in legs:
@@ -149,6 +154,8 @@ def unit_delta(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
         lv = float(l.get("vol") or vol)
         if t <= 0 or lv <= 0 or spot <= 0 or k <= 0:
             d = (1.0 if spot > k else 0.0) if call else (-1.0 if spot < k else 0.0)
+        elif not call and not l.get("whole_cents") and put_floored(spot, k, t, lv):
+            d = -1.0  # marked at its exercise value (unit_value), which moves 1:1 with the stock
         else:
             d1 = (math.log(spot / k) + (RISK_FREE + 0.5 * lv * lv) * t) / (lv * math.sqrt(t))
             n = 0.5 * (1.0 + math.erf(d1 / math.sqrt(2.0)))
@@ -157,13 +164,29 @@ def unit_delta(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
     return total
 
 
+def floored_puts(legs: list[dict], spot: float, vol: float, on: Optional[date] = None) -> list[dict]:
+    """The put legs unit_value marks at their exercise value (strike - stock price) because Black-Scholes would put
+    them below it: [{"action", "strike", "exercise_value"}] (exercise value a share). Close Call legs never are."""
+    on = on or market.today()
+    out = []
+    for l in legs:
+        if l["instrument"] != "option" or l["option_type"].lower() != "put" or l.get("whole_cents"):
+            continue
+        t = max(0, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
+        k = float(l["strike_price"])
+        if t > 0 and put_floored(spot, k, t, float(l.get("vol") or vol)):
+            out.append({"action": l["action"], "strike": k, "exercise_value": round(k - spot, 2)})
+    return out
+
+
 def _priced(legs: list[dict], spot: float, vol: float) -> list[dict]:
     on = market.today()
     out = []
     for l in legs:
         if l["instrument"] == "option":
             t = max(1, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
-            l = dict(l, est_premium=round(bs_price(spot, l["strike_price"], t, l.get("vol") or vol, l["option_type"].lower()), 2))
+            price = bs_price if l.get("whole_cents") else option_value
+            l = dict(l, est_premium=round(price(spot, l["strike_price"], t, l.get("vol") or vol, l["option_type"].lower()), 2))
         out.append(l)
     return out
 
@@ -368,6 +391,7 @@ def positions(user_id: str) -> list[dict]:
                     # for the risk card: the shares the trade acts like today, and the vol its marks use
                     "delta": round(unit_delta(legs, spot, r["vol"], on=exp) * r["contracts"], 1),
                     "pricing_vol": r["vol"], "open_spot": _open_spot(r),
+                    "floored_puts": [] if done else floored_puts(legs, spot, r["vol"]),
                 })
     return out
 

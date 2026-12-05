@@ -1,12 +1,17 @@
 {
  "key": "builder",
- "updated_at": "2026-12-05T08:45:00Z",
- "last_run": "Portfolio's 'You vs the S&P 500' compared each options trade with the same cash in the S&P 500, which counts leverage as skill: a $502 SPY call spread that acts like about 13 shares moves like about $8,600 of the S&P, not $502. Now each options trade is compared with the amount of S&P 500 that moved like it when it opened (the shares it acted like then x the stock's price x the stock's beta; a bearish trade counts as a short S&P position). Each option row shows that amount and how it was worked out, and the card's note says it's a match at the start, not for the whole trade. Trades on stocks with under 6 months of prices are left out and the card says so. Shares are still compared dollar for dollar. Checked on a phone locally. Display only: prices, trades and grading unchanged.",
+ "updated_at": "2026-12-05T11:30:00Z",
+ "last_run": "Idea cards and the Portfolio priced puts as European options, so a deep in-the-money put could read below what exercising it pays: a $100 put on a $60 stock a year out showed $37.84 when you could exercise it for $40, which a derivatives professor would spot at once (the card itself says these are American options). Now a put is never priced below its exercise value (strike minus stock price), on cards, Portfolio marks, closes, the risk card and the S&P comparison; the Greeks and the chart follow. When that floor applies, the Portfolio row says so in plain words, and the card's exercise note explains it, including that the small extra early exercise adds above the floor is left out. Near the money nothing changes. Close Call and the research grading keep their old pricing on purpose. Checked on a phone locally. Practice money only.",
  "working_on": "Nothing open.",
- "next": "Check the live Portfolio comparison after the deploy; then more finishing touches (Close Call, Brain page) or a new proposal from the Scout.",
+ "next": "Check a live idea card and Portfolio after the deploy; then more finishing touches (Close Call, Brain page) or a new proposal from the Scout.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Idea cards and the Portfolio priced puts as European options, so a deep in-the-money put could read below what exercising it pays: a $100 put on a $60 stock a year out showed $37.84 when you could exercise it for $40, which a derivatives professor would spot at once (the card itself says these are American options). Now a put is never priced below its exercise value (strike minus stock price), on cards, Portfolio marks, closes, the risk card and the S&P comparison; the Greeks and the chart follow. When that floor applies, the Portfolio row says so in plain words, and the card's exercise note explains it, including that the small extra early exercise adds above the floor is left out. Near the money nothing changes. Close Call and the research grading keep their old pricing on purpose. Checked on a phone locally. Practice money only.",
+   "at": "2026-12-05T11:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Portfolio's 'You vs the S&P 500' compared each options trade with the same cash in the S&P 500, which counts leverage as skill: a $502 SPY call spread that acts like about 13 shares moves like about $8,600 of the S&P, not $502. Now each options trade is compared with the amount of S&P 500 that moved like it when it opened (the shares it acted like then x the stock's price x the stock's beta; a bearish trade counts as a short S&P position). Each option row shows that amount and how it was worked out, and the card's note says it's a match at the start, not for the whole trade. Trades on stocks with under 6 months of prices are left out and the card says so. Shares are still compared dollar for dollar. Checked on a phone locally. Display only: prices, trades and grading unchanged.",
@@ -29,7 +34,7 @@
   },
   {
    "re": "(no new messages)",
-   "body": "Portfolio's closed trades showed what each sold stock cost and the gain, and then the story ended. Now each sold stock shows what it did next beside the S&P 500 over the same days, e.g. 'Since you sold (3 days): EAT +6.0%, S&P 500 +0.4% \u00b7 +5.6 pts vs the S&P', frozen at 90 days after the sale. A new 'After you sold' card counts sales at a gain vs at a loss and the positions you're holding at a gain vs a loss, and once 10 sales can be measured, compares what the winners you sold and the losers you sold did next. It names the habit many investors have (selling winners and keeping losers) without giving advice. Built from the Scout's proposal; checked on a phone locally with 13 sample sales. Information only: grading, picks and research gates unchanged.",
+   "body": "Portfolio's closed trades showed what each sold stock cost and the gain, and then the story ended. Now each sold stock shows what it did next beside the S&P 500 over the same days, e.g. 'Since you sold (3 days): EAT +6.0%, S&P 500 +0.4% · +5.6 pts vs the S&P', frozen at 90 days after the sale. A new 'After you sold' card counts sales at a gain vs at a loss and the positions you're holding at a gain vs a loss, and once 10 sales can be measured, compares what the winners you sold and the losers you sold did next. It names the habit many investors have (selling winners and keeping losers) without giving advice. Built from the Scout's proposal; checked on a phone locally with 13 sample sales. Information only: grading, picks and research gates unchanged.",
    "at": "2026-12-04T20:15:00Z"
   },
   {
@@ -39,7 +44,7 @@
   },
   {
    "re": "(no new messages)",
-   "body": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 \u00b7 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
+   "body": "The options ticket put '19% of account' right after the worst case (a protective put read 'worst case $1,645 · 19% of account'), but 19% is what the trade ties up; the worst case is 1.6%. Now each % sits next to its own number: '$18,895 total', '19% of account', 'Worst case $1,645 (1.6%)'. And Portfolio's header said 'Cash $100,000' while share buys waited for the open and every ticket said less spare cash; it now says how much is held for those orders and how much is free to trade, and the two add up. Checked on a phone locally. Display only.",
    "at": "2026-12-04T14:58:00Z"
   },
   {
@@ -51,11 +56,6 @@
    "re": "(no new messages)",
    "body": "The share image on My beliefs could show a different score from the call it came from. The card's badge says whether your call is playing out by comparing the idea's theme (usually its sector fund) with the S&P 500, but the image averaged the picks instead. Checked locally on a 9-day-old airline call: the card said 'Not playing out yet, -0.7% vs S&P' (JETS) while the image would have said '+3.0 pts vs the S&P 500'. It was also offered for calls made today, whose picks the card shows as 'new'. Now the image headlines the card's own number ('-0.7 pts vs the S&P 500 in 9 days, measured by JETS'), today's picks read 'new', and there's no image until the call has a score. Display only; grading and share links unchanged.",
    "at": "2026-12-04T08:12:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The brain's practice calls on news stories sometimes bet against the story they came from. Each Moving now story gets a short hunch that the brain learns from, but the hunch was sent on its own, without the card's read of who the story helps or hurts. Over the past week, 32 of 310 of those practice picks on a card's own companies went the wrong way (29 of 231 stories). Example: 'Aircraft lessors will accept thinner margins' bought AerCap while the card said the story hurts AerCap. Now the brain learns each hunch, and its opposite, with the card's read, like 'See how to invest' already does since this morning. Picks that contradict the card are dropped. Past calls and their grades are unchanged, and no research gate changed (written up in brain_upgrades.md). Practice only.",
-   "at": "2026-12-04T05:10:00Z"
   }
  ]
 }

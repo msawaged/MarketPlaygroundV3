@@ -1,6 +1,6 @@
 // frontend/src/lib/payoff.js
 // Real profit/loss math for a v4 trade (stock, single options, spreads, iron condor).
-// Option values before expiration use Black-Scholes with the trade's volatility
+// Option values before expiration use Black-Scholes with the trade's volatility (a put never below its exercise value)
 // estimate, matching how the backend grades strategies. Results are estimates.
 
 const RISK_FREE = 0.04;
@@ -24,6 +24,13 @@ export function bsPrice(spot, strike, years, vol, kind) {
   return kind === 'call'
     ? spot * ncdf(d1) - strike * disc * ncdf(d2)
     : strike * disc * ncdf(-d2) - spot * ncdf(-d1);
+}
+
+// What a listed (American) option is worth by the app's estimate, the backend's strategy.option_value: Black-Scholes,
+// but a put never below what exercising it today pays (strike - stock price).
+export function optionValue(spot, strike, years, vol, kind) {
+  const p = bsPrice(spot, strike, years, vol, kind);
+  return kind === 'put' ? Math.max(p, strike - spot) : p;
 }
 
 const DAY_MS = 86400000;
@@ -92,7 +99,7 @@ export function unitPnl(model, S, daysFromNow = null) {
   const left = daysFromNow == null ? 0 : Math.max(0, model.daysToExp - daysFromNow);
   const years = left / 365;
   let value = 0;
-  for (const l of model.legs) value += l.sign * l.qty * bsPrice(S, l.strike, years, model.vol, l.kind);
+  for (const l of model.legs) value += l.sign * l.qty * optionValue(S, l.strike, years, model.vol, l.kind);
   return (value - model.netPremium) * CONTRACT + (model.stockShares || 0) * (S - model.entry);
 }
 

@@ -55,6 +55,12 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   out does: about -(option legs' delta in shares) x dividends before expiry (`strategy.dividend_note`). Prices,
   Greeks and grading still leave dividends out; the Greeks line now names the 4.0% risk-free rate, and Price check's
   parity uses the same rate (it had used 3.8%).
+  Done 2026-12-05 (Builder): American lower bound for puts. Cards and practice marks priced puts as European, so a
+  deep in-the-money put read below its exercise value ($60 stock, $100 put, 1y, 40% vol: $37.84 vs $40), an
+  arbitrage. `strategy.option_value` = max(Black-Scholes, K - S) for puts (calls need none with no dividends); Greeks,
+  `unit_delta` and the chart's today-curve follow (a floored put = -100 shares). A bound, not a full American price:
+  the early-exercise premium above the floor is left out and the card's exercise note says so. Close Call (settles at
+  the close) and research grading (`structure_return`) keep plain Black-Scholes.
 - **Portfolio risk with options.** Done 2026-12-05 (Builder): the risk card counts option trades at their delta
   exposure (delta shares x stock price x the stock's beta) in beta and volatility, and for the 10% market fall reprices
   each trade at spot x (1 + beta x -10%) with the Portfolio's own marks instead of a straight-line delta, so a long
