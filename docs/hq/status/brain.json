@@ -1,9 +1,9 @@
 {
  "key": "brain",
- "updated_at": "2026-12-04T21:20:00Z",
- "last_run": "Weekly upgrade. Everything is running fine. I found that the brain's 'does it work in real time?' check was grading its models on recent real calls with about 20 of their inputs missing (those inputs were added after the calls were made and were only being filled in for older practice calls). I fixed that: the missing numbers are now filled in for real calls too, using only market data from before each call was made. The pick-ranker switched itself off tonight because tonight's best model didn't beat the app's usual #1 pick; that is the safety check doing its job.",
- "working_on": "The missing numbers fill in over about a day. After that, the real-time check tests each model the way it actually runs.",
- "next": "Next week: see whether the models still beat the app's #1 pick on real calls once their inputs are complete. If they don't, the safety check will keep them switched off, which is the right outcome.",
+ "updated_at": "2026-12-05T21:45:00Z",
+ "last_run": "Weekly upgrade. Everything is running fine. One simple research rule ('avoid stocks whose past returns were lopsided toward big jumps') has beaten every trained model on calls they never saw, and it also holds up on recent real calls. Until now only trained models were allowed to pick the #1 idea. I changed that: a simple rule can now compete too, but it faces a stricter test than the models, including proving itself on at least 300 real calls first.",
+ "working_on": "Nothing changes for users tonight: the real calls needed for that proof are still having their numbers filled in (about 1-2 days). After that, the nightly check decides on its own whether the rule earns the #1 spot.",
+ "next": "Next week: see whether the rule passed its real-call test. If it did, watch whether the #1 picks do better on real calls; if it didn't, the safety check keeps it off, which is fine.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [

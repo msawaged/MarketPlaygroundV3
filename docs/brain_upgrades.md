@@ -974,3 +974,50 @@ model is the point: it is an honest test either way. A win is the next ranker th
 on filled inputs; a loss would be if the filled real-time numbers show the learned models' real-time edge was an
 artifact of the blanks (then the veto correctly keeps them off, and that is worth knowing). Check the hourly job log's
 `enrich.realtime_enriched` / `realtime_remaining` to confirm it is moving.
+
+## 2026-12-05 ~21:00 UTC (weekly) — The strongest fixed rule may compete to pick the live #1 (stricter bar than the learned models)
+
+**Checked.** Health OK (learning 20:22 UTC, grading Dec 4 22:48 UTC). HQ: no new messages from Murad (latest #2,
+answered). No brain-side "proposed" items in docs/feature_ideas.md (the Scout's "is the edge fading?" was built by the
+Builder today). Last week's fill of real-time inputs is moving: real-time 30-day graded picks with `beta` 2,355 of
+4,142 (was 0), `rskew` 2,341; 7-day `rskew` 14,103 of 19,719 (was ~6,300). Ranker v2 switched back on at 20:25 UTC
+with "neural net (learned)" (passes `_passes` with risk-matched beat **54.24% = the stored #1's 54.24%**, a tie; it was
+off on Dec 4). The `nn.py` shadow net is unchanged (same 11,408 rows; real-time calls reach 90 days from late January).
+
+**Problem (real numbers).** On tonight's walk-forward test (2,703 calls never seen in training), the fixed rule
+"avoid right-skewed stocks (-z_rskew)" beats every learned model: lift **+1.45% (t 4.96, t_nw 2.90)**, risk-matched
+**+1.51% (t 5.43, t_nw 3.38)**, beat_adj **54.98%** vs the stored #1's 54.24% and the live net's 54.24%; the net
+reads +1.20% (t 3.77) / risk-matched +0.88% (t 2.88). The rule clears the luck bar on raw and risk-matched t (bar 3.32
+for 57 tries), is ahead in 3 of 4 time stretches, picks a different #1 than the app on 75% of calls and beats it there
+by +1.23% (t_nw 2.45). It also holds on **real-time** 7-day calls that stored its input: **+0.47%** vs the app's own
+#1 at +0.30% (t 3.46 on the cautious t, 30 call dates, 41% of calls filled). But fixed rules could never go live:
+only learned models were candidates, so users got either a learned model that ties the bar or, on nights it misses,
+the app's own order (no-look-ahead +0.53%, t 1.7; last stretch -1.65%). The rule has no fitted parameters, so it
+cannot overfit a fold, and its result doesn't move with a refit's random start.
+
+**Change.** `research.rule_candidates(full)`: a fixed rule joins `fit_production`'s candidates (as `rule:<name>`) only
+if it is in the luck bar's `clear` AND `clear_adj` AND `steady` lists, none of its inputs is still filling in
+(`provisional` / `low_coverage`), and it is a linear score over ranker inputs (`rule_weights`, checked on random
+inputs). It then faces the same `_passes` and is ranked by the same edge as every candidate. Extra for rules: it needs
+**real-time proof**, not just no veto: `live_check(..., alone=True, need=<its inputs>)` must show >= 300 real-time
+30-day calls where every idea stored its inputs, with an average at least the app's own #1 there; otherwise it is
+skipped and the next candidate is tried (as before). `live_check` gained the optional `need` filter (calls with a
+placeholder input are left out, since all ideas tie on it). A rule goes live as the linear score it was tested as
+(`kind: "rule"`, keys/w = the rule, mu 0 / sd 1), served by `score_candidates`' existing linear path; no blob, no
+confidence badge (no walk-forward thirds for rules; `confidence_backed(None)` is False). Untouched: `_passes`,
+MIN_LIFT/MIN_T, the embargo, no look-ahead, `live_veto` for learned models, the NN shadow/active criteria, the luck bar
+(no new result rows, so `research:tries` is unchanged). Memory: one more small real-time load in the nightly refit.
+
+**Checks.** New `test_fixed_rule_competes_for_the_live_ranker_only_past_the_luck_bar_and_with_real_time_proof`
+(linear rules -> weights, non-linear -> none; not past the luck bar -> not a candidate; no real-time calls -> never
+live; an input still filling -> out; with real-time proof -> live as a linear score that orders ideas by the rule and
+flips for shorts; failed proof -> off; `need` drops calls with the input missing). Full backend suite: 343 passed (fresh venv).
+
+**What to expect / what counts as a win.** Tonight nothing changes for users: only ~9% of real-time 30-day calls have
+`rskew` on every idea (71, needs 300). As last week's fill reaches them (about 1-2 days), the nightly refit runs the
+real-time check on `rskew`. Win: `ranker:v2.model` reads `rule:avoid right-skewed stocks (-z_rskew)` with `live.ok`
+true on >= 300 filled calls, and over the following weeks the Brain page's live forward test (#1 vs the belief's other
+ideas at 7 and 30 days) does better than the +0.30% (7-day) it reads now, with fewer on/off flips of the ranker. A
+loss: the rule fails its real-time check (then it stays off and the net/app order is unchanged; worth knowing), or once
+live its real-time lift falls under the app's #1 (watch `skill.realtime` and the "Is the lead fading?" alarm). Caveat:
+the rule's last practice stretch (Feb-Jul 2026) read -0.39%; the real-time proof requirement exists for exactly that.

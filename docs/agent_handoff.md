@@ -3238,3 +3238,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/research.py, backend/v4/tests/test_edge_decay.py, frontend/src/lib/luck.js,
   frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx, frontend/src/components/WhatsNew.jsx,
   docs/feature_ideas.md, docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-05 ~21:45 UTC (weekly brain upgrade, key `brain`): a fixed research rule may compete to order the live #1
+- No new HQ messages (latest #2). Health OK. No brain-side "proposed" items in feature_ideas.md.
+- `research.rule_candidates(full)` / `rule_weights(fn)`: a fixed rule in the luck bar's `clear` AND `clear_adj` AND
+  `steady`, with no input in `provisional`/`low_coverage`, and linear in ranker z-inputs, joins `fit_production` as
+  `rule:<name>`. Same `_passes` + edge ordering; additionally it needs real-time proof (`live_check(..., need=<inputs>)`
+  ok on >= LIVE_MIN_CALLS 30-day real-time calls that stored its inputs), else skipped. Live as `kind: "rule"` (keys/w
+  = the rule, mu 0, sd 1) through `score_candidates`' linear path; no GBM blob written; confidence block None (no badge).
+- `live_check` gained optional `need` (drops calls where any idea is missing those inputs). Default behaviour unchanged.
+- Today's candidate is "avoid right-skewed stocks (-z_rskew)"; it can't go live until ~300 real-time 30-day calls have
+  `rskew` on every idea (71 now; last week's enrich fill is getting there). Gates untouched.
+- For the Builder: BrainPage says "today's #1 now comes from the retrained model below" when `mix` is false; if
+  `skill.ranker.model` starts with `rule:`, that wording should say a fixed research rule instead (not changed here).
+- Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md,
+  docs/hq/status/brain.json.

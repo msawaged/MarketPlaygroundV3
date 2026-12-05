@@ -1669,7 +1669,7 @@ def _passes(m: dict, app: dict, risk: bool = False) -> bool:
 
 
 def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None = None,
-               keys: list[str] | None = None, alone: bool = False) -> dict:
+               keys: list[str] | None = None, alone: bool = False, need: list[str] | None = None) -> dict:
     """Would the mix (alone=True: the model on its own, as a lone ranker goes live) have done at least as well as the
     app's own #1 on calls made in real time (never practice, so no hindsight; all after every training outcome)? Needs
     min_calls such calls graded at `days`. model None = ridge. Calls that ranker v2 itself ordered are left out: their
@@ -1681,6 +1681,9 @@ def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None 
         return {"ok": False, "n": 0, "reason": f"{type(e).__name__}"}
     ranked = sum(1 for b in live if b.get("rv2"))
     live = [b for b in live if not b.get("rv2")]
+    if need:  # only calls where every idea stored these inputs (a placeholder 0 ties every idea: no real test)
+        mask = sum(COV_BIT[k] for k in need if k in COV_BIT)
+        live = [b for b in live if not any(int(c.get("miss", 0)) & mask for c in b["cands"])]
     mix_p, app_p = [], []
     for b in live:
         xb = _matrix([b], keys or ZKEYS)
@@ -1692,7 +1695,63 @@ def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None 
     n = mm.get("n", 0)
     ok = n >= min_calls and mm.get("avg", 0) >= am.get("avg", 0)
     return {"ok": bool(ok), "n": n, "days": days, "needed": min_calls, "mix": mm, "app": am, "alone": alone,
-            "ranker_ordered": ranked}
+            "ranker_ordered": ranked, **({"need": list(need)} if need else {})}
+
+
+# 2026-12-05 brain upgrade: a fixed research rule may compete to order the live #1, under a stricter bar than the
+# learned models. On prod that night "avoid right-skewed stocks (-z_rskew)" led every candidate on the same walk-forward
+# test (+1.45%, t 4.96; risk-matched +1.51%, t 5.43, beat_adj 55.0% vs the stored #1's 54.2%) and on real-time 7-day
+# calls (+0.47% vs the app's +0.30%), while the net that went live cleared beat_adj only by a tie. A rule has no fitted
+# parameters, but it was chosen after many tries, so besides _passes it must (a) clear the luck bar on raw AND
+# risk-matched t and be steady (luck clear / clear_adj / steady), (b) read no input still filling in, and (c) show
+# real-time proof: at least LIVE_MIN_CALLS real-time calls at LIVE_DAYS that stored its inputs, on which it did at least
+# as well as the app's own #1 (a learned lone model only has to avoid a veto). It goes live as a linear score.
+RULE_PREFIX = "rule:"
+
+
+def rule_weights(fn) -> dict | None:
+    """A fixed rule as a linear score over ranker inputs ({z key: weight}), or None if it isn't one (reads a key the
+    live ranker can't build, or isn't linear: checked on random inputs)."""
+    r = _Reads()
+    try:
+        fn(r)
+    except Exception:
+        return None
+    keys = sorted(r.keys)
+    if not keys or any(k not in ZKEYS for k in keys):
+        return None
+    zero = dict.fromkeys(keys, 0.0)
+    try:
+        base = float(fn(zero))
+        w = {k: float(fn({**zero, k: 1.0})) - base for k in keys}
+        rng = np.random.default_rng(0)
+        for _ in range(3):
+            v = {k: float(x) for k, x in zip(keys, rng.normal(size=len(keys)))}
+            if abs(float(fn(v)) - base - sum(w[k] * v[k] for k in keys)) > 1e-9:
+                return None
+    except Exception:
+        return None
+    w = {k: x for k, x in w.items() if abs(x) > 1e-12}
+    return w or None
+
+
+def rule_candidates(full: dict) -> dict:
+    """{name: weights} for each fixed rule allowed to compete in fit_production (see the note above)."""
+    lk = full.get("luck") or {}
+    ok = set(lk.get("clear") or []) & set(lk.get("clear_adj") or []) & set(lk.get("steady") or [])
+    filling = set(full.get("provisional") or {})
+    low = set(full.get("low_coverage") or {})
+    res = full.get("results") or {}
+    out = {}
+    for name, fn in fixed_rules().items():
+        if fn is None or name not in ok or name in filling or not (res.get(name) or {}).get("n"):
+            continue
+        if any(k in low for k in rule_inputs(fn)):
+            continue
+        w = rule_weights(fn)
+        if w:
+            out[name] = w
+    return out
 
 
 def live_veto(live: dict | None) -> bool:
@@ -1728,6 +1787,11 @@ def fit_production(results: dict | None = None) -> dict:
         if names[k] + MIX in res:
             cands[k + "_mix"] = (res[names[k] + MIX], cands[k][1])
             names[k + "_mix"] = names[k] + MIX
+    rules = {}
+    for rname, rw_ in rule_candidates(full).items():  # fixed rules that cleared the stricter bar (rule_candidates)
+        rules[RULE_PREFIX + rname] = (rname, rw_)
+        cands[RULE_PREFIX + rname] = (res[rname], "rel")
+        names[RULE_PREFIX + rname] = rname
     # the same inputs the walk-forward test scored (features still filling in are held back; see learn_keys)
     keys = [k for k in (full.get("learn_keys") or learn_keys(coverage(data[len(data) * 2 // 5:]))) if k in ZKEYS] or list(ZKEYS)
     x, y = _xy(data, keys, "rel")
@@ -1753,8 +1817,21 @@ def fit_production(results: dict | None = None) -> dict:
 
     # the candidate with the biggest out-of-sample edge (risk-matched once betas are in) among those clearing the gate;
     # a mix must also hold up on real-time calls (live_check) before it can go live
-    best, kind, model, live = "ridge", "ridge", None, None
+    best, kind, model, live, lin = "ridge", "ridge", None, None, None
     for k in passing:
+        if k in rules:  # a fixed rule: linear, nothing to fit; needs real-time proof on calls that stored its inputs
+            rname, rw_ = rules[k]
+            rk = list(rw_)
+            try:
+                lv = {**live_check(None, np.zeros(len(rk)), np.ones(len(rk)), np.array([rw_[q] for q in rk]), keys=rk,
+                                   alone=True, need=rule_inputs(fixed_rules()[rname])), "candidate": k}
+            except Exception:
+                lv = {"ok": False, "n": 0, "candidate": k}
+            live = lv
+            if not lv.get("ok"):
+                continue
+            best, kind, model, lin = k, "rule", None, rk
+            break
         try:
             kd, m = fit(k)
         except Exception:
@@ -1796,6 +1873,9 @@ def fit_production(results: dict | None = None) -> dict:
     # judged without look-ahead, with cuts that split recent real-time calls into thirds (see _app_confidence)
     blocks = full.get("confidence") or {}
     conf = blocks.get(names.get(best, "")) if active else _app_confidence(blocks)
+    if lin is not None:  # the rule goes live as the linear score it was tested as (score_candidates' ridge path)
+        rw_ = rules[best][1]
+        keys, mu, sd, w = lin, np.zeros(len(lin)), np.ones(len(lin)), np.array([rw_[q] for q in lin])
     out = {"at": datetime.now(timezone.utc).isoformat(), "kind": kind, "model": best, "keys": keys, "mu": mu.tolist(),
            "sd": sd.tolist(), "w": w.tolist(), "oos": oos, "old": app,
            "old_pit": res.get("app, no look-ahead"), "active": active, "trained_on": len(data), "shifted": len(aug), "confidence": conf,

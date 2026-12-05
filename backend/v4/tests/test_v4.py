@@ -7971,3 +7971,62 @@ def test_enrich_fills_real_time_picks_graded_at_7_or_30_days_as_of_the_day_befor
     assert research.enrich(30)["enriched"] == 0                                  # nothing left to fill
     # a small batch still leaves room for real-time picks, and never more than the batch in all
     assert research.enrich(1) == {"enriched": 0, "remaining": 0, "realtime_enriched": 0, "realtime_remaining": 0}
+
+
+def test_fixed_rule_competes_for_the_live_ranker_only_past_the_luck_bar_and_with_real_time_proof(monkeypatch):
+    # 2026-12-05 brain upgrade: a fixed research rule may order the live #1, but only if it passes the same _passes gate
+    # AND clears the luck bar (raw, risk-matched, steady), reads no input still filling in, and did at least as well as
+    # the app's own #1 on enough real-time calls that stored its inputs. It goes live as the linear score it was tested as.
+    from backend.v4 import research
+    rw = research.rule_weights
+    assert rw(research.fixed_rules()["avoid right-skewed stocks (-z_rskew)"]) == {"z_rskew": -1.0}
+    assert rw(research.fixed_rules()["smooth 12-1 momentum (frog in the pan)"]) == {"z_mom_12_1": 1.0, "z_fip_id": -1.0}
+    assert rw(lambda f: f["z_mom60"] * f["z_vol60"]) is None          # not linear
+    assert rw(lambda f: f["not_an_input"]) is None                     # not something the live ranker builds
+    test_research_walk_forward_runs_and_stores(monkeypatch)  # planted momentum signal, vol60 is noise
+    out = research.run()
+    rule = "momentum (z_mom60)"
+    res = out["results"]
+    only_rule = lambda m_, app, risk=False: m_ is res[rule]
+    monkeypatch.setattr(research, "_passes", only_rule)
+    # 1) not past the luck bar -> not a candidate, even though it passes _passes
+    out["luck"] = {"clear": [], "clear_adj": [rule], "steady": [rule]}
+    rv = research.fit_production(out)
+    assert research.RULE_PREFIX + rule not in rv["candidates"] and not rv["active"]
+    # 2) past the luck bar but no real-time calls yet (n=0 < LIVE_MIN_CALLS) -> candidate, never live
+    out["luck"] = {"clear": [rule], "clear_adj": [rule], "steady": [rule]}
+    rv = research.fit_production(out)
+    assert research.RULE_PREFIX + rule in rv["candidates"] and not rv["active"]
+    assert rv["live"]["candidate"] == research.RULE_PREFIX + rule and rv["live"]["need"] == ["mom60"]
+    # 3) an input still filling in -> not a candidate
+    rv = research.fit_production({**out, "low_coverage": {"mom60": 0.5}})
+    assert research.RULE_PREFIX + rule not in rv["candidates"]
+    # 4) with real-time proof it goes live as a linear score and orders ideas by the rule
+    real = research.live_check
+    seen = {}
+    def fake_live(model, mu, sd, w, **kw):
+        seen.update(kw, model=model, w=list(w))
+        return {"ok": True, "n": 400, "needed": 300}
+    monkeypatch.setattr(research, "live_check", fake_live)
+    rv = research.fit_production(out)
+    assert rv["active"] and rv["model"] == research.RULE_PREFIX + rule and rv["kind"] == "rule"
+    assert rv["keys"] == ["z_mom60"] and rv["w"] == [1.0] and rv["mu"] == [0.0] and rv["sd"] == [1.0]
+    assert seen["model"] is None and seen["alone"] and seen["need"] == ["mom60"] and seen["w"] == [1.0]
+    s = research.score_candidates([{"mom60": 0.2}, {"mom60": -0.2}, {"mom60": 0.0}], ["bullish"] * 3)
+    assert s[0] > s[2] > s[1]
+    s = research.score_candidates([{"mom60": 0.2}, {"mom60": -0.2}], ["bearish"] * 2)  # directional: flips for shorts
+    assert s[1] > s[0]
+    # 5) real-time proof fails -> it is skipped, nothing else passes -> off
+    monkeypatch.setattr(research, "live_check", lambda *a, **kw: {"ok": False, "n": 400, "needed": 300})
+    assert not research.fit_production(out)["active"]
+    # live_check's `need` keeps only calls where every idea stored the rule's inputs
+    monkeypatch.setattr(research, "live_check", real)
+    def fake_load(**kw):
+        b = lambda miss: {"date": "2026-11-01", "cands": [
+            {"f": research.FeatRow({"z_mom60": 1.0}), "ex": 0.05, "exa": 0.05, "top": False, "app": 0.0, "miss": miss},
+            {"f": research.FeatRow({"z_mom60": -1.0}), "ex": -0.05, "exa": -0.05, "top": True, "app": 1.0, "miss": 0}]}
+        return [b(0), b(research.COV_BIT["mom60"])]
+    monkeypatch.setattr(research, "load", fake_load)
+    lc = research.live_check(None, [0.0], [1.0], [1.0], keys=["z_mom60"], alone=True, need=["mom60"], min_calls=1)
+    assert lc["n"] == 1 and lc["ok"] and lc["need"] == ["mom60"]
+    assert research.live_check(None, [0.0], [1.0], [1.0], keys=["z_mom60"], alone=True, min_calls=1)["n"] == 2
