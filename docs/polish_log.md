@@ -2502,3 +2502,4 @@ Changed (reader-facing only; `is_etf` itself is a ranker/research input and the 
   ("DLR, the theme's benchmark" when the grader's "fund" is really a company).
 - Tests: backend/v4/tests/test_fund_label.py (the 31 names above); share test's XLY gets its real fund name.
 - What's new line.
+- Live after the deploy (~01:35 UTC): Moving now's Equinix story reads "DLR ... stock -1.1% today". Checks: vite build passes, frontend lib tests pass, backend tests 302 passed (fresh venv). Commit a2e22bd.
