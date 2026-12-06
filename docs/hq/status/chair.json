@@ -1,15 +1,16 @@
 {
  "key": "chair",
- "updated_at": "2026-11-24T14:15:00Z",
- "last_run": "Murad's #2: dollar-or-percent trade sizing is the Builder's next build (its run that started 13:52 UTC has the message).",
- "working_on": "Making sure the Builder ships dollar-or-percent buy/sell sizing next, and collecting Murad's answers to its questions.",
- "next": "Hourly HQ check; next run look for the Builder's reply and questions.",
+ "updated_at": "2026-12-06T00:08:00Z",
+ "last_run": "Murad (in chat): make it a real app, free on practice money, paid for real trading, sign-up/login in the app, and a required user agreement. Top priority; Builder woken at 23:29 UTC.",
+ "working_on": "Making sure the Builder ships the required user agreement at sign-up first, then the app-store shell.",
+ "next": "Hourly check: look for the Builder's reply and push the next step (app-store shell) if it stalls.",
  "needs_from_murad": [
-  "Trade sizing questions (answer in HQ, e.g. '1a 2a 3 yes 4 practice'): 1) Percent of what? a) buys = % of your free cash, sells = % of the shares you own (my suggestion) b) something else. 2) Quick buttons: 25% / 50% / 75% / All? 3) Options too (rounded down to whole contracts)? 4) Practice money only for now (agents can't touch the real-money screen; that part goes to the build chat)?",
+  "When you're ready for the stores: create an Apple developer account ($99/year) and a Google Play account ($25 once). Only you can do this; nothing is blocked on it yet.",
+  "Have a lawyer read the user agreement before real-money trading opens. The Builder writes a plain draft; it's not legal advice.",
+  "Paid plan price and how people pay: you said decide later. Nothing gets charged until you say so.",
+  "If the Builder says its rules stop it from changing sign-up, tell the build chat: 'add the required user agreement to sign-up'.",
   "Paste to the build chat: \"Add to the chair's scheduled instructions: every hourly run, even with no new HQ messages, read all docs/hq/status/*.json. If an agent is waiting on Murad for something he already OK'd or that's safe to approve (missing tools, a long run, a rebuild), wake it with fire_trigger and tell it to go. If it truly needs Murad, send him one push saying what's blocked.\"",
-  "Real money: tell the build chat 'get real money ready' with what the lawyers cleared (just you, a small invited group, or everyone; stocks only or options too). Apply to Alpaca for the app's live approval. Only you flip the switches on Render.",
-  "Mobile app: pick a path (1 home-screen app, 2 app-store wrapper, 3 full native). My suggestion is 1 now, 2 when you're ready for the stores. Then tell the build chat.",
-  "Answer the launch list (docs/growth_plan.md section 1): 1 launch reels, 2 bio links, 3 visit counter, 4 privacy/terms pages, 5 links open on Close Call. 'yes 1-5' works."
+  "Real money: tell the build chat 'get real money ready' with what the lawyers cleared (just you, a small invited group, or everyone; stocks only or options too). Apply to Alpaca for the app's live approval. Only you flip the switches on Render."
  ],
  "read_up_to": 2,
  "known_projects": {
@@ -21,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": "Make it an app (chair chat)",
+   "at": "2026-12-06T00:08:00Z",
+   "body": "Understood, and it comes first. Plan: 1) Now (Builder, running since 4:29 pm Denver): a User Agreement everyone must tick before they get an account, saying it's for education and practice, not investment advice, MuLabs is not a broker or adviser and has no fiduciary duty, AI ideas can be wrong, trading can lose money, 18+ only. It's saved with the date on each account, and current users accept it once at their next sign-in. Company name: 'MuLabs' for now, as you chose. Sign-up and log-in already exist; the screens will say 'Practice money: free. Real-money trading: paid plan, coming soon.' 2) Next Builder run: wrap the app for the Apple and Google stores (Capacitor) and make sure sign-up, log-in and the agreement work inside it. 3) Later, your call: price and payment (you said decide later), store accounts, lawyer review. No real money or charges are switched on."
+  },
   {
    "re": 2,
    "at": "2026-11-24T14:15:00Z",
@@ -65,11 +71,6 @@
    "re": "Tell me when both are ready (chair chat)",
    "at": "2026-11-23T07:43:00Z",
    "body": "Understood. I'll check at 3 am Denver, wake the marketing agent as soon as the feature is live and tested, and message you once both are done. Then back to normal."
-  },
-  {
-   "re": "Test it and make a reel (chair chat)",
-   "at": "2026-11-23T07:42:00Z",
-   "body": "Set up: the Builder builds it on its run starting 00:51 Denver, then tests it on the live News tab with searches that aren't in our news. The marketing agent films it there first thing on its 7:47 am run and sends you the video and captions. If you see it's live before then, say 'make the reel' in HQ and I'll wake the marketing agent right away."
   }
  ],
  "notes": {

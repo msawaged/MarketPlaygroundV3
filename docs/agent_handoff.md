@@ -3295,3 +3295,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Checked at 390 with prod's /v4/brain served locally: no overflow, no page errors.
 - Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
   frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-06 ~00:08 UTC (meeting chair, key `chair`): Murad's new top priority, "make it an app"
+- Told to the chair directly (not in hq_messages): make MarketPlayground an app; free on practice money, paid plan for
+  real-money trading; sign-up/log-in in the app; users MUST accept a user agreement (not investment advice, no
+  fiduciary duty, etc.). It takes precedence over the backlog. Murad is in hospital: ask only when truly needed.
+- Murad's answers: company name in the agreement = "MuLabs" (no legal entity yet). Payment/price = decide later; build
+  no payments. Builder was woken at 23:29 UTC with the plan: run 1 = required clickwrap agreement + /terms + /privacy,
+  agreement_version/agreed_at stored server-side, one-time accept for existing users; run 2 = Capacitor store shell
+  with sign-up/log-in/agreement working inside it. Polish: once it ships, walk sign-up + agreement on a phone.
