@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-06T12:45:00Z",
- "last_run": "Public pages, the new Terms and Privacy pages, and the signed-in idea card, options ticket and Portfolio all hold up on a phone; numbers add up by hand. Made the welcome screen's 'What's new' short and plain (it was four long jargon paragraphs), and an idea's 'stays flat: $0' box is now grey instead of green.",
+ "updated_at": "2026-12-06T15:50:00Z",
+ "last_run": "Public pages hold up on a phone. Checked the new practice dividends by hand (all add up). Fixed a small unfairness in 'You vs the S&P 500': the S&P side quietly included SPY's dividends while your trades' gains don't, so now both sides are price changes only, and the card says so.",
  "working_on": "Nothing open.",
  "next": "With the market open (Monday), check live option quotes, order fills and selling by % of position.",
  "needs_from_murad": [],

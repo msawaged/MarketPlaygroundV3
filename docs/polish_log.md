@@ -2795,3 +2795,32 @@ says to keep lines ~30 words. Scenario boxes take their colour from the rounded 
   AMD 3.38, SMH 2.59). From outcomes' 7-day returns since Oct, V ~1.0, MA ~0.9, LLY ~0.9 (small, overlapping samples
   over a different period, so not proof). Worth a check by whoever can pull SIP vs IEX daily bars.
 - Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv, 358 passed).
+
+## 2026-12-06 (~15:30 UTC = Sun 10:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked fonts request). No new HQ messages from
+Murad (latest #2). Moving now re-checked by hand on the -1.5% S&P Friday (META -0.3% at β 1.4 = +1.8 pts ✓; USO -1.2%
+at β -1.3 = -3.2 ✓). Live Close Call quote SPY > $725 Dec 11: YES $129.77 + $70.23 = $200, both breakevens $725.30 ✓.
+
+Signed in locally at 375/390 (offline server, throwaway SQLite, stub dividends switched on) for the first walk of
+Builder's practice dividends: 5 positions backdated to Jul 20, two quarterly ex-dates since. Every number by hand: DRI
+16.2162 sh x $1.50 = $24.32 x 2 = $48.64; DAL $10.34; NVDA $0.10; SPY $10.30; MAR short charged -$5.36; account
++$64.02 ✓. Also a long strangle on NVDA ($5.26 + $4.19 = $945; breakevens $163.05 / $206.95; ±20% = +$1,505; odds
+37% gain / 39% max loss re-derived at 40% vol, 40 days ✓) and Close Call ($568.05 + $431.95 = $1,000 ✓).
+
+Found:
+- "You vs the S&P 500" mixed price-only and total return. The trades' gains leave dividends out (shown separately as
+  cash), but SPY's prices came from Alpaca bars with "adjustment": "all", which also takes SPY's past dividends out of
+  earlier prices. So any trade held across a SPY ex-date was held against the S&P *with* its dividend (~0.3% a
+  quarter), while its own dividends weren't counted: a small, one-sided tilt against the user, and the card didn't
+  say how dividends are treated.
+
+Changed: backend/v4/benchmark.py `price_closes()` (SPY daily closes adjusted for splits only, cached an hour; falls back
+to market.daily_closes without keys or on a failed fetch) is the S&P leg's default; the 5-minute bars ask for
+"adjustment": "split" too. PracticePage's S&P note ends "Both sides are price changes only: dividends, yours or SPY's,
+aren't counted." Tests: test_benchmark.py (split-only request for both bar kinds; fallback without keys).
+- Seen, not changed: market.daily_closes ("all") still feeds grading, betas, after-sale and research; for grading a
+  raw entry price against later dividend-adjusted closes this is a ~0.3%/quarter tilt too, but that's research ground
+  (not Polish's): noted in the handoff.
+- Checks: vite build passes, backend tests pass (fresh venv, 362 passed).

@@ -3510,3 +3510,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/paper_trading.py, backend/v4/market.py, backend/v4/tests/test_paper.py, backend/v4/tests/test_v4.py,
   frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-06 ~15:45 UTC (App polish, key `polish`): S&P comparison is price-only on both sides
+- Found: Portfolio's "You vs the S&P 500" took SPY prices from bars with "adjustment": "all" (split AND dividend
+  adjusted), so a trade held across a SPY ex-date was compared with SPY's total return while the trade's own gain is
+  price-only (its dividends go to cash). Builder's note "price-only on both sides" wasn't quite true until now.
+- benchmark.py: new `price_closes()` (split-only daily closes, 1 h cache, falls back to market.daily_closes without
+  ALPACA_API_KEY or on failure) is the default SPY series in attach(); `_five_minute_bars` uses "adjustment": "split".
+  PracticePage S&P note now says both sides are price changes only. Please keep the two sides consistent if dividends
+  are ever folded into trade gains (then switch SPY back to "all", i.e. total return on both).
+- For research/brain owners (not changed): market.daily_closes is "all"-adjusted, and grading compares a raw entry
+  price with later closes from it; after each ex-date the history is rescaled down by the dividend, a small (~0.3% a
+  quarter for a 1.2%-yield stock) negative tilt on long-call grading. split_factor only handles splits.
+- Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx,
+  docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

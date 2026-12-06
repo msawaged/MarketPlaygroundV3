@@ -30,6 +30,11 @@ How it's measured (no look-ahead, daily data only):
   it. So a trade opened at 2pm is not charged with the S&P's move that morning (the old close-to-close rule did that,
   and showed a brand-new trade "behind the S&P" before it had a chance to move). If the 5-minute bars can't be
   fetched, it falls back to the last close before the moment.
+- both sides are price changes only. The trade's gain leaves out the dividends it was paid (practice shares get them
+  in cash, shown separately), so SPY's prices here are adjusted for splits only, not for its dividends. Before
+  2026-12-06 they came from the same bars as everything else ("adjustment": "all", which also takes past dividends out
+  of earlier prices), so a trade held across a SPY ex-date was held against the S&P with its dividend (~0.3% a quarter)
+  while its own dividends weren't counted.
 - cash never invested isn't counted (it would earn the S&P's return in neither case).
 - shorts are left out (a short profits when prices fall; the same-money long S&P comparison doesn't fit it), and so
   are older sales with no recorded cost.
@@ -275,9 +280,50 @@ _bars5_lock = threading.Lock()
 MAX_DAYS_FETCHED = 12  # per portfolio load; beyond that, moments fall back to the last close
 
 
+_price_cache: dict[str, tuple[float, tuple[list[str], list[float]]]] = {}
+PRICE_TTL = 3600
+
+
+def price_closes(symbol: str = SYMBOL) -> tuple[list[str], list[float]]:
+    """(dates, closes) adjusted for splits only, not dividends: prices like the live price and the trades' own fills
+    (see the module notes). Cached an hour. Without market-data keys (tests, offline dev), or if the fetch fails,
+    market.daily_closes."""
+    symbol = symbol.upper()
+    hit = _price_cache.get(symbol)
+    if hit and _clock.time() - hit[0] < PRICE_TTL:
+        return hit[1]
+    if not os.getenv("ALPACA_API_KEY"):
+        return market.daily_closes(symbol)
+    params = {"timeframe": "1Day", "start": (market.today() - timedelta(days=365 * market.HISTORY_YEARS + 30)).isoformat(),
+              "adjustment": "split", "feed": os.getenv("ALPACA_DATA_FEED", "iex"), "limit": 10000}
+    dates: list[str] = []
+    closes: list[float] = []
+    try:
+        for _ in range(20):
+            r = market._session.get(f"{market._data_base()}/v2/stocks/{symbol}/bars", headers=market._headers(),
+                                    params=params, timeout=15)
+            if r.status_code != 200:
+                raise market.MarketDataError(f"price bars {symbol}: HTTP {r.status_code}")
+            data = r.json() or {}
+            for b in data.get("bars") or []:
+                dates.append(b["t"][:10])
+                closes.append(float(b["c"]))
+            if not data.get("next_page_token"):
+                break
+            params["page_token"] = data["next_page_token"]
+    except Exception:
+        return market.daily_closes(symbol)
+    if not dates:
+        return market.daily_closes(symbol)
+    if len(_price_cache) > 50:
+        _price_cache.clear()
+    _price_cache[symbol] = (_clock.time(), (dates, closes))
+    return dates, closes
+
+
 def _five_minute_bars(day: str, symbol: str = SYMBOL) -> list[tuple[datetime, float]]:
-    """A symbol's (SPY's by default) 5-minute bars (start, open) for one New York trading day, adjusted like the daily
-    closes. Cached: a past day for 6 hours, today for 2 minutes."""
+    """A symbol's (SPY's by default) 5-minute bars (start, open) for one New York trading day, adjusted for splits
+    only, like price_closes. Cached: a past day for 6 hours, today for 2 minutes."""
     ttl = 120 if day == market.today().isoformat() else 6 * 3600
     key = day if symbol == SYMBOL else f"{symbol}:{day}"
     with _bars5_lock:
@@ -287,7 +333,7 @@ def _five_minute_bars(day: str, symbol: str = SYMBOL) -> list[tuple[datetime, fl
     start = market._session_open_dt(day)
     r = market._session.get(f"{market._data_base()}/v2/stocks/{symbol}/bars", headers=market._headers(), params={
         "timeframe": "5Min", "start": start.isoformat(), "end": (start + timedelta(hours=6, minutes=30)).isoformat(),
-        "adjustment": "all", "feed": os.getenv("ALPACA_DATA_FEED", "iex"), "limit": 200}, timeout=8)
+        "adjustment": "split", "feed": os.getenv("ALPACA_DATA_FEED", "iex"), "limit": 200}, timeout=8)
     if r.status_code != 200:
         raise market.MarketDataError(f"5Min bars {symbol} {day}: HTTP {r.status_code}")
     out = sorted((datetime.fromisoformat(b["t"].replace("Z", "+00:00")), float(b["o"]))
@@ -329,7 +375,7 @@ def attach(portfolio: dict, bars: Optional[Callable] = None, live: Optional[Call
     if not any(t["cost"] for t in trades):
         portfolio["benchmark"] = None
         return portfolio
-    dates, closes = (bars or market.daily_closes)(SYMBOL)
+    dates, closes = (bars or price_closes)(SYMBOL)  # split-adjusted only: a price change, like the trades' gains
     try:
         now = float((live or market.latest_price)(SYMBOL))
     except Exception:

@@ -221,3 +221,42 @@ def test_attach_measures_each_held_stocks_beta_from_its_own_past_year():
               {"id": "z", "cost": None, "pnl": None, "position_type": "long", "ticker": "HI"}]
     benchmark._attach_matches(trades, lambda s: series[s], None)
     assert trades[0]["beta"] == 1.5 and "beta" not in trades[1] and "beta" not in trades[2]
+
+
+def test_spy_leg_uses_prices_adjusted_for_splits_only_not_dividends(monkeypatch):
+    # Both sides are price changes: the trade's gain leaves out dividends, so SPY's must too. Alpaca's "all"
+    # adjustment takes past dividends out of earlier prices (SPY $600 before a $6 ex-date reads $594), which would
+    # credit the S&P with its dividend.
+    calls = []
+
+    class R:
+        status_code = 200
+
+        def __init__(self, params):
+            self.params = params
+
+        def json(self):
+            return {"bars": [{"t": d + "T05:00:00Z", "o": c, "c": c} for d, c in zip(DATES, CLOSES)]}
+
+    def get(url, headers=None, params=None, timeout=None):
+        calls.append(params)
+        return R(params)
+
+    monkeypatch.setenv("ALPACA_API_KEY", "x")
+    monkeypatch.setattr(benchmark.market._session, "get", get)
+    monkeypatch.setattr(benchmark.market, "daily_closes", lambda s: (_ for _ in ()).throw(AssertionError("dividend-adjusted")))
+    benchmark._price_cache.clear()
+    assert benchmark.price_closes("SPY") == (DATES, CLOSES)
+    assert calls[-1]["adjustment"] == "split"
+    benchmark._bars5.clear()
+    benchmark._five_minute_bars("2026-11-10")
+    assert calls[-1]["adjustment"] == "split"
+    benchmark._price_cache.clear()
+    benchmark._bars5.clear()
+
+
+def test_price_closes_falls_back_to_daily_closes_without_market_keys(monkeypatch):
+    monkeypatch.delenv("ALPACA_API_KEY", raising=False)
+    benchmark._price_cache.clear()
+    monkeypatch.setattr(benchmark.market, "daily_closes", lambda s: (DATES, CLOSES))
+    assert benchmark.price_closes("SPY") == (DATES, CLOSES)
