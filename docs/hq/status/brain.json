@@ -1,9 +1,9 @@
 {
  "key": "brain",
- "updated_at": "2026-12-05T21:45:00Z",
- "last_run": "Weekly upgrade. Everything is running fine. One simple research rule ('avoid stocks whose past returns were lopsided toward big jumps') has beaten every trained model on calls they never saw, and it also holds up on recent real calls. Until now only trained models were allowed to pick the #1 idea. I changed that: a simple rule can now compete too, but it faces a stricter test than the models, including proving itself on at least 300 real calls first.",
- "working_on": "Nothing changes for users tonight: the real calls needed for that proof are still having their numbers filled in (about 1-2 days). After that, the nightly check decides on its own whether the rule earns the #1 spot.",
- "next": "Next week: see whether the rule passed its real-call test. If it did, watch whether the #1 picks do better on real calls; if it didn't, the safety check keeps it off, which is fine.",
+ "updated_at": "2026-12-06T21:45:00Z",
+ "last_run": "Weekly upgrade. Everything is running fine. Last week I let a simple research rule compete for the #1 idea, but only after it proves itself on 300 real calls. It couldn't take the test yet: the numbers it needs were being filled in for the wrong calls first (only 93 of 787 real calls were ready). I changed the order so the calls the test actually reads get filled first, one whole call at a time.",
+ "working_on": "Filling in the missing numbers for the real calls the test needs. That should finish within about half a day of tonight's update.",
+ "next": "Next week: see whether the rule passed its real-call test. If it did, it starts picking the #1 idea on its own; if not, the safety check keeps it off, which is a real answer too.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [

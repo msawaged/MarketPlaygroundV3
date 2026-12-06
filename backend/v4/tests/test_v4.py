@@ -8126,6 +8126,45 @@ def test_enrich_fills_real_time_picks_graded_at_7_or_30_days_as_of_the_day_befor
     assert research.enrich(1) == {"enriched": 0, "remaining": 0, "realtime_enriched": 0, "realtime_remaining": 0}
 
 
+def test_enrich_fills_real_time_30_day_calls_first_and_whole_calls_at_a_time(monkeypatch):
+    """2026-12-06 brain upgrade: live_check (the real-time proof a ranker or fixed rule must pass) reads 30-day grades and
+    counts a call only once EVERY idea stored the rule's inputs. The real-time enrich pass therefore fills 30-day picks
+    before 7-day ones, and the ideas of one call together, instead of in whatever order the database returns them."""
+    from backend.v4 import research
+    monkeypatch.setattr(market, "daily_closes", lambda s: (["2026-11-02"], [10.0]))
+    monkeypatch.setattr(market, "rskew_features", lambda s, d=None: {"rskew": -0.3})
+    others = {k: 0.1 for k in research.FEATS if k != "rskew"}
+    others.update({"reg_trend": 0.0, "vp_poc_dist": 0.1, "mu_dist": 0.1, "fip_id": 0.1, "resid_mom": 0.1, "beta": 1.0})
+
+    def add(pid, bid, cps, as_of="2026-11-20"):
+        if not db.query_one("SELECT id FROM beliefs WHERE id = ?", (bid,)):
+            db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) "
+                       "VALUES (?,?,?,?,?,?,?)", (bid, "seed", "x", "x", as_of + "T15:00:00", as_of, "seed_news"))
+        db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) "
+                   "VALUES (?,?,?,?,?,?,?)", (pid, bid, "T" + pid, "bullish", as_of, 10.0, db.dumps({"num": dict(others)})))
+        for cp in cps:
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, "
+                       "graded_at) VALUES (?,?,?,?,?,?,?,?)", (pid, cp, as_of, 10.0, 0.0, 0.0, 0.01, as_of))
+
+    # inserted 7-day-only first, so an unordered query would reach them first
+    for i in range(6):
+        add(f"a7{i}", "b-a7", (7,))
+    add("z30a", "b-z30", (7, 30), "2026-11-03")
+    add("c30a", "b-c30", (7, 30), "2026-11-03")
+    add("c30b", "b-c30", (7, 30), "2026-11-03")
+    add("z30b", "b-z30", (7, 30), "2026-11-03")
+    has = lambda pid: "rskew" in db.loads(db.query_one("SELECT features FROM picks WHERE id = ?", (pid,))["features"])["num"]
+    out = research.enrich(6)                       # real-time share: 2 picks this batch
+    assert out["realtime_enriched"] == 2
+    assert has("c30a") and has("c30b")             # one whole 30-day call, not one idea from each
+    assert not has("z30a") and not has("z30b") and not any(has(f"a7{i}") for i in range(6))
+    out = research.enrich(6)
+    assert has("z30a") and has("z30b") and not any(has(f"a7{i}") for i in range(6))
+    out = research.enrich(6)                       # 30-day calls done: the 7-day ones get the share now
+    assert out["realtime_enriched"] == 2 and sum(has(f"a7{i}") for i in range(6)) == 2
+    assert research.REALTIME_ENRICH_DAYS[0] == research.LIVE_DAYS
+
+
 def test_fixed_rule_competes_for_the_live_ranker_only_past_the_luck_bar_and_with_real_time_proof(monkeypatch):
     # 2026-12-05 brain upgrade: a fixed research rule may order the live #1, but only if it passes the same _passes gate
     # AND clears the luck bar (raw, risk-matched, steady), reads no input still filling in, and did at least as well as

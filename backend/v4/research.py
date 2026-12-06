@@ -122,7 +122,12 @@ def _with_derived(num: dict) -> dict:
 # (beta, amihud, rskew, coskew, ivol, ear, ...), because enrich only looked at picks with a DAYS grade, which real-time
 # calls first reach in late January. live_check / realtime_scores, the real-time checks a ranker must pass, were scoring
 # every model with those inputs stuck at the belief's average (z = 0), not as the model runs live.
-REALTIME_ENRICH_DAYS = (7, 30)
+# 2026-12-06 brain upgrade: in priority order. 30 days first (LIVE_DAYS, the horizon of live_check, the real-time
+# proof a ranker or fixed rule must pass), whole calls at a time (ORDER BY belief): live_check(need=...) only counts a
+# call once EVERY idea stored the input. Unordered, the 30-day picks (~1/6 of the real-time queue) competed with 7-day
+# ones and with re-fills each time the scout added a feature (acc, corr), so on prod only 93 of 787 real-time 30-day
+# calls had rskew on every idea after two days, and the -z_rskew rule's real-time proof read 90 of the 300 it needs.
+REALTIME_ENRICH_DAYS = (30, 7)
 REALTIME_ENRICH_SHARE = 3  # up to 1/3 of each hourly batch goes to real-time picks (some thousands in all)
 
 
@@ -140,8 +145,10 @@ def enrich(limit: int = 300) -> dict:
     picks graded at 7 or 30 days get up to 1/REALTIME_ENRICH_SHARE of each batch first, so the real-time checks
     (live_check, realtime_scores) score models on the inputs they actually use."""
     rt_limit = min(limit, max(1, limit // REALTIME_ENRICH_SHARE))
-    rt = _enrich_rows("o.checkpoint_days IN (%s)" % ",".join("?" * len(REALTIME_ENRICH_DAYS)),
-                      tuple(REALTIME_ENRICH_DAYS), rt_limit, realtime=True)
+    rt = {"enriched": 0, "remaining": 0}
+    for d in REALTIME_ENRICH_DAYS:  # 30 days first, whole calls at a time (see REALTIME_ENRICH_DAYS)
+        part = _enrich_rows("o.checkpoint_days = ?", (d,), rt_limit - rt["enriched"], realtime=True)
+        rt = {k: rt[k] + part[k] for k in rt}
     main = _enrich_rows("o.checkpoint_days = ?", (DAYS,), max(0, limit - rt["enriched"]))
     return {"enriched": main["enriched"] + rt["enriched"], "remaining": main["remaining"] + rt["remaining"],
             "realtime_enriched": rt["enriched"], "realtime_remaining": rt["remaining"]}
@@ -170,7 +177,9 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                   OR p.features NOT LIKE '%"ldvol"%' OR p.features NOT LIKE '%"vov"%'
                   OR p.features NOT LIKE '%"rmom"%' OR p.features NOT LIKE '%"eslope"%'
                   OR p.features NOT LIKE '%"ear"%' OR p.features NOT LIKE '%"acc"%'
-                  OR p.features NOT LIKE '%"corr"%')
+                  OR p.features NOT LIKE '%"corr"%')""" +
+        # real-time: whole calls together (a call counts in live_check only once every idea has the input)
+        (" ORDER BY p.belief_id, p.id" if realtime else "") + """
            LIMIT ?""", (*params, max(1, limit) * 2))
     def _need(r):
         num = (db.loads(r["features"], {}) or {}).get("num") or {}

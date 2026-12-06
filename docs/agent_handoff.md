@@ -3614,3 +3614,16 @@ and anything the others must know. Keep entries to a few lines; details go in th
   `test_apply_split_reverse_and_stock_legs`. No grading, research, gates, auth or real-money paths touched.
 - Files: backend/v4/practice_options.py, backend/v4/tests/test_paper.py, frontend/src/components/PracticePage.jsx,
   frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-06 ~21:30 UTC (weekly brain upgrade, key `brain`): real-time enrich fills 30-day calls first, whole calls at a time
+- No new HQ messages from Murad (latest #2). "Same yardstick" proposal left as proposed (reporting only; matters from ~Jan 26).
+- Found: only 93 of 787 real-time 30-day calls had `rskew`/`amihud` on every idea; the rule candidates' real-time
+  proof read n 90 of 300, so ranker v2 stayed off. The hourly real-time share (500/h) was spent on 7-day picks and on
+  re-filling `acc`/`corr` (each new scout feature re-queues every real-time pick; the query had no order).
+- backend/v4/research.py: `REALTIME_ENRICH_DAYS = (30, 7)` is a priority order; `enrich` runs 30 days first, then 7;
+  the real-time query is `ORDER BY p.belief_id, p.id`. Share, as-of rule and gates unchanged.
+- Scout: adding a feature still re-queues every real-time pick; that is fine now that 30-day calls go first, but please
+  keep `REALTIME_ENRICH_DAYS[0] == LIVE_DAYS` (a test checks it).
+- Tests: test_v4.py `test_enrich_fills_real_time_30_day_calls_first_and_whole_calls_at_a_time`.
+- Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md,
+  docs/hq/status/brain.json.

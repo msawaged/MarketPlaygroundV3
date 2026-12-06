@@ -1021,3 +1021,42 @@ ideas at 7 and 30 days) does better than the +0.30% (7-day) it reads now, with f
 loss: the rule fails its real-time check (then it stays off and the net/app order is unchanged; worth knowing), or once
 live its real-time lift falls under the app's #1 (watch `skill.realtime` and the "Is the lead fading?" alarm). Caveat:
 the rule's last practice stretch (Feb-Jul 2026) read -0.39%; the real-time proof requirement exists for exactly that.
+
+## 2026-12-06 ~21:00 UTC (weekly) — Real-time 30-day calls get their missing inputs first, whole calls at a time
+
+**Checked.** Health OK (learning 20:25 UTC, grading Dec 4 22:48 UTC). HQ: no new messages from Murad (latest #2,
+answered). docs/feature_ideas.md has one brain-side "proposed" item ("Same yardstick", a total-return grade column);
+left as proposed: it is reporting only and matters from the first real-time 90-day grades (~Jan 26), so it is not this
+week's highest-leverage change. Ranker v2 is **off** (19:19 UTC refit, shown model ridge +0.99%, t 2.98, vs the stored
+app #1 +1.49%). Best candidates tonight: "avoid right-skewed stocks (-z_rskew)" +1.45% (t 4.96, beat_adj 55.0%),
+"neural net (learned)" +1.38% (t 4.39, beat_adj 54.0%), "illiquidity premium (z_amihud)" +1.21% (t 4.04). The two
+rules were candidates (last week's change), but each failed its required real-time proof for lack of data: the stored
+`live` block reads **n 90 of the 300 needed** (z_amihud, the last one tried). The `nn.py` shadow net is unchanged (same
+11,408 rows; real-time calls reach 90 days from late January).
+
+**Problem (real numbers, read-only SQL + hourly job log).** The real-time fill from Dec 4 runs at its full share (500
+picks an hour, log `realtime_enriched: 500`), but almost none of it reaches the calls the real-time proof reads. Of
+**787** real-time calls graded at 30 days, only **93** have `rskew` (and `amihud`) on every idea; picks: 2,547 of 4,142.
+In a day 30-day `rskew` coverage rose only ~200 picks, while 7-day picks got `acc` (12,000) and `corr` (1,000) re-filled:
+each time the Scout adds a feature, every real-time pick is back in the queue, the query has no order, and 30-day
+picks are only ~1/6 of it. Worse, `live_check(need=...)` counts a call only when *every* idea has the input, and a
+random fill completes few whole calls. So the strongest candidate (+1.45%, past the luck bar) cannot get its real-time
+verdict, and users get the app's own order (no-look-ahead +0.53%) meanwhile.
+
+**Change (data-fill order only; no gate touched).** `research.REALTIME_ENRICH_DAYS = (30, 7)` is now a priority
+order: `enrich` runs the real-time share on 30-day picks first, then 7-day picks with what is left. The real-time
+query orders by `p.belief_id, p.id`, so the ideas of one call are filled together. Same 1/3 share, same per-pick work,
+same as-of-the-day-before-entry rule (no look-ahead). Practice (90-day) pass unchanged. `_passes`, MIN_LIFT/MIN_T, the
+embargo, `live_check`/`live_veto` logic, the rule's 300-call bar, `fit_production` and the NN criteria are unchanged.
+Memory: none; the ordered query sorts only the few thousand real-time rows still missing inputs.
+
+**Checks.** New `test_enrich_fills_real_time_30_day_calls_first_and_whole_calls_at_a_time` (7-day picks inserted
+first are still skipped while any 30-day pick is missing; one whole call is filled before the next; then 7-day picks
+get the share). Full backend suite: 369 passed (fresh venv).
+
+**What counts as a win.** Within ~12 hours of the deploy (~4,100 30-day real-time picks need something at 500/hour):
+the coverage query (real-time 30-day calls with `"rskew"` on every directional idea) goes from **93 / 787** to nearly
+all, and the next nightly refit's `ranker:v2.live` reads **n >= 300** for the rule it tries. Then the gate decides, as
+designed: the rule goes live only if it did at least as well as the app's own #1 on those calls; otherwise it stays
+off and that is a real answer, not a data gap. A loss: coverage still stuck (check the log's `realtime_enriched` and
+whether one ticker keeps failing at the head of the ordered queue).
