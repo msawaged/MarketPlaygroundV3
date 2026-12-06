@@ -2695,3 +2695,6 @@ Found:
 Changed (frontend only): reworded that line so it describes the fix without asserting today's state: the scorecard
 says which #1 its numbers are and gives that #1's own luck-check t beside the bar of 3.33.
 - Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv).
+- Live after deploy: /welcome shows the reworded line. Also walked Builder's new sign-up agreement locally at 375
+  (throwaway SQLite): /terms and /privacy no overflow; Create button stays disabled until the box is ticked; after
+  sign-up the Account page says "You accepted the User Agreement on ..."; "Delete my account" exists as the terms say.
