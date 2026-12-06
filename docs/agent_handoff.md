@@ -3371,3 +3371,29 @@ and anything the others must know. Keep entries to a few lines; details go in th
   strangle cards and their Portfolio odds panels check out by hand. Fixed "each of your 1 options trade" in the
   Portfolio's S&P comparison note.
 - Files: frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-06 ~05:15 UTC (Builder, key `builder`): Moving now's "vs S&P" allows for each stock's beta
+- No new HQ messages from Murad (latest #2); every feature_ideas.md proposal is built, so this was a misleading-label
+  fix. Moving now said "Under each stock: its move vs the S&P, the part the whole market doesn't explain", but the number
+  was the plain gap (stock - S&P), i.e. beta 1 for everything: Fri Dec 4 NVDA -9.3% on a -1.5% S&P day read
+  "-7.8 pts vs S&P". A finance reader calls that a market-adjusted return, not the part the market doesn't explain.
+- Now `movers._vs_market(c, bench, betas)` gives the market-model abnormal return, move - beta x S&P move, from the
+  moves as shown (0.1%) and the beta as shown (0.1), rounded to 0.1 pts halves away from zero (`_to_tenth`), so the
+  line adds up by hand: "-6.5 pts vs S&P at β 1.9". New `vs_beta` on each company (None = plain gap, as before).
+- Betas: `movers.refresh_betas(tickers)` = one batched Alpaca multi-symbol daily-bars request (~400 days) for tickers
+  missing or older than 7 days, `risk.stats` (same beta as the Portfolio risk card: last 252 matched returns, needs 120),
+  stored as `kv_cache['movers:betas']` = {ticker: [beta|None, measured day]}, capped at 400. Only betas are kept, no
+  bars (memory). Runs in `_warm` on a feed rebuild only, plus for a news search's company and a made-to-order story's
+  stocks; serving reads `beta_map()` (one kv read). Skips without ALPACA_API_KEY; never raises.
+- Frontend: MoversFeed `VsMarket`/`Pct` take `beta` ("vs S&P at β 1.9"), `MarketLine` explains β in one line;
+  NewsSearch + StoryViewer pass `vs_beta`. WhatsNew line added (no live numbers in it).
+- Not touched: grading, research, brain.py's graded-call "vs S&P" (those are graded excess returns vs SPY on purpose).
+- Tests: test_v4.py `test_vs_market_takes_out_beta_times_the_market_when_known`,
+  `test_refresh_betas_measures_missing_and_stale_tickers_only`; the older plain-gap tests still hold.
+- Checked locally at 390x844 with the live feed's stories and moves and set betas: lines read right, no overflow.
+  After deploy the first feed rebuild (<=30 min) fills the betas; until then lines show the plain gap.
+- For Polish: on the live Trending page, check a few β values look sane (NVDA ~1.5-2.5, staples < 1) and the
+  header line reads well at 375.
+- Files: backend/v4/movers.py, backend/v4/newssearch.py, backend/v4/customstory.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/{MoversFeed,NewsSearch,StoryViewer,WhatsNew}.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

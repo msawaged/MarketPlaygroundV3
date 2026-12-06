@@ -11,11 +11,12 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import threading
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
 from . import db, market
@@ -385,6 +386,7 @@ def _warm(items: Any) -> None:
                 market.asset_info(c["ticker"])
             except Exception:
                 pass
+    refresh_betas([c.get("ticker") for it in items or [] for c in it.get("companies") or []])
 
 
 ARCHIVE_KEY = "movers:archive"
@@ -509,10 +511,11 @@ def feed(client: Any = None) -> dict:
     syms = sorted({c["ticker"] for it in cur["items"] for c in it["companies"]} | {BENCH})
     snaps = _snapshots(syms)
     bench = snaps.get(BENCH) or {}
+    betas = beta_map()
     cur["benchmark"] = ({"ticker": BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
                         if bench.get("change") is not None else None)
     cur["items"] = [dict(it, url=story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or [])),
-                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=_fund_label(c)), bench),
+                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=_fund_label(c)), bench, betas),
                                                      it.get("created_at"))
                                         for c in it["companies"]])
                     for it in cur["items"]]
@@ -549,22 +552,116 @@ def _as_shown(x: float) -> float:
     return v if x >= 0 else -v
 
 
+def _to_tenth(x: float) -> float:
+    """A fraction rounded to 0.1 pts, halves away from zero on the decimal value: -9.3 - 1.9 x -1.5 is -6.45 and shows
+    -6.5, as a reader working it out by hand would round it (not whatever the float -6.4499... does in the browser)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    v = float(Decimal(str(round(abs(x) * 100, 6))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)) / 100
+    return round(v if x >= 0 else -v, 4)
+
+
 BENCH = "SPY"  # the S&P 500, the same yardstick every grade in the app uses
 
 
-def _vs_market(c: dict, bench: dict) -> dict:
-    """Add vs_market: the stock's move minus the S&P 500's (SPY) over the same session, in fractions.
+def _vs_market(c: dict, bench: dict, betas: Optional[dict] = None) -> dict:
+    """Add vs_market: the part of the stock's move the S&P 500 (SPY) doesn't explain, over the same session, in fractions.
 
     A whole-market day moves almost every card the same way (live 2026-11-17: ACN "story helps" at -3.4%, MSFT
     -2.4%), so a bare "stock -3.4% today" can't tell the story's effect from the market's. Only set when both moves
-    are from the same session; a stock's own ticker stays None (SPY vs itself is 0 by definition)."""
+    are from the same session; a stock's own ticker stays None (SPY vs itself is 0 by definition).
+
+    With a beta for the stock (betas, from beta_map()): the market-model abnormal return, move - beta x S&P move, and
+    vs_beta says which beta (to 0.1, as shown). A plain gap treats every stock as beta 1, which a finance reader spots
+    at once: live Fri 2026-12-04 NVDA -9.3% on an S&P -1.5% day read "-7.8 pts vs S&P", but NVDA has tended to move
+    about 2% per 1% S&P move, so the market alone explains about -3% of it. Without a beta: the plain gap, vs_beta None."""
     ch, b = c.get("change"), (bench or {}).get("change")
     same_day = c.get("change_day") and c.get("change_day") == (bench or {}).get("change_day")
-    # From the two moves as the screen shows them (to 0.1%), so the three numbers add up: live 2026-12-04 showed
-    # "S&P 500 -1.3% today" over "APTV stock 0.0% today, +1.4 pts vs S&P" (the gap of the unrounded moves, rounded on its own).
-    c["vs_market"] = (round(_as_shown(ch) - _as_shown(b), 4) if ch is not None and b is not None and same_day
-                      and c.get("ticker") != BENCH else None)
+    ok = ch is not None and b is not None and same_day and c.get("ticker") != BENCH
+    beta = (betas or {}).get(c.get("ticker")) if ok else None
+    beta = round(float(beta), 1) if isinstance(beta, (int, float)) and math.isfinite(beta) else None
+    # From the two moves as the screen shows them (to 0.1%) and the beta as shown (to 0.1), so the numbers add up:
+    # live 2026-12-04 showed "S&P 500 -1.3% today" over "APTV stock 0.0% today, +1.4 pts vs S&P" (the gap of the
+    # unrounded moves, rounded on its own).
+    c["vs_market"] = _to_tenth(_as_shown(ch) - (beta if beta is not None else 1.0) * _as_shown(b)) if ok else None
+    c["vs_beta"] = beta if ok else None
     return c
+
+
+# Betas for the feed's stocks, kept in kv_cache: {ticker: [beta, "YYYY-MM-DD" measured]}. Filled only when the feed
+# is rebuilt (at most every TTL), from one batched daily-bars request for the tickers that are missing or older than
+# BETA_DAYS; serving only reads it. Only the betas are kept, not the bars (the backend runs close to its memory limit).
+BETA_KEY = "movers:betas"
+BETA_DAYS = 7
+BETA_MAX = 400
+
+
+def beta_map() -> dict:
+    """{ticker: beta} from kv_cache ({} when none is stored yet)."""
+    row = db.query_one("SELECT v FROM kv_cache WHERE k = ?", (BETA_KEY,))
+    try:
+        raw = json.loads(row["v"]) if row else {}
+        return {t: float(v[0]) for t, v in raw.items() if v and v[0] is not None}
+    except Exception:
+        return {}
+
+
+def _bars_batch(symbols: list[str], start: str) -> dict[str, tuple[list[str], list[float]]]:
+    """{sym: (dates, closes)} from Alpaca's multi-symbol daily bars, split-adjusted."""
+    out: dict[str, tuple[list[str], list[float]]] = {s: ([], []) for s in symbols}
+    params = {"symbols": ",".join(symbols), "timeframe": "1Day", "start": start, "adjustment": "all",
+              "feed": os.getenv("ALPACA_DATA_FEED", "iex"), "limit": 10000}
+    for _ in range(20):
+        r = market._session.get(f"{market._data_base()}/v2/stocks/bars", headers=market._headers(), params=params,
+                                timeout=15)
+        r.raise_for_status()
+        data = r.json() or {}
+        for sym, bars in (data.get("bars") or {}).items():
+            if sym in out:
+                for x in bars or []:
+                    out[sym][0].append(str(x["t"])[:10])
+                    out[sym][1].append(float(x["c"]))
+        if not data.get("next_page_token"):
+            break
+        params["page_token"] = data["next_page_token"]
+    return out
+
+
+def refresh_betas(tickers: Any, bars: Optional[Any] = None, today: Optional[date] = None) -> dict:
+    """Measure beta vs SPY (risk.stats: the last year of matched daily returns, at least ~6 months) for tickers missing
+    or older than BETA_DAYS, and store them. A ticker with too little history is stored as None, so it isn't fetched
+    again until BETA_DAYS pass. Returns the stored map. Never raises."""
+    from . import risk
+    today = today or market.today()
+    try:
+        row = db.query_one("SELECT v FROM kv_cache WHERE k = ?", (BETA_KEY,))
+        cur = json.loads(row["v"]) if row else {}
+    except Exception:
+        cur = {}
+    fresh = lambda t: t in cur and (today - date.fromisoformat(cur[t][1])).days < BETA_DAYS  # noqa: E731
+    need = sorted({t for t in tickers or [] if isinstance(t, str) and _TICKER.match(t) and t != BENCH and not fresh(t)})
+    if not need or (bars is None and not os.getenv("ALPACA_API_KEY")):
+        return cur
+    start = (today - timedelta(days=400)).isoformat()
+    try:
+        got = (bars or _bars_batch)(need + [BENCH], start)
+    except Exception as e:
+        log.warning("[movers] beta bars failed: %s", e)
+        return cur
+    spy = risk._returns(*got.get(BENCH, ([], [])))
+    if len(spy) < risk.MIN_RETURNS:
+        return cur
+    for t in need:
+        st = risk.stats(risk._returns(*got.get(t, ([], []))), spy)
+        cur[t] = [st["beta"] if st else None, today.isoformat()]
+    if len(cur) > BETA_MAX:  # keep the most recently measured
+        cur = dict(sorted(cur.items(), key=lambda kv: kv[1][1], reverse=True)[:BETA_MAX])
+    try:
+        db.execute("DELETE FROM kv_cache WHERE k = ?", (BETA_KEY,))
+        db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
+                   (BETA_KEY, json.dumps(cur), datetime.now(timezone.utc).isoformat()))
+    except Exception as e:
+        log.warning("[movers] beta store failed: %s", e)
+    return cur
 
 
 def move_timing(created_at: Any, change_day: Any) -> Optional[str]:

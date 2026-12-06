@@ -7894,6 +7894,60 @@ def test_vs_market_is_the_gap_between_the_moves_as_shown():
     assert c["vs_market"] == 0.004
 
 
+def test_vs_market_takes_out_beta_times_the_market_when_known():
+    from backend.v4 import movers
+    bench = {"change": -0.015, "change_day": "2026-12-04"}
+    # live Fri 2026-12-04: NVDA -9.3% on an S&P -1.5% day; at beta 1.8 the market explains -2.7 of it
+    c = movers._vs_market({"ticker": "NVDA", "change": -0.0931, "change_day": "2026-12-04"}, bench, {"NVDA": 1.83})
+    assert c["vs_beta"] == 1.8 and c["vs_market"] == -0.066  # -9.3 - 1.8 x -1.5, from the numbers as shown
+    # no beta for this stock (or none stored): the plain gap, said so by vs_beta None
+    c = movers._vs_market({"ticker": "EMBC", "change": 0.069, "change_day": "2026-12-04"}, bench, {"NVDA": 1.83})
+    assert c["vs_beta"] is None and c["vs_market"] == 0.084
+    # -9.3 - 1.9 x -1.5 = -6.45: a half rounds away from zero, as by hand, whatever the float does
+    c = movers._vs_market({"ticker": "NVDA", "change": -0.0929, "change_day": "2026-12-04"}, bench, {"NVDA": 1.9})
+    assert c["vs_market"] == -0.065
+    # different sessions: nothing, beta or not
+    c = movers._vs_market({"ticker": "NVDA", "change": -0.09, "change_day": "2026-12-03"}, bench, {"NVDA": 1.8})
+    assert c["vs_market"] is None and c["vs_beta"] is None
+
+
+def test_refresh_betas_measures_missing_and_stale_tickers_only(monkeypatch):
+    import random
+    from datetime import date, timedelta
+    from backend.v4 import movers
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.BETA_KEY,))
+    rng = random.Random(7)
+    days = [(date(2025, 6, 2) + timedelta(days=i)).isoformat() for i in range(300)]
+    m = [rng.gauss(0, 0.01) for _ in days]
+    def closes(rets):
+        px, out = 100.0, []
+        for r in rets:
+            px *= 1 + r
+            out.append(px)
+        return out
+    series = {"SPY": closes(m), "HI": closes([2 * x + rng.gauss(0, 0.002) for x in m]),
+              "LO": closes([0.5 * x + rng.gauss(0, 0.002) for x in m])}
+    asked = []
+    def bars(syms, start):
+        asked.append(sorted(syms))
+        return {s: (days, series[s]) if s in series else (days[:50], [1.0] * 50) for s in syms}
+    today = date(2026, 3, 30)
+    got = movers.refresh_betas(["HI", "LO", "NEW", "SPY", "bad ticker"], bars=bars, today=today)
+    assert asked == [["HI", "LO", "NEW", "SPY"]]  # one batched request, SPY as the yardstick, junk skipped
+    assert abs(got["HI"][0] - 2.0) < 0.05 and abs(got["LO"][0] - 0.5) < 0.05
+    assert got["NEW"][0] is None  # too little history: stored as unknown, not refetched every rebuild
+    assert movers.beta_map() == {"HI": got["HI"][0], "LO": got["LO"][0]}
+    movers.refresh_betas(["HI", "LO", "NEW"], bars=bars, today=today + timedelta(days=3))
+    assert len(asked) == 1  # all measured this week: no request
+    movers.refresh_betas(["HI", "XYZ"], bars=bars, today=today + timedelta(days=8))
+    assert asked[-1] == ["HI", "SPY", "XYZ"]  # HI is a week old, XYZ is new
+    # a failed fetch keeps what's stored and never raises
+    def boom(syms, start):
+        raise RuntimeError("down")
+    assert movers.refresh_betas(["ZZZ"], bars=boom, today=today)["HI"][0] is not None
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (movers.BETA_KEY,))
+
+
 def test_cash_dividends_reads_alpaca_corporate_actions(monkeypatch):
     from types import SimpleNamespace as NS
     monkeypatch.undo()  # the real function, with only the HTTP call faked

@@ -269,15 +269,18 @@ def _search(q: str, pool: list[dict], cur: dict) -> dict:
                   | ({company["ticker"]} if company else set()) | {movers.BENCH})
     snaps = movers._snapshots(syms)
     bench = snaps.get(movers.BENCH) or {}
+    if company:  # a searched company may not be on any feed card yet: measure its beta once (kept a week)
+        movers.refresh_betas([company["ticker"]])
+    betas = movers.beta_map()
     stories = [it if all("change" in c for c in it["companies"]) else
-               dict(it, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench),
+               dict(it, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench, betas),
                                                        it.get("created_at")) for c in it["companies"]])
                for it in stories]
     stories = [dict(it, url=movers.story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or [])))
                for it in stories]
     heads: list[dict] = []
     if company:
-        company = movers._vs_market(dict(company, **snaps.get(company["ticker"], {})), bench)
+        company = movers._vs_market(dict(company, **snaps.get(company["ticker"], {})), bench, betas)
         shown = {it["headline"].lower()[:60] for it in stories}
         heads = [h for h in headlines_for(company["ticker"]) if h["headline"].lower()[:60] not in shown]
     return {"q": q, "company": company, "stories": stories, "headlines": heads, "days": movers.ARCHIVE_DAYS,

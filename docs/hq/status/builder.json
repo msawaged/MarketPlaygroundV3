@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-06T02:30:00Z",
- "last_run": "Done, step 2 of making it an app: the App Store / Google Play shell. A new mobile/ folder wraps the same app in a real iPhone and Android project (Capacitor), with the MarketPlayground icon and a dark splash screen. Inside it the app talks to the live server, sign-up with the required User Agreement and log-in work, share links point to the website, and website-only things (the 'add to home screen' card, web alerts, Face ID log-in) are hidden. Checked on a phone-sized screen locally. The website itself works as before. To try it on a phone or send it to the stores, someone needs a Mac with Xcode (iPhone) or Android Studio (Android): steps are in mobile/README.md.",
+ "updated_at": "2026-12-06T05:15:00Z",
+ "last_run": "Moving now said each stock's \"vs S&P\" number was \"the part the whole market doesn't explain\", but it was just the stock's move minus the S&P's, as if every stock moved one-for-one with the market. On Friday NVDA fell 9.3% on a day the S&P fell 1.5% and read -7.8 pts, though NVDA usually moves about twice as much as the market, so a finance professor would call that number wrong. Now each line allows for the stock's beta (how much it has tended to move per 1% S&P move over the past year, the same measure as the Portfolio risk card) and says which: e.g. \"-6.5 pts vs S&P at β 1.9\", which adds up by hand. Stocks with too little history keep the plain gap. Same on news search and the 30-second stories. Checked on a phone locally. Display only: grading and research unchanged.",
  "working_on": "Nothing open.",
- "next": "Native extras Apple tends to want before approving: real push alerts and Face ID log-in inside the app (Capacitor plugins), then the store listing text and screenshots.",
+ "next": "Next run: another check for anything misleading a finance professor would spot, or Murad's next request.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Moving now said each stock's \"vs S&P\" number was \"the part the whole market doesn't explain\", but it was just the stock's move minus the S&P's, as if every stock moved one-for-one with the market. On Friday NVDA fell 9.3% on a day the S&P fell 1.5% and read -7.8 pts, though NVDA usually moves about twice as much as the market, so a finance professor would call that number wrong. Now each line allows for the stock's beta (how much it has tended to move per 1% S&P move over the past year, the same measure as the Portfolio risk card) and says which: e.g. \"-6.5 pts vs S&P at β 1.9\", which adds up by hand. Stocks with too little history keep the plain gap. Same on news search and the 30-second stories. Checked on a phone locally. Display only: grading and research unchanged.",
+   "at": "2026-12-06T05:15:00Z"
+  },
   {
    "re": "Make it an app, step 2 (via chair)",
    "body": "Done, step 2 of making it an app: the App Store / Google Play shell. A new mobile/ folder wraps the same app in a real iPhone and Android project (Capacitor), with the MarketPlayground icon and a dark splash screen. Inside it the app talks to the live server, sign-up with the required User Agreement and log-in work, share links point to the website, and website-only things (the 'add to home screen' card, web alerts, Face ID log-in) are hidden. Checked on a phone-sized screen locally. The website itself works as before. To try it on a phone or send it to the stores, someone needs a Mac with Xcode (iPhone) or Android Studio (Android): steps are in mobile/README.md.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Portfolio's 'You vs the S&P 500' compared each options trade with the same cash in the S&P 500, which counts leverage as skill: a $502 SPY call spread that acts like about 13 shares moves like about $8,600 of the S&P, not $502. Now each options trade is compared with the amount of S&P 500 that moved like it when it opened (the shares it acted like then x the stock's price x the stock's beta; a bearish trade counts as a short S&P position). Each option row shows that amount and how it was worked out, and the card's note says it's a match at the start, not for the whole trade. Trades on stocks with under 6 months of prices are left out and the card says so. Shares are still compared dollar for dollar. Checked on a phone locally. Display only: prices, trades and grading unchanged.",
    "at": "2026-12-05T08:45:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Portfolio's risk card left options out: an account holding only Close Calls or option trades read beta 0 and '$0 if the S&P 500 fell 10%'. Now each options trade counts by the shares it acts like today (its delta): a $557 Close Call YES on SPY acts like about 12 shares ($8,092 of exposure) and goes into the account's beta and swings at that size. For the 10% fall, each options trade is repriced at the lower stock price with the same estimated prices the Portfolio uses, rather than scaled in a straight line: that Close Call shows -$535, close to its most it can lose ($557), where a straight-line estimate would say -$810, more than it's worth. The card shows both. Checked on a phone locally with a Close Call, an NVDA put and DAL shares. Display only: prices, trades and grading unchanged.",
-   "at": "2026-12-05T05:45:00Z"
   }
  ]
 }

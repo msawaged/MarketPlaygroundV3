@@ -48,14 +48,14 @@ export function sessionLabel(day) {
 }
 
 // An ETF (QQQ, XLE) is a fund, not a stock: "fund +0.9%" (movers.is_fund).
-export function Pct({ v, day, vs, timing, fund }) {
+export function Pct({ v, day, vs, beta, timing, fund }) {
   if (v == null) return null;
   return (
     <>
       <span className="block text-[11px] text-slate-500 tabular-nums">
         {fund ? 'fund' : 'stock'} <span className={`font-semibold ${TONE[pctTone(v)]}`}>{signedPct(v)}</span> {sessionLabel(day)}
       </span>
-      <VsMarket v={vs} />
+      <VsMarket v={vs} beta={beta} />
       <Timing t={timing} />
     </>
   );
@@ -71,18 +71,23 @@ export function Timing({ t, className = 'text-[11px]' }) {
   return <span className={`block ${className} italic text-slate-500`}>{TIMING[t]}</span>;
 }
 
-// The stock's move minus the S&P 500's on the same session: on a day the whole market falls, a "story helps" stock
-// down 3% may still be ahead of it. Points, so it never reads as a second price change.
+// The part of the stock's move the S&P 500 doesn't explain, on the same session: on a day the whole market falls, a
+// "story helps" stock down 3% may still be ahead of it. With a beta (vs_beta), the move minus beta x the S&P's, and the
+// line says "at β 1.8" so the numbers add up; without one, the plain gap. Points, so it never reads as a second price change.
 export function vsPts(v) {
   const s = signedPct(v);
   return s == null ? null : s.replace('%', '') + ' pts';
 }
 
-export function VsMarket({ v, className = 'text-[11px]' }) {
+export function betaTxt(b) {
+  return b == null ? null : `β ${Number(b).toFixed(1)}`;
+}
+
+export function VsMarket({ v, beta = null, className = 'text-[11px]' }) {
   if (v == null) return null;
   return (
     <span className={`block ${className} text-slate-500 tabular-nums`}>
-      <span className={`font-semibold ${TONE[pctTone(v)]}`}>{vsPts(v)}</span> vs S&amp;P
+      <span className={`font-semibold ${TONE[pctTone(v)]}`}>{vsPts(v)}</span> vs S&amp;P{beta != null && <> at {betaTxt(beta)}</>}
     </span>
   );
 }
@@ -93,7 +98,8 @@ export function MarketLine({ bench }) {
   return (
     <p className="mt-1 text-xs text-slate-400">
       S&amp;P 500 <span className={`font-semibold tabular-nums ${TONE[pctTone(bench.change)]}`}>{signedPct(bench.change)}</span> {sessionLabel(bench.change_day)}.
-      {' '}Under each stock: its move vs the S&amp;P, the part the whole market doesn't explain.
+      {' '}Under each stock: the part of its move the whole market doesn't explain: its move minus β × the S&amp;P's,
+      where β is how far it has tended to move for each 1% the S&amp;P moves (past year). No β shown: the plain gap.
     </p>
   );
 }
@@ -146,7 +152,7 @@ export function MoverCard({ item, i = 0, storyData = null, openNow = false }) {
                   {c.direction === 'up' ? '▲ story helps' : '▼ story hurts'}
                 </span>
               )}
-              <Pct v={c.change} day={c.change_day} vs={c.vs_market} timing={c.move_timing} fund={c.fund} />
+              <Pct v={c.change} day={c.change_day} vs={c.vs_market} beta={c.vs_beta} timing={c.move_timing} fund={c.fund} />
             </span>
           </li>
         ))}

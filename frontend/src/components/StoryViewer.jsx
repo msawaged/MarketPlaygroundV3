@@ -128,7 +128,7 @@ function cards(data, navigate, reel = false, launched = false) {
                 {c.direction && <div className={`text-xs font-bold ${c.direction === 'up' ? 'text-green-300' : 'text-red-300'}`}>{c.direction === 'up' ? '▲ story helps' : '▼ story hurts'}</div>}
                 {c.change != null && <div className="text-[10px] text-slate-500">{c.fund ? 'fund' : 'stock'} {sessionLabel(c.change_day)}</div>}
                 <Pct v={c.change} />
-                <VsMarket v={c.vs_market} className="text-[10px]" />
+                <VsMarket v={c.vs_market} beta={c.vs_beta} className="text-[10px]" />
                 <Timing t={c.move_timing} className="text-[10px]" />
               </div>
             </motion.li>

@@ -141,7 +141,7 @@ export function SearchResults({ q, setQ }) {
             </div>
             <div className="shrink-0 text-right leading-tight">
               {co.price != null && <div className="font-semibold tabular-nums">${Number(co.price).toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>}
-              <Pct v={co.change} day={co.change_day} vs={co.vs_market} />
+              <Pct v={co.change} day={co.change_day} vs={co.vs_market} beta={co.vs_beta} />
             </div>
           </div>
           {d.headlines?.length > 0 && (

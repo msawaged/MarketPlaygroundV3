@@ -400,9 +400,11 @@ def _priced(out: dict) -> dict:
     syms = sorted({c["ticker"] for c in item["companies"]} | {movers.BENCH})
     snaps = movers._snapshots(syms)
     bench = snaps.get(movers.BENCH) or {}
+    movers.refresh_betas([c["ticker"] for c in item["companies"]])  # a made-to-order story's stocks, kept a week
+    betas = movers.beta_map()
     oldest = min((str(s["created_at"]) for s in item.get("sources") or [] if s.get("created_at")),
                  default=item.get("created_at"))
-    item = dict(item, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench),
+    item = dict(item, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench, betas),
                                                      oldest) for c in item["companies"]])
     return dict(out, item=item)
 
