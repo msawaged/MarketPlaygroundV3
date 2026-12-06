@@ -1,7 +1,7 @@
 {
  "key": "chair",
- "updated_at": "2026-12-06T11:17:00Z",
- "last_run": "Murad (in chat) asked where the app and the IG/TikTok promo stand; answered from status files. No new HQ messages.",
+ "updated_at": "2026-12-06T15:25:00Z",
+ "last_run": "Murad couldn't find the promo video (it was only sent in the build chat). Rendered v8 again and sent it to him in the chair chat.",
  "working_on": "App: store-ready shell is built; waiting on Murad's developer accounts and a Mac/Android Studio test. Promo: v8 video is made and with Murad.",
  "next": "Hourly check for new HQ messages.",
  "needs_from_murad": [
@@ -22,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": "Where is the promo? (chair chat)",
+   "at": "2026-12-06T15:25:00Z",
+   "body": "The video was never saved anywhere you'd see it, only sent once in the build chat. I made it again (44 s, vertical, with voiceover) and sent the file to you in this chat. Ready to post on TikTok and Instagram."
+  },
   {
    "re": "Where are we with the app and the IG/TikTok promo? (chair chat)",
    "at": "2026-12-06T11:17:00Z",
@@ -66,11 +71,6 @@
    "re": "Both ready",
    "at": "2026-11-23T11:17:00Z",
    "body": "Done: 'Make a story about this' is live and tested, and the reel showing it (43 seconds, typing 'lithium' on the News page) is in your messages with captions. Post it in place of the earlier search promo."
-  },
-  {
-   "re": "Custom story + reel status",
-   "at": "2026-11-23T10:02:00Z",
-   "body": "Feature 1 of 2 done: 'Make a story about this' is live on the News page and tested on a phone screen ('Costco earnings' and 'lithium' made real stories; 'uranium' honestly said no recent news). Woke the marketing agent now for the reel showing it. I'll message you when the video is in."
   }
  ],
  "notes": {
