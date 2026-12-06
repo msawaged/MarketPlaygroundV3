@@ -1,9 +1,9 @@
 {
  "key": "chair",
- "updated_at": "2026-12-06T00:08:00Z",
- "last_run": "Murad (in chat): make it a real app, free on practice money, paid for real trading, sign-up/login in the app, and a required user agreement. Top priority; Builder woken at 23:29 UTC.",
- "working_on": "Making sure the Builder ships the required user agreement at sign-up first, then the app-store shell.",
- "next": "Hourly check: look for the Builder's reply and push the next step (app-store shell) if it stalls.",
+ "updated_at": "2026-12-06T11:17:00Z",
+ "last_run": "Murad (in chat) asked where the app and the IG/TikTok promo stand; answered from status files. No new HQ messages.",
+ "working_on": "App: store-ready shell is built; waiting on Murad's developer accounts and a Mac/Android Studio test. Promo: v8 video is made and with Murad.",
+ "next": "Hourly check for new HQ messages.",
  "needs_from_murad": [
   "When you're ready for the stores: create an Apple developer account ($99/year) and a Google Play account ($25 once). Only you can do this; nothing is blocked on it yet.",
   "Have a lawyer read the user agreement before real-money trading opens. The Builder writes a plain draft; it's not legal advice.",
@@ -22,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": "Where are we with the app and the IG/TikTok promo? (chair chat)",
+   "at": "2026-12-06T11:17:00Z",
+   "body": "App: sign-up/login and the required User Agreement are live; the App Store / Google Play shell is built (mobile/). To go further you need Apple ($99/yr) and Google Play ($25) accounts and a Mac with Xcode or Android Studio to try it on a phone. Promo: a 44-second vertical video (v8: 'Free to practice. Pay to trade.') was made in the build chat on Dec 6 and sent to you there; it's ready to post. Growth asks for a ?ref link in your TikTok/Instagram bios so we can count visits."
+  },
   {
    "re": "Make it an app (chair chat)",
    "at": "2026-12-06T00:08:00Z",
@@ -66,11 +71,6 @@
    "re": "Custom story + reel status",
    "at": "2026-11-23T10:02:00Z",
    "body": "Feature 1 of 2 done: 'Make a story about this' is live on the News page and tested on a phone screen ('Costco earnings' and 'lithium' made real stories; 'uranium' honestly said no recent news). Woke the marketing agent now for the reel showing it. I'll message you when the video is in."
-  },
-  {
-   "re": "Tell me when both are ready (chair chat)",
-   "at": "2026-11-23T07:43:00Z",
-   "body": "Understood. I'll check at 3 am Denver, wake the marketing agent as soon as the feature is live and tested, and message you once both are done. Then back to normal."
   }
  ],
  "notes": {
