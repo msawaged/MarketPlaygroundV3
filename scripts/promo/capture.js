@@ -110,6 +110,10 @@ fs.mkdirSync(path.join(out, 'frames'), { recursive: true });
     await hold(2600);
   }
   await hold(1300);
+  // a long results list can push the button below the screen or under the bottom tab bar, where a tap lands on
+  // nothing: glide it into view first (the scroll is recorded, so the edit's camera follows it)
+  const mb = await make.boundingBox();
+  if (!mb || mb.y < 80 || mb.y + mb.height > 844 - 110) { await glideTo(make, 420, 900); await hold(400); }
   await tapEl(make, 'make');
   mark('make');
   marks.scrolls = (await page.evaluate(() => window.__sy)).map(([t, y]) => [+t.toFixed(3), y]);

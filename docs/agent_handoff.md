@@ -3441,3 +3441,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   of beta features show sane betas. Dev-only.
 - Files: frontend/src/components/PracticePage.jsx, scripts/dev_offline_server.py, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+## 2026-12-06 (build chat with Murad, as CTO): promo v8 "the whole app, free to practice, paid to trade"
+- Made a 44 s vertical promo (sent to Murad in chat, not committed): search montage -> one-tap Costco story -> who it
+  moves -> ways to play it -> Brain scorecard -> "Free to practice. Pay to trade." graphic (paid plan, your own
+  brokerage account, coming soon) -> end card. Public screens only, no account; one new AI story (Costco) made on live.
+- scripts/promo: v8.json; stage.html takes the graphic scene's three steps + chip and an end-card `soon` line from the
+  config; capture.js glides "Make a story" into view before tapping (a long results list hid it under the tab bar,
+  so the story never opened); edit.js finds story cards by heading (stories with no "numbers" card broke v7's fixed
+  positions). Re-run: bash scripts/promo/make_promo.sh scripts/promo/v8.json out.mp4 (pick a neutral story first).

@@ -1,0 +1,100 @@
+{
+ "title": "MarketPlayground promo v8: the whole app, free to practice, paid to trade",
+ "search": "costco",
+ "plan": "typo",
+ "fullPhone": true,
+ "signedIn": true,
+ "montage": [
+  "holiday shopping",
+  "AAPL",
+  "oil prices"
+ ],
+ "voice": "af_heart",
+ "scenes": [
+  {
+   "id": "intro",
+   "title": "Your hunch.<br><b>A real trade.</b>",
+   "badge": "APP COMING SOON",
+   "sub": "Search the news.<br>See who it moves.<br>Practice it free.",
+   "line": "Got a hunch about the market? MarketPlayground turns it into a trade."
+  },
+  {
+   "id": "hook",
+   "line": "Search anything. A word, a question, a company, or a ticker.",
+   "big": "Search anything",
+   "accent": "anything",
+   "small": "A word · a question · a company · a ticker"
+  },
+  {
+   "id": "make",
+   "line": "One tap, and the A.I. turns real headlines into a thirty second story.",
+   "big": "One tap. Your story.",
+   "accent": "One",
+   "small": "AI-written from real headlines"
+  },
+  {
+   "id": "learn",
+   "line": "What happened, the numbers, and the twist.",
+   "big": "Get it in 30 seconds",
+   "accent": "30",
+   "small": "What happened · the numbers · the twist"
+  },
+  {
+   "id": "who",
+   "line": "Then it shows who else it moves, and how.",
+   "big": "Who else it moves",
+   "accent": "else",
+   "small": "The obvious name, and the hidden ones"
+  },
+  {
+   "id": "practice",
+   "line": "And real ways to play it. Stocks, funds, even options.",
+   "big": "Ways to play it",
+   "accent": "play",
+   "small": "Stocks, funds, even options"
+  },
+  {
+   "id": "score",
+   "line": "Every idea is graded against the S and P 500, in the open, so you know what to trust.",
+   "big": "The market keeps score",
+   "accent": "score",
+   "small": "Every idea graded vs the S&P 500, in the open"
+  },
+  {
+   "id": "trade",
+   "graphic": true,
+   "line": "Practice with pretend money, free. When you're ready, a paid plan lets you trade for real, in your own brokerage account.",
+   "big": "Free to practice. Pay to trade.",
+   "accent": "Free",
+   "small": "Real-money plan coming soon",
+   "steps": [
+    [
+     "Practice free",
+     "Pretend money, real market prices"
+    ],
+    [
+     "Decide with the brain",
+     "Ideas graded vs the S&P 500"
+    ],
+    [
+     "Trade for real",
+     "Paid plan, in your own brokerage account"
+    ]
+   ],
+   "chip": "Real-money trading · coming soon"
+  },
+  {
+   "id": "end",
+   "line": "MarketPlayground. The app is coming soon. Practice free today, and trade for real soon. Follow for launch day.",
+   "end": true,
+   "real": "Practice free. <b>Trade for real, soon.</b>",
+   "legal": "Not investment advice. Real-money trading isn't live yet.",
+   "points": [
+    "Search anything",
+    "AI stories in 30 seconds",
+    "Ideas graded vs the S&amp;P 500",
+    "Free practice money"
+   ]
+  }
+ ]
+}

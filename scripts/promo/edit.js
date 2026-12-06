@@ -20,6 +20,12 @@ const TAIL = 0.4; // breathing room after each line
 const ev = (n) => { const e = marks.events.find((x) => x.name === n); if (!e) throw new Error(`no mark ${n}`); return e.t; };
 const tapT = (n) => marks.taps.find((x) => x.name === n).t;
 const card = (i) => marks.cards[i].t;
+// story cards by heading, so a story with or without a "numbers" card lines up (falls back to the v7 positions)
+const cardIx = (re, fb) => { const i = marks.cards.findIndex((c) => re.test(c.text)); return i >= 0 ? i : fb; };
+const C = {
+  happened: cardIx(/WHAT HAPPENED/i, 1), numbers: cardIx(/BY THE NUMBERS|THE NUMBERS/i, -1), why: cardIx(/WHY IT MATTERS/i, 3),
+  twist: cardIx(/TWIST/i, 4), who: cardIx(/WHO IT MOVES/i, 5), sources: cardIx(/WHERE THIS COMES FROM/i, 6),
+};
 const scrollAt = (t) => { let y = marks.scrolls[0][1]; for (const [st, sy] of marks.scrolls) if (st <= t) y = sy; return y; };
 
 // shots per scene: [from, to] in capture seconds; cam keys: [sceneFraction, zoom, fx, fy, pageCoords?] in phone CSS px
@@ -70,10 +76,10 @@ const plans = {
       },
     },
     learn: {
-      shots: [[card(1) + 0.2, card(1) + 1.6], [card(2) + 0.15, card(2) + 1.6], [card(4) + 0.4, card(4) + 2.0]],
+      shots: [[card(C.happened) + 0.2, card(C.happened) + 1.6], [card(C.numbers >= 0 ? C.numbers : C.why) + 0.15, card(C.numbers >= 0 ? C.numbers : C.why) + 1.6], [card(C.twist) + 0.4, card(C.twist) + 2.0]],
       cam: [[0, 1.2, 195, 400], [1, 1.3, 195, 400]],
     },
-    who: { shots: [[card(5) + 0.1, card(5) + 0.9 + (marks.events.find((x) => x.name === 'movers_done') || { t: card(5) + 2.5 }).t - card(5)], [card(6) + 0.1, card(6) + 1.3]],
+    who: { shots: [[card(C.who) + 0.1, card(C.who) + 0.9 + (marks.events.find((x) => x.name === 'movers_done') || { t: card(C.who) + 2.5 }).t - card(C.who)], [card(C.sources) + 0.1, card(C.sources) + 1.3]],
       rings: /^story_(mover|indirect)/, cam: [[0, 1.0, 195, 422], [0.5, 1.12, 195, 420], [0.5001, 1.0, 195, 422], [1, 1.12, 195, 470]] },
     practice: plan.practice,
     trade: { shots: [] },

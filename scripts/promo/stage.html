@@ -109,6 +109,16 @@
     if (end && end.points) $('pts').innerHTML = end.points.map((p) => `<div class="pt">${p}</div>`).join('');
     if (end && end.legal) document.querySelector('#end .legal').textContent = end.legal;
     $('real').innerHTML = (end && end.real ? end.real : '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    if (end && end.soon) document.querySelector('#end .soon').textContent = end.soon;
+    // optional wording for the graphic scene's three steps and chip: {"steps": [[title, detail] x3], "chip": "..."}
+    const gx = s.find((x) => x.graphic);
+    if (gx && gx.steps) {
+      [...document.querySelectorAll('#gfx .st')].forEach((el, i) => {
+        if (!gx.steps[i]) return;
+        el.querySelector('.t').textContent = gx.steps[i][0]; el.querySelector('.d').textContent = gx.steps[i][1];
+      });
+    }
+    if (gx && gx.chip) document.querySelector('#gfx .chip').textContent = gx.chip;
   };
 
   function caption(sc) {
