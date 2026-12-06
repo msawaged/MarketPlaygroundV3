@@ -242,6 +242,8 @@ export function scorecardNote(sk) {
     lead = 'The #1 pick is beating our average idea: that gap is the skill the brain has learned so far.';
   } else if (H.basis === 'stored' && tNw != null) {
     lead = `The #1 pick is ahead of our average idea so far, but once calls made close together are counted as the same bet (they ride the same market), that lead isn't clear of luck yet: t ${fmtT(tNw, bar)}${num(L.n) ? ` on ${Number(L.n).toLocaleString('en-US')} past test calls` : ''}, needs ${fmtBar(bar)}.`;
+  } else if (H.basis === 'nopeek' && num(H.edge_t) != null) {
+    lead = `The #1 pick is ahead of our average idea so far, but once calls made close together are counted as the same bet (they ride the same market), that lead isn't clear of luck yet: t ${fmtT(H.edge_t, bar)}, needs ${fmtBar(bar)}.`;
   } else {
     lead = "The #1 pick is ahead of our average idea so far, but the luck check below can't yet rule out luck once overlapping calls are counted honestly.";
   }

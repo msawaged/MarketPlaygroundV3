@@ -236,4 +236,9 @@ console.log('rule ranker naming ok');
   assert.equal(scorecardNote(off).which, null);
   assert.match(scorecardNote(off).lead, /^The #1 pick is beating/);
   assert.equal(scorecardNote({}), null);
+  // Dec 6 live: ranker off, the stored #1 flatters, so the tiles are the no-peek rebuild (+0.5 pts, overlap t 0.99).
+  const np = JSON.parse(JSON.stringify(live)); np.ranker.active = false;
+  const npn = scorecardNote(np);
+  assert.match(npn.lead, /isn't clear of luck yet: t 1\.0, needs 3\.33\./);
+  assert.equal(npn.which, null);
 }

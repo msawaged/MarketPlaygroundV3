@@ -3287,7 +3287,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - frontend/src/lib/luck.js `scorecardNote(sk)` -> {lead, which}: lead gives the stored #1's own overlap t beside the bar
   ("t 1.9 on 2,703 past test calls, needs 3.33"); which (only when basis is 'stored' and the ranker is active) says the
   tiles are the picks as chosen at the time, the old way, and that today's #1 comes from `rankerWho(r).short` below,
-  clearing the bar or not (with its t); with `mix` true it says today's #1 "also mixes in" it. Other states unchanged.
+  clearing the bar or not (with its t); with `mix` true it says today's #1 "also mixes in" it. In the no-peek state
+  (ranker off, tiles = old_pit) the lead also gives its overlap t ("t 1.0, needs 3.33").
+- Note: the 23:36 UTC research run turned the ranker off (ridge didn't pass), so live shows the no-peek state today;
+  the "which" line appears whenever a retrained model or rule picks the #1 again.
 - BrainPage uses it in place of the inline ternary. Display only; tiles, gates, research untouched.
 - Checked at 390 with prod's /v4/brain served locally: no overflow, no page errors.
 - Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
