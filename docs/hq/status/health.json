@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-06T05:15:00Z",
- "last_run": "Health check (05:15 UTC Dec 6). All healthy. No new Render alerts since the single 19:23 UTC Dec 5 memory restart (already reported). Backend memory 430-470 MB of 512 MB, with short ~500 MB peaks right after tonight's deploys (02:30, 04:15) that settled. Learning ran 04:22 UTC ok; grade-and-train last ran 22:48 UTC Dec 4 ok (next Dec 8, normal for the weekend). Beliefs 9,287, graded picks 133,273 (23,861 live). Site loads (200). No user emails.",
- "working_on": "Watching the backend's memory: it sits near 450 MB of its 512 MB limit and briefly touches ~500 MB right after each deploy, so headroom is thin.",
- "next": "Check the new Moving-now beta refresh (Builder, 05:15 UTC) doesn't push memory over on the first feed rebuild. Check Monday's grade-and-train run finishes ok.",
+ "updated_at": "2026-12-06T13:20:00Z",
+ "last_run": "Health check (13:20 UTC Dec 6). All healthy. No new Render alerts since the 19:23 UTC Dec 5 memory restart (already reported). Six backend deploys since 05:00 UTC all succeeded, no crashes or restarts. Memory 425-472 MB of 512 MB. Learning ran 12:27 UTC ok; grade-and-train last ran Dec 4 ok (next Dec 8, normal for the weekend). Beliefs 9,328 (+41 today), graded picks 133,273 (23,861 live). Site loads (200). No user emails.",
+ "working_on": "Watching the backend's memory: it sits around 450-470 MB of its 512 MB limit, so headroom is thin, but nothing went over today.",
+ "next": "Check Monday's grade-and-train run finishes ok, and that memory stays under the limit as today's new features (visit counts by link tag) get used.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
