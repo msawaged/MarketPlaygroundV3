@@ -3576,3 +3576,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Walked practice options open -> close locally: numbers re-derived, nothing wrong.
 - Files: frontend/src/components/chat/ReplayPanel.jsx, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-06 — HQ chair (in chat with Murad): promo v9
+- Murad asked for: "coming to the App Store and Google Play", a comparison with competitors, and someone visibly using the app.
+- New `scripts/promo/v9.json` (+ intro badge "COMING TO iOS & ANDROID", new `compare` scene vs Robinhood / Webull / Investopedia Simulator, end card with App Store + Google Play badges).
+- `edit.js`: `cfg.hand` adds a thumb that follows the recorded taps and page glides; `compare: { shots: [] }` in the typo plan.
+- `stage.html`: thumb drawing, comparison table (`compare`, `cols`, `rows`, `note`), store badges (`stores: true`). Text-only badges, no Apple/Google logos.
+- Make it: `bash scripts/promo/make_promo.sh scripts/promo/v9.json out.mp4` (~51 s). MP4 not committed. v8 still renders the same.
+- Competitor checks are from public info as of Dec 2026 (Robinhood: no paper trading; Webull + Investopedia: practice money). Re-check before reusing later.

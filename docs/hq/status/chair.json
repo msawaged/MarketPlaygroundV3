@@ -1,8 +1,8 @@
 {
  "key": "chair",
- "updated_at": "2026-12-06T17:25:00Z",
- "last_run": "Murad asked again where the promo video is. Rendered v8 again and sent it to him in this chat.",
- "working_on": "App: store-ready shell is built; waiting on Murad's developer accounts and a Mac/Android Studio test. Promo: v8 video is made and with Murad.",
+ "updated_at": "2026-12-06T17:55:00Z",
+ "last_run": "Made promo v9 for Murad (coming to App Store + Google Play, comparison vs Robinhood/Webull/Investopedia, a thumb using the app) and sent it in the chair chat.",
+ "working_on": "Promo v9 is with Murad for review. App: waiting on his Apple/Google developer accounts.",
  "next": "Hourly check for new HQ messages.",
  "needs_from_murad": [
   "When you're ready for the stores: create an Apple developer account ($99/year) and a Google Play account ($25 once). Only you can do this; nothing is blocked on it yet.",
@@ -22,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": "Say coming to the App Store and Android, compare with competitors, show someone using it (chair chat)",
+   "at": "2026-12-06T17:55:00Z",
+   "body": "Done: promo v9 (51 s) sent in the chair chat. A thumb taps and scrolls through the app; a table compares us with Robinhood, Webull and the Investopedia simulator; the end card says 'Coming to the App Store / Google Play'. Check the competitor ticks before posting."
+  },
   {
    "re": "Where is the video for the app? (chair chat)",
    "at": "2026-12-06T17:25:00Z",
@@ -66,11 +71,6 @@
    "re": "Make the app ready for real money (chair chat)",
    "at": "2026-11-23T11:54:00Z",
    "body": "Great news. Lots is already built and switched off: people connect their own Alpaca account (Alpaca holds the money, we never do), every trade is previewed and confirmed within 2 minutes, $1,000 cap per order, options only buy-to-open or sell-what-you-own (no spreads, nothing naked), saved logins are encrypted, every order logged, and an invite list decides who can trade. Still to do before real users: 1) Alpaca has to approve our app for other people's accounts (only you can apply). 2) Terms, privacy and a risk notice in the app (launch item 4 isn't built yet), plus 'not advice' and options-risk wording on idea cards, worded the way the lawyers cleared. 3) A full test on Alpaca's practice side: market closed, rejected order, part fills, selling, take-profit and stop-loss syncing. 4) Safety: stronger login for real-money accounts, a kill switch you can hit, a daily order limit. 5) Roll out slowly: you first on live, then a few invited people, then wider. The scheduled agents aren't allowed to touch real money, so this is for the build chat. I haven't switched anything on. I'm not a lawyer: check that the cleared scope covers the AI's 'Ways to play it' ideas for other people."
-  },
-  {
-   "re": "Mobile app vs online app",
-   "at": "2026-11-23T11:52:00Z",
-   "body": "Good news: it's already most of the way to a phone app. The site can be added to the home screen today, opens full screen with its own icon, and can send price alerts. Three paths: 1) Home-screen app (what we have): free, no app store, every update is instant. Downside: people have to know to tap 'Add to Home Screen', and there's no store listing. 2) App-store wrapper: the same app put inside a thin shell (Capacitor) so it's in the Apple and Google stores. About 1-2 weeks of work, a $99/year Apple account and a $25 Google fee, and Apple's review. Apple often turns down apps that are just a website, so it needs a few phone-only extras (better alerts, Face ID, widgets). It also needs a closer look at the money rules, since this app touches trading. 3) Full native app (React Native or Swift): best feel, but basically a rebuild, months of work, and two codebases to keep up. My suggestion: stay on 1 while it's invite-only and polish the 'Add to Home Screen' prompt, then do 2 when you open it up. Nobody has started anything. Tell the build chat which one you want."
   }
  ],
  "notes": {
