@@ -33,7 +33,9 @@ function legsText(legs) {
   return legs.map((l) => {
     if (l.instrument === 'stock') return `${l.action === 'Sell' ? 'Short' : 'Own'} ${l.quantity || 100} shares`;
     if (l.strike_price == null) return '';
-    return `${l.action} ${strikeText(l.strike_price)} ${String(l.option_type || '').toLowerCase()}`.trim();
+    // After an uneven split (3-for-2, or a reverse 1-for-10) a contract delivers other than 100 shares
+    const q = Number(l.quantity ?? 1), each = q !== 1 && q > 0 ? ` (${(100 * q).toLocaleString('en-US', { maximumFractionDigits: 2 })} shares each)` : '';
+    return `${l.action} ${strikeText(l.strike_price)} ${String(l.option_type || '').toLowerCase()}${each}`.trim();
   }).filter(Boolean).join(' · ');
 }
 
@@ -78,6 +80,11 @@ function DividendLine({ p }) {
 // same total cost, so the cost per share above is already on the new scale. Without this a 2-for-1 read as -50%.
 const ratioNum = (x) => Number(x.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 });
 function splitName(r) {
+  // the way splits are named: 3-for-2 (not 1.5-for-1), 1-for-10
+  for (let d = 1; d <= 10; d += 1) {
+    const n = r * d;
+    if (Math.abs(n - Math.round(n)) < 1e-6 && Math.round(n) >= 1) return `${Math.round(n)}-for-${d}${r < 1 ? ' reverse' : ''} split`;
+  }
   return r >= 1 ? `${ratioNum(r)}-for-1 split` : `1-for-${ratioNum(1 / r)} reverse split`;
 }
 function SplitLine({ p }) {
@@ -93,6 +100,31 @@ function SplitLine({ p }) {
           <div key={`${x.ex_date}-${r}`}>
             {p.ticker} {splitName(r)} on {shortDate(x.ex_date)}: your {shares(before)} became {shares(after)}.
             Same total cost, so no gain or loss from it.
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Stock splits on a practice options trade (backend practice_options.apply_split), the way the options exchange adjusts
+// listed contracts: a whole-number split gives `ratio` contracts per contract at strike / ratio; any other split keeps
+// the contracts and changes the shares each one delivers. Same value at the new price, so no gain or loss.
+function OptionSplitLine({ o }) {
+  const list = (o.splits || []).filter((x) => Number(x.ratio) > 0 && Number(x.ratio) !== 1);
+  if (!list.length) return null;
+  const ks = (a) => (a || []).map(strikeText).join(' / ');
+  return (
+    <div className="mt-1 text-xs text-slate-400">
+      {list.map((x) => {
+        const r = Number(x.ratio), n0 = Number(x.contracts_before), n1 = Number(x.contracts_after);
+        const what = n1 !== n0
+          ? <>your {n0} contract{n0 === 1 ? '' : 's'} became {n1} at {ks(x.strikes_after)} (was {ks(x.strikes_before)})</>
+          : <>each contract now covers {Number(x.shares_each).toLocaleString('en-US', { maximumFractionDigits: 2 })} shares at {ks(x.strikes_after)} a share (was 100 at {ks(x.strikes_before)})</>;
+        return (
+          <div key={`${x.ex_date}-${r}`}>
+            {o.ticker} {splitName(r)} on {shortDate(x.ex_date)}: {what}, the way the options exchange adjusts contracts.
+            Same value, so no gain or loss from it.
           </div>
         );
       })}
@@ -383,6 +415,7 @@ function ClosedRow({ t }) {
               {legsText(t.legs) && <div className="text-xs text-slate-300 mt-0.5">{legsText(t.legs)}</div>}
               <div className="text-xs text-slate-400">{t.contracts} contract{t.contracts > 1 ? 's' : ''} · set aside {usd(t.cost)} · got back {usd(t.proceeds)}{t.expired && t.proceeds === 0 ? ' (expired worthless)' : ''}</div>
               {settleNote(t) && <div className="text-xs text-slate-400 mt-0.5">{settleNote(t)}</div>}
+              <OptionSplitLine o={t} />
             </>
           ) : known ? (
             <div className="text-xs text-slate-400">{shares(t.quantity)} · bought {usd(t.avg_price, 2)} · sold {usd(t.exit_price, 2)} · got {usd(t.proceeds)}</div>
@@ -736,6 +769,7 @@ export default function PracticePage() {
                 </div>
               </div>
               {o.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{o.belief}”</p>}
+              <OptionSplitLine o={o} />
               <div className="mt-1"><SpyLine v={o.vs_spy} ticker={o.ticker} /></div>
               {!o.settling && o.floored_puts?.length > 0 && (
                 <p className="mt-2 text-[11px] text-slate-400">{o.floored_puts.map((f) => `The $${f.strike.toLocaleString(undefined, { maximumFractionDigits: 2 })} put ${f.action === 'Buy' ? 'you own' : "you're short"}`).join(' and the ')} {o.floored_puts.length > 1 ? 'are' : 'is'} priced at what exercising {o.floored_puts.length > 1 ? 'them' : 'it'} pays today ({o.floored_puts.map((f) => `${usd(f.exercise_value, 2)} a share`).join(', ')}: strike minus {o.ticker}'s price). Black-Scholes would put {o.floored_puts.length > 1 ? 'them' : 'it'} a little below that, but a listed put can be exercised any day, so it's worth at least this.{o.floored_puts.some((f) => f.action !== 'Buy') ? ' A short put this deep in the money can be assigned early.' : ''}</p>

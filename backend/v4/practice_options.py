@@ -62,6 +62,9 @@ def init(conn) -> None:
     # so the S&P comparison can size the trade by the shares it acted like at the start (benchmark.py).
     if "open_spot" not in cols:
         conn.execute("ALTER TABLE option_positions ADD COLUMN open_spot REAL")
+    # Stock splits already applied to the trade (JSON list, see apply_split), so each is applied once.
+    if "splits" not in cols:
+        conn.execute("ALTER TABLE option_positions ADD COLUMN splits TEXT")
 
 
 def _clean_legs(raw: list, ticker: str, keep_leg_vols: bool = False) -> list[dict]:
@@ -284,6 +287,106 @@ def open_trade(user_id: str, ticker: str, structure: str, legs_in: list, contrac
                           if closed else "")}
 
 
+# Stock splits on practice options, the way the options exchange (OCC) adjusts listed contracts: a whole-number split
+# (2-for-1, 10-for-1) turns each contract into `ratio` contracts at strike / ratio; any other split (3-for-2, or a
+# reverse 1-for-10) keeps the contract count and changes what each contract delivers (150 shares, or 10), which at
+# per-share terms is the strike / ratio on 100 x ratio shares. Either way the trade is worth exactly what it was the
+# moment before (the stock's price is divided by the same ratio), so a split is no gain or loss. Without this, a
+# 2-for-1 halved the stock price against the old strikes and a call read as nearly worthless.
+SPLIT_BUDGET = 3.0  # seconds of lookups per load (market caches each stock's splits 12 h)
+
+
+def _ratio_is_whole(ratio: float) -> bool:
+    return ratio > 1 and abs(ratio - round(ratio)) < 1e-9
+
+
+def apply_split(legs: list[dict], contracts: int, entry_value: float, set_aside: float, ratio: float) -> dict:
+    """Pure: the trade after a `ratio`-for-1 split (2.0 = 2-for-1, 0.1 = 1-for-10). Returns {"legs", "contracts",
+    "entry_value", "set_aside"} (the last two per contract, as stored). Totals (contracts x per-contract values) and
+    what the trade is worth at the new price don't change."""
+    ratio = float(ratio)
+    whole = _ratio_is_whole(ratio)
+    out = []
+    for l in legs:
+        l = dict(l)
+        if l["instrument"] == "stock":
+            if not whole:  # a whole-number split multiplies contracts instead (each still holds 100 shares)
+                l["quantity"] = round(float(l["quantity"]) * ratio, 4)
+        else:
+            l["strike_price"] = round(float(l["strike_price"]) / ratio, 3)  # OCC rounds adjusted strikes to $0.001
+            if not whole:  # each contract now delivers 100 x ratio shares
+                l["quantity"] = round(float(l.get("quantity") or 1) * ratio, 4)
+        out.append(l)
+    if whole:
+        r = int(round(ratio))
+        return {"legs": out, "contracts": int(contracts) * r, "entry_value": float(entry_value) / r,
+                "set_aside": float(set_aside) / r}
+    return {"legs": out, "contracts": int(contracts), "entry_value": float(entry_value), "set_aside": float(set_aside)}
+
+
+def _split_list(r) -> list[dict]:
+    try:
+        return json.loads(r["splits"] or "[]")
+    except (IndexError, KeyError, TypeError, ValueError):
+        return []
+
+
+def _apply_splits(conn, rows: list) -> list:
+    """Applies every split whose ex-date has come (after the trade opened, on or before its expiration) to these open
+    trades, once each, and returns the rows as they now stand (dicts). Never raises; without market-data keys (tests,
+    offline dev) there are no splits."""
+    import time as _t
+    from backend.paper_trading import _PLAIN_TICKER, _ny_day, _splits
+    out = [dict(r) for r in rows]
+    found: dict = {}
+    t0 = _t.time()
+    for tk in dict.fromkeys(r["ticker"] for r in out):
+        if not _PLAIN_TICKER.match(str(tk or "")):
+            continue
+        if found and _t.time() - t0 > SPLIT_BUDGET:  # slow feed: the rest on a later load
+            break
+        try:
+            found[tk] = [x for x in (_splits(tk) or []) if x.get("ex_date") and float(x.get("ratio") or 0) > 0
+                         and abs(float(x["ratio"]) - 1) > 1e-9]
+        except Exception as e:
+            print(f"[practice_options] splits {tk}: {e}")
+    today = market.today()
+    for r in out:
+        sp = found.get(r["ticker"])
+        if not sp:
+            continue
+        legs = json.loads(r["legs"])
+        exps = [l["expiration"] for l in legs if l["instrument"] == "option"]
+        opened = _ny_day(r["opened_at"])
+        done = _split_list(r)
+        have = {d.get("ex_date") for d in done}
+        changed = False
+        for x in sorted(sp, key=lambda x: x["ex_date"]):
+            ex = x["ex_date"]
+            if (ex.isoformat() in have or opened is None or not exps or not opened < ex <= today
+                    or ex > date.fromisoformat(max(exps))):
+                continue  # opened on or after the ex-date (already at the new price), expired first, or done
+            ratio = float(x["ratio"])
+            new = apply_split(legs, r["contracts"], r["entry_value"], r["set_aside"], ratio)
+            done.append({"ex_date": ex.isoformat(), "ratio": ratio,
+                         "contracts_before": int(r["contracts"]), "contracts_after": new["contracts"],
+                         "strikes_before": [l.get("strike_price") for l in legs if l["instrument"] == "option"],
+                         "strikes_after": [l.get("strike_price") for l in new["legs"] if l["instrument"] == "option"],
+                         "shares_each": round(100 * ratio, 4) if not _ratio_is_whole(ratio) else 100})
+            legs = new["legs"]
+            r.update(contracts=new["contracts"], entry_value=new["entry_value"], set_aside=new["set_aside"])
+            if r.get("open_spot"):
+                r["open_spot"] = float(r["open_spot"]) / ratio  # the opening price on the new scale
+            changed = True
+        if changed:
+            r["legs"], r["splits"] = json.dumps(legs), json.dumps(done)
+            conn.execute("UPDATE option_positions SET legs = ?, contracts = ?, entry_value = ?, set_aside = ?, "
+                         "open_spot = ?, splits = ? WHERE position_id = ? AND status = 'open'",
+                         (r["legs"], r["contracts"], r["entry_value"], r["set_aside"], r.get("open_spot"),
+                          r["splits"], r["position_id"]))
+    return out
+
+
 def _open_spot(r) -> Optional[float]:
     try:
         v = r["open_spot"]
@@ -370,6 +473,7 @@ def positions(user_id: str) -> list[dict]:
             init(conn)
             rows = conn.execute("SELECT * FROM option_positions WHERE user_id = ? AND status = 'open' ORDER BY opened_at DESC",
                                 (user_id,)).fetchall()
+            rows = _apply_splits(conn, rows)  # before settling: an expiration-day close is on the new scale
             for r in rows:
                 legs = json.loads(r["legs"])
                 exp = _expired(legs)
@@ -398,7 +502,7 @@ def positions(user_id: str) -> list[dict]:
                     "opened_at": r["opened_at"], "estimated": True, "settling": bool(done),
                     # for the risk card: the shares the trade acts like today, and the vol its marks use
                     "delta": round(unit_delta(legs, spot, r["vol"], on=exp) * r["contracts"], 1),
-                    "pricing_vol": r["vol"], "open_spot": _open_spot(r),
+                    "pricing_vol": r["vol"], "open_spot": _open_spot(r), "splits": _split_list(r),
                     "floored_puts": [] if done else floored_puts(legs, spot, r["vol"]),
                     # risk-neutral chances from here to expiration, on the same vols as the marks (display only)
                     "odds": None if done else _odds(legs, r["entry_value"], spot, r["vol"], r["contracts"]),
@@ -415,6 +519,7 @@ def close(user_id: str, position_id: str) -> dict:
                              (position_id, user_id)).fetchone()
             if not r:
                 raise PracticeError("That trade is already closed.")
+            r = _apply_splits(conn, [r])[0]
             if _past_expiry(json.loads(r["legs"])):
                 raise PracticeError("This trade has expired. It settles at the closing price on expiration day, "
                                     "and the cash comes back once that price is in.")
@@ -490,6 +595,6 @@ def closed(user_id: str, limit: int = 50) -> list[dict]:
                 "settle_price": round(float(settle), 2) if settle is not None else None,
                 "opened_at": opened.isoformat() if opened else r["opened_at"],
                 "closed_at": shut.isoformat() if shut else r["closed_at"], "estimated": True,
-                "pricing_vol": r["vol"], "open_spot": _open_spot(r),
+                "pricing_vol": r["vol"], "open_spot": _open_spot(r), "splits": _split_list(r),
             })
     return out

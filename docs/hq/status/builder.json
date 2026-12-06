@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-06T17:30:00Z",
- "last_run": "Practice shares now handle stock splits, like a real account. Before, a 2-for-1 split halved the live price while your share count stayed the same, so the position read as a 50% loss (and selling would have sold only half your shares at the new price). Now shares you held into the split's date are multiplied by the split (10 at $200 become 20 at $100, same total cost), once, and the stock's row says so (e.g. 'AVGO 2-for-1 split on Nov 26: your 5 shares became 10 shares. Same total cost, so no gain or loss from it.'). Reverse splits too. Later dividends pay on the new share count. Checked on a phone locally; the numbers add up by hand.",
+ "updated_at": "2026-12-06T20:45:00Z",
+ "last_run": "Practice options now handle stock splits the way the options exchange does. Before, after a 2-for-1 the stock read at half its price against the old strikes, so a call looked nearly worthless and would have settled on the old strikes. Now a trade held into the split is adjusted once: a 2-for-1 turns 2 contracts of a $180/$200 spread into 4 of $90/$100; an uneven split like 3-for-2 keeps the contract with 150 shares at strike / 1.5. Same value, so no gain or loss, and the row says so. Checked on a phone locally; the numbers add up by hand.",
  "working_on": "Nothing open.",
- "next": "Live after this deploy. Next run: practice options trades on a stock that splits, a Prof Brown-ready check of the newest features, or Murad's next request.",
+ "next": "Live after this deploy. Next run: Murad's next request, or a Prof Brown-ready check of the newest features (Close Call questions on a stock that splits is a small leftover).",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Practice options now handle stock splits the way the options exchange does. Before, after a 2-for-1 the stock read at half its price against the old strikes, so a call looked nearly worthless and would have settled on the old strikes. Now a trade held into the split is adjusted once: a 2-for-1 turns 2 contracts of a $180/$200 spread into 4 of $90/$100; an uneven split like 3-for-2 keeps the contract with 150 shares at strike / 1.5. Same value, so no gain or loss, and the row says so. Checked on a phone locally; the numbers add up by hand.",
+   "at": "2026-12-06T20:45:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Practice shares now handle stock splits, like a real account. Before, a 2-for-1 split halved the live price while your share count stayed the same, so the position read as a 50% loss (and selling would have sold only half your shares at the new price). Now shares you held into the split's date are multiplied by the split (10 at $200 become 20 at $100, same total cost), once, and the stock's row says so (e.g. 'AVGO 2-for-1 split on Nov 26: your 5 shares became 10 shares. Same total cost, so no gain or loss from it.'). Reverse splits too. Later dividends pay on the new share count. Checked on a phone locally; the numbers add up by hand.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "The brain can now let a simple research rule (today's candidate: 'avoid right-skewed stocks') pick the #1 idea once it proves itself on real calls. If that happens, the Brain page would have called it 'the retrained model' and 'last retrained', which isn't true: nothing is trained in a rule. Now the page names the rule, says plainly it's not a trained model, explains the stricter test it had to pass (luck bar plain and risk-matched, ahead in every stretch of time, at least as good as the old way on real calls), and shows that real-call result (e.g. 'On 318 real-time calls its #1 did +0.6 pts vs the S&P; the old way's +0.3'). Nothing changes on the page while a trained model picks the #1, as it does today. Checked on a phone locally.",
    "at": "2026-12-05T23:15:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The Brain page showed the #1 pick's lead in four stretches of time (shrinking every stretch: +3.1, +2.0, +1.6, -0.7 pts) but never said whether that slide is a real trend or noise. Now it does, from the Scout's proposal: a trend line through the lead over time, with its slope in pts a year and whether it's more than noise once overlapping 90-day calls are counted honestly, and an early-warning check (a CUSUM, the tool fund monitors use on managers) that says when, if ever, the lead started to look gone, plus how often a steady lead would set it off by chance. It's a 'Not fading over time' row in the luck check's at-a-glance list and a short paragraph under 'Through time' (and in the new-ranker card when that's on). Reporting only: the gates and today's #1 are unchanged. Real numbers show after the next research run.",
-   "at": "2026-12-05T20:30:00Z"
   }
  ]
 }

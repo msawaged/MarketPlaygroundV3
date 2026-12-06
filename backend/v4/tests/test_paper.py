@@ -741,3 +741,76 @@ def test_split_lookup_skips_option_symbols(tmp_path, monkeypatch):
     import backend.paper_trading as pt
     assert pt._PLAIN_TICKER.match("BRK.B") and pt._PLAIN_TICKER.match("SPY")
     assert not pt._PLAIN_TICKER.match("NVDA261218C00190000")
+
+
+def test_practice_options_are_adjusted_for_splits_like_the_exchange_does(tmp_path, monkeypatch):
+    """A 2-for-1 turns 2 contracts of the $100/$110 call spread into 4 of $50/$55, a 3-for-2 keeps the contracts with
+    150 shares each at strike / 1.5: either way the trade is worth the same at the new price (no gain or loss), once
+    each; a trade opened on the ex-date isn't split; a split after expiry is ignored; the settle uses the new strikes."""
+    monkeypatch.setenv("MP_DATA_DIR", str(tmp_path))
+    import backend.paper_trading as pt
+    from backend.v4 import market, practice_options as po
+    from datetime import date, timedelta
+    eng = pt.PaperTradingEngine(db_path=str(tmp_path / "os.db"))
+    monkeypatch.setattr(pt, "paper_engine", eng)
+    spot = {"XYZ": 100.0, "ABC": 90.0, "NEW": 40.0}
+    today = {"d": date(2026, 6, 1)}
+    monkeypatch.setattr(market, "latest_price", lambda t: spot[t])
+    monkeypatch.setattr(market, "asset_info", lambda t: {"symbol": t})
+    monkeypatch.setattr(market, "features", lambda t: {"vol60": 0.3})
+    monkeypatch.setattr(market, "today", lambda: today["d"])
+    monkeypatch.setattr(market, "clock", lambda: {"is_open": True})
+    monkeypatch.setattr(pt, "_splits", lambda t: None)
+    exp = (date(2026, 6, 1) + timedelta(days=90)).isoformat()
+
+    def leg(a, k, kind="Call"):
+        return {"action": a, "option_type": kind, "strike_price": k, "expiration": exp, "quantity": 1, "instrument": "option"}
+    a = po.open_trade("u", "XYZ", "Bull Call Spread", [leg("Buy", 100), leg("Sell", 110)], 2)
+    b = po.open_trade("u", "ABC", "Long Put", [leg("Buy", 90, "Put")], 1)
+    c = po.open_trade("u", "NEW", "Long Call", [leg("Buy", 40)], 1)
+    with eng._get_db_connection() as conn:
+        conn.execute("UPDATE option_positions SET opened_at = '2026-06-01T15:00:00+00:00' WHERE ticker != 'NEW'")
+        conn.execute("UPDATE option_positions SET opened_at = '2026-06-10T15:00:00+00:00' WHERE ticker = 'NEW'")
+    before = {p["ticker"]: p for p in po.positions("u")}
+    splits = {"XYZ": [{"ex_date": date(2026, 6, 10), "ratio": 2.0}, {"ex_date": date(2026, 12, 1), "ratio": 2.0}],
+              "ABC": [{"ex_date": date(2026, 6, 10), "ratio": 1.5}],
+              "NEW": [{"ex_date": date(2026, 6, 10), "ratio": 2.0}]}   # opened on the ex-date: already post-split
+    monkeypatch.setattr(pt, "_splits", lambda t: splits.get(t))
+    today["d"] = date(2026, 6, 10)
+    spot.update(XYZ=50.0, ABC=60.0)
+    after = {p["ticker"]: p for p in po.positions("u")}
+    x, y = after["XYZ"], after["ABC"]
+    assert x["contracts"] == 4 and [l["strike_price"] for l in x["legs"]] == [50.0, 55.0]
+    assert [l["quantity"] for l in x["legs"]] == [1, 1]
+    assert y["contracts"] == 1 and y["legs"][0]["strike_price"] == 60.0 and y["legs"][0]["quantity"] == 1.5
+    assert after["NEW"]["contracts"] == 1 and after["NEW"]["legs"][0]["strike_price"] == 40 and after["NEW"]["splits"] == []
+    for t in ("XYZ", "ABC"):  # same totals; the value moved only by 9 days of time decay, not by the split
+        assert abs(after[t]["set_aside"] - before[t]["set_aside"]) < 0.01
+        assert abs(after[t]["pnl"] - before[t]["pnl"]) < 0.06 * before[t]["set_aside"]
+    assert x["splits"][0]["contracts_before"] == 2 and x["splits"][0]["strikes_before"] == [100, 110]
+    assert y["splits"][0]["shares_each"] == 150.0
+    # the trade at the old scale vs the new: the same value at the same moment
+    at_old = po.unit_value([leg("Buy", 100), leg("Sell", 110)], 100.0, 0.3, on=date(2026, 6, 10)) * 2
+    at_new = po.unit_value(x["legs"], 50.0, 0.3, on=date(2026, 6, 10)) * 4
+    assert abs(at_old - at_new) < 1.0
+    assert {p["ticker"]: p["contracts"] for p in po.positions("u")}["XYZ"] == 4   # once each
+    # expiry settles on the new strikes: XYZ closes at $60 > $55, the spread pays its full $5 x 100 x 4
+    today["d"] = date(2026, 9, 1)
+    monkeypatch.setattr(market, "session_close_on", lambda t, d: (d.isoformat(), {"XYZ": 60.0, "ABC": 70.0, "NEW": 40.0}[t]))
+    assert po.positions("u") == []   # the Dec 1 split comes after expiry: ignored
+    done = {t["ticker"]: t for t in po.closed("u")}
+    assert abs(done["XYZ"]["proceeds"] - 2000.0) < 0.01 and done["XYZ"]["contracts"] == 4
+    assert done["ABC"]["proceeds"] == 0.0 and done["XYZ"]["splits"][0]["ratio"] == 2.0
+
+
+def test_apply_split_reverse_and_stock_legs():
+    from backend.v4 import practice_options as po
+    legs = [{"action": "Buy", "instrument": "stock", "quantity": 100},
+            {"action": "Sell", "option_type": "Call", "strike_price": 12, "expiration": "2027-01-15", "quantity": 1,
+             "instrument": "option"}]
+    r = po.apply_split(legs, 3, 1000.0, 1100.0, 0.1)        # 1-for-10 reverse split: 10 shares a contract
+    assert r["contracts"] == 3 and r["entry_value"] == 1000.0 and r["set_aside"] == 1100.0
+    assert r["legs"][0]["quantity"] == 10.0 and r["legs"][1]["strike_price"] == 120.0 and r["legs"][1]["quantity"] == 0.1
+    w = po.apply_split(legs, 3, 1000.0, 1100.0, 3.0)        # 3-for-1: 9 contracts of 100 shares at $4
+    assert w["contracts"] == 9 and w["legs"][0]["quantity"] == 100 and w["legs"][1]["strike_price"] == 4.0
+    assert abs(w["entry_value"] * 9 - 3000.0) < 1e-6

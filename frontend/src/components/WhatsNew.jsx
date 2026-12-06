@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 6';
 export const UPDATES = [
+  "Fixed: practice options handle stock splits the way the exchange does: a 2-for-1 turns each contract into two at half the strike, so the split is no gain or loss",
   "Fixed: a stock split no longer looks like a loss on practice shares: 10 shares held into a 2-for-1 become 20 at half the cost each, like a real account",
   "Fixed: practice shares now earn dividends like a real account: shares you held into the ex-dividend date are paid in cash on the pay date (shorts are charged)",
   "New: Portfolio's 'You vs the S&P 500' also allows for risk (each stock's beta), so a stock that simply swings more than the market isn't counted as skill",

@@ -3584,3 +3584,33 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - `stage.html`: touch dot, comparison table (`compare`, `cols`, `rows`, `note`), store badges (`stores: true`). Text-only badges, no Apple/Google logos.
 - Make it: `bash scripts/promo/make_promo.sh scripts/promo/v9.json out.mp4` (~51 s). MP4 not committed. v8 still renders the same.
 - Competitor checks are from public info as of Dec 2026 (Robinhood: no paper trading; Webull + Investopedia: practice money). Re-check before reusing later.
+
+## 2026-12-06 ~20:30 UTC (Builder, key `builder`): stock splits on practice options
+- No new HQ messages from Murad (latest #2). feature_ideas.md's only open proposal ("Same yardstick", grading basis) is
+  brain/research ground and Murad's call, so left for the brain upgrade. Built my last run's open item instead: practice
+  options trades ignored splits. Practice options are always marked by Black-Scholes on the live (raw) price, so after a
+  2-for-1 the stock read half its price against the old strikes and a call looked nearly worthless (and would have
+  settled on the old strikes at expiry).
+- backend/v4/practice_options.py: `apply_split(legs, contracts, entry_value, set_aside, ratio)` (pure), the way OCC
+  adjusts listed contracts: a whole-number split (2-for-1, 10-for-1) gives contracts x ratio at strike / ratio (per-
+  contract entry_value and set_aside / ratio, totals unchanged); any other split (3-for-2, reverse 1-for-10) keeps the
+  contracts, strike / ratio and each option leg's quantity x ratio (150 or 10 shares a contract); stock legs x ratio.
+  Strikes rounded to $0.001 like OCC. Value at the new price is unchanged (BS is scale-free). `_apply_splits(conn, rows)`
+  runs in positions() (before settling, so an expiration-day close meets the new strikes) and close(): splits from
+  paper_trading._splits (same Alpaca lookup as shares, none without ALPACA_API_KEY) whose ex-date is after the trade's
+  New York open day, on or before today and on or before its last expiry, once each (new column `splits`, JSON). It
+  also rescales `open_spot`, so the S&P match (delta x spot0) is unchanged. positions()/closed() return `splits`.
+- PracticePage.jsx: `OptionSplitLine` on open and closed options rows ("NVDA 2-for-1 split on Nov 26: your 2 contracts
+  became 4 at $90 / $100 (was $180 / $200), the way the options exchange adjusts contracts. Same value, so no gain or
+  loss from it."; uneven: "each contract now covers 150 shares at $36.67 a share (was 100 at $55)"); legs read
+  "(150 shares each)" when a contract isn't 100 shares; split names read 3-for-2 / 1-for-10 (shares rows too). WhatsNew.
+- scripts/dev_offline_server.py: `MP_DEV_SPLIT_PRICES=1` puts the live price of an MP_DEV_SPLITS stock on the new scale.
+- Checked locally at 390 and 375: NVDA 2 x $180/$200 -> 4 x $90/$100, DAL 1 x $55 call -> $36.67 on 150 shares, both
+  +$0.00; breakevens $94.26 / $40.55 and max gain $2,296 re-derived; S&P match unchanged (72 sh x $92.50 = 36 x $185);
+  closed DAL for $582 back, account $100,000. No overflow, no page errors.
+- Not done: Close Call's own questions (yesno_calls level) on a stock that splits mid-question; queued share sales
+  placed before a split.
+- Tests: test_paper.py `test_practice_options_are_adjusted_for_splits_like_the_exchange_does`,
+  `test_apply_split_reverse_and_stock_legs`. No grading, research, gates, auth or real-money paths touched.
+- Files: backend/v4/practice_options.py, backend/v4/tests/test_paper.py, frontend/src/components/PracticePage.jsx,
+  frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py, docs/agent_handoff.md, docs/hq/status/builder.json.

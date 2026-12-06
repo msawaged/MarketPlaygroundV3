@@ -169,7 +169,7 @@ def cash_dividends(sym):
 def stock_splits(sym):
     """None by default. MP_DEV_SPLITS="AVGO:2,DAL:0.5" gives each a split 10 days ago (the synthetic prices don't move
     for it, so only the share count and cost per share change on screen). Needs ALPACA_API_KEY set to anything for the
-    practice account to look splits (and dividends) up."""
+    practice account to look splits (and dividends) up. Add MP_DEV_SPLIT_PRICES=1 to put the live price on the new scale."""
     for part in os.getenv("MP_DEV_SPLITS", "").split(","):
         tk, _, r = part.partition(":")
         if tk.strip().upper() == sym.upper() and r:
@@ -178,6 +178,18 @@ def stock_splits(sym):
 
 
 market.stock_splits = stock_splits
+
+
+def _dev_split_ratio(sym):
+    """With MP_DEV_SPLIT_PRICES=1, the live price of a stock in MP_DEV_SPLITS is on the post-split scale (divided by
+    the ratio), like a real live price after the ex-date, so practice positions opened before it can be checked."""
+    if os.getenv("MP_DEV_SPLIT_PRICES") != "1":
+        return 1.0
+    got = stock_splits(sym)
+    return float(got[0]["ratio"]) if got else 1.0
+
+
+market.latest_price = lambda s: round(daily_closes(s)[1][-1] / _dev_split_ratio(s), 2)
 market.option_chain_near = option_chain_near
 market.option_quote = option_quote
 market.cash_dividends = cash_dividends
