@@ -16,6 +16,7 @@ import { getPrefs, setPrefs } from '../lib/prefs';
 import HowToTrade from './chat/HowToTrade';
 import WrongIf from './chat/WrongIf';
 import HowSure from './chat/HowSure';
+import { trackRefStep } from '../lib/visits';
 
 const EXAMPLES = [
   'Plumbing demand is about to boom',
@@ -180,6 +181,7 @@ export default function ChatInterface() {
       if (!data?.strategy || !data?.picks?.length) {
         setMessages((m) => [...m, { id: Date.now() + 1, role: 'ai', suggest: true, text: data?.reason || "I couldn't turn that into a trade idea. Try saying what you think will grow, shrink, or change." }]);
       } else {
+        trackRefStep('idea');
         setMessages((m) => [...m, {
           id: Date.now() + 1, role: 'ai', data, belief, risk: useRisk, prefs: usePrefs,
           text: opts.asked ? ({ shares: "Here it is with shares.", options: "Here it is with options.", auto: autoMixLine(data.picks) }[usePrefs?.instrument] || "Here's how you could trade that.") : prefsOverride ? "Here it is with the strategy you picked." : riskOverride ? `Here's a ${RISK_LABEL[useRisk].toLowerCase()} version.` : "Here's how you could trade that.",

@@ -113,6 +113,43 @@ export default function HQPage() {
         </Card>
       )}
 
+      {b.refs && (
+        <Card className="mt-4 !p-3">
+          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Visits by link tag · last {b.refs.days} days</div>
+          {b.refs.tags.length ? (
+            <table className="mt-2 w-full text-sm tabular-nums">
+              <thead>
+                <tr className="text-[10px] leading-tight text-slate-400">
+                  <th className="text-left font-normal pb-1">Tag</th>
+                  <th className="text-right font-normal pb-1">Visits</th>
+                  <th className="text-right font-normal pb-1">Accounts</th>
+                  <th className="text-right font-normal pb-1">Close Calls</th>
+                  <th className="text-right font-normal pb-1">Ideas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {b.refs.tags.slice(0, 12).map((t) => (
+                  <tr key={t.ref} className="border-t border-slate-800">
+                    <td className="py-1 pr-2 font-semibold break-words">{t.ref}</td>
+                    <td className="py-1 text-right">{t.visit}</td>
+                    <td className="py-1 text-right">{t.account}</td>
+                    <td className="py-1 text-right">{t.close_call}</td>
+                    <td className="py-1 text-right">{t.idea}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="mt-2 text-sm text-slate-300">No tagged visits yet.</p>
+          )}
+          <p className="mt-2 text-[11px] text-slate-500">
+            Counts people who open a link ending in <span className="font-mono text-slate-400">?ref=</span>tag (for example{' '}
+            <span className="font-mono text-slate-400">/close-call?ref=tt</span> in a TikTok bio, <span className="font-mono text-slate-400">?ref=qr-library</span> on a poster; share cards are <span className="font-mono text-slate-400">card</span>).
+            Visits: devices a day. Accounts made, Close Calls answered and ideas made count each device once, up to 30 days after its visit. No names kept.
+          </p>
+        </Card>
+      )}
+
       <div className="mt-6 text-xs uppercase tracking-wider text-slate-400 font-semibold">The table</div>
       <div className="mt-2 grid grid-cols-1 gap-3">
         {b.agents.map((a) => {

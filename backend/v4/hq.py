@@ -177,4 +177,9 @@ def board() -> dict:
         installs = install.week()
     except Exception:
         installs = None
-    return {"agents": agents, "thread": thread[-150:], "needs": needs, "installs": installs}
+    try:
+        from . import visits
+        refs = visits.summary()
+    except Exception:
+        refs = None
+    return {"agents": agents, "thread": thread[-150:], "needs": needs, "installs": installs, "refs": refs}

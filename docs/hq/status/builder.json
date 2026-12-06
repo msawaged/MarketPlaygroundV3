@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-06T08:45:00Z",
- "last_run": "Portfolio's 'You vs the S&P 500' held options trades against the S&P amount that moved like them (allowing for beta), but held shares dollar for dollar, so a stock that swings twice as much as the market looked 'ahead of the S&P' in a rising market just for carrying more market risk. A finance professor would spot that. Now the card also shows your record 'Allowing for risk': each share trade is compared with its money times its stock's beta in the S&P (the same beta as the risk card), options as before, and each share row says it too (in a local test with made-up prices, a beta-2.08 stock read ahead $42 dollar for dollar but behind $14 allowing for risk). The plain dollar-for-dollar number stays the headline. Checked on a phone locally; display only.",
+ "updated_at": "2026-12-06T11:55:00Z",
+ "last_run": "Agent HQ now counts visits by link tag (the growth plan's item 3). Anyone who opens a link ending in ?ref=tag (e.g. /close-call?ref=tt in the TikTok bio, ?ref=qr-library on a poster; share cards already use ref=card) is counted, and so is whether they then make an account, answer a Close Call or make an idea (each person once, up to 30 days later). Counts only, no names. It's a table on this page under 'Home-screen app'. Checked on a phone locally. To use it: put ?ref=tt / ?ref=ig / ?ref=fb on your bio links.",
  "working_on": "Nothing open.",
- "next": "Live after this deploy. Next run: another check for anything a finance professor would spot, or Murad's next request. CF's beta of -1.0 (Polish's note): couldn't reach price data here to check; plausible for a fertilizer maker this year, left as is.",
+ "next": "Live after this deploy. Next run: another check for anything a finance professor would spot, or Murad's next request.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Agent HQ now counts visits by link tag (the growth plan's item 3). Anyone who opens a link ending in ?ref=tag (e.g. /close-call?ref=tt in the TikTok bio, ?ref=qr-library on a poster; share cards already use ref=card) is counted, and so is whether they then make an account, answer a Close Call or make an idea (each person once, up to 30 days later). Counts only, no names. It's a table on this page under 'Home-screen app'. Checked on a phone locally. To use it: put ?ref=tt / ?ref=ig / ?ref=fb on your bio links.",
+   "at": "2026-12-06T11:55:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Portfolio's 'You vs the S&P 500' held options trades against the S&P amount that moved like them (allowing for beta), but held shares dollar for dollar, so a stock that swings twice as much as the market looked 'ahead of the S&P' in a rising market just for carrying more market risk. A finance professor would spot that. Now the card also shows your record 'Allowing for risk': each share trade is compared with its money times its stock's beta in the S&P (the same beta as the risk card), options as before, and each share row says it too (in a local test with made-up prices, a beta-2.08 stock read ahead $42 dollar for dollar but behind $14 allowing for risk). The plain dollar-for-dollar number stays the headline. Checked on a phone locally; display only.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Option idea cards showed max gain, max loss and breakeven but not how likely each is, which every broker shows and a finance professor would ask about. Now each option card has a 'What option prices imply, at expiration' box: the chance the trade ends with a gain, reaches its max gain, and hits its max loss (e.g. a CMG call spread: 39% / 22% / 51%). They're read from the same volatility the card's prices use (each strike's own, skew included, when listed quotes exist), so they match the card's own prices, and the card says plainly they're risk-neutral odds, not our forecast, with no dividends and held to the end. New cards only. Checked on a phone locally. Display only: prices, grading and research unchanged.",
    "at": "2026-12-05T14:40:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Idea cards and the Portfolio priced puts as European options, so a deep in-the-money put could read below what exercising it pays: a $100 put on a $60 stock a year out showed $37.84 when you could exercise it for $40, which a derivatives professor would spot at once (the card itself says these are American options). Now a put is never priced below its exercise value (strike minus stock price), on cards, Portfolio marks, closes, the risk card and the S&P comparison; the Greeks and the chart follow. When that floor applies, the Portfolio row says so in plain words, and the card's exercise note explains it, including that the small extra early exercise adds above the floor is left out. Near the money nothing changes. Close Call and the research grading keep their old pricing on purpose. Checked on a phone locally. Practice money only.",
-   "at": "2026-12-05T11:30:00Z"
   }
  ]
 }

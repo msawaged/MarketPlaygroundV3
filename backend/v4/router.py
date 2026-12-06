@@ -704,6 +704,17 @@ async def install_event(body: dict):
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.post("/visit/event")
+async def visit_event(body: dict):
+    """Visits by link tag: a visit on ?ref=<tag>, then a Close Call answer or a first idea. Counts only."""
+    from backend.v4 import visits
+    try:
+        return await run_in_threadpool(visits.record, str(body.get("ref") or ""), str(body.get("kind") or ""),
+                                       str(body.get("device_id") or "") or None)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get("/unsubscribe")
 async def get_unsubscribe(a: str = "", s: str = ""):
     from fastapi.responses import HTMLResponse

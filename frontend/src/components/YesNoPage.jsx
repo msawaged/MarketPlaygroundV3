@@ -7,6 +7,7 @@ import { yesnoExpirations, yesnoQuote, yesnoCall, yesnoMine, yesnoMyRecord, yesn
 import SizeInput, { useBook } from './ui/SizeInput';
 import { toDollars, contractsFor, overCash, parseAmount, weightTxt } from '../lib/sizing';
 import { leanText } from '../lib/lean';
+import { trackRefStep } from '../lib/visits';
 import { oddsCheckText, swingText } from '../lib/oddsCheck';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -374,6 +375,7 @@ export default function YesNoPage() {
       const contracts = trade ? contractsFor_(q?.[side]) : 1;
       const r = await yesnoCall({ ticker, level: Number(level), expiration: exp, side, trade, contracts });
       setToast(r?.status === 'success' ? r.message : (r?.message || 'Try again.'));
+      if (r?.status === 'success') trackRefStep('close_call');
       loadMine();
     } catch (e) { setToast(e.message); }
     finally { setBusy(false); setTimeout(() => setToast(''), 5000); }

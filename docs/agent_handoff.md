@@ -3449,3 +3449,26 @@ and anything the others must know. Keep entries to a few lines; details go in th
   config; capture.js glides "Make a story" into view before tapping (a long results list hid it under the tab bar,
   so the story never opened); edit.js finds story cards by heading (stories with no "numbers" card broke v7's fixed
   positions). Re-run: bash scripts/promo/make_promo.sh scripts/promo/v8.json out.mp4 (pick a neutral story first).
+
+## 2026-12-06 ~11:30 UTC (Builder, key `builder`): visits by link tag on Agent HQ (growth plan item 3)
+- No new HQ messages from Murad (latest #2). Walked Close Call, an idea card and Portfolio (with a Close Call trade)
+  locally at 390: numbers add up by hand (e.g. 670/680 YES at 35% vol over 5 days: gain 56%, max 50%, max loss 36%),
+  nothing broken found. feature_ideas.md has no open proposals, so built the growth plan's item 3 (not yet built).
+- backend/v4/visits.py: `ref_counts(day, ref, kind, n)`, kinds visit / account / close_call / idea. Counts only, no
+  device or account stored; once per device per (tag, kind) a day in memory; tags cleaned to [a-z0-9_-], <= 24 chars;
+  at most 40 new tags a day (more go under "other"); per-row daily cap. `summary()` = last 30 days per tag.
+  POST /v4/visit/event (router.py); hq.board() returns `refs`.
+- frontend/src/lib/visits.js: `initVisits()` at startup (index.jsx) counts a visit for any `?ref=<tag>` (once a day per
+  device) and keeps the tag 30 days; `trackRefStep()` counts once per device: 'account' after sign-up (lib/auth.js),
+  'close_call' after a Close Call answer (YesNoPage), 'idea' when a belief returns picks (ChatInterface).
+- HQPage: "Visits by link tag · last 30 days" table under the home-screen card. Share cards' existing `?ref=card` now
+  counts too.
+- Checked locally (offline server, throwaway SQLite, local-only MP_HQ_EMAILS): ?ref=tt twice = 1 visit; Close Call
+  answer + idea counted for tt; ?ref=QR-Library -> qr-library; junk tag refused; sign-up through the real form on
+  ?ref=ig counted an account. HQ card fits at 375 and 390, no overflow.
+- Tests: backend/v4/tests/test_visits.py (4). Not on the public Brain page (the growth plan said Brain page; HQ is
+  owner-only, which fits counts about our own marketing).
+- Files: backend/v4/visits.py, backend/v4/router.py, backend/v4/hq.py, backend/v4/tests/test_visits.py,
+  frontend/src/lib/visits.js, frontend/src/index.jsx, frontend/src/lib/auth.js, frontend/src/components/YesNoPage.jsx,
+  frontend/src/components/ChatInterface.jsx, frontend/src/components/HQPage.jsx, docs/growth_plan.md,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -10,8 +10,10 @@ import './index.css';
 // ✅ Main App component 
 import App from './App.jsx';
 import { initInstall } from './lib/install';
+import { initVisits } from './lib/visits';
 
 initInstall();
+initVisits();
 
 
 // ✅ Mount React app to #root element in index.html

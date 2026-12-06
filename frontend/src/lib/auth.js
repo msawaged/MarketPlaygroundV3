@@ -1,6 +1,7 @@
 // Accounts on the client: a session token plus the account's id, kept in this browser.
 import { useEffect, useState } from 'react';
 import { request, userId } from './api';
+import { trackRefStep } from './visits';
 
 const T = 'mp_token', A = 'mp_account', U = 'mp_user_id';
 
@@ -22,6 +23,7 @@ function adopt(res) {
 
 export async function signup({ email, password, name }) {
   const res = await request('/v4/auth/signup', { method: 'POST', body: { email, password, name, device_id: userId() } });
+  trackRefStep('account');   // the account exists now, even if its email link is tapped later
   return res.needs_verification ? res : adopt(res);  // with email set up, the account opens after the link is tapped
 }
 
