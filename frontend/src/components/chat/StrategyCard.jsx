@@ -612,13 +612,19 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
 
               {/* Scenarios */}
               <div className="grid grid-cols-3 gap-2">
-                {scen.map((s) => (
-                  <div key={s.label} className={`rounded-lg p-2 text-center border ${s.pnl >= 0 ? 'bg-green-500/10 border-green-500/30' : 'bg-red-500/10 border-red-500/30'}`}>
-                    <div className="text-[11px] text-slate-400">{pick.ticker} {s.label.toLowerCase()}</div>
-                    <div className={`text-base font-bold ${s.pnl >= 0 ? 'text-green-400' : 'text-red-400'}`}>{money(s.pnl, { sign: true })}</div>
-                    {s.cost > 0 && <div className="text-[10px] text-slate-500">{s.pnl >= 0 ? '+' : ''}{Math.round((s.pnl / s.cost) * 100)}% of cost</div>}
-                  </div>
-                ))}
+                {scen.map((s) => {
+                  // Color from the dollars as shown: a result that rounds to $0 (shares if the stock is flat) is neither a gain nor a loss.
+                  const r = Math.round(s.pnl);
+                  const pc = s.cost > 0 ? Math.round((s.pnl / s.cost) * 100) : null;
+                  const box = r > 0 ? 'bg-green-500/10 border-green-500/30' : r < 0 ? 'bg-red-500/10 border-red-500/30' : 'bg-slate-800/60 border-slate-600/50';
+                  return (
+                    <div key={s.label} className={`rounded-lg p-2 text-center border ${box}`}>
+                      <div className="text-[11px] text-slate-400">{pick.ticker} {s.label.toLowerCase()}</div>
+                      <div className={`text-base font-bold ${r > 0 ? 'text-green-400' : r < 0 ? 'text-red-400' : 'text-slate-300'}`}>{money(s.pnl, { sign: true })}</div>
+                      {pc != null && <div className="text-[10px] text-slate-500">{pc > 0 ? '+' : ''}{pc === 0 ? 0 : pc}% of cost</div>}
+                    </div>
+                  );
+                })}
               </div>
               <p className="text-[11px] text-slate-500 -mt-2">{isOptions ? `At expiration. ${volNote(pick.trade)} Estimates, before fees and bid/ask.` : 'Shares have no end date, so these hold on whatever day you sell, before fees and bid/ask.'}</p>
               {isOptions && pick.trade?.greeks && <GreeksPanel g={pick.trade.greeks} n={contracts} ticker={pick.ticker} vols={strikeVols(pick.trade)} />}

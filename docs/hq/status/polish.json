@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-06T09:45:00Z",
- "last_run": "Public pages clean on a phone. First walk of the new 'Allowing for risk' view on Portfolio: every number adds up by hand. Fixed two wordings there: the account bar said 'Invested $4,000' when that's what the holdings are worth now (it now says 'Holdings'), and a stock that moves against the market read '-$672 of the S&P' (now 'a $672 short in the S&P').",
+ "updated_at": "2026-12-06T12:45:00Z",
+ "last_run": "Public pages, the new Terms and Privacy pages, and the signed-in idea card, options ticket and Portfolio all hold up on a phone; numbers add up by hand. Made the welcome screen's 'What's new' short and plain (it was four long jargon paragraphs), and an idea's 'stays flat: $0' box is now grey instead of green.",
  "working_on": "Nothing open.",
- "next": "With the market open (Monday), check live option quotes and order fills on the cards and Close Call.",
+ "next": "With the market open (Monday), check live option quotes, order fills and selling by % of position.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

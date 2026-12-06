@@ -1,13 +1,14 @@
-// "What's new" on the welcome and login screens. Newest first; keep each line short and plain.
+// "What's new" on the welcome and login screens. Newest first; keep each line short and plain (about 30 words at most):
+// the newest 4 are among the first things a first-time visitor reads, so put the details in docs, not here.
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
 export const UPDATED = 'Dec 6';
 export const UPDATES = [
-  "New: Portfolio's 'You vs the S&P 500' also shows your record allowing for risk: each share trade is compared with its money times its stock's beta in the S&P (a stock that swings twice as much as the market should gain about twice as much in a rising one just for that), so what's left is what your picks made beyond the market risk they carried",
-  "Fixed: Moving now's \"vs S&P\" allows for how much each stock tends to move with the market (its beta, from the past year), so a stock that usually swings twice as much as the S&P isn't counted as falling behind on a down day for that alone; the line says which beta, and stays the plain gap when there's too little history",
-  "New: a User Agreement and Privacy notice (Terms and Privacy at the bottom of the welcome screen). Everyone accepts it once: new accounts tick a box at sign-up, existing ones see a short screen at their next visit. Practice money stays free; real-money trading will be a paid plan, coming soon",
-  "Fixed: the Brain page's scorecard says which #1 its numbers are (the picks as chosen at the time, or today's #1 when a retrained model picks it) and gives that #1's own luck-check t beside the bar of 3.33, so the scorecard and the luck check below it no longer seem to disagree",
+  "New: Portfolio's 'You vs the S&P 500' also allows for risk (each stock's beta), so a stock that simply swings more than the market isn't counted as skill",
+  "Fixed: Moving now's \"vs S&P\" allows for each stock's beta, so a stock that usually swings more than the market isn't marked behind on a down day just for that",
+  "New: a User Agreement and Privacy notice (Terms and Privacy at the bottom of the welcome screen). Practice money stays free; real-money trading will be a paid plan, coming soon",
+  "Fixed: the Brain page's scorecard names which #1 pick its numbers are for and shows that pick's own luck check, so the two no longer seem to disagree",
   "New: the Brain page asks whether the #1 pick's lead is fading: a trend line through its lead over time (and whether that trend is more than noise), plus an early-warning check that says when, if ever, the lead started to look gone",
   "New: each open options trade in your Portfolio shows the same chances from today to expiration: that it ends with a gain on what it cost to open, at its max gain or at its max loss (in dollars), and where the stock has to close for a gain, read from the volatility the trade is marked at",
   "New: option idea cards show the chances their own prices imply at expiration: that the trade ends with a gain, reaches its max gain, or hits its max loss (risk-neutral odds, read from the same volatility as the prices and labelled as not our forecast)",

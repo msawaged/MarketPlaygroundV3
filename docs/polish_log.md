@@ -2769,3 +2769,29 @@ Changed (frontend only): account legend reads "Holdings $4,000"; a negative-beta
 $170.49 + $57.21 = $228 ✓). scripts/dev_offline_server.py: synthetic prices are now beta x a shared SPY shock + own
 noise (BETAS table), so local walks show realistic betas (before, every beta came out ~0).
 - Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv).
+
+## 2026-12-06 (~12:30 UTC = Sun 7:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story (all slides), /account, /brain, /close-call, /hot-trades, /terms, /privacy,
+/learning, /journey on the live site at 390x844: no page errors, no 4xx/5xx (only /learning's owner-only 403, by design,
+and the sandbox-proxy-blocked third-party request), no horizontal overflow. No new HQ messages from Murad (latest #2).
+Read the new User Agreement and Privacy notice as a reviewer would: every claim checked against code (account delete
+does remove sessions, broker links and passkeys and anonymises beliefs, as the notice says). Signed in locally at 375
+(offline server, throwaway SQLite): NVDA idea -> shares ($1,000 = 5.4054 sh, 1.0% of $100k) and Bull Call Spread
+$185/$215 ($16.55 - $6.41 = $10.14 debit; max gain $1,986; breakeven $195.14; risk-neutral odds 38% / 22% / 52%
+re-derived by hand at 40% vol, 103 days), % of account sizing, queued order on Portfolio, My beliefs, Baskets.
+
+Found:
+- Welcome screen (the first thing a new visitor reads, Close Call link too): the "What's new" card's 4 lines were 50-60
+  words each of changelog jargon ("money times its stock's beta in the S&P", "luck-check t beside the bar of 3.33",
+  "existing ones see a short screen at their next visit"), against the file's own "keep each line short and plain".
+- Idea card scenarios: "NVDA stays flat $0 · +0% of cost" in a green (gain) box; a loss that rounds to $0 would show
+  red "$0".
+
+Changed (frontend only): the 4 newest What's new lines rewritten to ~25 plain words each, same facts; header comment
+says to keep lines ~30 words. Scenario boxes take their colour from the rounded dollars shown: $0 is grey and reads
+"0% of cost".
+- Seen, not changed: stored 1-year daily betas look stretched both ways (V 0.32, MA 0.28, LLY 0.27, COST -0.18 vs
+  AMD 3.38, SMH 2.59). From outcomes' 7-day returns since Oct, V ~1.0, MA ~0.9, LLY ~0.9 (small, overlapping samples
+  over a different period, so not proof). Worth a check by whoever can pull SIP vs IEX daily bars.
+- Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv, 358 passed).

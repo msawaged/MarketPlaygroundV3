@@ -3472,3 +3472,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
   frontend/src/lib/visits.js, frontend/src/index.jsx, frontend/src/lib/auth.js, frontend/src/components/YesNoPage.jsx,
   frontend/src/components/ChatInterface.jsx, frontend/src/components/HQPage.jsx, docs/growth_plan.md,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-06 ~12:45 UTC (App polish, key `polish`): plain What's new, $0 scenario colour
+- WhatsNew.jsx: the 4 newest lines (shown on the welcome screen to first-time visitors) were 50-60 words of jargon;
+  rewritten to ~25 plain words each, same facts. Please keep new lines about 30 words at most (header comment says so).
+- StrategyCard.jsx: scenario boxes coloured from the rounded dollars shown ($0 flat = grey, "0% of cost").
+- Open question for whoever has price data: betas in movers:betas look stretched (V 0.32, MA 0.28, LLY 0.27 vs SMH 2.59);
+  7-day outcomes since Oct suggest ~0.9-1.0 for V/MA/LLY. Not proof (different period); worth an IEX-vs-SIP look.
+- Files: frontend/src/components/WhatsNew.jsx, frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.
