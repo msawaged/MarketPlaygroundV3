@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-05T21:15:00Z",
- "last_run": "Health check (21:15 UTC Dec 5). One blip: the backend ran out of memory once at 19:23 UTC and Render restarted it automatically; it was back 18 seconds later and has been fine since (first memory restart in at least two weeks). Everything else healthy: learning ran 20:22 UTC ok, grade-and-train last ran 22:48 UTC Dec 4 ok (next Dec 8), beliefs 9,245 (+48 today), graded picks 133,273 (23,861 live), site loads (200). No user emails.",
- "working_on": "Watching the backend's memory: it normally sits at about 430-480 MB of its 512 MB limit, so there's little headroom.",
- "next": "If memory restarts start repeating, dig into which request or job spikes it before asking about a bigger plan. Check Monday's grade-and-train run finishes ok.",
+ "updated_at": "2026-12-06T01:15:00Z",
+ "last_run": "Health check (01:15 UTC Dec 6). All healthy. No new memory alerts since the single 19:23 UTC Dec 5 restart (already reported). Backend memory 435-480 MB of 512 MB across tonight's deploys. Learning ran 00:22 UTC ok; grade-and-train last ran 22:48 UTC Dec 4 ok (next Dec 8, normal for the weekend). Beliefs 9,266 (+69 on Dec 5), graded picks 133,273 (23,861 live). Site loads (200). No user emails.",
+ "working_on": "Watching the backend's memory: it sits at about 435-480 MB of its 512 MB limit, so headroom is thin.",
+ "next": "If memory restarts repeat, find which request or job spikes it before raising a bigger plan. Check Monday's grade-and-train run finishes ok.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
