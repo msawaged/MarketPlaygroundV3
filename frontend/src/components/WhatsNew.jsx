@@ -2,8 +2,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 5';
+export const UPDATED = 'Dec 6';
 export const UPDATES = [
+  "New: a User Agreement and Privacy notice (Terms and Privacy at the bottom of the welcome screen). Everyone accepts it once: new accounts tick a box at sign-up, existing ones see a short screen at their next visit. Practice money stays free; real-money trading will be a paid plan, coming soon",
   "Fixed: the Brain page's scorecard says which #1 its numbers are: the picks as chosen at the time, the old way (not clear of luck yet, t 1.9 vs a bar of 3.33), while today's #1 comes from the retrained model, which does clear it (t 3.36); it had read as if the luck check below failed",
   "New: the Brain page asks whether the #1 pick's lead is fading: a trend line through its lead over time (and whether that trend is more than noise), plus an early-warning check that says when, if ever, the lead started to look gone",
   "New: each open options trade in your Portfolio shows the same chances from today to expiration: that it ends with a gain on what it cost to open, at its max gain or at its max loss (in dollars), and where the stock has to close for a gain, read from the volatility the trade is marked at",

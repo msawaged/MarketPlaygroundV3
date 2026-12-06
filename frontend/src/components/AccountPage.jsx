@@ -1,6 +1,6 @@
 // Sign up / log in, and the signed-in account screen.
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff, Check, Mail } from 'lucide-react';
 import Page, { Card } from './ui/Page';
@@ -14,6 +14,8 @@ import RealMoneySheet from './chat/RealMoneySheet';
 import WhatsNew from './WhatsNew';
 import AlertsCard from './AlertsCard';
 import InstallCard, { useInstallOffer } from './InstallCard';
+import { PlanCard } from './LegalPages';
+import { markPending, agreementStatus } from '../lib/agreement';
 
 function Field({ label, type = 'text', value, onChange, autoComplete, placeholder, reveal }) {
   const [show, setShow] = useState(false);
@@ -55,6 +57,7 @@ function SignedOut() {
   const [check, setCheck] = useState(null);   // email waiting for confirmation
   const [notice, setNotice] = useState(null);
   const [unverified, setUnverified] = useState(false);
+  const [agreed, setAgreed] = useState(false); // the User Agreement box: unticked until the person ticks it
 
   const resend = async () => {
     try { await resendVerification(check || email); setNotice('Sent. Check your inbox (and spam).'); } catch (e2) { setErr(e2.message); }
@@ -99,9 +102,11 @@ function SignedOut() {
     e.preventDefault();
     setErr(null); setNotice(null); setUnverified(false);
     if (mode === 'signup' && password.length < 8) { setErr('Use at least 8 characters for your password.'); return; }
+    if (mode === 'signup' && !agreed) { setErr('Please read and tick the User Agreement box to create an account.'); return; }
     setBusy(true);
     try {
       if (mode === 'signup') {
+        markPending(email); // recorded on the server as soon as the account has a session (AgreementGate)
         const r = await signup({ email, password, name });
         if (r?.needs_verification) { setCheck(r.email); if (!r.sent) setErr("We couldn't send the email just now. Tap 'Send it again'."); return; }
       } else await login({ email, password });
@@ -147,11 +152,23 @@ function SignedOut() {
         <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@example.com" />
         <Field label="Password" type="password" value={password} onChange={setPassword} reveal
           autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder={mode === 'signup' ? 'At least 8 characters' : ''} />
+        {mode === 'signup' && (
+          <>
+            <PlanCard />
+            <label className="flex items-start gap-3 rounded-2xl border border-slate-700 bg-slate-900/70 p-3.5">
+              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 w-5 h-5 shrink-0 accent-blue-500" />
+              <span className="text-sm text-slate-200">
+                I have read and agree to the <Link to="/terms" className="underline text-blue-300 font-semibold">User Agreement</Link>
+                {' '}(see also the <Link to="/privacy" className="underline text-blue-300">Privacy notice</Link>), and I'm 18 or older.
+              </span>
+            </label>
+          </>
+        )}
         {err && <div className="rounded-2xl bg-red-950/50 border border-red-500/40 px-3.5 py-2.5 text-sm text-red-200" role="alert">{err}
           {unverified && <button type="button" onClick={resend} className="block mt-1.5 underline font-semibold text-white">Send the confirmation email again</button>}
         </div>}
         {notice && <div className="rounded-2xl bg-green-950/40 border border-green-500/30 px-3.5 py-2.5 text-sm text-green-200" role="status">{notice}</div>}
-        <button type="submit" disabled={busy || !email || !password}
+        <button type="submit" disabled={busy || !email || !password || (mode === 'signup' && !agreed)}
           className="w-full rounded-2xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 py-3.5 font-bold">
           {busy ? 'One moment…' : mode === 'signup' ? 'Create my free account' : 'Log in'}
         </button>
@@ -167,7 +184,7 @@ function SignedOut() {
         {mode === 'login' && <WhatsNew max={3} className="mt-2" />}
         {mode === 'signup' && (
           <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-            Anything you've already done on this device moves into your account. We never sell your data. MarketPlayground is for education, not investment advice.
+            Anything you've already done on this device moves into your account. We never sell your data. MarketPlayground is for education and practice, not investment advice.
           </p>
         )}
       </form>
@@ -405,6 +422,24 @@ function Brokerage() {
   );
 }
 
+function AgreementCard() {
+  const [st, setSt] = useState(null);
+  useEffect(() => { agreementStatus().then(setSt).catch(() => setSt(null)); }, []);
+  const on = st?.agreed_at && !st.needed
+    ? new Date(st.agreed_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : null;
+  return (
+    <Card className="mt-3">
+      <div className="text-sm font-bold">Your plan</div>
+      <PlanCard className="mt-2" />
+      <p className="mt-2.5 text-xs text-slate-400">
+        {on ? `You accepted the User Agreement on ${on}. ` : ''}
+        <Link to="/terms" className="underline text-blue-300">User Agreement</Link>
+        {' · '}<Link to="/privacy" className="underline text-blue-300">Privacy</Link>
+      </p>
+    </Card>
+  );
+}
+
 function SignedIn({ acc }) {
   const navigate = useNavigate();
   const installOffer = useInstallOffer();
@@ -460,6 +495,7 @@ function SignedIn({ acc }) {
       <div className="mt-3"><AlertsCard stepsAbove={installOffer === 'ios'} /></div>
 
       <Brokerage />
+      <AgreementCard />
 
       {msg && <div className={`mt-3 rounded-2xl px-3.5 py-2.5 text-sm ${msg.bad ? 'bg-red-950/50 border border-red-500/40 text-red-200' : 'bg-green-950/40 border border-green-500/30 text-green-200'}`} role="status">{msg.text}</div>}
 

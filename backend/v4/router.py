@@ -10,7 +10,7 @@ from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from . import auth, brokerage, customstory, db, engine, grader, interpreter, market, movers, newssearch, nn, notify, passkeys, brain, push
+from . import agreement, auth, brokerage, customstory, db, engine, grader, interpreter, market, movers, newssearch, nn, notify, passkeys, brain, push
 
 router = APIRouter()
 
@@ -206,6 +206,32 @@ async def auth_login(body: LoginIn):
 async def auth_me(authorization: Optional[str] = Header(None)):
     acc = await _auth_call(auth.require, _token(authorization))
     return {"account": auth._public(acc)}
+
+
+class AgreeIn(BaseModel):
+    version: str
+
+
+@router.get("/agreement")
+async def agreement_current():
+    """The current User Agreement version (its text is the app's /terms page)."""
+    return {"version": agreement.VERSION}
+
+
+@router.get("/agreement/status")
+async def agreement_status(authorization: Optional[str] = Header(None)):
+    acc = await _auth_call(auth.require, _token(authorization))
+    return await run_in_threadpool(agreement.status, acc["id"])
+
+
+@router.post("/agreement/accept")
+async def agreement_accept(body: AgreeIn, authorization: Optional[str] = Header(None)):
+    """The signed-in account accepts the current User Agreement (sign-up's ticked box, or the one-time screen)."""
+    acc = await _auth_call(auth.require, _token(authorization))
+    try:
+        return await run_in_threadpool(agreement.record, acc["id"], body.version)
+    except agreement.AgreementError as e:
+        raise HTTPException(status_code=409, detail=str(e))
 
 
 @router.post("/auth/logout")

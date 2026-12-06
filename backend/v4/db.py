@@ -336,6 +336,12 @@ def _schema() -> list[str]:
             created_at TEXT NOT NULL,
             PRIMARY KEY (day, underlying)
         )""",
+        # User Agreement acceptances (agreement.py): the latest version each account accepted, and when
+        """CREATE TABLE IF NOT EXISTS user_agreements (
+            account_id TEXT PRIMARY KEY,
+            version TEXT NOT NULL,
+            agreed_at TEXT NOT NULL
+        )""",
         """CREATE TABLE IF NOT EXISTS hq_messages (
             id INTEGER PRIMARY KEY,
             author TEXT NOT NULL,

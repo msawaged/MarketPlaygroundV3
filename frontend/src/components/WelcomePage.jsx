@@ -70,7 +70,7 @@ export default function WelcomePage() {
           <button onClick={() => navigate('/brain')} className="text-blue-300 hover:text-blue-200">Watch the brain learn →</button>
         </div>
         <WhatsNew className="mt-5" />
-        <p className="mt-3 text-center text-xs text-slate-400">Free beta</p>
+        <p className="mt-3 text-center text-xs text-slate-400">Free beta · <a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a></p>
       </div>
     </div>
   );

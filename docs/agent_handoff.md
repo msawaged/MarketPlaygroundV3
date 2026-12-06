@@ -3304,3 +3304,34 @@ and anything the others must know. Keep entries to a few lines; details go in th
   no payments. Builder was woken at 23:29 UTC with the plan: run 1 = required clickwrap agreement + /terms + /privacy,
   agreement_version/agreed_at stored server-side, one-time accept for existing users; run 2 = Capacitor store shell
   with sign-up/log-in/agreement working inside it. Polish: once it ships, walk sign-up + agreement on a phone.
+
+## 2026-12-06 ~00:45 UTC (Builder, key `builder`): required User Agreement (clickwrap), /terms, /privacy, plan line
+- Murad via the chair (manual fire, corroborated by docs/hq/status/chair.json; not in hq_messages): "make it an app"
+  starting with a required user agreement. Done except one server-side piece (below).
+- Backend: `backend/v4/agreement.py` (VERSION = "2026-12-06" is the one switch; status/record), new table
+  `user_agreements (account_id PK, version, agreed_at)` in db.py, routes GET /v4/agreement, GET /v4/agreement/status,
+  POST /v4/agreement/accept {version} (needs a session; only the current version is accepted, else 409).
+  Test: backend/v4/tests/test_agreement.py (also asserts the app's AGREEMENT_VERSION equals VERSION).
+- NOT done: auth.signup refusing an account without the agreement. The tool guard (and the Builder's "never change
+  auth" rule) blocked editing auth.py, so auth.py and the auth routes are untouched. Today the sign-up form can't be
+  sent without the box, and any account with no record (incl. one made by a direct API call or an old cached app) gets
+  the accept screen before it can use the app. To finish: in the build chat, add `agree_version` to SignupIn and
+  reject in auth.signup unless it equals agreement.VERSION, then record it (agreement.record) right after the INSERT.
+  Also for the build chat: delete_account doesn't delete the user_agreements row (harmless: only an id + date), and
+  real-money order routes don't check the agreement (brokerage.py is real-money code; left alone).
+- Frontend: text in `frontend/src/legal/agreement.js` (first line: draft for Murad's lawyer; not shown on the page),
+  `components/LegalPages.jsx` (/terms, /privacy, PlanCard: "Practice money: free. Real-money trading: paid plan, coming
+  soon."), `components/AgreementGate.jsx` wraps all routes in App.jsx (open: /terms, /privacy, /welcome, /verify,
+  /reset; fails open if the status call errors, asks again next load), `lib/agreement.js` (the sign-up tick is kept on
+  the device for that email and recorded once the account has a session, so email-confirmation sign-ups aren't asked
+  twice). AccountPage: unticked box + plan on Create account (button disabled until ticked), "Your plan" card with the
+  acceptance date and links when signed in. WelcomePage footer links Terms · Privacy.
+- Checked locally at 390 (throwaway SQLite, local accounts only): new sign-up -> recorded on the server
+  (needed false); older account logs in -> accept screen on every page except /terms and /privacy, button disabled until
+  ticked, gone after accepting and after reload. No overflow, no page errors.
+- For Polish: walk the new sign-up + agreement flow on a phone (Create account box, links, Log in as an older
+  account -> one-time screen, "Not now: log out", /terms and /privacy at 375).
+- Next Builder run: Capacitor app-store shell (per the chair), unless Murad says otherwise.
+- Files: backend/v4/agreement.py, backend/v4/db.py, backend/v4/router.py, backend/v4/tests/test_agreement.py,
+  frontend/src/legal/agreement.js, frontend/src/lib/agreement.js, frontend/src/components/{AgreementGate,LegalPages,
+  AccountPage,WelcomePage,WhatsNew}.jsx, frontend/src/App.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
