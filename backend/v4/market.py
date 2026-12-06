@@ -1693,9 +1693,10 @@ DIV_TTL = 12 * 3600
 
 def cash_dividends(symbol: str) -> Optional[list[dict]]:
     """Regular cash dividends with an ex-date from ~13 months ago up to 6 months ahead (declared ones), oldest first:
-    [{"ex_date": date, "rate": $ per share, "special": bool}], from Alpaca's corporate-actions data. [] = none paid;
-    None = couldn't tell (no data, an error): callers then say nothing specific. Cached 12 hours per symbol.
-    Information for the card's notes only: no price, grade or rank reads it."""
+    [{"ex_date": date, "rate": $ per share, "special": bool, "pay_date": date | None}], from Alpaca's corporate-actions
+    data. [] = none paid; None = couldn't tell (no data, an error): callers then say nothing specific. Cached 12 hours
+    per symbol. Read by the idea cards' notes and by the practice account (paper_trading credits dividends on shares
+    held into the ex-date); no price, grade or rank reads it."""
     import time as _t
     symbol = symbol.upper()
     hit = _div_cache.get(symbol)
@@ -1714,12 +1715,19 @@ def cash_dividends(symbol: str) -> Optional[list[dict]]:
             for d in ((body.get("corporate_actions") or {}).get("cash_dividends") or []):
                 if str(d.get("symbol", symbol)).upper() != symbol or not d.get("ex_date") or not d.get("rate"):
                     continue
+                pay = str(d.get("payable_date") or "")[:10]
                 out.append({"ex_date": date.fromisoformat(str(d["ex_date"])[:10]), "rate": float(d["rate"]),
-                            "special": bool(d.get("special"))})
+                            "special": bool(d.get("special")),
+                            "pay_date": date.fromisoformat(pay) if len(pay) == 10 else None})
             if not body.get("next_page_token"):
                 break
             params["page_token"] = body["next_page_token"]
-        out = sorted({(x["ex_date"], x["rate"], x["special"]): x for x in out}.values(), key=lambda x: x["ex_date"])
+        uniq: dict = {}
+        for x in out:  # the same dividend can come twice (pages overlap); keep the copy that has a pay date
+            k = (x["ex_date"], x["rate"], x["special"])
+            if k not in uniq or (x["pay_date"] and not uniq[k]["pay_date"]):
+                uniq[k] = x
+        out = sorted(uniq.values(), key=lambda x: x["ex_date"])
     except Exception as e:
         print(f"[market] dividends {symbol}: {e}")
         out = None

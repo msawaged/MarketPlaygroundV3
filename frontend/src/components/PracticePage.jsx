@@ -48,6 +48,32 @@ const isEven = (ahead) => Math.abs(Number(ahead) || 0) < 0.5;
 
 // "S&P 500 same days: +$30 (+3.0%)": what the same money would have done in the index over the same days.
 // An options trade is compared with the S&P amount that moved like it when it opened (`matched`), not its cash.
+// Dividends on a share position (backend paper_trading._credit_dividends): paid into cash on the pay date for shares
+// held into the ex-date, charged on a short; kept out of the position's gain, which is price only.
+function DividendLine({ p }) {
+  const paid = Number(p.dividends) || 0;
+  const up = p.dividends_upcoming || [];
+  const short = p.position_type === 'short';
+  if (Math.abs(paid) < 0.005 && !up.length) return null;
+  return (
+    <div className="mt-1 text-xs text-slate-400">
+      {Math.abs(paid) >= 0.005 && (
+        <div>
+          {short ? 'Dividends charged while short' : 'Dividends paid'}: <span className={short ? 'text-red-300' : 'text-green-300'}>{signed(paid)}</span>
+          {short ? ', taken from your cash' : ', in your cash'} (not in the {short ? 'result' : 'gain'} above).
+        </div>
+      )}
+      {up.map((u) => (
+        <div key={`${u.ex_date}-${u.side}`}>
+          {short
+            ? <>{signed(u.amount)} dividend due {shortDate(u.pay_date)}: you were short {shares(u.quantity)} on its {shortDate(u.ex_date)} ex-date.</>
+            : <>{signed(u.amount)} dividend coming {shortDate(u.pay_date)} for the {shares(u.quantity)} you held into {shortDate(u.ex_date)}.</>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function SpyLine({ v, ticker }) {
   if (!v) return null;
   const m = v.matched;
@@ -551,6 +577,11 @@ export default function PracticePage() {
               <div className={`mt-1 text-sm font-bold ${a.total_pnl >= 0 ? 'text-green-300' : 'text-red-300'}`}>
                 {signed(a.total_pnl)} ({fmtPct(a.total_return_pct)}) since you started with {usd(start)}
               </div>
+              {Math.abs(Number(a.dividends) || 0) >= 0.005 && (
+                <div className="mt-0.5 text-xs text-slate-300">
+                  Includes {signed(a.dividends)} in dividends{Number(a.dividends) < 0 ? ' (net, after those charged on shorts)' : ''}, paid into cash.
+                </div>
+              )}
             </div>
           </div>
           <div className="mt-4 h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
@@ -628,6 +659,7 @@ export default function PracticePage() {
                   </div>
                   {p.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{p.belief}”</p>}
                   <div className="mt-1"><SpyLine v={p.vs_spy} /></div>
+                  <DividendLine p={p} />
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs text-slate-500">{p.position_type === 'short' ? `Buying back costs ${usd(p.market_value)}` : `Worth ${usd(p.market_value)}`}</span>
                     {confirm !== p.position_id && adding !== p.position_id && (

@@ -621,3 +621,64 @@ def test_a_short_counts_only_its_gain_and_covering_does_not_create_cash(tmp_path
     a = p["account"]
     assert a["cash_balance"] == 99920 and a["total_value"] == 99920 and a["buying_power"] == 99920
     assert a["short_margin"] == 0 and a["held_for_orders"] == 0
+
+
+def test_dividends_are_paid_on_shares_held_into_the_ex_date_once_each(tmp_path, monkeypatch):
+    """Like a broker: shares held going into the ex-date get qty x dividend in cash on the pay date (a sale on the
+    ex-date still counts as held, a sale before it doesn't); a short is charged; a declared-but-unpaid one is
+    'upcoming'; checking again pays nothing twice."""
+    import sqlite3
+    from datetime import date
+    monkeypatch.setenv("MP_DATA_DIR", str(tmp_path))
+    import backend.paper_trading as pt
+    db = str(tmp_path / "d.db")
+    eng = pt.PaperTradingEngine(db_path=db)
+    monkeypatch.setattr(pt, "_clock", lambda: {"is_open": True})
+    monkeypatch.setattr(eng, "_get_real_market_price", lambda t: Decimal("100"))
+    monkeypatch.setattr(pt, "_dividends", lambda t: None)
+    r = eng.execute_paper_trade("ud", {"ticker": "WSO", "type": "Buy Stock", "asset_class": "equity",
+                                       "trade_legs": [{"action": "Buy", "ticker": "WSO"}], "investment_amount": 1000}, "x")
+    assert r["status"] == "success"
+    pos = eng.get_portfolio("ud")["positions"][0]
+    eng.close_position("ud", pos["position_id"], qty=4)          # sells 4 of 10
+    with sqlite3.connect(db) as c:                             # date the trades: bought Mon Nov 2, sold 4 on Fri Nov 20
+        c.execute("UPDATE transactions SET executed_at = '2026-11-02T15:00:00+00:00' WHERE transaction_type = 'BUY'")
+        c.execute("UPDATE transactions SET executed_at = '2026-11-20T20:59:00+00:00' WHERE transaction_type = 'SELL'")
+        c.execute("UPDATE positions SET opened_at = '2026-11-02T15:00:00+00:00'")
+        # a short on another stock: 20 shares from Nov 3, 5 covered Nov 12
+        for typ, q, at in (("SELL_SHORT", 20, "2026-11-03T15:00:00+00:00"), ("BUY_TO_COVER", 5, "2026-11-12T15:00:00+00:00")):
+            c.execute("INSERT INTO transactions (transaction_id, user_id, order_id, ticker, transaction_type, quantity, "
+                      "price, amount, commission, net_amount, executed_at) VALUES (?, 'ud', 'o', 'KO', ?, ?, 60, 0, 0, 0, ?)",
+                      (typ + at, typ, q, at))
+    cash0 = eng.get_portfolio("ud")["account"]["cash_balance"]
+    divs = {
+        "WSO": [{"ex_date": date(2026, 10, 30), "rate": 9.0, "pay_date": date(2026, 11, 5)},    # before the buy: none
+                {"ex_date": date(2026, 11, 10), "rate": 0.5, "pay_date": date(2026, 11, 25)},   # 10 held: +$5.00
+                {"ex_date": date(2026, 11, 20), "rate": 0.5, "pay_date": date(2026, 12, 10)},   # sold that day: 10, not yet paid
+                {"ex_date": date(2026, 11, 25), "rate": 1.0, "pay_date": None},                 # 6 held, paid on ex: +$6.00
+                {"ex_date": date(2026, 12, 20), "rate": 1.0, "pay_date": date(2026, 12, 30)}],  # ex-date still ahead
+        "KO": [{"ex_date": date(2026, 11, 13), "rate": 0.51, "pay_date": date(2026, 12, 1)}],   # 15 short: -$7.65
+    }
+    monkeypatch.setattr(pt, "_dividends", lambda t: divs.get(t))
+    assert eng._credit_dividends("ud", today=date(2026, 12, 6), force=True) == 3
+    assert eng._credit_dividends("ud", today=date(2026, 12, 6), force=True) == 0   # once each
+    with sqlite3.connect(db) as c:
+        assert c.execute("SELECT count(*) FROM transactions WHERE transaction_type = 'DIVIDEND'").fetchone()[0] == 3
+    eng._div_state["ud"]["at"] = 0   # let get_portfolio's own (throttled) check run; it adds nothing new
+    p = eng.get_portfolio("ud")
+    assert abs(p["account"]["cash_balance"] - (cash0 + 5.0 + 6.0 - 7.65)) < 1e-6
+    assert p["account"]["dividends"] == round(5.0 + 6.0 - 7.65, 2)
+    wso = next(x for x in p["positions"] if x["ticker"] == "WSO")
+    assert wso["dividends"] == 11.0 and wso["quantity"] == 6
+    assert [(u["ex_date"], u["amount"]) for u in wso["dividends_upcoming"]] == [("2026-11-20", 5.0)]
+    assert sorted((d["ticker"], d["ex_date"], d["amount"]) for d in p["dividends"]) == [
+        ("KO", "2026-11-13", -7.65), ("WSO", "2026-11-10", 5.0), ("WSO", "2026-11-25", 6.0)]
+
+
+def test_dividend_dates_read_in_new_york_time():
+    import backend.paper_trading as pt
+    from datetime import date
+    assert pt._ny_day("2026-11-20T02:00:00+00:00") == date(2026, 11, 19)     # 9 PM the evening before in New York
+    assert pt._ny_day("2026-11-20 15:00:00.123") == date(2026, 11, 20)       # sqlite text, no zone = UTC
+    assert pt._ny_day("2026-11-20T09:30:00-05:00") == date(2026, 11, 20)
+    assert pt._ny_day("junk") is None

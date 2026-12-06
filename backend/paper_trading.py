@@ -58,6 +58,59 @@ class Order:
     
 SHARE_STEP = Decimal('0.0001')  # practice shares are fractional to 4 decimals
 
+# Dividends on practice shares, like a broker pays them: shares held going into the ex-date (bought before that day,
+# whether or not they're sold later) are paid quantity x the dividend in cash on the pay date; a short position is
+# charged the same amount. Without this, every ex-date's price drop read as a loss with no cash to show for it.
+DIV_EVERY = 6 * 3600     # seconds between dividend checks for one account (corporate actions are cached 12 h anyway)
+DIV_MAX_TICKERS = 15     # stocks looked up per check (open positions first, then the most recently traded)
+DIV_BUDGET = 4.0         # seconds of lookups per portfolio load; the rest wait for the next load (lookups cache 12 h)
+_HOLD_SIGN = {"BUY": ("long", 1), "SELL": ("long", -1), "SELL_SHORT": ("short", 1), "BUY_TO_COVER": ("short", -1)}
+
+
+def _dividends(ticker: str):
+    """market.cash_dividends (Alpaca corporate actions), or None without market-data keys (tests, offline dev)."""
+    if not os.getenv("ALPACA_API_KEY"):
+        return None
+    from backend.v4 import market
+    return market.cash_dividends(ticker)
+
+
+def _ny_day(ts):
+    """The New York trading date of a stored timestamp (ISO or sqlite text; no zone = UTC). None if unreadable."""
+    from datetime import date as _date
+    from zoneinfo import ZoneInfo
+    if isinstance(ts, datetime):
+        t = ts
+    elif isinstance(ts, _date):
+        return ts
+    else:
+        try:
+            t = datetime.fromisoformat(str(ts).strip().replace(" ", "T").replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return t.astimezone(ZoneInfo("America/New_York")).date()
+
+
+def _held_into(rows, ticker: str, day) -> Dict[str, Decimal]:
+    """{"long": shares, "short": shares} of `ticker` held at the start of `day` (trades on earlier dates only)."""
+    out = {"long": Decimal("0"), "short": Decimal("0")}
+    for r in rows:
+        if r["ticker"] != ticker or r["transaction_type"] not in _HOLD_SIGN:
+            continue
+        d = _ny_day(r["executed_at"])
+        if d is None or d >= day:
+            continue
+        side, sign = _HOLD_SIGN[r["transaction_type"]]
+        out[side] += sign * Decimal(str(r["quantity"]))
+    return {k: max(Decimal("0"), v) for k, v in out.items()}
+
+
+def _div_key(ticker: str, ex_day, side: str) -> str:
+    """Stored as the DIVIDEND transaction's order_id, so each payment is made once: div:<ticker>:<ex-date>:<side>."""
+    return f"div:{ticker}:{ex_day.isoformat()}:{side}"
+
 
 def _shares_txt(q) -> str:
     """2.5 shares, 1 share: for sale messages."""
@@ -121,6 +174,7 @@ class PaperTradingEngine:
         self.max_position_size = Decimal('0.20')  # 20% max per position
         self.margin_requirement = Decimal('0.25')  # 25% margin for shorts
         self._lock = threading.Lock()
+        self._div_state: Dict[str, dict] = {}  # user -> {"at": time checked, "upcoming": [...]}
         
         self._init_database()
         
@@ -637,6 +691,85 @@ class PaperTradingEngine:
             conn.execute("UPDATE orders SET status = 'cancelled' WHERE order_id = ?", (order_id,))
         return {"status": "cancelled", "message": f"Cancelled the queued {o['ticker']} order."}
 
+    def _credit_dividends(self, user_id: str, today=None, force: bool = False) -> int:
+        """Pay (or, on a short, charge) every dividend whose pay date has come on shares held into its ex-date, once
+        each, as a DIVIDEND transaction and a cash change. Remembers the ones declared but not yet paid ("upcoming").
+        At most every DIV_EVERY per account. Returns how many payments were made. Never raises to the caller."""
+        import time as _t
+        today = today or _ny_day(datetime.now(timezone.utc))
+        st = self._div_state.get(user_id)
+        if st and not force and _t.time() - st["at"] < DIV_EVERY:
+            return 0
+        if len(self._div_state) > 5000:
+            self._div_state.clear()
+        self._div_state[user_id] = {"at": _t.time(), "upcoming": (st or {}).get("upcoming", [])}
+        with self._get_db_connection() as conn:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT ticker, transaction_type, quantity, executed_at FROM transactions WHERE user_id = ? "
+                "AND transaction_type IN ('BUY', 'SELL', 'SELL_SHORT', 'BUY_TO_COVER') ORDER BY executed_at",
+                (user_id,)).fetchall()]
+            open_now = [r["ticker"] for r in conn.execute("SELECT ticker FROM positions WHERE user_id = ?", (user_id,))]
+        if not rows:
+            return 0
+        order = list(dict.fromkeys(open_now + [r["ticker"] for r in reversed(rows)]))[:DIV_MAX_TICKERS]
+        due, upcoming = [], []
+        t0 = _t.time()
+        for i, tk in enumerate(order):
+            if i and _t.time() - t0 > DIV_BUDGET:  # slow feed: finish on a later load rather than stall this one
+                self._div_state[user_id]["at"] = 0
+                break
+            first = min((d for d in (_ny_day(r["executed_at"]) for r in rows if r["ticker"] == tk) if d), default=None)
+            try:
+                divs = _dividends(tk)
+            except Exception as e:
+                logger.warning(f"dividends {tk}: {e}")
+                divs = None
+            for dv in divs or []:
+                ex, rate = dv.get("ex_date"), float(dv.get("rate") or 0)
+                if not ex or rate <= 0 or first is None or ex <= first or ex > today:
+                    continue  # not held into it (or the ex-date hasn't come yet)
+                pay = dv.get("pay_date") or ex
+                for side, q in _held_into(rows, tk, ex).items():
+                    amt = (q * Decimal(str(rate))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                    if amt < Decimal("0.01"):
+                        continue
+                    item = {"ticker": tk, "side": side, "ex_date": ex, "pay_date": pay, "rate": rate,
+                            "quantity": q, "amount": amt if side == "long" else -amt}
+                    (due if pay <= today else upcoming).append(item)
+        self._div_state[user_id]["upcoming"] = [
+            {"ticker": u["ticker"], "side": u["side"], "ex_date": u["ex_date"].isoformat(),
+             "pay_date": u["pay_date"].isoformat(), "rate": u["rate"], "quantity": float(u["quantity"]),
+             "amount": float(u["amount"])} for u in upcoming]
+        paid = 0
+        if due:
+            with self._lock, self._get_db_connection() as conn:
+                for d in due:
+                    key = _div_key(d["ticker"], d["ex_date"], d["side"])
+                    if conn.execute("SELECT 1 FROM transactions WHERE user_id = ? AND order_id = ?",
+                                    (user_id, key)).fetchone():
+                        continue
+                    amt = float(d["amount"])
+                    conn.execute("""
+                        INSERT INTO transactions (transaction_id, user_id, order_id, ticker, transaction_type,
+                                                  quantity, price, amount, commission, net_amount, executed_at)
+                        VALUES (?, ?, ?, ?, 'DIVIDEND', ?, ?, ?, 0, ?, ?)
+                    """, (str(uuid.uuid4()), user_id, key, d["ticker"], float(d["quantity"]), d["rate"], amt, amt,
+                          f"{d['pay_date'].isoformat()}T12:00:00+00:00"))
+                    conn.execute("UPDATE users SET cash_balance = cash_balance + ?, buying_power = buying_power + ? "
+                                 "WHERE user_id = ?", (amt, amt, user_id))
+                    paid += 1
+        return paid
+
+    def _dividend_rows(self, conn, user_id: str) -> List[dict]:
+        out = []
+        for r in conn.execute("SELECT order_id, ticker, quantity, price, net_amount, executed_at FROM transactions "
+                              "WHERE user_id = ? AND transaction_type = 'DIVIDEND' ORDER BY executed_at", (user_id,)):
+            parts = str(r["order_id"]).split(":")
+            out.append({"ticker": r["ticker"], "side": parts[3] if len(parts) == 4 else "long",
+                        "ex_date": parts[2] if len(parts) == 4 else None, "pay_date": str(r["executed_at"])[:10],
+                        "rate": float(r["price"]), "quantity": float(r["quantity"]), "amount": float(r["net_amount"])})
+        return out
+
     def get_portfolio(self, user_id: str, force_refresh: bool = True):
         """Get comprehensive portfolio with real-time data"""
         self._initialize_user(user_id)
@@ -644,6 +777,10 @@ class PaperTradingEngine:
             self._fill_queued(user_id)
         except Exception as e:
             logger.warning(f"queued fills skipped: {e}")
+        try:
+            self._credit_dividends(user_id)
+        except Exception as e:
+            logger.warning(f"dividends skipped: {e}")
         
         with self._get_db_connection() as conn:
             # Get user account data
@@ -662,7 +799,13 @@ class PaperTradingEngine:
             total_unrealized_pnl = Decimal('0.00')
             short_margin = Decimal('0.00')
 
+            divs = self._dividend_rows(conn, user_id)
             for pos in positions:
+                opened = _ny_day(pos['opened_at'])
+                pos_divs = [d for d in divs if d["ticker"] == pos['ticker'] and d["side"] == pos['position_type']
+                            and (opened is None or (d["ex_date"] or "") > opened.isoformat())]
+                pos_up = [u for u in (self._div_state.get(user_id) or {}).get("upcoming", [])
+                          if u["ticker"] == pos['ticker'] and u["side"] == pos['position_type']]
                 try:
                     current_price = self._get_real_market_price(pos['ticker'])
                 except ValueError:  # feed down: keep the last mark rather than break the whole portfolio
@@ -691,7 +834,10 @@ class PaperTradingEngine:
                     'unrealized_pnl_pct': float((unrealized_pnl / (Decimal(str(pos['quantity'])) * Decimal(str(pos['avg_price'])))) * 100),
                     'strategy_id': pos['strategy_id'],
                     'belief': pos['belief'],
-                    'opened_at': pos['opened_at']
+                    'opened_at': pos['opened_at'],
+                    # paid into (or, short, taken from) cash since this position opened; not in unrealized_pnl
+                    'dividends': round(sum(d["amount"] for d in pos_divs), 2),
+                    'dividends_upcoming': pos_up,
                 }
                 portfolio_positions.append(position_data)
                 
@@ -724,8 +870,11 @@ class PaperTradingEngine:
                     "held_for_orders": round(max(0.0, float(held_for_orders)), 2),
                     "day_pnl": float(user_data['day_pnl']),
                     "total_pnl": float(total_return),
-                    "total_return_pct": float(total_return_pct)
+                    "total_return_pct": float(total_return_pct),
+                    # every dividend paid in (negative: charged on shorts), already inside cash_balance
+                    "dividends": round(sum(d["amount"] for d in divs), 2),
                 },
+                "dividends": divs[-20:],
                 "positions": portfolio_positions,
                 "summary": {
                     "total_positions": len(portfolio_positions),

@@ -3481,3 +3481,32 @@ and anything the others must know. Keep entries to a few lines; details go in th
   7-day outcomes since Oct suggest ~0.9-1.0 for V/MA/LLY. Not proof (different period); worth an IEX-vs-SIP look.
 - Files: frontend/src/components/WhatsNew.jsx, frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-06 ~14:30 UTC (Builder, key `builder`): practice shares earn dividends
+- No new HQ messages from Murad (latest #2); feature_ideas.md has no open proposals. Found: practice share positions
+  never got dividends. Prices are live unadjusted trades, so every ex-date's drop read as a loss with no cash (a
+  5%-yield stock lost ~1.25% a quarter for nothing). A finance professor would spot it.
+- backend/paper_trading.py: `_credit_dividends` (run from get_portfolio, at most every 6 h per account, up to 15
+  stocks: open positions first). Shares held into the ex-date, from the transactions history in New York dates (a sale
+  on the ex-date still counts, one before it doesn't), get qty x rate in cash on the pay date (ex-date if Alpaca gives
+  none); a short is charged. One `DIVIDEND` transaction per (ticker, ex-date, side), order_id `div:<T>:<ex>:<side>`,
+  so it's paid once. Declared-but-unpaid ones are returned as `dividends_upcoming`. Portfolio response: account
+  `dividends` (already inside cash), positions[].`dividends` (since the position opened) / `dividends_upcoming`, top-level
+  `dividends` (last 20). Position gains and "You vs the S&P 500" stay price-only on both sides (unchanged, consistent).
+  `_dividends()` returns None without ALPACA_API_KEY (tests, offline dev).
+- backend/v4/market.py: `cash_dividends` items carry `pay_date` (Alpaca payable_date); duplicates keep the copy with one.
+- PracticePage.jsx: account card "Includes +$X in dividends, paid into cash."; each share row "Dividends paid: +$X, in
+  your cash (not in the gain above)" and "+$30.00 dividend coming Dec 18 for the 20 shares you held into Dec 4"
+  (short wording: charged / due). WhatsNew line.
+- Checked locally at 390 and 375 (offline server, stubbed dividends): DRI 20 sh x $1.50 = $30.00 paid, $30.00 coming;
+  NVDA 10.9229 x $0.01 = $0.11; account +$46.86 = -$4.00 + $20.75 + $30.11. No overflow, no page errors.
+- Not done (next candidate): stock splits aren't applied to practice positions either (a 2-for-1 would read as -50%).
+- On Polish's beta question: not a bug. Betas from our own graded 7-day outcomes over the same year agree in sign and
+  rough size (COST -0.01, WMT -0.32, XLP 0.05, SMH 2.28, AMD 2.87, NVDA 1.75 vs stored -0.18, -0.01, -0.05, 2.59, 3.38,
+  2.46): staples really were nearly uncorrelated with the S&P this year. Left as is.
+- Tests: test_paper.py `test_dividends_are_paid_on_shares_held_into_the_ex_date_once_each`,
+  `test_dividend_dates_read_in_new_york_time`; test_v4 cash_dividends test checks pay_date. No grading, research,
+  gates, auth or real-money paths touched.
+- Files: backend/paper_trading.py, backend/v4/market.py, backend/v4/tests/test_paper.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

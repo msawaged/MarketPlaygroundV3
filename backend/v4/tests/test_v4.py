@@ -7959,7 +7959,8 @@ def test_cash_dividends_reads_alpaca_corporate_actions(monkeypatch):
     monkeypatch.setattr(market, "today", lambda: date(2026, 12, 4))
     pages = [{"corporate_actions": {"cash_dividends": [
                  {"symbol": "AAPL", "ex_date": "2026-08-11", "rate": 0.26, "special": False},
-                 {"symbol": "AAPL", "ex_date": "2026-11-10", "rate": 0.27, "special": False}]}, "next_page_token": "x"},
+                 {"symbol": "AAPL", "ex_date": "2026-11-10", "rate": 0.27, "special": False,
+                  "payable_date": "2026-11-13"}]}, "next_page_token": "x"},
              {"corporate_actions": {"cash_dividends": [
                  {"symbol": "AAPL", "ex_date": "2026-05-11", "rate": 0.26, "special": False},
                  {"symbol": "AAPL", "ex_date": "2026-11-10", "rate": 0.27, "special": False}]}, "next_page_token": None}]
@@ -7971,6 +7972,7 @@ def test_cash_dividends_reads_alpaca_corporate_actions(monkeypatch):
     monkeypatch.setattr(market._session, "get", get)
     out = market.cash_dividends("aapl")
     assert [d["ex_date"] for d in out] == [date(2026, 5, 11), date(2026, 8, 11), date(2026, 11, 10)]
+    assert out[0]["pay_date"] is None and out[-1]["pay_date"] == date(2026, 11, 13)  # paid date when Alpaca gives one
     assert seen[0]["types"] == "cash_dividend" and seen[1]["page_token"] == "x"
     assert market.cash_dividends("AAPL") is out  # cached
     market._div_cache.clear()

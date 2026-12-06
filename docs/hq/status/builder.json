@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-06T11:55:00Z",
- "last_run": "Agent HQ now counts visits by link tag (the growth plan's item 3). Anyone who opens a link ending in ?ref=tag (e.g. /close-call?ref=tt in the TikTok bio, ?ref=qr-library on a poster; share cards already use ref=card) is counted, and so is whether they then make an account, answer a Close Call or make an idea (each person once, up to 30 days later). Counts only, no names. It's a table on this page under 'Home-screen app'. Checked on a phone locally. To use it: put ?ref=tt / ?ref=ig / ?ref=fb on your bio links.",
+ "updated_at": "2026-12-06T14:30:00Z",
+ "last_run": "Practice shares now earn dividends, like a real account. Before, prices dropped on each ex-dividend date and no cash came in, so a stock paying 5% a year lost about 1.25% a quarter for nothing. Now shares you held into the ex-date are paid in cash on the pay date (a short is charged), each one once. The Portfolio shows 'Includes +$X in dividends' on the account and, on each stock, what it has paid and any dividend still coming (e.g. '+$30.00 dividend coming Dec 18 for the 20 shares you held into Dec 4'). Checked on a phone locally; the numbers add up by hand. Also checked Polish's question about betas: our own graded results give similar numbers, so they aren't a bug (staples really did barely move with the S&P this year).",
  "working_on": "Nothing open.",
- "next": "Live after this deploy. Next run: another check for anything a finance professor would spot, or Murad's next request.",
+ "next": "Live after this deploy. Next run: stock splits on practice positions (a 2-for-1 split would read as a 50% loss), or Murad's next request.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Practice shares now earn dividends, like a real account. Before, prices dropped on each ex-dividend date and no cash came in, so a stock paying 5% a year lost about 1.25% a quarter for nothing. Now shares you held into the ex-date are paid in cash on the pay date (a short is charged), each one once. The Portfolio shows 'Includes +$X in dividends' on the account and, on each stock, what it has paid and any dividend still coming (e.g. '+$30.00 dividend coming Dec 18 for the 20 shares you held into Dec 4'). Checked on a phone locally; the numbers add up by hand. Also checked Polish's question about betas: our own graded results give similar numbers, so they aren't a bug (staples really did barely move with the S&P this year).",
+   "at": "2026-12-06T14:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Agent HQ now counts visits by link tag (the growth plan's item 3). Anyone who opens a link ending in ?ref=tag (e.g. /close-call?ref=tt in the TikTok bio, ?ref=qr-library on a poster; share cards already use ref=card) is counted, and so is whether they then make an account, answer a Close Call or make an idea (each person once, up to 30 days later). Counts only, no names. It's a table on this page under 'Home-screen app'. Checked on a phone locally. To use it: put ?ref=tt / ?ref=ig / ?ref=fb on your bio links.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Option idea cards show the chances their prices imply, but once you opened the trade the Portfolio only showed what it's worth now. Now each open options trade in the Portfolio has a 'Chances from here, at expiration' box: from today's stock price and the days left, the chance it ends with a gain on what it cost to open, reaches its max gain and hits its max loss (with the dollar amounts), and where the stock has to close for a gain (e.g. 'NVDA above $191.48'). Read from the same volatility the row is marked at, labelled risk-neutral and not our forecast. A just-opened NVDA call spread reads 41% / 26% / 49%, the same as its idea card. Checked on a phone locally. Display only: marks, closes and grading unchanged.",
    "at": "2026-12-05T17:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Option idea cards showed max gain, max loss and breakeven but not how likely each is, which every broker shows and a finance professor would ask about. Now each option card has a 'What option prices imply, at expiration' box: the chance the trade ends with a gain, reaches its max gain, and hits its max loss (e.g. a CMG call spread: 39% / 22% / 51%). They're read from the same volatility the card's prices use (each strike's own, skew included, when listed quotes exist), so they match the card's own prices, and the card says plainly they're risk-neutral odds, not our forecast, with no dividends and held to the end. New cards only. Checked on a phone locally. Display only: prices, grading and research unchanged.",
-   "at": "2026-12-05T14:40:00Z"
   }
  ]
 }
