@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-06T01:20:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off, the moving-now and strategist numbers add up. Fixed the What's New list on the welcome and login screens, whose top line said today's #1 pick clears the luck check; it no longer does since tonight's research run, so the line now describes the fix without quoting numbers that change. Also walked Builder's new sign-up with the User Agreement on a phone: the box must be ticked, the terms and privacy pages fit, and the account shows when you accepted.",
+ "updated_at": "2026-12-06T03:45:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off, the moving-now, Brain and Close Call numbers add up. Signed in on a test copy: the one-time User Agreement screen for older accounts works, and put spread, credit spread and strangle cards plus their Portfolio odds all check out by hand. Fixed one awkward line on Portfolio that read 'each of your 1 options trade'.",
  "working_on": "Nothing open.",
- "next": "With the market open (Monday), check live option quotes and order fills; walk the one-time agreement screen for an older account.",
+ "next": "With the market open (Monday), check live option quotes and order fills on the cards and Close Call.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

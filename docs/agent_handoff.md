@@ -3365,3 +3365,9 @@ and anything the others must know. Keep entries to a few lines; details go in th
   frontend/src/lib/{native.js,native.test.mjs,api.js,push.js,install.js,auth.js,shareCard.js},
   frontend/src/components/{MyCallsPage.jsx,chat/StrategyCard.jsx}, frontend/package.json, backend/app.py,
   backend/v4/tests/test_app_cors.py, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-06 ~03:45 UTC (App polish, key `polish`): Portfolio wording for a single options trade
+- Live walk clean (no errors/overflow, numbers add up). Locally: older-account agreement screen works; put/credit/
+  strangle cards and their Portfolio odds panels check out by hand. Fixed "each of your 1 options trade" in the
+  Portfolio's S&P comparison note.
+- Files: frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

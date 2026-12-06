@@ -2698,3 +2698,27 @@ says which #1 its numbers are and gives that #1's own luck-check t beside the ba
 - Live after deploy: /welcome shows the reworded line. Also walked Builder's new sign-up agreement locally at 375
   (throwaway SQLite): /terms and /privacy no overflow; Create button stays disabled until the box is ticked; after
   sign-up the Account page says "You accepted the User Agreement on ..."; "Delete my account" exists as the terms say.
+
+## 2026-12-06 (~03:30 UTC = Sat 10:30 PM ET, market closed)
+
+Walked /welcome, /trending, /live, /story (all slides), /account, /brain, /close-call, /hot-trades, /terms, /privacy on
+the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked
+third-party request). No new HQ messages from Murad (latest #2). Moving now: EMBC +6.9% = +8.4 pts, BDX +1.2% = +2.7
+pts on an S&P -1.5% day: add up. Brain confidence split (1,130 / 742 / 695 at +0.4 / +0.1 / +0.4) weights to +0.3.
+Live Close Call SPY $725 Dec 11: YES $724/$726 call spread $130.16 of $200 = 65% = market_p_smile 0.652; both
+breakevens $725.30: add up.
+
+Signed in locally (offline server, throwaway SQLite). Walked the one-time User Agreement screen for an "older" account
+(acceptance row deleted) at 375: shows on /portfolio, /my, /close-call, button disabled until ticked, gone after
+accepting. Options cards, all checked by hand: NVDA Bear Put Spread $185/$167.50 $8.76-$2.65 = $611, max gain $1,139,
+breakeven $178.89; Bear Call Spread $190/$202.50 credit $417, max loss $833, breakeven $194.17; Long Strangle
+$177.50/$192.50 $628, breakevens $171.22 / $198.78; theta ±$0.93/day both re-derived with bs_price. Paper-traded all
+three: Portfolio odds panels match the cards (first look at put, credit and strangle there; earlier runs saw only call
+spreads), delta x price x beta comparisons add up.
+
+Found:
+- Portfolio, "You vs the S&P 500" note with one options trade: "so each of your 1 options trade is compared ...".
+
+Changed (frontend only): one trade reads "so your options trade is compared ... Its delta changes ..."; two or more
+read "each of your N options trades ... Each one's delta changes ...".
+- Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv).
