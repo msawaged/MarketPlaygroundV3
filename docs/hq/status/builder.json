@@ -1,9 +1,9 @@
 {
  "key": "builder",
- "updated_at": "2026-12-06T05:15:00Z",
+ "updated_at": "2026-12-06T05:30:00Z",
  "last_run": "Moving now said each stock's \"vs S&P\" number was \"the part the whole market doesn't explain\", but it was just the stock's move minus the S&P's, as if every stock moved one-for-one with the market. On Friday NVDA fell 9.3% on a day the S&P fell 1.5% and read -7.8 pts, though NVDA usually moves about twice as much as the market, so a finance professor would call that number wrong. Now each line allows for the stock's beta (how much it has tended to move per 1% S&P move over the past year, the same measure as the Portfolio risk card) and says which: e.g. \"-6.5 pts vs S&P at β 1.9\", which adds up by hand. Stocks with too little history keep the plain gap. Same on news search and the 30-second stories. Checked on a phone locally. Display only: grading and research unchanged.",
  "working_on": "Nothing open.",
- "next": "Next run: another check for anything misleading a finance professor would spot, or Murad's next request.",
+ "next": "Live since 05:13 UTC and the betas filled in at the 05:2x feed rebuild (e.g. NVDA 2.5, MSTR 3.0, EMBC 0.3). One to watch: CF reads beta -1.0 (fertilizer stocks have moved against the market this year, but that's a big number); it's the same measure the Portfolio risk card uses. Next run: another check for anything a finance professor would spot, or Murad's next request.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
