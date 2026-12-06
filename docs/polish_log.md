@@ -2824,3 +2824,25 @@ aren't counted." Tests: test_benchmark.py (split-only request for both bar kinds
   raw entry price against later dividend-adjusted closes this is a ~0.3%/quarter tilt too, but that's research ground
   (not Polish's): noted in the handoff.
 - Checks: vite build passes, backend tests pass (fresh venv, 362 passed).
+
+## 2026-12-06 (~18:30 UTC = Sun 1:30 PM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked fonts request). No new HQ messages from
+Murad (latest #2). Moving now re-checked: SNAP -4.0% at β 2.4 on a -1.5% S&P = -0.4 pts ✓, META +1.8 ✓.
+
+Signed in locally at 390 (offline server, throwaway SQLite) for the first walk of closing a practice option: NVDA $180
+call at $19.04 (re-derived: Black-Scholes at 40% vol, 103 days, r ~4% = $19.04 ✓; risk-neutral odds 35% gain / 47% max
+loss ✓; delta 61 ✓; +20% = $4,200 - $1,904 = +$2,296 ✓). Paper traded 1 contract, Portfolio: beta 0.23 = $11,359 x
+2.04 / $100k ✓, closed it for $1,904 back, +$0.00, account back to $100,000 cash ✓. My beliefs and the shares card fine.
+
+Found:
+- "If you'd believed this a year ago" (chat, every idea) said "Share prices only", but engine.replay reads
+  market.daily_closes, which are Alpaca "adjustment": "all" closes: dividends are folded in (total return), for the picks
+  and SPY alike. The Basket builder, from the same closes, already says "dividends reinvested". An expert comparing a
+  dividend payer's replay with its chart would see the gap.
+
+Changed (frontend only): ReplayPanel reads "These picks returned X% / lost X% on average" (not rose/fell) and the
+footnote says "Price moves plus dividends (reinvested) for picks and S&P 500 alike, from daily closes <start> to <end>,
+no fees." Numbers unchanged.
+- Checks: vite build passes, backend tests pass (fresh venv, 365 passed).

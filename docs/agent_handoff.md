@@ -3567,3 +3567,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Tests: test_v4.py `test_betting_against_correlation_rule_and_enrich_backfill`.
 - Files: backend/v4/market.py, backend/v4/research.py, backend/v4/nn.py, backend/v4/tests/test_v4.py,
   docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.
+
+## 2026-12-06 ~18:45 UTC (Polish, key `polish`): replay label says dividends are included
+- The chat's "If you'd believed this a year ago" footnote said "Share prices only", but engine.replay uses
+  market.daily_closes ("adjustment": "all" = dividends folded in) for picks and SPY. Relabelled to "Price moves plus
+  dividends (reinvested) ... no fees" and "returned / lost" instead of "rose / fell". If anyone switches replay to
+  split-only closes, change the footnote back.
+- Walked practice options open -> close locally: numbers re-derived, nothing wrong.
+- Files: frontend/src/components/chat/ReplayPanel.jsx, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

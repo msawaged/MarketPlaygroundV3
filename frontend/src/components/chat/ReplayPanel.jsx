@@ -64,7 +64,7 @@ export default function ReplayPanel({ picks, onResult }) {
     <motion.div key={key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-slate-700 bg-slate-950/60 p-3.5">
       <div className="text-[11px] uppercase tracking-wider text-blue-300 font-semibold">If you'd believed this a year ago</div>
       <p className="mt-1 text-sm text-white leading-snug">
-        These picks {r.basket_return >= 0 ? 'rose' : 'fell'} <b className={r.belief_right ? 'text-green-300' : 'text-red-300'}>{pct(Math.abs(r.basket_return)).replace('+', '')}</b> on average,
+        These picks {r.basket_return >= 0 ? 'returned' : 'lost'} <b className={r.belief_right ? 'text-green-300' : 'text-red-300'}>{pct(Math.abs(r.basket_return)).replace('+', '')}</b> on average,
         vs {pct(r.spy_return)} for the S&amp;P 500.{' '}
         {replayVerdict(r, bull)}
       </p>
@@ -81,7 +81,7 @@ export default function ReplayPanel({ picks, onResult }) {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[10px] text-slate-500">Share prices only, from {r.start} to {r.end}. The past doesn't predict what happens next.</p>
+      <p className="mt-2 text-[10px] text-slate-500">Price moves plus dividends (reinvested) for picks and S&amp;P 500 alike, from daily closes {r.start} to {r.end}, no fees. The past doesn't predict what happens next.</p>
     </motion.div>
   );
 }
