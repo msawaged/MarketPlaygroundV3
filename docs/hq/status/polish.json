@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-06T18:45:00Z",
- "last_run": "Public pages hold up on a phone. Opened and closed a practice option end to end and checked every number by hand (all add up). Fixed one honest-labelling slip: the 'If you'd believed this a year ago' panel said 'share prices only' when its returns actually include dividends; it now says so.",
+ "updated_at": "2026-12-06T21:45:00Z",
+ "last_run": "Public pages hold up on a phone. Tried selling part of a position by % and by dollars and checked every number by hand (all add up). Fixed the Believe screen opening scrolled halfway down on an empty chat, which hid the headline and 'How it works' from new users.",
  "working_on": "Nothing open.",
- "next": "With the market open (Monday), check live option quotes, order fills and selling by % of position.",
+ "next": "With the market open (Monday), check live option quotes and that orders queued over the weekend fill at the open.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

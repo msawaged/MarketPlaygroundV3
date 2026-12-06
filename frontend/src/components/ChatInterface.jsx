@@ -114,7 +114,12 @@ export default function ChatInterface() {
   const inputRef = useRef(null);
 
   useEffect(() => { try { localStorage.setItem('mp_risk', risk); } catch { /* private mode */ } }, [risk]);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, loading]);
+  // Follow the conversation down, but not on an empty chat: there it scrolled past the headline and "How it works",
+  // so a first-time visitor landed mid-way through the belief builder with its top cut off.
+  useEffect(() => {
+    if (!messages.length && !loading) return;
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages, loading]);
 
   // Prefill from a link like /chat?b=potatoes%20are%20in%20demand (Trending page uses this)
   useEffect(() => {

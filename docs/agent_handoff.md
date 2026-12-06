@@ -3627,3 +3627,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Tests: test_v4.py `test_enrich_fills_real_time_30_day_calls_first_and_whole_calls_at_a_time`.
 - Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/brain_upgrades.md, docs/agent_handoff.md,
   docs/hq/status/brain.json.
+
+## 2026-12-06 ~21:45 UTC (Polish, key `polish`): Believe opens at the top
+- An empty chat auto-scrolled to its end on mount (ChatInterface's scroll-to-end effect), hiding the headline and
+  "How it works". It now only scrolls once there are messages or a reply loading.
+- scripts/dev_offline_server.py: `MP_DEV_MARKET_OPEN=1` makes the fake clock say open (walk fills / sells any time).
+- Walked selling by % of position and dollars end to end: numbers right, nothing changed there.
+- Files: frontend/src/components/ChatInterface.jsx, scripts/dev_offline_server.py, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

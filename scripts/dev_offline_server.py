@@ -80,7 +80,9 @@ market.asset_info = lambda s: ({"symbol": s.upper(), "name": UNIVERSE[s.upper()]
                                 "is_etf": market._looks_like_etf(UNIVERSE[s.upper()][0])} if s.upper() in UNIVERSE else None)
 market.option_iv = lambda *a, **k: None
 market.headlines = lambda limit=6: []
-market.clock = lambda: market._fallback_clock()
+# MP_DEV_MARKET_OPEN=1 pretends the market is open (to walk fills and sells on a weekend or at night).
+market.clock = (lambda: {**market._fallback_clock(), "is_open": True}) if os.getenv("MP_DEV_MARKET_OPEN") == "1" \
+    else (lambda: market._fallback_clock())
 
 
 def session_close_on(sym, d):

@@ -2846,3 +2846,24 @@ Changed (frontend only): ReplayPanel reads "These picks returned X% / lost X% on
 footnote says "Price moves plus dividends (reinvested) for picks and S&P 500 alike, from daily closes <start> to <end>,
 no fees." Numbers unchanged.
 - Checks: vite build passes, backend tests pass (fresh venv, 365 passed).
+
+## 2026-12-06 (~21:30 UTC = Sun 4:30 PM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked fonts request). No new HQ messages from
+Murad (latest #2). Moving now re-checked: GM +3.4% at β 1.0 on a -1.5% S&P = +4.9 pts ✓, F +7.1 ✓, VSAT -0.2 ✓.
+
+Signed in locally at 390 (offline server, throwaway SQLite, new `MP_DEV_MARKET_OPEN=1` so orders fill on a Sunday) for
+the first walk of selling by % of position / dollars (Murad's HQ #2): NVDA 5.4054 sh at $185. 25% = 1.3513 sh $249.99,
+33% = 1.7837 sh $329.98, 0.5% = 0.027 sh $5.00, 150% and $2,500 = "all ... (that's more than you hold)", empty and
+$0.01 disabled. Sold 33%: holdings $670, cash $99,329.98, closed row "got $330", beta match $673 = $330 x 2.04 ✓; risk
+card beta 0.0204 -> 0.02, 10% fall -$204 -> "roughly -$200" ✓, vol 1% x 40.6% = 0.4% ✓. All add up.
+
+Found:
+- Believe (the chat, where every signed-in user starts) opened scrolled 496 px down on an empty chat: the follow-the-
+  conversation scroll ran on mount, so the headline "What do you believe about the world?" and "How it works" were above
+  the fold and the screen opened mid-way through the belief builder with its card top cut off.
+
+Changed: ChatInterface only scrolls to the end once there is a message or a reply loading (empty chat stays at the top;
+re-checked: scrollTop 0 at 0.3/1.5/4 s, and a sent belief still scrolls down to its question).
+scripts/dev_offline_server.py: `MP_DEV_MARKET_OPEN=1` pretends the market is open, for walking fills and sells.
