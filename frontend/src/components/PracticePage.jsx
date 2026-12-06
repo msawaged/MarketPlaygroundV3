@@ -66,11 +66,22 @@ function SpyLine({ v, ticker }) {
       </div>
     );
   }
+  const hasBeta = v.ahead_beta != null && v.beta != null && Math.abs(Number(v.beta) - 1) >= 0.005;  // SPY itself: same line
   return (
     <div className="text-[11px] text-slate-500">
-      Same money in the S&amp;P 500: {signed(v.spy_gain)} ({fmtPct(v.spy_ret)}) · {ahead}
+      <div>Same money in the S&amp;P 500: {signed(v.spy_gain)} ({fmtPct(v.spy_ret)}) · {ahead}</div>
+      {hasBeta && (
+        <div className="text-slate-600">
+          Allowing for its <Term k="beta">beta</Term> {Number(v.beta).toFixed(2)}: {usd(v.beta_amount)} of the S&amp;P: {signed(v.spy_gain_beta)} · <AheadText ahead={v.ahead_beta} />
+        </div>
+      )}
     </div>
   );
+}
+
+function AheadText({ ahead }) {
+  if (isEven(ahead)) return <span className="whitespace-nowrap text-slate-400">even with it</span>;
+  return <span className={`whitespace-nowrap ${ahead >= 0 ? 'text-green-400/70' : 'text-red-400/70'}`}>{ahead >= 0 ? 'ahead' : 'behind'} by {usd(Math.abs(ahead))}</span>;
 }
 
 // The whole practice record next to the S&P 500. Shares: dollar for dollar. Options: the S&P amount that moved like
@@ -106,7 +117,28 @@ function BenchmarkCard({ b }) {
         {opts ? 'Each comparison runs ' : ''}from {b.symbol}'s price when the trade opened to its price when it closed (or now).
         During market hours that's {b.symbol}'s price within 5 minutes of the trade; while the market is closed, its last close. Cash you didn't invest isn't counted{b.skipped_short ? '; shorts are left out' : ''}{unmatched ? `; ${unmatched} options trade${unmatched === 1 ? ' is' : 's are'} left out (its stock has under 6 months of prices to measure a beta, or its opening price isn't known)` : ''}.
       </p>
+      {b.risk && <RiskAllowed r={b.risk} symbol={b.symbol} />}
     </Card>
+  );
+}
+
+// Jensen's alpha in dollars: each share trade held against beta x its money in SPY (options are already matched),
+// so a high-beta stock doesn't count as beating the index in a rising market just for carrying more market risk.
+function RiskAllowed({ r, symbol }) {
+  const left = r.shares_unmeasured || 0;
+  return (
+    <div className="mt-3 pt-3 border-t border-slate-800">
+      <div className="text-[11px] text-slate-400">Allowing for risk (each stock's <Term k="beta">beta</Term>)</div>
+      <p className="mt-1 text-sm">
+        {isEven(r.ahead)
+          ? <b className="text-slate-200">Even with the S&amp;P 500</b>
+          : <b className={r.ahead >= 0 ? 'text-green-300' : 'text-red-300'}>{r.ahead >= 0 ? 'Ahead' : 'Behind'} by {usd(Math.abs(r.ahead))}</b>}
+        <span className="text-slate-300">: {signed(r.gain, 0)} vs {signed(r.spy_gain, 0)} in the S&amp;P. {r.beat} of {r.trades} beat it.</span>
+      </p>
+      <p className="mt-1.5 text-[11px] text-slate-500">
+        A stock that has tended to move 2% for each 1% the S&amp;P moves carries twice the market's risk, so it should gain about twice as much in a rising market just for that (and lose twice as much in a falling one). Here each share trade is compared with its money × its stock's beta in {symbol} instead{r.trades > r.shares ? '; options trades are already matched this way' : ''}. What's left is what your picks made beyond the market risk they carried (Jensen's alpha, in dollars; interest on cash is left out).{left ? ` ${left} share trade${left === 1 ? ' is' : 's are'} left out here (no beta measured, usually under 6 months of prices).` : ''}
+      </p>
+    </div>
   );
 }
 

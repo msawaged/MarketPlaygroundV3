@@ -178,3 +178,46 @@ def test_portfolio_options_use_the_stored_opening_price_or_the_stocks_price_when
     assert m["beta"] is not None
     assert pf["option_positions"][1]["vs_spy"] is None   # no beta: not compared rather than at "same money"
     assert pf["benchmark"]["options_matched"] == 1 and pf["benchmark"]["options_unmatched"] == 1
+
+
+def test_shares_also_held_against_their_beta_times_the_money_in_the_sp500():
+    # compare(): a $1,000 beta-2 share trade over a +3.0% S&P leg is held against $2,000 of SPY = +$60 (headline: +$30)
+    trades = [
+        {"id": "a", "cost": 1000.0, "pnl": 50.0, "opened_at": "2026-11-10T19:00:00+00:00",
+         "closed_at": "2026-11-12T22:00:00+00:00", "position_type": "long", "beta": 2.0},
+        {"id": "n", "cost": 500.0, "pnl": 10.0, "opened_at": "2026-11-10T19:00:00+00:00",
+         "closed_at": "2026-11-12T22:00:00+00:00", "position_type": "long", "beta": None},   # no beta: headline only
+        {"id": "b", "cost": 2000.0, "pnl": -40.0, "opened_at": "2026-11-10T21:30:00+00:00",
+         "closed_at": None, "position_type": "options", "match": {"amount": 2000.0}},
+    ]
+    r = benchmark.compare(trades, DATES, CLOSES, live=636.3)
+    a = r["rows"]["a"]
+    assert a["spy_gain"] == 30.0 and a["ahead"] == 20.0                       # headline unchanged
+    assert a["beta"] == 2.0 and a["beta_amount"] == 2000.0 and a["spy_gain_beta"] == 60.0 and a["ahead_beta"] == -10.0
+    assert "ahead_beta" not in r["rows"]["n"] and "ahead_beta" not in r["rows"]["b"]
+    risk = r["summary"]["risk"]
+    # a (50 vs 60) + b (options already matched: -40 vs 100); n has no beta and is left out of this view only
+    assert risk == {"trades": 2, "gain": 10.0, "spy_gain": 160.0, "ahead": -150.0, "beat": 0,
+                    "shares": 1, "shares_unmeasured": 1}
+    assert r["summary"]["trades"] == 3 and r["summary"]["gain"] == 20.0        # headline still counts every trade
+    # no share with a beta: no separate view (it would only repeat the headline)
+    assert benchmark.compare([trades[1], trades[2]], DATES, CLOSES, live=636.3)["summary"]["risk"] is None
+
+
+def test_attach_measures_each_held_stocks_beta_from_its_own_past_year():
+    import math
+    n = 200
+    dates = [f"d{i:03d}" for i in range(n)]
+    spy, hi = [500.0], [100.0]
+    for i in range(1, n):
+        m = 0.01 * math.sin(i * 1.7)
+        spy.append(spy[-1] * (1 + m))
+        hi.append(hi[-1] * (1 + 1.5 * m))                                    # moves 1.5x the S&P every day
+    series = {"SPY": (dates, spy), "HI": (dates, hi), "NEW": (dates[-30:], hi[-30:])}
+    beta = benchmark._betas(["HI", "NEW", "SPY"], lambda s: series[s])
+    assert beta["HI"] == 1.5 and beta["NEW"] is None and beta["SPY"] == 1.0
+    trades = [{"id": "x", "cost": 100.0, "pnl": 1.0, "position_type": "long", "ticker": "hi"},
+              {"id": "y", "cost": 100.0, "pnl": 1.0, "position_type": "short", "ticker": "HI"},
+              {"id": "z", "cost": None, "pnl": None, "position_type": "long", "ticker": "HI"}]
+    benchmark._attach_matches(trades, lambda s: series[s], None)
+    assert trades[0]["beta"] == 1.5 and "beta" not in trades[1] and "beta" not in trades[2]

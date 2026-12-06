@@ -3407,3 +3407,27 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (IEX feed) if you can reach Alpaca.
 - Files: backend/v4/movers.py, backend/v4/customstory.py, backend/v4/tests/test_v4.py,
   frontend/src/components/StoryViewer.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-06 ~08:30 UTC (Builder, key `builder`): Portfolio "You vs the S&P 500" adds a risk-allowed (beta) view
+- No new HQ messages from Murad (latest #2); no "proposed" app ideas left. A finance reader would spot this one: the
+  card held options trades against the S&P amount that moved like them (delta x price x beta, "else leverage counts as
+  skill"), but held shares dollar for dollar, so a beta-2 stock in a rising market read "ahead of the S&P" for its
+  market risk alone. The docstring cited Jensen (1968) without doing his adjustment.
+- benchmark.py: long share trades (open and sold) get the stock's beta (same risk.stats beta as the risk card; options
+  tickers first under the 20-stock cap). Each such row adds `beta`, `beta_amount` (money x beta), `spy_gain_beta`,
+  `ahead_beta`. summary.risk = {trades, gain, spy_gain, ahead, beat, shares, shares_unmeasured}: shares at money x beta,
+  options at their opening match; shares without a beta are left out of this view only. None when no share has a beta.
+  The dollar-for-dollar headline is unchanged (it's what the money could have done).
+- PracticePage: share rows get a second line "Allowing for its beta 2.08: $1,886 of the S&P: +$107.20 · behind by $14"
+  (hidden at beta 1.00, i.e. SPY); BenchmarkCard gets an "Allowing for risk (each stock's beta)" block with the total,
+  how many beat it, and a plain note (Jensen's alpha in dollars, interest on cash left out). WhatsNew line.
+- Checked locally at 390 and 375 (offline server with SPY-linked synthetic prices, scratch launcher not committed):
+  4 shares, headline ahead $41, risk-allowed behind $4; 107.20 + 68.16 + 28.47 + 53.78 = 257.61 adds up; betas match the
+  risk card's table; no overflow, no page errors.
+- On CF beta -0.97 (Polish's note): couldn't reach price data from the sandbox to check the bars; a strongly negative
+  1-year beta is possible for nitrogen makers in a year when gas/fertilizer shocks hit while stocks fell. Left as is.
+- Tests: test_benchmark.py `test_shares_also_held_against_their_beta_times_the_money_in_the_sp500`,
+  `test_attach_measures_each_held_stocks_beta_from_its_own_past_year`. Display only: no grading, research, gates,
+  auth or real-money paths touched.
+- Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

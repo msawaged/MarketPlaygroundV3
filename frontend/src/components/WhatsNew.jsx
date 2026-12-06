@@ -4,6 +4,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 6';
 export const UPDATES = [
+  "New: Portfolio's 'You vs the S&P 500' also shows your record allowing for risk: each share trade is compared with its money times its stock's beta in the S&P (a stock that swings twice as much as the market should gain about twice as much in a rising one just for that), so what's left is what your picks made beyond the market risk they carried",
   "Fixed: Moving now's \"vs S&P\" allows for how much each stock tends to move with the market (its beta, from the past year), so a stock that usually swings twice as much as the S&P isn't counted as falling behind on a down day for that alone; the line says which beta, and stays the plain gap when there's too little history",
   "New: a User Agreement and Privacy notice (Terms and Privacy at the bottom of the welcome screen). Everyone accepts it once: new accounts tick a box at sign-up, existing ones see a short screen at their next visit. Practice money stays free; real-money trading will be a paid plan, coming soon",
   "Fixed: the Brain page's scorecard says which #1 its numbers are (the picks as chosen at the time, or today's #1 when a retrained model picks it) and gives that #1's own luck-check t beside the bar of 3.33, so the scorecard and the luck check below it no longer seem to disagree",

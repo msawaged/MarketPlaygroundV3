@@ -18,6 +18,12 @@ How it's measured (no look-ahead, daily data only):
   what the trade made beyond the market exposure it began with; delta changes as the stock moves and time passes, so
   it's a first-order match, labelled as such. A trade whose stock has under 6 months of prices (no beta) or whose
   opening price can't be found isn't compared.
+- shares also get a second, risk-allowed comparison (Jensen 1968, in dollars): the same money x the stock's beta in
+  SPY, so a stock that has tended to move ~2% for each 1% S&P move is held against twice the money in the index (it
+  should gain about that much in a rising market just for its market risk, and lose it in a falling one). What's left
+  is what the trade made beyond its market risk. Interest on cash is left out (small over weeks). Options are already
+  beta-matched, so in the summary's `risk` they count as above; shares without a beta (under ~6 months of prices) are
+  left out of `risk` only. The dollar-for-dollar comparison stays the headline: it is what the money could have done.
 - the S&P leg runs from SPY's price when the trade opened to its price when it closed, or to SPY's live price if it's
   still open. A moment inside regular hours (9:30-4pm New York) uses SPY's 5-minute bar it falls in (the bar's open,
   so within 5 minutes and never later than the moment); a moment while the market is closed uses the last close before
@@ -129,6 +135,12 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
                          "ahead": round(pnl - spy_gain, 2), "from": a[0], "to": end_on}
         if opt:
             rows[t["id"]]["matched"] = t["match"]
+        elif t.get("beta") is not None:
+            b = float(t["beta"])
+            amount = round(cost * b, 2)
+            g = round(amount * spy_ret, 2)
+            rows[t["id"]].update({"beta": round(b, 2), "beta_amount": amount, "spy_gain_beta": g,
+                                  "ahead_beta": round(pnl - g, 2)})
     if not rows:
         return {"rows": rows, "summary": None}
     used = [t for t in trades if t["id"] in rows]
@@ -136,6 +148,7 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
     spy_gain = sum(rows[t["id"]]["spy_gain"] for t in used)
     money = sum(float(t["cost"]) for t in used)
     return {"rows": rows, "summary": {
+        "risk": _risk_summary(used, rows),
         "symbol": SYMBOL, "trades": len(used), "money": round(money, 2),
         "gain": round(gain, 2), "spy_gain": round(spy_gain, 2), "ahead": round(gain - spy_gain, 2),
         "beat": sum(1 for t in used if rows[t["id"]]["ahead"] >= EVEN),  # under 50 cents ahead reads "even", not a win
@@ -147,19 +160,36 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
         "since": min(rows[t["id"]]["from"] for t in used)}}
 
 
+def _risk_summary(used: list[dict], rows: dict) -> Optional[dict]:
+    """The record with every trade held against the S&P amount that carried its market risk: shares at money x beta,
+    options at their opening match. None when no share has a beta (then it equals the headline, or there are no shares)."""
+    shares = [t for t in used if t.get("position_type") != "options"]
+    measured = [t for t in shares if "ahead_beta" in rows[t["id"]]]
+    if not measured:
+        return None
+    inn = [t for t in used if t.get("position_type") == "options" or "ahead_beta" in rows[t["id"]]]
+    leg = lambda t: rows[t["id"]]["spy_gain_beta"] if "ahead_beta" in rows[t["id"]] else rows[t["id"]]["spy_gain"]  # noqa: E731
+    gain = round(sum(float(t["pnl"]) for t in inn), 2)
+    spy = round(sum(leg(t) for t in inn), 2)
+    return {"trades": len(inn), "gain": gain, "spy_gain": spy, "ahead": round(gain - spy, 2),
+            "beat": sum(1 for t in inn if float(t["pnl"]) - leg(t) >= EVEN),
+            "shares": len(measured), "shares_unmeasured": len(shares) - len(measured)}
+
+
 def _trades(portfolio: dict) -> list[dict]:
     out = []
     for p in portfolio.get("positions") or []:
         q, avg = float(p.get("quantity") or 0), float(p.get("avg_price") or 0)
         out.append({"id": f"pos:{p.get('position_id')}", "cost": q * avg, "pnl": float(p.get("unrealized_pnl") or 0),
-                    "opened_at": p.get("opened_at"), "closed_at": None, "position_type": p.get("position_type")})
+                    "opened_at": p.get("opened_at"), "closed_at": None, "position_type": p.get("position_type"),
+                    "ticker": p.get("ticker")})
     for o in portfolio.get("option_positions") or []:
         out.append({"id": f"opt:{o.get('position_id')}", "cost": o.get("set_aside"), "pnl": o.get("pnl"),
                     "opened_at": o.get("opened_at"), "closed_at": None, "position_type": "options", "_opt": o})
     for c in portfolio.get("closed_trades") or []:
         out.append({"id": f"{c.get('kind')}:{c.get('id')}", "cost": c.get("cost"), "pnl": c.get("pnl"),
                     "opened_at": c.get("opened_at"), "closed_at": c.get("closed_at"),
-                    "position_type": c.get("position_type") or c.get("kind"),
+                    "position_type": c.get("position_type") or c.get("kind"), "ticker": c.get("ticker"),
                     "_opt": c if c.get("kind") == "options" else None})
     return out
 
@@ -189,15 +219,16 @@ def option_match(o: dict, spot0: Optional[float], beta: Optional[float]) -> Opti
             "amount": round(delta * float(spot0) * float(beta), 2)}
 
 
-def _betas(tickers: set, bars: Callable) -> dict:
-    """{ticker: beta to SPY over the past year} (risk.stats; None under ~6 months of prices). SPY is 1 by definition."""
+def _betas(tickers, bars: Callable) -> dict:
+    """{ticker: beta to SPY over the past year} (risk.stats; None under ~6 months of prices). SPY is 1 by definition.
+    At most risk.MAX_TICKERS stocks, in the order given (options first, since their comparison needs one)."""
     from . import risk
     out = {}
     try:
         spy = risk._returns(*bars(SYMBOL))
     except Exception:
         spy = {}
-    for t in sorted(tickers)[:risk.MAX_TICKERS]:
+    for t in list(dict.fromkeys(tickers))[:risk.MAX_TICKERS]:
         if t == SYMBOL:
             out[t] = 1.0
             continue
@@ -210,11 +241,18 @@ def _betas(tickers: set, bars: Callable) -> dict:
 
 
 def _attach_matches(trades: list[dict], bars: Callable, at_for: Optional[Callable]) -> None:
-    """Sets t["match"] on each options trade it can size (see option_match)."""
+    """Sets t["match"] on each options trade it can size (see option_match), and t["beta"] on each long share trade
+    whose stock has a beta (the risk-allowed comparison)."""
     opts = [t for t in trades if t.get("_opt")]
-    if not opts:
+    longs = [t for t in trades if not t.get("_opt") and t.get("position_type") == "long" and t.get("ticker")
+             and (t.get("cost") or 0) > 0 and t.get("pnl") is not None]
+    if not opts and not longs:
         return
-    betas = _betas({str(t["_opt"].get("ticker") or "").upper() for t in opts}, bars)
+    order = sorted({str(t["_opt"].get("ticker") or "").upper() for t in opts})
+    order += sorted({str(t["ticker"]).upper() for t in longs} - set(order))
+    betas = _betas(order, bars)
+    for t in longs:
+        t["beta"] = betas.get(str(t["ticker"]).upper())
     ats: dict = {}
     for t in opts:
         o = t["_opt"]
