@@ -1739,6 +1739,58 @@ def cash_dividends(symbol: str) -> Optional[list[dict]]:
     return out
 
 
+_split_cache: dict[str, tuple[float, Optional[list]]] = {}
+
+
+def stock_splits(symbol: str) -> Optional[list[dict]]:
+    """Forward and reverse stock splits with an ex-date from ~13 months ago up to 6 months ahead, oldest first:
+    [{"ex_date": date, "ratio": new shares per old share (2.0 = 2-for-1, 0.1 = 1-for-10)}], from Alpaca's
+    corporate-actions data. [] = none; None = couldn't tell. Cached 12 hours per symbol (an error: 10 minutes). Read by
+    the practice account only (paper_trading applies a split to shares held into its ex-date); no price, grade or rank
+    reads it."""
+    import time as _t
+    symbol = symbol.upper()
+    hit = _split_cache.get(symbol)
+    if hit and _t.time() - hit[0] < DIV_TTL:
+        return hit[1]
+    t0 = today()
+    out: Optional[list] = []
+    try:
+        params = {"symbols": symbol, "types": "forward_split,reverse_split",
+                  "start": (t0 - timedelta(days=400)).isoformat(), "end": (t0 + timedelta(days=183)).isoformat(),
+                  "limit": 1000}
+        seen = set()
+        for _ in range(5):
+            r = _session.get(f"{_data_base()}/v1/corporate-actions", headers=_headers(), params=params, timeout=8)
+            if r.status_code != 200:
+                raise MarketDataError(f"corporate actions {symbol}: HTTP {r.status_code}")
+            body = r.json() or {}
+            ca = body.get("corporate_actions") or {}
+            for d in (ca.get("forward_splits") or []) + (ca.get("reverse_splits") or []):
+                if str(d.get("symbol", symbol)).upper() != symbol or not d.get("ex_date"):
+                    continue
+                new, old = float(d.get("new_rate") or 0), float(d.get("old_rate") or 0)
+                if new <= 0 or old <= 0 or new == old:
+                    continue
+                ex = date.fromisoformat(str(d["ex_date"])[:10])
+                if ex in seen:  # the same split can come twice (pages overlap)
+                    continue
+                seen.add(ex)
+                out.append({"ex_date": ex, "ratio": new / old})
+            if not body.get("next_page_token"):
+                break
+            params["page_token"] = body["next_page_token"]
+        out.sort(key=lambda x: x["ex_date"])
+    except Exception as e:
+        print(f"[market] splits {symbol}: {e}")
+        out = None
+    with _lock:
+        if len(_split_cache) > 500:
+            _split_cache.clear()
+        _split_cache[symbol] = (_t.time() if out is not None else _t.time() - DIV_TTL + 600, out)
+    return out
+
+
 def option_quote(symbol: str) -> Optional[dict]:
     """Latest bid/ask for one listed option contract (OCC symbol), from Alpaca's options data. None when unavailable.
     The free 'indicative' feed can lag the real market a little; real orders are LIMIT orders for that reason."""

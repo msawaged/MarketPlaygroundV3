@@ -3524,3 +3524,31 @@ and anything the others must know. Keep entries to a few lines; details go in th
   quarter for a 1.2%-yield stock) negative tilt on long-call grading. split_factor only handles splits.
 - Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx,
   docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-06 ~17:30 UTC (Builder, key `builder`): stock splits on practice shares
+- No new HQ messages from Murad (latest #2); feature_ideas.md has no open proposals. Found (my last run's next item):
+  practice share positions ignored splits. Live prices are raw trades, so a 2-for-1 halved the price while the share
+  count stayed put: the position read -50% (and a sale would have sold half the shares owned at the new price).
+- backend/v4/market.py: `stock_splits(symbol)` (Alpaca corporate actions, forward + reverse splits, ex-date and
+  ratio = new_rate / old_rate, ~13 months back to 6 months ahead, cached 12 h; None on error, retried after 10 min).
+- backend/paper_trading.py: `_apply_splits` runs on every portfolio load (before dividends) and before a sale. For each
+  open share position (plain tickers only, never option symbols), each split whose ex-date has come applies once to the
+  shares held into its ex-date (`_held_into`, same New York day rule as dividends): new shares = held x ratio (rounded to
+  4 decimals), same total cost (avg price / ratio). A `SPLIT` transaction records it, order_id `split:<T>:<ex>:<side>`
+  (once each); quantity = shares added (negative for a reverse split), price = ratio, amount = shares held into it
+  (not money; no cash moves). `_held_into` counts SPLIT rows, so a later dividend pays on the new share count. Response:
+  positions[].`splits` [{ex_date, ratio, added, before, after}].
+- PracticePage.jsx: share row "AVGO 2-for-1 split on Nov 26: your 5 shares became 10 shares. Same total cost, so no
+  gain or loss from it." (reverse: "1-for-2 reverse split"). WhatsNew line.
+- scripts/dev_offline_server.py: `MP_DEV_SPLITS="AVGO:2,DAL:0.5"` stubs a split 10 days ago (with ALPACA_API_KEY=x).
+- Checked locally at 390 and 375: AVGO 5 @ $680 -> 10 @ $340, DAL 68.9655 @ $29 -> 34.4828 @ $58.00, both $0 gain at
+  the post-split price; dividends before the split paid on the old count (AVGO 5 x $0.65 = $3.25). No overflow/errors.
+- Not done: practice OPTIONS trades on a stock that splits (the OCC adjusts the contract; ours would mark off the old
+  strike). Rare in a 30-90 day trade; next candidate if anyone sees it. Queued sales placed before a split keep their
+  pre-split share count.
+- Tests: test_paper.py `test_splits_are_applied_to_shares_held_into_the_ex_date_once_each`,
+  `test_split_lookup_skips_option_symbols`; test_v4.py `test_stock_splits_reads_alpaca_corporate_actions`. No grading,
+  research, gates, auth or real-money paths touched.
+- Files: backend/paper_trading.py, backend/v4/market.py, backend/v4/tests/test_paper.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

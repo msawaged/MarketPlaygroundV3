@@ -166,6 +166,18 @@ def cash_dividends(sym):
     return [{"ex_date": last - timedelta(days=91 * i), "rate": rate, "special": False} for i in range(4, -1, -1)]
 
 
+def stock_splits(sym):
+    """None by default. MP_DEV_SPLITS="AVGO:2,DAL:0.5" gives each a split 10 days ago (the synthetic prices don't move
+    for it, so only the share count and cost per share change on screen). Needs ALPACA_API_KEY set to anything for the
+    practice account to look splits (and dividends) up."""
+    for part in os.getenv("MP_DEV_SPLITS", "").split(","):
+        tk, _, r = part.partition(":")
+        if tk.strip().upper() == sym.upper() and r:
+            return [{"ex_date": market.today() - timedelta(days=10), "ratio": float(r)}]
+    return []
+
+
+market.stock_splits = stock_splits
 market.option_chain_near = option_chain_near
 market.option_quote = option_quote
 market.cash_dividends = cash_dividends

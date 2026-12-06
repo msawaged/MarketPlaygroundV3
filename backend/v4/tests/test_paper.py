@@ -682,3 +682,62 @@ def test_dividend_dates_read_in_new_york_time():
     assert pt._ny_day("2026-11-20 15:00:00.123") == date(2026, 11, 20)       # sqlite text, no zone = UTC
     assert pt._ny_day("2026-11-20T09:30:00-05:00") == date(2026, 11, 20)
     assert pt._ny_day("junk") is None
+
+
+def test_splits_are_applied_to_shares_held_into_the_ex_date_once_each(tmp_path, monkeypatch):
+    """A 2-for-1 on shares held into its ex-date doubles the shares and halves the cost per share (same total cost),
+    once; shares bought on the ex-date aren't split; a short splits too; a later dividend pays on the new count; the
+    portfolio says which split it applied; a sale after the split sells post-split shares."""
+    import sqlite3
+    from datetime import date
+    monkeypatch.setenv("MP_DATA_DIR", str(tmp_path))
+    import backend.paper_trading as pt
+    db = str(tmp_path / "s.db")
+    eng = pt.PaperTradingEngine(db_path=db)
+    monkeypatch.setattr(pt, "_clock", lambda: {"is_open": True})
+    prices = {"WSO": Decimal("200"), "KO": Decimal("60")}
+    monkeypatch.setattr(eng, "_get_real_market_price", lambda t: prices[t])
+    monkeypatch.setattr(pt, "_dividends", lambda t: None)
+    monkeypatch.setattr(pt, "_splits", lambda t: None)
+    for tk, kind, act in (("WSO", "Buy Stock", "Buy"), ("KO", "Short Stock", "Sell")):
+        r = eng.execute_paper_trade("us", {"ticker": tk, "type": kind, "asset_class": "equity",
+                                           "trade_legs": [{"action": act, "ticker": tk}], "investment_amount": 2000}, "x")
+        assert r["status"] == "success", r
+    p0 = eng.get_portfolio("us")
+    wso0 = next(x for x in p0["positions"] if x["ticker"] == "WSO")
+    ko0 = next(x for x in p0["positions"] if x["ticker"] == "KO")
+    assert wso0["quantity"] == 10
+    with sqlite3.connect(db) as c:   # bought Nov 2; the short opened Nov 3
+        c.execute("UPDATE transactions SET executed_at = '2026-11-02T15:00:00+00:00' WHERE ticker = 'WSO'")
+        c.execute("UPDATE transactions SET executed_at = '2026-11-03T15:00:00+00:00' WHERE ticker = 'KO'")
+        c.execute("UPDATE positions SET opened_at = '2026-11-02T15:00:00+00:00'")
+    splits = {"WSO": [{"ex_date": date(2026, 11, 20), "ratio": 2.0}, {"ex_date": date(2027, 1, 5), "ratio": 3.0}],
+              "KO": [{"ex_date": date(2026, 11, 3), "ratio": 4.0},        # ex-date the day the short opened: not held
+                     {"ex_date": date(2026, 11, 10), "ratio": 0.5}]}      # 1-for-2 reverse split
+    monkeypatch.setattr(pt, "_splits", lambda t: splits.get(t))
+    assert eng._apply_splits("us", today=date(2026, 12, 6)) == 2
+    assert eng._apply_splits("us", today=date(2026, 12, 6)) == 0      # once each
+    prices.update({"WSO": Decimal("100"), "KO": Decimal("120")})      # the live prices after the splits
+    cash0 = eng.get_portfolio("us")["account"]["cash_balance"]
+    p = eng.get_portfolio("us")
+    wso = next(x for x in p["positions"] if x["ticker"] == "WSO")
+    ko = next(x for x in p["positions"] if x["ticker"] == "KO")
+    assert wso["quantity"] == 20 and abs(wso["avg_price"] - 100) < 1e-6 and abs(wso["unrealized_pnl"]) < 1e-6
+    assert wso["splits"] == [{"ex_date": "2026-11-20", "ratio": 2.0, "added": 10.0, "before": 10.0, "after": 20.0}]
+    assert abs(ko["quantity"] - ko0["quantity"] / 2) < 1e-4 and abs(ko["unrealized_pnl"]) < 1e-2
+    assert abs(p["account"]["total_value"] - p0["account"]["total_value"]) < 0.05   # no fake gain or loss
+    # a dividend after the split pays on the 20 shares held into it
+    monkeypatch.setattr(pt, "_dividends", lambda t: [{"ex_date": date(2026, 11, 25), "rate": 0.5,
+                                                      "pay_date": date(2026, 12, 1)}] if t == "WSO" else [])
+    assert eng._credit_dividends("us", today=date(2026, 12, 6), force=True) == 1
+    p = eng.get_portfolio("us")
+    assert abs(p["account"]["cash_balance"] - (cash0 + 10.0)) < 1e-6
+    # selling all sells the 20 post-split shares at the new price: no loss
+    c = eng.close_position("us", wso["position_id"])
+    assert c["status"] == "success" and c["quantity"] == 20 and abs(c["realized_pnl"]) < 1e-6
+
+
+def test_split_lookup_skips_option_symbols(tmp_path, monkeypatch):
+    import backend.paper_trading as pt
+    assert pt._PLAIN_TICKER.match("BRK.B") and pt._PLAIN_TICKER.match("SPY")
+    assert not pt._PLAIN_TICKER.match("NVDA261218C00190000")

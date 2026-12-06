@@ -1,4 +1,5 @@
 import os
+import re
 # backend/paper_trading.py
 import sqlite3
 import json
@@ -75,6 +76,28 @@ def _dividends(ticker: str):
     return market.cash_dividends(ticker)
 
 
+def _splits(ticker: str):
+    """market.stock_splits (Alpaca corporate actions), or None without market-data keys (tests, offline dev)."""
+    if not os.getenv("ALPACA_API_KEY"):
+        return None
+    from backend.v4 import market
+    return market.stock_splits(ticker)
+
+
+# Stock splits on practice shares, like a broker applies them: shares held going into the split's ex-date become
+# shares x ratio (2-for-1: 10 at $200 -> 20 at $100), same total cost, recorded once as a SPLIT transaction (its
+# quantity is the shares added, negative for a reverse split; price is the ratio; amount is the shares held into it, not
+# money: no cash moves). Without this, the live price halves on a 2-for-1 and
+# the position read as a 50% loss. Practice shares are fractional, so a reverse split leaves no cash in lieu.
+SPLIT_BUDGET = 3.0       # seconds of lookups per portfolio load (lookups cache 12 h)
+_PLAIN_TICKER = re.compile(r"^[A-Z][A-Z.]{0,6}$")
+
+
+def _split_key(ticker: str, ex_day, side: str) -> str:
+    """Stored as the SPLIT transaction's order_id, so each split is applied once: split:<ticker>:<ex-date>:<side>."""
+    return f"split:{ticker}:{ex_day.isoformat()}:{side}"
+
+
 def _ny_day(ts):
     """The New York trading date of a stored timestamp (ISO or sqlite text; no zone = UTC). None if unreadable."""
     from datetime import date as _date
@@ -97,12 +120,17 @@ def _held_into(rows, ticker: str, day) -> Dict[str, Decimal]:
     """{"long": shares, "short": shares} of `ticker` held at the start of `day` (trades on earlier dates only)."""
     out = {"long": Decimal("0"), "short": Decimal("0")}
     for r in rows:
-        if r["ticker"] != ticker or r["transaction_type"] not in _HOLD_SIGN:
+        typ = r["transaction_type"]
+        if r["ticker"] != ticker or (typ not in _HOLD_SIGN and typ != "SPLIT"):
             continue
         d = _ny_day(r["executed_at"])
         if d is None or d >= day:
             continue
-        side, sign = _HOLD_SIGN[r["transaction_type"]]
+        if typ == "SPLIT":  # shares a split added (or, reverse, took away): split:<T>:<ex>:<side>
+            parts = str(r.get("order_id") or "").split(":")
+            side, sign = (parts[3] if len(parts) == 4 and parts[3] in out else "long"), 1
+        else:
+            side, sign = _HOLD_SIGN[typ]
         out[side] += sign * Decimal(str(r["quantity"]))
     return {k: max(Decimal("0"), v) for k, v in out.items()}
 
@@ -705,8 +733,8 @@ class PaperTradingEngine:
         self._div_state[user_id] = {"at": _t.time(), "upcoming": (st or {}).get("upcoming", [])}
         with self._get_db_connection() as conn:
             rows = [dict(r) for r in conn.execute(
-                "SELECT ticker, transaction_type, quantity, executed_at FROM transactions WHERE user_id = ? "
-                "AND transaction_type IN ('BUY', 'SELL', 'SELL_SHORT', 'BUY_TO_COVER') ORDER BY executed_at",
+                "SELECT ticker, transaction_type, quantity, executed_at, order_id FROM transactions WHERE user_id = ? "
+                "AND transaction_type IN ('BUY', 'SELL', 'SELL_SHORT', 'BUY_TO_COVER', 'SPLIT') ORDER BY executed_at",
                 (user_id,)).fetchall()]
             open_now = [r["ticker"] for r in conn.execute("SELECT ticker FROM positions WHERE user_id = ?", (user_id,))]
         if not rows:
@@ -760,6 +788,86 @@ class PaperTradingEngine:
                     paid += 1
         return paid
 
+    def _apply_splits(self, user_id: str, today=None) -> int:
+        """Apply every split whose ex-date has come to the open share positions held into it, once each: quantity x
+        ratio, same total cost (avg price / ratio), plus a SPLIT transaction. Returns how many were applied. Lookups are
+        cached 12 h in market, so this runs on every portfolio load and before a sale. Never raises to the caller."""
+        import time as _t
+        today = today or _ny_day(datetime.now(timezone.utc))
+        with self._get_db_connection() as conn:
+            tickers = list(dict.fromkeys(r["ticker"] for r in conn.execute(
+                "SELECT ticker FROM positions WHERE user_id = ? ORDER BY opened_at", (user_id,))))
+        tickers = [t for t in tickers if _PLAIN_TICKER.match(str(t or ""))]
+        if not tickers:
+            return 0
+        found = {}
+        t0 = _t.time()
+        for i, tk in enumerate(tickers):
+            if i and _t.time() - t0 > SPLIT_BUDGET:  # slow feed: the rest on a later load
+                break
+            try:
+                sp = _splits(tk)
+            except Exception as e:
+                logger.warning(f"splits {tk}: {e}")
+                sp = None
+            sp = [x for x in (sp or []) if x.get("ex_date") and x["ex_date"] <= today and float(x.get("ratio") or 0) > 0
+                  and abs(float(x["ratio"]) - 1) > 1e-9]
+            if sp:
+                found[tk] = sorted(sp, key=lambda x: x["ex_date"])
+        if not found:
+            return 0
+        applied = 0
+        with self._lock, self._get_db_connection() as conn:
+            for tk, splits in found.items():
+                rows = [dict(r) for r in conn.execute(
+                    "SELECT ticker, transaction_type, quantity, executed_at, order_id FROM transactions WHERE user_id = ? "
+                    "AND ticker = ? AND transaction_type IN ('BUY', 'SELL', 'SELL_SHORT', 'BUY_TO_COVER', 'SPLIT') "
+                    "ORDER BY executed_at", (user_id, tk)).fetchall()]
+                for sp in splits:
+                    ex, ratio = sp["ex_date"], Decimal(str(sp["ratio"]))
+                    for pos in conn.execute("SELECT * FROM positions WHERE user_id = ? AND ticker = ?",
+                                            (user_id, tk)).fetchall():
+                        side = pos["position_type"]
+                        key = _split_key(tk, ex, side)
+                        if conn.execute("SELECT 1 FROM transactions WHERE user_id = ? AND order_id = ?",
+                                        (user_id, key)).fetchone():
+                            continue
+                        held = _held_into(rows, tk, ex).get(side, Decimal("0"))
+                        if held <= 0:
+                            continue  # bought on or after the ex-date: already at the new price
+                        q, avg = Decimal(str(pos["quantity"])), Decimal(str(pos["avg_price"]))
+                        add = (held * ratio).quantize(SHARE_STEP, rounding=ROUND_HALF_UP) - held
+                        new_q = q + add
+                        if add == 0 or new_q <= 0:
+                            continue
+                        new_avg = q * avg / new_q
+                        conn.execute("UPDATE positions SET quantity = ?, avg_price = ?, updated_at = CURRENT_TIMESTAMP "
+                                     "WHERE position_id = ?", (float(new_q), float(new_avg), pos["position_id"]))
+                        at = f"{ex.isoformat()}T13:00:00+00:00"  # before that day's open in New York
+                        conn.execute("""
+                            INSERT INTO transactions (transaction_id, user_id, order_id, ticker, transaction_type,
+                                                      quantity, price, amount, commission, net_amount, executed_at)
+                            VALUES (?, ?, ?, ?, 'SPLIT', ?, ?, ?, 0, 0, ?)
+                        """, (str(uuid.uuid4()), user_id, key, tk, float(add), float(ratio), float(held), at))
+                        rows.append({"ticker": tk, "transaction_type": "SPLIT", "quantity": float(add),
+                                     "executed_at": at, "order_id": key})
+                        rows.sort(key=lambda r: str(r["executed_at"]))
+                        applied += 1
+        return applied
+
+    def _split_rows(self, conn, user_id: str) -> List[dict]:
+        out = []
+        for r in conn.execute("SELECT order_id, ticker, quantity, price, amount FROM transactions "
+                              "WHERE user_id = ? AND transaction_type = 'SPLIT' ORDER BY executed_at", (user_id,)):
+            parts = str(r["order_id"]).split(":")
+            if len(parts) != 4:
+                continue
+            held = Decimal(str(r["amount"])).quantize(SHARE_STEP)
+            out.append({"ticker": r["ticker"], "side": parts[3], "ex_date": parts[2], "ratio": float(r["price"]),
+                        "added": float(r["quantity"]), "before": float(held),
+                        "after": float(held + Decimal(str(r["quantity"])).quantize(SHARE_STEP))})
+        return out
+
     def _dividend_rows(self, conn, user_id: str) -> List[dict]:
         out = []
         for r in conn.execute("SELECT order_id, ticker, quantity, price, net_amount, executed_at FROM transactions "
@@ -777,6 +885,10 @@ class PaperTradingEngine:
             self._fill_queued(user_id)
         except Exception as e:
             logger.warning(f"queued fills skipped: {e}")
+        try:
+            self._apply_splits(user_id)
+        except Exception as e:
+            logger.warning(f"splits skipped: {e}")
         try:
             self._credit_dividends(user_id)
         except Exception as e:
@@ -800,10 +912,13 @@ class PaperTradingEngine:
             short_margin = Decimal('0.00')
 
             divs = self._dividend_rows(conn, user_id)
+            splits = self._split_rows(conn, user_id)
             for pos in positions:
                 opened = _ny_day(pos['opened_at'])
                 pos_divs = [d for d in divs if d["ticker"] == pos['ticker'] and d["side"] == pos['position_type']
                             and (opened is None or (d["ex_date"] or "") > opened.isoformat())]
+                pos_splits = [x for x in splits if x["ticker"] == pos['ticker'] and x["side"] == pos['position_type']
+                              and (opened is None or x["ex_date"] > opened.isoformat())]
                 pos_up = [u for u in (self._div_state.get(user_id) or {}).get("upcoming", [])
                           if u["ticker"] == pos['ticker'] and u["side"] == pos['position_type']]
                 try:
@@ -838,6 +953,8 @@ class PaperTradingEngine:
                     # paid into (or, short, taken from) cash since this position opened; not in unrealized_pnl
                     'dividends': round(sum(d["amount"] for d in pos_divs), 2),
                     'dividends_upcoming': pos_up,
+                    # splits applied since this position opened: [{ex_date, ratio, added}] (shares and avg already adjusted)
+                    'splits': [{k: x[k] for k in ("ex_date", "ratio", "added", "before", "after")} for x in pos_splits],
                 }
                 portfolio_positions.append(position_data)
                 
@@ -963,6 +1080,10 @@ class PaperTradingEngine:
     def close_position(self, user_id: str, position_id: str, qty: Optional[int] = None,
                        fraction: Optional[float] = None, amount_usd: Optional[float] = None):
         """Sell a position, all of it or part (shares, a fraction, or dollars), and realize P&L."""
+        try:  # a split since the last portfolio load must be applied before shares are sold at the new price
+            self._apply_splits(user_id)
+        except Exception as e:
+            logger.warning(f"splits skipped: {e}")
         with self._lock:
             try:
                 with self._get_db_connection() as conn:

@@ -7981,6 +7981,32 @@ def test_cash_dividends_reads_alpaca_corporate_actions(monkeypatch):
     market._div_cache.clear()
 
 
+def test_stock_splits_reads_alpaca_corporate_actions(monkeypatch):
+    from types import SimpleNamespace as NS
+    monkeypatch.undo()
+    market._split_cache.clear()
+    monkeypatch.setattr(market, "today", lambda: date(2026, 12, 4))
+    body = {"corporate_actions": {
+        "forward_splits": [{"symbol": "ITA", "ex_date": "2026-11-17", "new_rate": 3, "old_rate": 1},
+                           {"symbol": "ITA", "ex_date": "2026-11-17", "new_rate": 3, "old_rate": 1}],   # repeated
+        "reverse_splits": [{"symbol": "ITA", "ex_date": "2026-06-02", "new_rate": 1, "old_rate": 10}]},
+        "next_page_token": None}
+    seen = []
+
+    def get(url, headers=None, params=None, timeout=None):
+        seen.append(dict(params))
+        return NS(status_code=200, json=lambda: body)
+    monkeypatch.setattr(market._session, "get", get)
+    out = market.stock_splits("ita")
+    assert out == [{"ex_date": date(2026, 6, 2), "ratio": 0.1}, {"ex_date": date(2026, 11, 17), "ratio": 3.0}]
+    assert seen[0]["types"] == "forward_split,reverse_split"
+    assert market.stock_splits("ITA") is out  # cached
+    market._split_cache.clear()
+    monkeypatch.setattr(market._session, "get", lambda *a, **k: NS(status_code=500, json=lambda: {}))
+    assert market.stock_splits("ITA") is None
+    market._split_cache.clear()
+
+
 def test_one_risk_free_rate_everywhere(monkeypatch):
     from backend.v4 import pricecheck
     monkeypatch.delenv("MP_RISK_FREE", raising=False)

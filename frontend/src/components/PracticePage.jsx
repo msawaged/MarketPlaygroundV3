@@ -74,6 +74,32 @@ function DividendLine({ p }) {
   );
 }
 
+// Stock splits on a share position (backend paper_trading._apply_splits): shares held into the ex-date x the ratio,
+// same total cost, so the cost per share above is already on the new scale. Without this a 2-for-1 read as -50%.
+const ratioNum = (x) => Number(x.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 });
+function splitName(r) {
+  return r >= 1 ? `${ratioNum(r)}-for-1 split` : `1-for-${ratioNum(1 / r)} reverse split`;
+}
+function SplitLine({ p }) {
+  const list = (p.splits || []).filter((x) => Number(x.ratio) > 0 && Number(x.ratio) !== 1);
+  if (!list.length) return null;
+  return (
+    <div className="mt-1 text-xs text-slate-400">
+      {list.map((x) => {
+        const r = Number(x.ratio);
+        const before = x.before != null ? Number(x.before) : Math.abs(Number(x.added) / (r - 1));
+        const after = x.after != null ? Number(x.after) : before * r;
+        return (
+          <div key={`${x.ex_date}-${r}`}>
+            {p.ticker} {splitName(r)} on {shortDate(x.ex_date)}: your {shares(before)} became {shares(after)}.
+            Same total cost, so no gain or loss from it.
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function SpyLine({ v, ticker }) {
   if (!v) return null;
   const m = v.matched;
@@ -659,6 +685,7 @@ export default function PracticePage() {
                   </div>
                   {p.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{p.belief}”</p>}
                   <div className="mt-1"><SpyLine v={p.vs_spy} /></div>
+                  <SplitLine p={p} />
                   <DividendLine p={p} />
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs text-slate-500">{p.position_type === 'short' ? `Buying back costs ${usd(p.market_value)}` : `Worth ${usd(p.market_value)}`}</span>
