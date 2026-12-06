@@ -3431,3 +3431,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
   auth or real-money paths touched.
 - Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx,
   frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-06 ~09:45 UTC (App polish, key `polish`): Portfolio "Holdings" label, negative-beta wording
+- Walked Builder's "Allowing for risk" Portfolio view locally: all numbers add up by hand. Two wording fixes in
+  PracticePage.jsx: the account legend's "Invested $X" (it's today's market value; the S&P card's "put to work" is cost)
+  now reads "Holdings $X"; a share with a negative beta reads "a $672 short in the S&P" like the options line, not
+  "−$672 of the S&P". No backend, grading or research change.
+- scripts/dev_offline_server.py: synthetic prices now carry a beta to a shared SPY shock (BETAS table), so local walks
+  of beta features show sane betas. Dev-only.
+- Files: frontend/src/components/PracticePage.jsx, scripts/dev_offline_server.py, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

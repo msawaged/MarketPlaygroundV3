@@ -30,6 +30,9 @@ UNIVERSE = {
     "DRI": ("Darden Restaurants, Inc.", 185.0, 0.0), "EAT": ("Brinker International, Inc.", 140.0, 0.1),
     "SPY": ("SPDR S&P 500 ETF Trust", 680.0, 0.1),
 }
+# Rough betas to SPY used to build the synthetic prices (SPY is the market itself).
+BETAS = {"NVDA": 2.0, "AMD": 1.9, "AVGO": 1.6, "SMH": 1.5, "DAL": 1.3, "UAL": 1.5, "BKNG": 1.1, "EXPE": 1.2,
+         "MAR": 1.0, "ABNB": 1.2, "JETS": 1.2, "CMG": 0.9, "DRI": 0.7, "EAT": 1.0}
 TOPICS = {
     "travel": ["DAL", "BKNG", "UAL", "EXPE", "MAR", "JETS"],
     "chip": ["NVDA", "AMD", "AVGO", "SMH"], "ai": ["NVDA", "AVGO", "AMD", "SMH"],
@@ -44,9 +47,15 @@ def _series(sym: str):
     d = end - timedelta(days=365 * 5)
     days = [d + timedelta(days=i) for i in range((end - d).days + 1)]
     days = [x for x in days if x.weekday() < 5]
+    # Each stock = its beta x SPY's daily shock + its own noise, so betas measured from these prices look real
+    # (Portfolio's risk-allowed view, Moving now's "vs S&P at beta"). SPY itself is the market shock.
+    mkt = random.Random("SPY-market")
+    beta = BETAS.get(sym, 1.0)
     path, p = [], 1.0
     for _ in days:
-        p *= math.exp(drift / 252 + rnd.gauss(0, 0.018))
+        m = mkt.gauss(0, 0.010)
+        own = 0.0 if sym == "SPY" else rnd.gauss(0, 0.015)
+        p *= math.exp(drift / 252 + (m if sym == "SPY" else beta * m) + own)
         path.append(p)
     scale = level / path[-1]
     return [x.isoformat() for x in days], [round(v * scale, 2) for v in path]

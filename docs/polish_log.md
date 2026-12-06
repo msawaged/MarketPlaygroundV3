@@ -2745,3 +2745,27 @@ shown: the plain gap." when a company has no β). Tests extended in test_v4.py (
 - Seen, not changed: stored betas CF -0.97 and NTR -0.12 (kv_cache movers:betas). Low/negative for fertilizer makers is
   possible over a year with commodity shocks, but unusual (CF is usually quoted ~0.5-1.0); couldn't verify here (no
   price data reachable from the sandbox). Worth a look by whoever has Alpaca bars: IEX-feed closes vs SIP.
+
+## 2026-12-06 (~09:30 UTC = Sun 4:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new HQ messages
+from Murad (latest #2). Spot-checked Moving now by hand: V +0.2% on a -1.5% S&P Friday at β 0.3 = +0.65 -> "+0.7 pts" ✓.
+
+Signed in locally (offline server, throwaway SQLite) at 375 for the first walk of Builder's new "Allowing for risk"
+Portfolio view: 4 share trades (NVDA, DRI, SPY, CMG) backdated to Oct 20. Every number checked by hand, e.g. NVDA
+5.4054 x $136.50 = $737.84 x β 2.04 = $1,505; x SPY +8.52% = +$128.17; $262.16 - $128.17 = ahead $134 ✓; card total
++$635 vs +$342 ✓; SPY's own row correctly shows no second line.
+
+Found:
+- Account card: "Invested $4,000" right above the S&P card's "$3,365 put to work". The $4,000 is what the holdings are
+  worth today (cost $3,365 + $635 gain), not money invested; a finance reader sees two different "invested" amounts.
+- New beta line with a negative beta (live data has some: CF -0.97, NTR -0.12 in movers:betas, same risk.stats beta) read
+  "Allowing for its beta -0.81: −$672 of the S&P", a negative dollar amount of the index. The options line already
+  words this as "a $672 short in the S&P".
+
+Changed (frontend only): account legend reads "Holdings $4,000"; a negative-beta share line reads "Allowing for its beta
+−0.81: a $672 short in the S&P: −$57.21 · ahead by $228" (checked: $829.54 x -0.81 = -$672; x 8.52% = -$57.21;
+$170.49 + $57.21 = $228 ✓). scripts/dev_offline_server.py: synthetic prices are now beta x a shared SPY shock + own
+noise (BETAS table), so local walks show realistic betas (before, every beta came out ~0).
+- Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv).

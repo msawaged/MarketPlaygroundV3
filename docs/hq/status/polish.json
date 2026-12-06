@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-06T06:45:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off. Checked the new beta-adjusted 'vs S&P' lines on Moving now: they add up by hand. Fixed Story mode: its 'Who it moves' card now shows what the S&P did that day and says what \u03b2 means, so the numbers can be checked when a story is opened on its own.",
+ "updated_at": "2026-12-06T09:45:00Z",
+ "last_run": "Public pages clean on a phone. First walk of the new 'Allowing for risk' view on Portfolio: every number adds up by hand. Fixed two wordings there: the account bar said 'Invested $4,000' when that's what the holdings are worth now (it now says 'Holdings'), and a stock that moves against the market read '-$672 of the S&P' (now 'a $672 short in the S&P').",
  "working_on": "Nothing open.",
- "next": "With the market open (Monday), check live option quotes and order fills on the cards and Close Call; recheck a few betas after the next feed rebuild.",
+ "next": "With the market open (Monday), check live option quotes and order fills on the cards and Close Call.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

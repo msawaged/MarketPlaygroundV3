@@ -72,12 +72,15 @@ function SpyLine({ v, ticker }) {
       <div>Same money in the S&amp;P 500: {signed(v.spy_gain)} ({fmtPct(v.spy_ret)}) · {ahead}</div>
       {hasBeta && (
         <div className="text-slate-600">
-          Allowing for its <Term k="beta">beta</Term> {Number(v.beta).toFixed(2)}: {usd(v.beta_amount)} of the S&amp;P: {signed(v.spy_gain_beta)} · <AheadText ahead={v.ahead_beta} />
+          Allowing for its <Term k="beta">beta</Term> {betaText(v.beta)}: {Number(v.beta_amount) < 0 ? <>a {usd(Math.abs(Number(v.beta_amount)))} short in</> : <>{usd(v.beta_amount)} of</>} the S&amp;P: {signed(v.spy_gain_beta)} · <AheadText ahead={v.ahead_beta} />
         </div>
       )}
     </div>
   );
 }
+
+// "1.25", or "−0.97" with a real minus sign (a stock that has tended to move against the S&P).
+const betaText = (b) => `${Number(b) < 0 ? '−' : ''}${Math.abs(Number(b)).toFixed(2)}`;
 
 function AheadText({ ahead }) {
   if (isEven(ahead)) return <span className="whitespace-nowrap text-slate-400">even with it</span>;
@@ -515,7 +518,8 @@ export default function PracticePage() {
   const sellQueued = new Set(queued.filter((o) => o.side === 'sell').map((o) => o.ticker));
   const start = s.data?.summary?.starting_balance || 100000;
   // A practice short adds only its gain or loss to the account (opening it left cash alone), so the legend shows it on its
-  // own: Invested (shares + options) + Shorts (their gain or loss) + Cash = Account value.
+  // own: Holdings (what the shares + options are worth now) + Shorts (their gain or loss) + Cash = Account value.
+  // "Holdings", not "Invested": it's today's market value, and the S&P card below counts the money put in.
   const shortPnl = positions.filter((p) => p.position_type === 'short').reduce((t, p) => t + (Number(p.unrealized_pnl) || 0), 0);
   const hasShorts = positions.some((p) => p.position_type === 'short');
   const invested = a ? Number(a.equity_value) - shortPnl : 0;
@@ -553,7 +557,7 @@ export default function PracticePage() {
             <motion.div className="h-full bg-blue-400" initial={{ width: 0 }} animate={{ width: `${investedPct}%` }} transition={{ duration: 0.8 }} />
           </div>
           <div className="mt-1.5 flex justify-between text-xs text-slate-300">
-            <span><span className="inline-block w-2 h-2 rounded-full bg-blue-400 mr-1" />Invested {usd(invested)}</span>
+            <span><span className="inline-block w-2 h-2 rounded-full bg-blue-400 mr-1" />Holdings {usd(invested)}</span>
             {hasShorts && <span className={shortPnl >= 0 ? 'text-green-300' : 'text-red-300'}>Shorts {signed(shortPnl, 0)}</span>}
             <span>Cash {usd(a.cash_balance)}</span>
           </div>
