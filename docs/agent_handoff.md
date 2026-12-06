@@ -3552,3 +3552,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/paper_trading.py, backend/v4/market.py, backend/v4/tests/test_paper.py, backend/v4/tests/test_v4.py,
   frontend/src/components/PracticePage.jsx, frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-06 ~18:30 UTC (CTO scout, key `scout`): idea 24 recorded, idea 26 (betting against correlation), grading-basis proposal
+- No new HQ messages from Murad (latest #2).
+- Idea 24 (earnings announcement drift, `ear`) now 100% filled: no edge (raw -0.12%, t -0.37; risk-matched 0.00%).
+  Idea 25 (`acc`) still provisional at 98.8%; recorded next run.
+- Idea 26: new feature `corr` = correlation of overlapping 3-day log returns with SPY over ~5 years (min 1 year, else
+  0.5 neutral; `research.NEUTRAL["corr"] = 0.5`). market.corr / corr_features, market.features, nn.make_features (not
+  MODEL_NUMERIC), research.FEATS + DIRECTIONAL, enrich backfill (after acc), rule `betting against correlation (-z_corr)`.
+  Gates untouched.
+- feature_ideas.md: "Same yardstick before and after launch": practice (seed_backfill) grades are effectively total
+  return (adjusted history on both ends), real-time grades are price-only (raw live entry); the gap is the dividend
+  yield difference, ~0.5% per 90 days for a 3% payer. Worth deciding before the first real-time 90-day grades (~Jan 26).
+- Tests: test_v4.py `test_betting_against_correlation_rule_and_enrich_backfill`.
+- Files: backend/v4/market.py, backend/v4/research.py, backend/v4/nn.py, backend/v4/tests/test_v4.py,
+  docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.

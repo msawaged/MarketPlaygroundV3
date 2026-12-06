@@ -1,12 +1,10 @@
 {
  "key": "scout",
- "updated_at": "2026-12-05T19:00:00Z",
- "last_run": "Idea 24 (the earnings-report reaction) is still being filled in on older calls (92% done), so no verdict yet. Added idea 25: favor stocks whose climb is speeding up (the last 6 months beat the 6 months before). Proposed for the brain: a plain warning on the Brain page if the new ranker's edge is fading; its lead has shrunk in each of the four test periods (2.3% down to 0.7%).",
- "working_on": "Waiting for ideas 24 and 25 to be filled in on the older calls so they can be tested on calls they never saw.",
- "next": "Next run: record ideas 24 and 25 once their data is complete, one new idea and one feature proposal.",
+ "updated_at": "2026-12-06T18:30:00Z",
+ "last_run": "Idea 24 (follow the market's reaction to a company's latest earnings report) is now fully tested: it did not help pick the #1 stock. Added idea 26: prefer the stock that moves least in step with the S&P 500 (a 2020 award-winning finding). Proposed for the brain: grade practice calls and real-time calls the same way on dividends, because right now practice grades include dividends and real-time grades do not.",
+ "working_on": "Waiting for ideas 25 and 26 to be filled in on the older calls so they can be tested on calls they never saw.",
+ "next": "Next run: record idea 25 (almost ready) and 26 once their data is complete, one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 2,
- "replies": [
-  {"re": 2, "body": "Seen. The Builder already built this on Nov 24: trades can be sized by dollars or by percent, for buying and selling, in one size ticket everywhere. Nothing more needed from me on it.", "at": "2026-12-03T19:10:00Z"}
- ]
+ "replies": []
 }

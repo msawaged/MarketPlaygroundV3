@@ -6155,6 +6155,73 @@ def test_return_acceleration_rule_and_enrich_backfill(monkeypatch):
     assert num["ear"] == 0.05 and num["eslope"] == 0.6
 
 
+def test_betting_against_correlation_rule_and_enrich_backfill(monkeypatch):
+    from backend.v4 import market, research
+    import datetime as _dt, random as _r, math as _m
+    rng = _r.Random(126)
+    n = 700
+    dates = [(_dt.date(2022, 1, 3) + _dt.timedelta(days=k)).isoformat() for k in range(n)]
+    i = n - 1
+    mr = [rng.gauss(0, 0.01) for _ in range(n)]
+    spy = [100.0]
+    for r in mr[1:]:
+        spy.append(spy[-1] * _m.exp(r))
+    def path(load, noise):
+        px = [50.0]
+        for r in mr[1:]:
+            px.append(px[-1] * _m.exp(load * r + rng.gauss(0, noise)))
+        return px
+    tight, loose = path(1.0, 0.002), path(1.0, 0.03)
+    c_t = market.corr(dates, tight, dates, spy, i)
+    c_l = market.corr(dates, loose, dates, spy, i)
+    assert 0.95 < c_t <= 1.0 and 0.0 < c_l < 0.6 and c_t > c_l                       # tracks SPY vs mostly its own
+    assert abs(market.corr(dates, [2.0 * x for x in tight], dates, spy, i) - c_t) < 1e-9   # scale-free
+    assert market.corr(dates, tight, dates, spy, 200) == 0.5                          # under a year of returns: neutral
+    assert market.corr(dates, tight, [], [], i) == 0.5
+    later = tight[:500] + [x * (1 + 0.3 * rng.random()) for x in tight[500:]]
+    assert market.corr(dates, later, dates, spy, 499) == market.corr(dates, tight, dates, spy, 499)  # no look-ahead
+    assert "corr" in research.FEATS and "corr" in research.DIRECTIONAL and research.NEUTRAL["corr"] == 0.5
+    # planted: low correlation pays for longs, high correlation pays for shorts; -z_corr finds it
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-bc-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            v = rng.uniform(0.1, 0.9)
+            ex = (v - 0.5) * 0.1 if bear else (0.5 - v) * 0.1
+            pid = f"p-bc-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0, db.dumps({"num": {"corr": v}}), q + 1))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.005), asof))
+    r = research.run(data=research.load())["results"]["betting against correlation (-z_corr)"]
+    assert r["n"] > 100 and r["lift"] > 0.01 and r["lift_t"] > 3
+    # enrich backfills corr as of each pick's own date only, leaving the other features alone
+    monkeypatch.setattr(market, "daily_closes", lambda s: (dates, spy) if s == "SPY" else (dates, later))
+    monkeypatch.setattr(market, "daily_volumes", lambda s: [1e5] * n)
+    for name in ("vp_features", "resid_features", "fip_features", "max_features", "echo_features", "mad_features",
+                 "amihud_features", "co_features", "seas_features", "dbeta_features", "ivol_features", "ltr_features",
+                 "delay_features", "rskew_features", "coskew_features", "cvvol_features", "hi_age_features",
+                 "ldvol_features", "vov_features", "rmom_features", "eslope_features", "ear_features", "acc_features"):
+        monkeypatch.setattr(market, name, lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    have = {"mom60": 0.1, "vp_poc_dist": 0.2, "reg_trend": 1.0, "mu_dist": 0.0, "fip_id": -0.3, "resid_mom": 1.0,
+            "beta": 1.2, "max5": 0.03, "mom_12_7": 0.4, "mad": 0.05, "amihud": 2.5, "co": 0.3, "seas": 0.02,
+            "dbeta": 0.1, "ivol": 0.25, "ltr": 0.4, "delay": 0.3, "rskew": 0.7, "coskew": -0.2, "cvvol": 0.9,
+            "hi_age": 0.4, "ldvol": 16.0, "vov": 0.2, "rmom": 1.1, "eslope": 0.6, "ear": 0.05, "acc": 0.12}
+    asof = dates[499]
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-bcx", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-bcx", "b-bcx", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-bcx", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-bcx'")["features"])["num"]
+    assert abs(num["corr"] - market.corr(dates, tight, dates, spy, 499)) < 1e-12
+    assert num["acc"] == 0.12 and num["ear"] == 0.05
+
+
 def test_ticker_must_still_be_the_company_the_idea_names():
     # Live pairs (Nov 2026): a reused ticker or a misread pairs an idea with another company. Renames and
     # abbreviations still count as the same company.

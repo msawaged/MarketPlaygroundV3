@@ -890,8 +890,16 @@ the app's (52.9%).
   many calls had no clear event; if it is high (many ETFs), the rule mostly ties and the lift will be small.
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `ear` is
   out of `provisional` (coverage share >= 99%). Backfilled after `eslope` in the same loop.
-- **Result:** pending. Run 2026-12-05 17:26 UTC: `ear` still provisional (coverage 92.1% of test calls, 32.0% read
-  0.0 = no clear volume spike or not yet filled); not recorded until it passes 99%.
+- **Result (run 2026-12-06 17:43 UTC, n=2,703, `ear` coverage 100%, nothing provisional for it; zero_share 32.1% =
+  calls with no clear volume spike):** no edge. Raw lift -0.12% (beat 49.8%, t -0.37, t_nw -0.49); risk-matched lift
+  0.00% (beat 51.9%, t 0.00, t_nw -0.01). lift_w -0.47% (t -1.88): clipping the outliers makes it slightly worse, and
+  the median call is -0.51%. Ahead in 3 of 4 stretches but all tiny (+0.11%, +0.22%, -0.92%, latest +0.14%). Same #1
+  as the app 24% of the time and -0.85% behind it where they differ (n_diff 2,048, t -1.58, t_nw -1.05). Not near the
+  luck bar (3.32). Read beside "heavy recent volume (rvol)" (raw -0.15%, t -0.52) and "short-term reversal (-z_mom20)"
+  (raw +0.60%, t 1.96, t_nw 1.32): the earnings reaction adds nothing over plain volume, and does not mirror reversal
+  either. Likely reasons: the volume-spike proxy catches non-earnings news, a third of calls have no event, and a
+  belief's ideas often report at different points of the quarter, so their reactions are of different ages. Not a
+  candidate.
 
 ### 25. Return acceleration: momentum that is speeding up (Ardila-Alvarez, Forro & Sornette)
 - **Added:** 2026-12-05
@@ -922,4 +930,40 @@ the app's (52.9%).
   penalizes it), and the stronger one tells which half carries the information in our sample.
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `acc` is
   out of `provisional` (coverage share >= 99%). Backfilled after `ear` in the same loop (cheap: closes only).
+- **Result:** pending. Run 2026-12-06 17:43 UTC: `acc` still provisional (coverage 98.8% of test calls); not recorded
+  until it passes 99%. (Early read, not final: raw -0.28%, t -0.88; risk-matched +0.07%, t 0.22.)
+
+### 26. Betting against correlation: the stock least tied to the market (Asness, Frazzini, Gormsen & Pedersen)
+- **Added:** 2026-12-06
+- **Source:** Asness, Frazzini, Gormsen & Pedersen (2020), "Betting against correlation: Testing theories of the
+  low-risk effect", Journal of Financial Economics 135(3), 629-652 (Fama-DFA best paper prize):
+  https://econpapers.repec.org/RePEc:eee:jfinec:v:135:y:2020:i:3:p:629-652 ; AQR summary:
+  https://www.aqr.com/Insights/Perspectives/Betting-Against-Correlation ; practitioner write-up:
+  https://alphaarchitect.com/low-volatility-investing-insight-bet-against-correlation/ . BAC (long low-correlation,
+  short high-correlation stocks with volatility held equal) earns a Fama-French 5-factor alpha of about 0.6% a month
+  (t 5.25) in US stocks and about 0.4% (t 3.47) globally; the paper splits betting against beta into BAC (the
+  leverage-constraint part) and betting against volatility (the lottery-demand part).
+- **Why:** beta = correlation with the market x (stock vol / market vol). Our rows already test the whole of beta
+  (idea 4, BAB: no lift once risk is matched), total volatility (low vol lost) and idiosyncratic volatility (idea 13),
+  but never correlation on its own, which is the part the paper argues carries the leverage-constraint premium and
+  which is unrelated to how volatile the stock is. Within a belief's ideas (often stocks of one theme with similar
+  volatility), the one that moves least with the S&P is a cleaner test of that claim than beta was.
+- **Computed as:** `corr` = Pearson correlation of the stock's overlapping 3-day log returns with SPY's over the same
+  dates, from the last 1,260 sessions (~5 years) up to the pick's own date (closes up to that date only), as in
+  Frazzini & Pedersen's (2014) beta construction; clipped to [-1, 1]; 0.5 (neutral, a typical stock, also the
+  `research.NEUTRAL` fill) with under 250 matched returns. Differences from the paper: it ranks on correlation inside
+  volatility quintiles and uses at least 750 days; we rank within a belief's few ideas without a volatility sort and
+  accept 1 year (young listings). `market.corr` / `market.corr_features`; stored for new picks via `market.features`
+  and `nn.make_features` (not MODEL_NUMERIC); backfilled for older picks by `research.enrich` (other features
+  untouched). Directional, like beta (bearish calls flip it, so the rule shorts the most market-correlated stock).
+  Research rule: `betting against correlation (-z_corr)`; `z_corr` is also available to the learned ridge/gbm/net once
+  its coverage passes (learn_keys).
+- **What to look at:** the risk-matched lift and beat (`lift_adj` / `beat_adj`, vs an S&P scaled to each stock's beta)
+  more than raw lift: like BAB, low correlation means low beta, which trails in a rising market. Read it next to
+  "betting against beta (-z_beta)" and "low idiosyncratic vol (-z_ivol)": a low-correlation stock with normal vol has
+  high idiosyncratic vol, so if BAC loses where -ivol wins, it is the idiosyncratic-vol effect showing through. Also
+  t_nw, lift_w, same_as_app / lift_diff, pos_blocks / last_block_lift and the luck bar (now 58 tries).
+- **Note:** until enrich finishes backfilling older picks they read the neutral 0.5; trust the result once `corr` is
+  out of `provisional` (coverage share >= 99%). Backfilled after `acc` in the same loop (closes only; up to ~1,260
+  returns per pick, cheap).
 - **Result:** pending.

@@ -836,3 +836,62 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   alarm is a flag for a human, not a switch: making it veto the ranker would change activation rules (Murad's call).
   Market regimes can mimic decay (the last stretch, Feb-Jul 2026, was weak for the old app too), so show the app's
   own trend beside the ranker's. No look-ahead (closes and grades in date order only), no real-money effect.
+
+## 2026-12-06 — "Same yardstick before and after launch": grade practice and real-time calls on the same return basis
+- **Area:** brain (grading honesty, data quality). Proposal only: no change to `_passes`, `fit_production`,
+  `live_veto` or ranker v2's activation rules. Any switch of the official grade is Murad's call via
+  docs/brain_upgrades.md.
+- **Status:** proposed
+- **Problem:** the brain grades two kinds of calls with two different yardsticks, by accident of where the prices come
+  from. `market.daily_closes` asks Alpaca for `"adjustment": "all"` (split *and* dividend adjusted), so:
+  - **Practice calls** (`seed_backfill`, all 23,279 of today's 90-day grades, the whole walk-forward test): the entry
+    price comes from that adjusted history (`engine` -> `market.price_on(as_of)`) and so does SPY's entry
+    (`grader`: `market.price_on("SPY", entry)` when `spy_entry` is empty). Dividends paid between entry and grading are
+    folded into the history, so these grades are roughly **total return vs total return** (both sides).
+  - **Real-time calls** (19,719 graded at 7 days and 4,142 at 30 days since Oct 28; first 90-day grades due about
+    Jan 26, 2027): the entry is a raw live price (`latest_price`, and `spy_entry` = SPY's live price), and the exit is
+    the latest close, which no later dividend has adjusted yet. These grades are **price change vs price change**.
+  - The gap is each stock's dividend yield minus SPY's (~1.2% a year), over the hold: about -0.5% for a 3.2%-yield
+    stock over 90 days (and +0.3% for a no-dividend growth stock), the same size as the edges we argue about (ranker v2
+    was switched on at +1.39% out of sample). It is not noise: it systematically favors growth names over payers in
+    real-time grades only. So "Does it hold up in real time?", the Brain page's live hit rate and, from late January,
+    `live_veto` (300 real-time calls at 90 days vs the practice-tested edge) would compare a total-return backtest with
+    a price-only live score; if ranker v2 leans to low-yield momentum/volatility names, live will look better than it
+    should, and the reverse for a rule that picks payers. Polish flagged the dividend side of this on 2026-12-06
+    (agent_handoff, "S&P comparison is price-only on both sides"), for Portfolio only; grading was left open.
+- **Evidence / sources:**
+  - GIPS (CFA Institute), Guidance Statement on Benchmarks for Firms: benchmark returns "must be total returns", and it
+    "can be misleading to compare a ... return that includes income" with a benchmark that leaves income out; a
+    price-only benchmark may only be shown in addition, labeled:
+    https://www.gipsstandards.org/wp-content/uploads/2023/08/gs_benchmarks_firms.pdf
+  - Total return vs price index (why the two differ and by how much over time):
+    https://en.wikipedia.org/wiki/Total_return_index ; dividends' share of S&P 500 returns by decade:
+    https://www.nasdaq.com/articles/how-much-sp-500s-return-actually-came-dividends-vs-price-appreciation-decade
+  - Hartzmark & Solomon (2019), "The Dividend Disconnect", Journal of Finance 74(5): investors treat dividends and
+    price changes as separate things and judge performance on price changes alone, which misjudges payers. A practice
+    app that teaches honest grading should not make the same slip:
+    https://econpapers.repec.org/RePEc:bla:jfinan:v:74:y:2019:i:5:p:2153-2199
+- **Build sketch (size M):**
+  - `backend/v4/grader.py`: for each graded checkpoint also store `ret_tr` / `spy_ret_tr` / `dir_excess_tr`: the
+    stock's and SPY's return from the entry date's close to the checkpoint close **within one fetched history** (both
+    ends read from the same `daily_closes` call, so any dividend adjustment cancels consistently and both sides are
+    total return), with the entry close on the entry date (practice) or, for real-time calls, the raw entry scaled by
+    the history's adjusted/raw ratio on the entry date (`split_factor` already does this for splits; extend the
+    ratio to "split and dividend" when `adjustment=all` and `adjustment=split` closes are both at hand). Price-only
+    `ret` / `dir_excess` stay as they are. New nullable columns in `outcomes` (`db.py` migration list, same pattern as
+    `spy_entry`).
+  - A one-off backfill of `dir_excess_tr` for existing outcomes (closes only, chunked like `research.enrich`, never a
+    long scan; ~47k rows across checkpoints).
+  - `research.run` and the Brain page "real time" panel: report each method's lift on both bases side by side
+    (`lift_tr`, reporting only), and a one-line "grading basis" note on the Brain page. If the two disagree by more than
+    a rounding error for ranker v2, that is exactly what Murad needs to see before late January.
+  - Tests: a dividend paid mid-hold moves `dir_excess_tr` by the yield gap and leaves `dir_excess` unchanged; practice
+    and real-time copies of the same call (same dates) get the same `dir_excess_tr`; no closes after the checkpoint
+    are read.
+- **How we'd know it worked:** for practice calls `dir_excess_tr` ~ today's `dir_excess` (mean gap near zero); for
+  real-time calls the gap per call tracks (stock yield - SPY yield) x days / 365; ranker v2's live and practice edges
+  are then on one yardstick when the first real-time 90-day grades land.
+- **Risks:** Alpaca's adjusted series is rebuilt after each ex-date, so storing both ends from one fetch matters
+  (mixing fetches reintroduces the drift). Switching the *official* grade to total return would shift every stored
+  result slightly and is Murad's call; this proposal only adds a column and reports it. Practice-trade Portfolio math
+  stays price-only on both sides (Polish/Builder choice) and is untouched. No look-ahead, no real-money, no gate change.

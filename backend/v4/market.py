@@ -1395,6 +1395,47 @@ def acc_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"acc": acc(closes, i) if i >= 0 else 0.0}
 
 
+def corr(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int,
+         window: int = 1260, lag: int = 3, min_n: int = 250) -> float:
+    """Correlation with the market, the input of "betting against correlation" (Asness, Frazzini, Gormsen & Pedersen
+    2020, "Betting against correlation: Testing theories of the low-risk effect", JFE 135(3)): the Pearson correlation
+    of the stock's overlapping `lag`-day log returns with SPY's over the same dates, from the last `window` sessions
+    (~5 years) up to index i only, as in Frazzini & Pedersen's (2014) beta construction (3-day returns soften
+    asynchronous trading; correlation moves slowly, so a long window). Beta = correlation x (stock vol / market vol), so
+    this is the part of beta that is not volatility. 0.5 (neutral, a typical stock) with fewer than `min_n` matched
+    returns (~1 year). Clipped to [-1, 1]."""
+    if i < lag or i >= len(closes) or not sdates:
+        return 0.5
+    spx = {d: c for d, c in zip(sdates, scloses)}
+    xs: list[float] = []
+    ys: list[float] = []
+    for k in range(max(lag, i - window + 1), i + 1):
+        a, b = closes[k - lag], closes[k]
+        sa, sb = spx.get(dates[k - lag]), spx.get(dates[k])
+        if not a or a <= 0 or not b or b <= 0 or not sa or sa <= 0 or not sb or sb <= 0:
+            continue
+        xs.append(math.log(b / a))
+        ys.append(math.log(sb / sa))
+    n = len(xs)
+    if n < min_n:
+        return 0.5
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    syy = sum((y - my) ** 2 for y in ys)
+    if sxx <= 1e-12 or syy <= 1e-12:
+        return 0.5
+    c = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / math.sqrt(sxx * syy)
+    return max(-1.0, min(1.0, c))
+
+
+def corr_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"corr": ...} using closes (stock and SPY) up to as_of only."""
+    dates, closes = daily_closes(symbol)
+    sdates, scloses = daily_closes("SPY")
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"corr": corr(dates, closes, sdates, scloses, i) if i >= 0 else 0.5}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1514,6 +1555,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "eslope": eslope(closes, i),
         "ear": ear(dates, closes, daily_volumes(symbol), sdates, scloses, i),
         "acc": acc(closes, i),
+        "corr": corr(dates, closes, sdates, scloses, i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),
