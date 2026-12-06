@@ -1,8 +1,8 @@
 {
  "key": "health",
- "updated_at": "2026-12-06T17:15:00Z",
- "last_run": "Health check (17:15 UTC Dec 6). All healthy. No Render alerts or user emails in the last 12 hours. Two backend deploys since 13:00 UTC (14:15 and 16:03) both succeeded, no crashes or restarts. Memory 420-484 MB of 512 MB. Learning ran 16:27 UTC ok; grade-and-train last ran Dec 4 ok (next Dec 8, normal for the weekend). Beliefs 9,350 (+63 today), graded picks 133,273. Site loads (200).",
- "working_on": "Watching the backend's memory: it peaked at 484 MB of its 512 MB limit this afternoon, so headroom is thin, but nothing went over.",
+ "updated_at": "2026-12-06T21:15:00Z",
+ "last_run": "Health check (21:15 UTC Dec 6). All healthy. No Render alerts or user emails in the last 12 hours. Five backend deploys since 17:00 UTC (17:29, 18:58, 19:04, 20:29, 21:10) all succeeded, no crashes or restarts. Memory peaks right after each deploy at about 486 of 512 MB, then settles near 435-460 MB. Learning ran 20:25 UTC ok; grade-and-train last ran Dec 4 ok (next Dec 8, normal for the weekend). Beliefs 9,372 (+85 today), graded picks 133,273. Site loads (200).",
+ "working_on": "Watching the backend's memory: each deploy briefly climbs to about 486 MB of 512 MB before settling. Nothing has gone over, but there is little headroom.",
  "next": "Check Monday's grade-and-train run finishes ok, and that memory stays under the limit.",
  "needs_from_murad": [],
  "read_up_to": 2,
