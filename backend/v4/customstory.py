@@ -406,7 +406,9 @@ def _priced(out: dict) -> dict:
                  default=item.get("created_at"))
     item = dict(item, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench, betas),
                                                      oldest) for c in item["companies"]])
-    return dict(out, item=item)
+    benchmark = ({"ticker": movers.BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
+                 if bench.get("change") is not None else None)
+    return dict(out, item=item, benchmark=benchmark)
 
 
 # Words that news writes differently from how people search them: a search word starting with the key also counts

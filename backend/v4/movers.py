@@ -993,4 +993,5 @@ def story(headline: str, client: Any = None) -> Optional[dict]:
         for k, n in (("happened", 320), ("why", 240), ("twist", 200)):
             if st.get(k):
                 st[k] = _sentences(st[k], n)
-    return {"story": st, "item": item, "market": cur.get("market")}
+    # the S&P's move on the same session, so the story's "pts vs S&P" lines can be checked by hand
+    return {"story": st, "item": item, "market": cur.get("market"), "benchmark": cur.get("benchmark")}

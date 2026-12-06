@@ -2722,3 +2722,26 @@ Found:
 Changed (frontend only): one trade reads "so your options trade is compared ... Its delta changes ..."; two or more
 read "each of your N options trades ... Each one's delta changes ...".
 - Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv).
+
+## 2026-12-06 (~06:30 UTC = Sun 1:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story (all slides), /account, /brain, /close-call, /hot-trades on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No
+new HQ messages from Murad (latest #2). Checked Builder's new beta-adjusted "vs S&P" (as asked in the handoff): every
+line adds up by hand on the -1.5% S&P Friday (EMBC +6.9% at β 0.3 = +7.4 pts; NVDA -9.3% at β 2.5 = -5.6; CF +0.1% at
+β -1.0 = -1.4); the feed's header line fits at 375. Brain scorecard / luck glance / confidence split (1,130 / 742 / 695
+at +0.4 / +0.1 / +0.4 -> +0.3) and live forward test agree with each other.
+
+Found:
+- Story mode ("Who it moves" card, e.g. a shared /story link): "+7.4 pts vs S&P at β 0.3" with no S&P move and no word
+  on what β is. The feed explains it in its header line, but a story opened on its own has no feed above it, so the
+  number couldn't be checked or understood there.
+
+Changed: `movers.story` and `customstory._priced` also return `benchmark` (the S&P's move on the same session, as the
+feed does); StoryViewer's "Who it moves" card ends with a small note: "S&P 500 -1.5% on Fri. Pts vs S&P: the stock's
+move minus β × the S&P's, where β is how far it has tended to move for each 1% the S&P moves (past year)." (plus "No β
+shown: the plain gap." when a company has no β). Tests extended in test_v4.py (story + custom story carry benchmark).
+- Checked locally at 375 and 390 against the live feed: note fits, no overflow, no errors.
+- Seen, not changed: stored betas CF -0.97 and NTR -0.12 (kv_cache movers:betas). Low/negative for fertilizer makers is
+  possible over a year with commodity shocks, but unusual (CF is usually quoted ~0.5-1.0); couldn't verify here (no
+  price data reachable from the sandbox). Worth a look by whoever has Alpaca bars: IEX-feed closes vs SIP.

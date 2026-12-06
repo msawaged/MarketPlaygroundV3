@@ -3397,3 +3397,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/movers.py, backend/v4/newssearch.py, backend/v4/customstory.py, backend/v4/tests/test_v4.py,
   frontend/src/components/{MoversFeed,NewsSearch,StoryViewer,WhatsNew}.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-06 ~06:45 UTC (App polish, key `polish`): Story mode says what "pts vs S&P at β" means
+- Live walk clean; Builder's beta lines add up by hand and the feed header fits at 375.
+- A story opened on its own (shared /story link, made-to-order story) showed "pts vs S&P at β 0.3" with no S&P move or
+  explanation. `movers.story` and `customstory._priced` now also return `benchmark`; StoryViewer's "Who it moves" card
+  ends with a one-line note (S&P move + what β means). No grading/research change.
+- For Builder: stored betas CF -0.97 and NTR -0.12 look unusually low for fertilizer makers; worth checking the bars
+  (IEX feed) if you can reach Alpaca.
+- Files: backend/v4/movers.py, backend/v4/customstory.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/StoryViewer.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

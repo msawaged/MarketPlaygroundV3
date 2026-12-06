@@ -57,8 +57,26 @@ function Pct({ v }) {
   return <span className={`text-lg font-black tabular-nums ${TONE[pctTone(v)]}`}>{signedPct(v)}</span>;
 }
 
+// Under "Who it moves": what the "pts vs S&P" lines mean and the S&P's own move, so each one can be checked by hand
+// (EMBC +6.9% on a -1.5% S&P day at β 0.3: 6.9 + 0.3 × 1.5 = +7.4 pts). The feed says this at its top; a story
+// opened on its own (a shared /story link, a made-to-order story) has no feed above it.
+function VsMarketNote({ companies, bench }) {
+  const shown = (companies || []).filter((c) => c.vs_market != null);
+  if (!shown.length) return null;
+  const withBeta = shown.some((c) => c.vs_beta != null);
+  const plain = shown.some((c) => c.vs_beta == null);
+  return (
+    <p className="mt-4 text-xs leading-snug text-slate-400">
+      {bench?.change != null && <>S&amp;P 500 <span className={`font-semibold tabular-nums ${TONE[pctTone(bench.change)]}`}>{signedPct(bench.change)}</span> {sessionLabel(bench.change_day)}. </>}
+      {withBeta
+        ? <>Pts vs S&amp;P: the stock's move minus β × the S&amp;P's, where β is how far it has tended to move for each 1% the S&amp;P moves (past year).{plain && ' No β shown: the plain gap.'}</>
+        : <>Pts vs S&amp;P: the stock's move minus the S&amp;P's.</>}
+    </p>
+  );
+}
+
 function cards(data, navigate, reel = false, launched = false) {
-  const { story: s, item } = data;
+  const { story: s, item, benchmark: bench } = data;
   const big = 'text-[1.7rem] leading-snug font-bold text-white';
   // not in a reel: scripts/make_reel.js voices one line per card in a fixed order
   const numbersApart = !reel && s.figures?.length > 0 && String(s.happened || '').length + 70 * s.figures.length > 330;
@@ -134,6 +152,7 @@ function cards(data, navigate, reel = false, launched = false) {
             </motion.li>
           ))}
         </ul>
+        <VsMarketNote companies={item.companies} bench={bench} />
       </div>,
     );
   }

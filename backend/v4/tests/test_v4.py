@@ -2063,6 +2063,8 @@ def test_story_mode_cards_are_grounded_and_cached(monkeypatch):
     assert st["hook_big"] == "$30.7B" and st["ai"] is True
     assert [f["label"] for f in st["figures"]] == ["Cloud sales"]  # the invented numbers were dropped
     assert out["item"]["companies"][0]["change"] == -0.05
+    # the S&P's own move rides along, so a story opened on its own (no feed above it) can show its yardstick
+    assert out["benchmark"]["ticker"] == "SPY" and out["benchmark"]["change"] == -0.05
     movers.story(news[0]["headline"], client=fake)
     assert len(fake.calls) == 1  # one call per story, shared by everyone
     assert movers.story("Some headline that isn't in the feed", client=fake) is None
@@ -7417,6 +7419,8 @@ def test_custom_story_times_the_move_from_its_oldest_headline(monkeypatch):
     assert customstory._priced({"item": item})["item"]["companies"][0]["move_timing"] == "before"
     item["sources"] = []  # no sources: the story's own time, as before
     assert customstory._priced({"item": item})["item"]["companies"][0]["move_timing"] == "before"
+    # and the S&P's move on that session, for the story's "pts vs S&P" note
+    assert customstory._priced({"item": item})["benchmark"] == {"ticker": "SPY", "change": -0.031, "change_day": "2026-11-20"}
 
 
 def test_yesno_smile_ladder_falls_on_a_thin_chain(monkeypatch):

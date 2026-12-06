@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-06T03:45:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off, the moving-now, Brain and Close Call numbers add up. Signed in on a test copy: the one-time User Agreement screen for older accounts works, and put spread, credit spread and strangle cards plus their Portfolio odds all check out by hand. Fixed one awkward line on Portfolio that read 'each of your 1 options trade'.",
+ "updated_at": "2026-12-06T06:45:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off. Checked the new beta-adjusted 'vs S&P' lines on Moving now: they add up by hand. Fixed Story mode: its 'Who it moves' card now shows what the S&P did that day and says what \u03b2 means, so the numbers can be checked when a story is opened on its own.",
  "working_on": "Nothing open.",
- "next": "With the market open (Monday), check live option quotes and order fills on the cards and Close Call.",
+ "next": "With the market open (Monday), check live option quotes and order fills on the cards and Close Call; recheck a few betas after the next feed rebuild.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
