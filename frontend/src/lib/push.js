@@ -1,5 +1,6 @@
 // Turn "Market's open" alerts on or off for this device (Web Push).
 import { request, userId } from './api';
+import { isNativeApp } from './native';
 
 const b64ToBytes = (s) => {
   const pad = '='.repeat((4 - (s.length % 4)) % 4);
@@ -8,9 +9,10 @@ const b64ToBytes = (s) => {
 };
 export const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '');
 export const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
-export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+// Inside the store app web alerts can't work (no service worker there); native alerts come later.
+export const pushSupported = () => !isNativeApp() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 // iPhone only allows web alerts once the app is on the home screen
-export const needsHomeScreen = () => isIOS() && !isStandalone();
+export const needsHomeScreen = () => !isNativeApp() && isIOS() && !isStandalone();
 
 async function registration() {
   return (await navigator.serviceWorker.getRegistration('/')) || navigator.serviceWorker.register('/sw.js', { scope: '/' });

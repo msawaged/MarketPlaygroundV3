@@ -17,6 +17,7 @@ import RealMoneySheet from './RealMoneySheet';
 import PriceCheck from './PriceCheck';
 import StrategyGuide from './StrategyGuide';
 import { shortName } from '../../lib/text';
+import { publicOrigin, publicHost } from '../../lib/native';
 
 const PLAIN = {
   'Buy Stock': 'Own the shares. You gain if the price rises; your risk is what you put in.',
@@ -261,18 +262,18 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   };
 
   const share = async () => {
-    const url = `${window.location.origin}/chat?b=${encodeURIComponent(belief || '')}`;
+    const url = `${publicOrigin()}/chat?b=${encodeURIComponent(belief || '')}`;
     const pctTxt = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
     const card = replay ? {
       kicker: 'If I\u2019d believed this a year ago', belief,
       headline: `My picks ${pctTxt(replay.basket_return)} vs S&P 500 ${pctTxt(replay.spy_return)}`,
       good: replay.belief_right,
       picks: replay.picks.map((p) => ({ ticker: p.ticker, label: 'past 12 months', value: pctTxt(p.return), good: p.right })),
-      url: `${window.location.host}`,
+      url: publicHost(),
     } : {
       kicker: 'My belief', belief, headline: `${picks.length} ways to trade it`,
       picks: picks.map((p) => ({ ticker: p.ticker, label: p.structure, value: `${Math.round((p.claude_score ?? 0.5) * 100)}% fit`, good: null })),
-      url: `${window.location.host}`,
+      url: publicHost(),
     };
     setShared('making');
     try {

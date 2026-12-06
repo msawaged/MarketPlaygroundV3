@@ -12,6 +12,7 @@ import { callShareCard, canShareImage } from '../lib/callShare';
 import { callSummary } from '../lib/callSummary';
 import WrongIf from './chat/WrongIf';
 import HowSure, { YourSpot, checkpointFor } from './chat/HowSure';
+import { publicHost } from '../lib/native';
 
 function ago(iso) {
   const d = (Date.now() - new Date(iso).getTime()) / 86400000;
@@ -38,7 +39,7 @@ async function shareLink(b, card) {
 
 // The tall image for Instagram/TikTok: the same numbers as the card (lib/callShare), only once the call has a score.
 function shareImage(b, asOf) {
-  const card = callShareCard(b, asOf, Date.now(), window.location.host);
+  const card = callShareCard(b, asOf, Date.now(), publicHost());
   return card && shareCard(card, `My call on MarketPlayground: "${b.text}"`);
 }
 

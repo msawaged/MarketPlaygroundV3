@@ -3,6 +3,7 @@
 // we show Safari's Share -> Add to Home Screen steps. Counts go to /v4/install/event (no personal data).
 import { request, userId } from './api';
 import { isIOS, isStandalone } from './push';
+import { isNativeApp } from './native';
 
 const SNOOZE_KEY = 'mp_install_snooze_until';
 const OPENED_KEY = 'mp_install_opened_day';
@@ -20,6 +21,7 @@ export function initInstall() {
   if (typeof window === 'undefined') return;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; notify(); });
   window.addEventListener('appinstalled', () => { deferred = null; track('installed'); notify(); });
+  if (isNativeApp()) return;   // the store app: nothing to offer or count here
   if (isStandalone()) {   // opened from the home screen: counted once a day per device
     const day = new Date().toISOString().slice(0, 10);
     try { if (localStorage.getItem(OPENED_KEY) !== day) { localStorage.setItem(OPENED_KEY, day); track('opened_standalone'); } } catch { /* private mode */ }
@@ -28,7 +30,7 @@ export function initInstall() {
 
 export function onInstallChange(f) { listeners.add(f); return () => listeners.delete(f); }
 
-export const isInstalled = () => isStandalone();
+export const isInstalled = () => isNativeApp() || isStandalone();  // the store app is already installed
 
 // Safari is the browser that reliably shows Add to Home Screen on iPhone; other iPhone browsers may hide it.
 export const isIOSSafari = () => isIOS() && !/crios|fxios|edgios|opios|gsa\//i.test(navigator.userAgent || '');

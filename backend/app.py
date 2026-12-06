@@ -77,6 +77,9 @@ _origins = [
     "http://localhost:3000", "http://localhost:3001", "http://localhost:5173",
     "http://127.0.0.1:3000", "http://127.0.0.1:5173",
     "https://msawaged.github.io",
+    # The App Store / Google Play app (Capacitor, mobile/): its page is served from these addresses on the phone.
+    # Sign-in uses a bearer token, not cookies, so this lets the app call the API and nothing more.
+    "capacitor://localhost", "https://localhost",
 ] + [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,

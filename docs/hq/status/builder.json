@@ -1,14 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-06T00:50:00Z",
- "last_run": "Done, first step of making it an app: a required User Agreement. New accounts can't be created in the app without ticking an (unticked) 'I have read and agree to the User Agreement' box, and everyone who already has an account sees a short accept screen once at their next visit before they can continue. It's saved with the date for each account. It says in plain words: education and practice only, not investment/legal/tax advice, MuLabs isn't a broker or adviser and owes no fiduciary duty, AI can be wrong, practice isn't real results, trading (options especially) can lose more than you expect, your decisions are yours, real trading will be in your own brokerage account, 18+, no warranty, limited liability, and we'll ask again when it changes. There's a Privacy page too, and sign-up and Account say 'Practice money: free. Real-money trading: paid plan, coming soon.' The text is a draft for your lawyer. One piece my rules don't let me do: making the server itself refuse a sign-up without the tick (it lives in the sign-in code). Next run: the app-store shell.",
+ "updated_at": "2026-12-06T02:30:00Z",
+ "last_run": "Done, step 2 of making it an app: the App Store / Google Play shell. A new mobile/ folder wraps the same app in a real iPhone and Android project (Capacitor), with the MarketPlayground icon and a dark splash screen. Inside it the app talks to the live server, sign-up with the required User Agreement and log-in work, share links point to the website, and website-only things (the 'add to home screen' card, web alerts, Face ID log-in) are hidden. Checked on a phone-sized screen locally. The website itself works as before. To try it on a phone or send it to the stores, someone needs a Mac with Xcode (iPhone) or Android Studio (Android): steps are in mobile/README.md.",
  "working_on": "Nothing open.",
- "next": "App-store shell (Capacitor) around the app: iOS/Android projects, and sign-up, log-in and the agreement working inside it.",
+ "next": "Native extras Apple tends to want before approving: real push alerts and Face ID log-in inside the app (Capacitor plugins), then the store listing text and screenshots.",
  "needs_from_murad": [
-  "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'. It's in docs/agent_handoff.md."
+  "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
+  "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "Make it an app, step 2 (via chair)",
+   "body": "Done, step 2 of making it an app: the App Store / Google Play shell. A new mobile/ folder wraps the same app in a real iPhone and Android project (Capacitor), with the MarketPlayground icon and a dark splash screen. Inside it the app talks to the live server, sign-up with the required User Agreement and log-in work, share links point to the website, and website-only things (the 'add to home screen' card, web alerts, Face ID log-in) are hidden. Checked on a phone-sized screen locally. The website itself works as before. To try it on a phone or send it to the stores, someone needs a Mac with Xcode (iPhone) or Android Studio (Android): steps are in mobile/README.md.",
+   "at": "2026-12-06T02:30:00Z"
+  },
   {
    "re": "Make it an app (via chair)",
    "body": "Done, first step of making it an app: a required User Agreement. New accounts can't be created in the app without ticking an (unticked) 'I have read and agree to the User Agreement' box, and everyone who already has an account sees a short accept screen once at their next visit before they can continue. It's saved with the date for each account. It says in plain words: education and practice only, not investment/legal/tax advice, MuLabs isn't a broker or adviser and owes no fiduciary duty, AI can be wrong, practice isn't real results, trading (options especially) can lose more than you expect, your decisions are yours, real trading will be in your own brokerage account, 18+, no warranty, limited liability, and we'll ask again when it changes. There's a Privacy page too, and sign-up and Account say 'Practice money: free. Real-money trading: paid plan, coming soon.' The text is a draft for your lawyer. One piece my rules don't let me do: making the server itself refuse a sign-up without the tick (it lives in the sign-in code). Next run: the app-store shell.",
@@ -53,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Portfolio's risk card left options out: an account holding only Close Calls or option trades read beta 0 and '$0 if the S&P 500 fell 10%'. Now each options trade counts by the shares it acts like today (its delta): a $557 Close Call YES on SPY acts like about 12 shares ($8,092 of exposure) and goes into the account's beta and swings at that size. For the 10% fall, each options trade is repriced at the lower stock price with the same estimated prices the Portfolio uses, rather than scaled in a straight line: that Close Call shows -$535, close to its most it can lose ($557), where a straight-line estimate would say -$810, more than it's worth. The card shows both. Checked on a phone locally with a Close Call, an NVDA put and DAL shares. Display only: prices, trades and grading unchanged.",
    "at": "2026-12-05T05:45:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Practice share shorts were counted wrong. A short added its whole buy-back value to the account (a $3,700 short showed the account $3,700 richer, and richer still as the stock rose), its gain had the wrong sign (a falling stock showed the short losing), and buying it back put the full buy-back price into cash, which made money from nothing. Now a short counts only its gain: 20 NVDA sold at $200, now $185, shows +$300 and the account moves by $300. Buying back adds the gain (or takes the loss) and returns the 25% margin; the Portfolio card says 'Buying back costs $3,700', its button reads 'Buy back' and explains what happens to cash, and the header says how much is set aside as margin. The leaderboard counts shorts the same way. The app's screens don't offer share shorts today (only the API took them), so few accounts if any are affected; covers made before this fix keep their extra cash. Checked on a phone locally. Practice money only.",
-   "at": "2026-12-05T02:30:00Z"
   }
  ]
 }

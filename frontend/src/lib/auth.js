@@ -99,7 +99,8 @@ export function initials(acc) {
 
 // ---- Face ID / Touch ID (passkeys) ----
 export function passkeySupported() {
-  try { return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext); } catch { return false; }
+  // Not inside the store app: passkeys belong to the website's address, which the app's page doesn't have.
+  try { return !window.Capacitor?.isNativePlatform?.() && !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext); } catch { return false; }
 }
 
 /** What to call it on this device. */

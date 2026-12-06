@@ -1,4 +1,5 @@
 // Draws a shareable image (1080x1350, made for Instagram/TikTok) and shares or downloads it.
+import { publicHost } from './native';
 const W = 1080, H = 1350;
 const FONT = '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
 
@@ -90,7 +91,7 @@ export async function drawCard(card) {
   // footer
   ctx.fillStyle = '#4DA3FF'; ctx.font = `800 40px ${FONT}`; ctx.fillText('Your hunch. Real stocks.', 80, H - 150);
   ctx.fillStyle = '#94a3b8'; ctx.font = `500 30px ${FONT}`;
-  ctx.fillText(`What do you believe? Try yours free: ${card.url || window.location.host}`, 80, H - 100);
+  ctx.fillText(`What do you believe? Try yours free: ${card.url || publicHost()}`, 80, H - 100);
   ctx.fillStyle = '#64748b'; ctx.font = `500 24px ${FONT}`;
   ctx.fillText(card.footnote || 'For education, not investment advice. Past results don’t predict future ones.', 80, H - 56);
 

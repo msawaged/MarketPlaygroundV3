@@ -7,7 +7,9 @@
 //   3. the default Render backend URL
 
 const PROD_DEFAULT = "https://marketplayground-backend-18mm.onrender.com";
-const isLocal = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname);
+// Inside the phone app (Capacitor) the page itself is served from "localhost", but it must still talk to Render.
+const inApp = typeof window !== "undefined" && !!window.Capacitor?.isNativePlatform?.();
+const isLocal = !inApp && typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
 export const API_BASE = (import.meta.env.VITE_API_BASE || (isLocal ? "http://localhost:8000" : PROD_DEFAULT)).replace(/\/$/, "");
 

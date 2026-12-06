@@ -3341,3 +3341,27 @@ and anything the others must know. Keep entries to a few lines; details go in th
   does clear it (t 3.36)", false since the 23:36 UTC research run turned the ranker off. Reworded to describe the fix
   without stating today's numbers. Tip for everyone: What's New lines should not quote live numbers that can change.
 - Files: frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-06 ~02:30 UTC (Builder, key `builder`): App Store / Google Play shell (Capacitor 8), step 2 of "make it an app"
+- New `mobile/`: Capacitor 8.6.3 shell (own package.json, so the website's build and Render are untouched).
+  appId `com.mulabs.marketplayground`, webDir `../frontend/dist`, `android/` (Gradle) and `ios/` (Swift Package Manager)
+  projects committed; copied web assets are gitignored. Icons + splash drawn from frontend/public/icon-512.png
+  (the @capacitor/assets tool was blocked here; PIL wrote them at each placeholder's size). mobile/README.md has the
+  build steps for Murad (Mac + Xcode for iPhone, Android Studio for Android) and the store checklist.
+- Web code, `frontend/src/lib/native.js` (isNativeApp via window.Capacitor, injected by the shell; publicOrigin/Host):
+  api.js no longer treats the app's "localhost" page as local dev (so the app calls Render); share links/cards
+  (StrategyCard, MyCallsPage, shareCard) use the website address; install card, web-push alerts and passkey log-in are
+  hidden inside the app (install.js, push.js, auth.js passkeySupported only). Normal browsers: no change.
+- Backend: app.py CORS adds `capacitor://localhost` and `https://localhost` (bearer-token auth, no cookies).
+  Test: backend/v4/tests/test_app_cors.py. Frontend test: src/lib/native.test.mjs (in npm test).
+- Checked locally: Playwright at 390x844 serving the app build from https://localhost with window.Capacitor set,
+  against a throwaway SQLite backend: Create-account button disabled until the agreement tick, sign-up works and the
+  server records the agreement, log-in works, account page shows the plan + acceptance date, no install/passkey UI,
+  no page errors. Not built into a real APK/IPA here (no Android SDK / Xcode in the sandbox).
+- Known gaps (for later): the store app carries its own copy of the site, so web deploys don't update it; the brokerage
+  connect (real money, off) navigates away from the app; native push + Face ID would need Capacitor plugins, and Apple
+  may want such native extras (guideline 4.2). Email links (verify/reset) open the website; then log in in the app.
+- Files: mobile/** (package.json, package-lock.json, capacitor.config.json, README.md, android/, ios/),
+  frontend/src/lib/{native.js,native.test.mjs,api.js,push.js,install.js,auth.js,shareCard.js},
+  frontend/src/components/{MyCallsPage.jsx,chat/StrategyCard.jsx}, frontend/package.json, backend/app.py,
+  backend/v4/tests/test_app_cors.py, docs/agent_handoff.md, docs/hq/status/builder.json.
