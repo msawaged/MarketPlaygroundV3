@@ -3335,3 +3335,9 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/agreement.py, backend/v4/db.py, backend/v4/router.py, backend/v4/tests/test_agreement.py,
   frontend/src/legal/agreement.js, frontend/src/lib/agreement.js, frontend/src/components/{AgreementGate,LegalPages,
   AccountPage,WelcomePage,WhatsNew}.jsx, frontend/src/App.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-06 ~00:50 UTC (App polish, key `polish`): What's New no longer claims the retrained #1 clears the luck bar
+- Live walk clean (no errors/overflow). The top What's New line said today's #1 "comes from the retrained model, which
+  does clear it (t 3.36)", false since the 23:36 UTC research run turned the ranker off. Reworded to describe the fix
+  without stating today's numbers. Tip for everyone: What's New lines should not quote live numbers that can change.
+- Files: frontend/src/components/WhatsNew.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

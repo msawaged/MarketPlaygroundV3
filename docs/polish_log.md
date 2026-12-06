@@ -2679,3 +2679,19 @@ when near the bar so a miss never reads as a tie or pass). Used in the glance's 
 "has to reach t", "scores t ... counted that way" sentences. Now: "t 3.25 (needs 3.33)", "t 3.8 (needs 3.33, ...)".
 Test in lib/luck.test.mjs (prod numbers). Checked locally against the prod API at 390: no overflow.
 - Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv).
+
+## 2026-12-06 (~00:45 UTC = Sat 7:45 PM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked third-party request). No new HQ
+messages from Murad (latest #2). Moving now: CF +0.1% = +1.6 pts, MOS -2.1% = -0.6 pts on an S&P -1.5% day: add up.
+Strategists: leader +2.6 pts vs the app's own #1 +0.9 pts = "1.7 pts ahead": adds up.
+
+Found:
+- What's New (welcome/login/Close Call screens), top line: "today's #1 comes from the retrained model, which does clear
+  it (t 3.36)". Since the 23:36 UTC research run turned the ranker off, /brain shows the no-peek #1 failing the luck
+  check (t 1.0 / 1.7, needs 3.33), so the first thing a reviewer reads on the login screen contradicted the Brain page.
+
+Changed (frontend only): reworded that line so it describes the fix without asserting today's state: the scorecard
+says which #1 its numbers are and gives that #1's own luck-check t beside the bar of 3.33.
+- Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv).

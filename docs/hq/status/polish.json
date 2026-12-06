@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-05T21:40:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off, the moving-now and confidence numbers add up. Fixed the Brain and Live pages' luck check, which read 't 3.3 (needs 3.3)' with a red X: the real numbers are 3.25 vs a bar of 3.33, so it now shows them that way.",
+ "updated_at": "2026-12-06T00:50:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off, the moving-now and strategist numbers add up. Fixed the What's New list on the welcome and login screens, whose top line said today's #1 pick clears the luck check; it no longer does since tonight's research run, so the line now describes the fix without quoting numbers that change.",
  "working_on": "Nothing open.",
- "next": "Walk signed-in screens with the market open (Monday) to check live option quotes, the odds panels on listed vols, and order fills.",
+ "next": "Once Builder ships the sign-up agreement, walk sign-up, the agreement and log-in on a phone. With the market open (Monday), check live option quotes and order fills.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
