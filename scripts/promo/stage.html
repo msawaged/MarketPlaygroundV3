@@ -65,7 +65,9 @@
   #end .real:empty { display: none; }
   #end .legal { position: absolute; bottom: 90px; font-size: 32px; color: #94a3b8; }
   #hand { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; pointer-events: none; }
-  #hand svg { position: absolute; left: -90px; top: -40px; width: 520px; height: 1000px; overflow: visible; transform-origin: 90px 40px; }
+  #hand .dot { position: absolute; left: -54px; top: -54px; width: 108px; height: 108px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.75) 0%, rgba(255,255,255,.45) 55%, rgba(255,255,255,.15) 100%);
+    border: 3px solid rgba(255,255,255,.9); box-shadow: 0 0 0 6px rgba(96,165,250,.35), 0 8px 30px rgba(2,6,23,.45); }
   #cmp { position: absolute; left: 50px; right: 50px; top: 560px; bottom: 120px; display: flex; flex-direction: column; justify-content: center; opacity: 0; }
   #cmp table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 18px; }
   #cmp th { font-size: 24px; font-weight: 800; color: #94a3b8; line-height: 1.15; padding: 0 4px 6px; vertical-align: bottom; width: 140px; }
@@ -93,16 +95,7 @@
   <div>Market<span class="p">Playground</span></div></div>
 <div id="cap"><div id="big"></div><div id="small"></div></div>
 <div id="clip"><div id="cam"><div id="phone"><div id="screen"><div id="inner"><img id="shot"><div id="marks"></div></div></div></div>
-  <div id="hand"><svg viewBox="-90 -40 520 1000"><defs>
-    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c98d6a"/><stop offset=".45" stop-color="#e6b08c"/><stop offset="1" stop-color="#b9785a"/></linearGradient>
-    <filter id="hs" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow id="hsd" dx="22" dy="30" stdDeviation="22" flood-color="#000" flood-opacity=".55"/></filter></defs>
-    <g transform="rotate(-34)" filter="url(#hs)">
-      <rect x="-78" y="-30" width="156" height="900" rx="78" fill="url(#skin)"/>
-      <path d="M-78 250 Q0 285 78 250" fill="none" stroke="#a5684b" stroke-width="5" opacity=".45"/>
-      <path d="M-70 330 Q0 360 70 330" fill="none" stroke="#a5684b" stroke-width="4" opacity=".35"/>
-      <rect x="-50" y="-12" width="100" height="128" rx="46" fill="#f3cdb4" stroke="#d29c7f" stroke-width="4"/>
-      <rect x="-36" y="0" width="40" height="80" rx="20" fill="#fff" opacity=".22"/>
-    </g></svg></div></div></div>
+  <div id="hand"><div class="dot"></div></div></div></div>
 <div id="title"><div class="badge" id="tbadge"></div><div class="tbig" id="tbig"></div><div class="tsmall" id="tsmall"></div></div>
 <div id="gfx">
   <div class="st"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
@@ -262,14 +255,14 @@
         html += `<div class="tap" style="left:${t.x * K - r2}px;top:${t.y * K - r2}px;width:${2 * r2}px;height:${2 * r2}px;background:rgba(255,255,255,${0.55 * (1 - k)})"></div>`;
       }
       $('marks').innerHTML = html;
-      // the thumb (cfg.hand): drawn over the phone, tip on the touch point; pressed = a little smaller, tighter shadow
+      // touch dot (cfg.hand), like a phone's "show touches": pressed = a little smaller
       const hd = $('hand');
       if (f.finger) {
         hd.style.display = 'block';
         const p = f.finger.press;
         hd.style.left = `${SCREEN.x + f.finger.x * K}px`; hd.style.top = `${SCREEN.y + (f.finger.y - sy) * K}px`;
-        hd.querySelector('svg').style.transform = `scale(${1 - 0.05 * p})`;
-        const d = $('hsd'); d.setAttribute('dx', 22 - 12 * p); d.setAttribute('dy', 30 - 18 * p); d.setAttribute('stdDeviation', 22 - 10 * p);
+        hd.style.opacity = f.finger.op ?? 1;
+        hd.querySelector('.dot').style.transform = `scale(${(1 - 0.18 * p) * (0.85 + 0.15 * (f.finger.op ?? 1))})`;
       } else hd.style.display = 'none';
     }
   };

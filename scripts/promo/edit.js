@@ -101,7 +101,7 @@ function camAt(keys, f, srcT) {
 }
 const frameAt = (t) => { let lo = 0; let hi = frames.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (frames[m].t <= t) lo = m; else hi = m - 1; } return frames[lo].f; };
 
-// v9 (cfg.hand): a thumb that does what the capture did, so it looks like someone is using the app. Gestures are
+// v9 (cfg.hand): a touch dot that does what the capture did, so it looks like someone is using the app. Gestures are
 // the recorded taps plus a swipe for each recorded page glide (the glides before companies/plays/graded/scorecard
 // aren't in marks.scrolls, so they come from the capture's fixed timings). Positions are phone CSS px.
 const evOpt = (n) => (marks.events.find((x) => x.name === n) || {}).t;
@@ -113,28 +113,21 @@ sw(evOpt('plays') && evOpt('plays') - 0.5, 1.3);
 sw(evOpt('graded') && evOpt('graded') - 0.4, 1.6);
 sw(evOpt('scorecard') && evOpt('scorecard') - 0.4, 1.4);
 if (evOpt('brain')) gestures.push({ t0: evOpt('brain') - 1.6, t1: evOpt('brain') - 1.45, x0: 227, y0: 815, x1: 227, y1: 815, tap: true });
+// a tap near the end of each story card, so the cut to the next card reads as the viewer tapping through it
+for (const c of marks.cards) gestures.push({ t0: c.t + 1.25, t1: c.t + 1.4, x0: 330, y0: 560, x1: 330, y1: 560, tap: true });
 gestures.sort((a, b) => a.t0 - b.t0);
-const REST = { x: 320, y: 680 };
-const lift = (g) => ({ x: Math.min(350, g.x1 + 45), y: Math.min(700, g.y1 + 150) });
+// shown like a phone's "show touches": a dot appears just before a touch, presses, follows a swipe, then fades out
 function fingerAt(s) {
-  const lerp = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
-  let prev = null; let next = null;
-  for (const g of gestures) { if (g.t1 <= s) prev = g; else if (g.t0 > s) { next = g; break; } else {
-    const k = ease(clamp((s - g.t0) / Math.max(0.01, g.t1 - g.t0)));
-    return { ...lerp({ x: g.x0, y: g.y0 }, { x: g.x1, y: g.y1 }, k), press: 1 };
-  } }
-  const restP = prev ? lift(prev) : REST;
-  const wob = { x: 6 * Math.sin(s * 1.7), y: 8 * Math.sin(s * 1.3 + 1) };
-  // approach the next gesture over the last 0.45 s; lift off the last one over 0.3 s
-  if (next && next.t0 - s < 0.45) {
-    const k = ease(clamp(1 - (next.t0 - s) / 0.45));
-    return { ...lerp(restP, { x: next.x0, y: next.y0 }, k), press: 0 };
+  const IN = 0.18; const OUT = 0.22;
+  for (const g of gestures) {
+    if (s >= g.t0 && s <= g.t1) {
+      const k = ease(clamp((s - g.t0) / Math.max(0.01, g.t1 - g.t0)));
+      return { x: g.x0 + (g.x1 - g.x0) * k, y: g.y0 + (g.y1 - g.y0) * k, press: 1, op: 1 };
+    }
+    if (s < g.t0 && g.t0 - s < IN) return { x: g.x0, y: g.y0, press: 0, op: 1 - (g.t0 - s) / IN };
+    if (s > g.t1 && s - g.t1 < OUT) return { x: g.x1, y: g.y1, press: 0, op: 1 - (s - g.t1) / OUT };
   }
-  if (prev && s - prev.t1 < 0.3) {
-    const k = ease(clamp((s - prev.t1) / 0.3));
-    return { ...lerp({ x: prev.x1, y: prev.y1 }, restP, k), press: 0 };
-  }
-  return { x: restP.x + wob.x, y: restP.y + wob.y, press: 0 };
+  return { x: 0, y: 0, press: 0, op: 0 };
 }
 function clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
 
@@ -171,7 +164,7 @@ cfg.scenes.forEach((sc, i) => {
         if (seenRing[r.name] === undefined) { seenRing[r.name] = ot; cues.sfx.push({ kind: 'ding', t: +ot.toFixed(3) }); }
         fr.rings.push({ x: r.x, y: r.y, w: r.w, h: r.h, age: +(ot - seenRing[r.name]).toFixed(3) });
       }
-      if (cfg.hand) { const fg = fingerAt(src); fr.finger = { x: +fg.x.toFixed(1), y: +fg.y.toFixed(1), press: fg.press }; }
+      if (cfg.hand) { const fg = fingerAt(src); if (fg.op > 0) fr.finger = { x: +fg.x.toFixed(1), y: +fg.y.toFixed(1), press: fg.press, op: +fg.op.toFixed(3) }; }
       fr.taps = marks.taps.filter((tp) => src >= tp.t && src - tp.t < 0.55 && tp.t >= a).map((tp) => ({ x: tp.x, y: tp.y, age: +(src - tp.t).toFixed(3) }));
     }
     if (cfg.fullPhone && fr.cam) fr.cam = { z: 1, fx: 195, fy: 0, full: true };
