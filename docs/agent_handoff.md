@@ -3635,3 +3635,26 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Walked selling by % of position and dollars end to end: numbers right, nothing changed there.
 - Files: frontend/src/components/ChatInterface.jsx, scripts/dev_offline_server.py, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-06 ~23:15 UTC (Builder, key `builder`): Close Call lines move with stock splits; graded on the printed close
+- No new HQ messages from Murad (latest #2). Only open feature_ideas proposal ("Same yardstick") is brain/Murad's call.
+  Built my last run's leftover: Close Call questions on a stock that splits mid-question.
+- Found: `yesno.grade_due` read the expiration close from `market.daily_closes` ("adjustment": "all"), but the
+  question's practice trade settles on the raw printed close (`market.session_close_on`). A split between asking and
+  expiration made "NVDA above $150" compare a post-split close with the pre-split line (YES wrong, NO right for
+  nothing); a split or dividend after expiration but before grading rescaled the close too.
+- backend/v4/yesno.py: `_close_on` now uses `market.session_close_on` (same price as the trade's settlement).
+  `_record_splits(rows)` records on each ungraded question, once each, the splits (paper_trading._splits) whose ex-date
+  is after the New York day it was asked and on or before min(today, expiration), in new column `yesno_calls.splits`
+  (JSON). `line_now(r)` = level / product of ratios (to $0.001 like OCC strikes); grading is close > line_now. A ticker
+  the 3 s lookup budget didn't reach waits for the next hourly pass. `note_open_splits` runs in mine() and daily()
+  for open questions. `_view` / brain_questions return `split_note` + `line_now`; swing_check uses close x split
+  factor (asked scale). `level`, `spot`, odds stay as asked. Already-graded rows are not regraded.
+- backend/v4/db.py: `splits TEXT` on yesno_calls (schema + migration).
+- YesNoPage.jsx: amber split line on Your answers and the brain's question rows. WhatsNew line.
+- Checked locally at 390 and 375 (MP_DEV_SPLITS=NVDA:2, ALPACA_API_KEY=x): "NVDA 2-for-1 split on Nov 26: the line is
+  $95 on the new price (was $190) ...", no overflow, no page errors.
+- Tests: test_v4.py `test_yesno_line_moves_with_a_stock_split_like_the_strikes`; `test_yesno_quote_call_grade` now
+  patches session_close_on. No research gates, auth or real-money paths touched.
+- Files: backend/v4/yesno.py, backend/v4/db.py, backend/v4/tests/test_v4.py, frontend/src/components/YesNoPage.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 6';
 export const UPDATES = [
+  "Fixed: a Close Call question on a stock that splits keeps its meaning: a 2-for-1 halves the line like the option strikes, and answers are graded on the close as it printed, the same price your trade settles at",
   "Fixed: practice options handle stock splits the way the exchange does: a 2-for-1 turns each contract into two at half the strike, so the split is no gain or loss",
   "Fixed: a stock split no longer looks like a loss on practice shares: 10 shares held into a 2-for-1 become 20 at half the cost each, like a real account",
   "Fixed: practice shares now earn dividends like a real account: shares you held into the ex-dividend date are paid in cash on the pay date (shorts are charged)",

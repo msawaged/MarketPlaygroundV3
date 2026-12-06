@@ -368,7 +368,8 @@ def _schema() -> list[str]:
             close_price REAL,
             above INTEGER,
             graded_at TEXT,
-            features TEXT
+            features TEXT,
+            splits TEXT
         )""",
         "CREATE INDEX IF NOT EXISTS ix_yesno_user ON yesno_calls(user_id)",
         """CREATE TABLE IF NOT EXISTS feature_log (
@@ -484,6 +485,8 @@ def _migrations() -> list[str]:
         # "Did that happen?": the user's own answer to their "I'm wrong if..." line (yes / partly / no), and when
         "ALTER TABLE beliefs ADD COLUMN wrong_if_answer TEXT",
         "ALTER TABLE beliefs ADD COLUMN wrong_if_answered_at TEXT",
+        # Close Call: stock splits between asking and expiration (JSON list), so the line moves like the option strikes
+        "ALTER TABLE yesno_calls ADD COLUMN splits TEXT",
     ]
 
 

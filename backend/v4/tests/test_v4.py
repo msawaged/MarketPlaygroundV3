@@ -4671,12 +4671,8 @@ def test_yesno_quote_call_grade(monkeypatch):
     assert yesno.mine("u1")[0]["result"] == "open"
     # after expiration: grade from the expiration day's close
     later = TODAY + timedelta(days=12)
-    exp_close = 999.0
-    real = market.daily_closes
-    def closes(s):
-        d, c = real(s)
-        return d + [(TODAY + timedelta(days=9)).isoformat()], c + [exp_close]
-    monkeypatch.setattr(market, "daily_closes", closes)
+    exp_close = 999.0   # the close as it printed that day, the same price the practice trade settles at
+    monkeypatch.setattr(market, "session_close_on", lambda t, d: (d.isoformat(), exp_close))
     monkeypatch.setattr(market, "today", lambda: later)
     assert yesno.grade_due() == 2
     assert yesno.mine("u1")[0]["result"] == "right" and yesno.mine("u1")[0]["close_price"] == 999.0
@@ -8222,3 +8218,49 @@ def test_fixed_rule_competes_for_the_live_ranker_only_past_the_luck_bar_and_with
     lc = research.live_check(None, [0.0], [1.0], [1.0], keys=["z_mom60"], alone=True, need=["mom60"], min_calls=1)
     assert lc["n"] == 1 and lc["ok"] and lc["need"] == ["mom60"]
     assert research.live_check(None, [0.0], [1.0], [1.0], keys=["z_mom60"], alone=True, min_calls=1)["n"] == 2
+
+
+def test_yesno_line_moves_with_a_stock_split_like_the_strikes(monkeypatch):
+    """A 2-for-1 between asking and expiration halves the line (like the option strikes): 'above $150' is answered by
+    a close above $75. Splits before asking or after expiration don't count; each is recorded once; uneven and
+    reverse splits too; the swing check reads the close on the asked scale."""
+    from backend.v4 import yesno, db
+    import backend.paper_trading as pt
+    exp = TODAY + timedelta(days=9)
+    asked = datetime.combine(TODAY, datetime.min.time()).replace(hour=15, tzinfo=timezone.utc).isoformat()
+    def add(i, t, level, side, spot):
+        db.execute("""INSERT INTO yesno_calls (id, user_id, ticker, level, expiration, side, market_p, brain_p, spot,
+                      created_at) VALUES (?, 'u9', ?, ?, ?, ?, 0.5, 0.5, ?, ?)""",
+                   (i, t, level, exp.isoformat(), side, spot, asked))
+    add("s1", "SPLT", 150.0, "yes", 148.0)
+    add("s2", "SPLT", 150.0, "no", 148.0)
+    add("s3", "UNEV", 55.0, "yes", 54.0)
+    add("s4", "PLAIN", 100.0, "yes", 99.0)
+    add("s5", "OLDS", 40.0, "yes", 41.0)
+    sp = {"SPLT": [{"ex_date": TODAY + timedelta(days=3), "ratio": 2.0}],
+          "UNEV": [{"ex_date": TODAY + timedelta(days=2), "ratio": 1.5}],
+          "PLAIN": [], "OLDS": [{"ex_date": TODAY, "ratio": 2.0},                      # asked on the ex-date
+                                {"ex_date": exp + timedelta(days=1), "ratio": 0.1}]}  # after expiration
+    monkeypatch.setattr(pt, "_splits", lambda t: sp[t])
+    # open, mid-question: the list shows the line on the new price once the ex-date has come
+    monkeypatch.setattr(market, "today", lambda: TODAY + timedelta(days=4))
+    v = {r["id"]: r for r in yesno.mine("u9")}
+    assert v["s1"]["line_now"] == 75.0 and v["s1"]["result"] == "open"
+    assert "2-for-1 split" in v["s1"]["split_note"] and "the line is $75 on the new price (was $150)" in v["s1"]["split_note"]
+    assert v["s3"]["line_now"] == 36.667 and "3-for-2 split" in v["s3"]["split_note"]
+    assert "split_note" not in v["s4"] and "split_note" not in v["s5"]
+    # after expiration: graded on the close as printed against the moved line
+    closes = {"SPLT": 76.0, "UNEV": 36.0, "PLAIN": 101.0, "OLDS": 39.0}
+    monkeypatch.setattr(market, "session_close_on", lambda t, d: (d.isoformat(), closes[t]))
+    monkeypatch.setattr(market, "today", lambda: exp + timedelta(days=3))
+    assert yesno.grade_due() == 5
+    v = {r["id"]: r for r in yesno.mine("u9")}
+    assert v["s1"]["result"] == "right" and v["s2"]["result"] == "wrong" and v["s1"]["close_price"] == 76.0
+    assert v["s3"]["result"] == "wrong"      # 36.00 is below 55 / 1.5 = 36.667
+    assert v["s4"]["result"] == "right" and v["s5"]["result"] == "wrong"   # OLDS: no split counted, 39 < 40
+    row = db.query_one("SELECT splits FROM yesno_calls WHERE id = 's1'")
+    assert len(json.loads(row["splits"])) == 1      # recorded once across both passes
+    assert yesno.split_factor({"splits": row["splits"]}) == 2.0
+    assert yesno.split_ratio_name(0.1) == "1-for-10" and yesno.split_ratio_name(1.5) == "3-for-2"
+    # a reverse split mid-question: the line goes up
+    assert yesno.line_now({"level": 2.0, "splits": json.dumps([{"ex_date": "2026-01-02", "ratio": 0.1}])}) == 20.0

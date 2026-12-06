@@ -72,6 +72,7 @@ function QuestionRow({ r }) {
           {r.close_price != null && <>{' · '}<span className="whitespace-nowrap">closed {usd(r.close_price, 2)}</span></>}
         </span>
         {r.disagrees && <span className="block text-[11px] text-amber-300">Took the other side from the market</span>}
+        {r.split_note && <span className="block text-[11px] text-amber-300">{r.split_note}</span>}
       </span>
       <span className="shrink-0 flex items-center gap-2">
         <b className={r.side === 'yes' ? 'text-green-300' : 'text-red-300'}>{r.side.toUpperCase()}</b>
@@ -509,6 +510,7 @@ export default function YesNoPage() {
                   {c.market_p != null && (
                     <span className="block text-[11px] text-slate-500 tabular-nums">Market gave {c.side.toUpperCase()} {pc(c.side === 'yes' ? c.market_p : 1 - c.market_p)}{c.close_price != null ? ` · closed ${usd(c.close_price, 2)}` : ''}</span>
                   )}
+                  {c.split_note && <span className="block text-[11px] text-amber-300">{c.split_note}</span>}
                   <TradeLine c={c} />
                 </span>
                 <span className="shrink-0 ml-2 flex items-center gap-2">

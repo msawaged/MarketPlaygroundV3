@@ -22,7 +22,9 @@ Nothing here touches existing features: own table (yesno_calls), own endpoints, 
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -1444,19 +1446,141 @@ def seed_daily(limit: int = 15) -> dict:
 # ----------------------------------------------------------------------------- grading
 
 def _close_on(u: str, d: date) -> Optional[float]:
-    dates, closes = market.daily_closes(u)
-    if not dates or dates[-1] < d.isoformat():
-        return None  # the expiration day's close isn't in yet
-    i = max((j for j, x in enumerate(dates) if x <= d.isoformat()), default=None)
-    return float(closes[i]) if i is not None else None
+    """The expiration day's official close as it printed (raw, not adjusted for later splits or dividends): the same
+    price the question's practice trade settles at (practice_options._settle_price), so the answer and the trade
+    never disagree. None until that session is over and its bar is in."""
+    got = market.session_close_on(u, d)
+    return float(got[1]) if got else None
+
+
+# Stock splits between asking and expiration. A 2-for-1 halves the price; the exchange halves the option strikes
+# (practice_options.apply_split), and the question's line moves the same way: "NVDA above $150" asked before a
+# 2-for-1 is answered by whether NVDA closes above $75. Without this a YES on a stock that split read as wrong
+# (and a NO as right) even though nothing really happened. Each split is recorded once on the question.
+SPLIT_BUDGET = 3.0   # seconds of corporate-action lookups per grading pass (lookups cache 12 h)
+
+
+def _split_list(r) -> list[dict]:
+    try:
+        return json.loads(r.get("splits") or "[]") if isinstance(r, dict) else []
+    except (TypeError, ValueError):
+        return []
+
+
+def split_factor(r) -> float:
+    """New shares per old share across every split recorded on the question (1.0 = none)."""
+    f = 1.0
+    for x in _split_list(r):
+        try:
+            f *= float(x["ratio"])
+        except (KeyError, TypeError, ValueError):
+            pass
+    return f if f > 0 else 1.0
+
+
+def line_now(r) -> float:
+    """The question's line on today's price scale: the line asked, divided by the splits since (to $0.001, like the
+    exchange rounds adjusted strikes)."""
+    f = split_factor(r)
+    return float(r["level"]) if abs(f - 1.0) < 1e-12 else round(float(r["level"]) / f, 3)
+
+
+def split_ratio_name(ratio: float) -> str:
+    """2.0 -> '2-for-1', 1.5 -> '3-for-2', 0.1 -> '1-for-10'."""
+    from fractions import Fraction
+    q = Fraction(float(ratio)).limit_denominator(100)
+    return f"{q.numerator}-for-{q.denominator}"
+
+
+def split_note(r) -> Optional[str]:
+    """One plain line for a question whose stock split since it was asked, else None."""
+    sp = _split_list(r)
+    if not sp:
+        return None
+    what = " and ".join(f"{split_ratio_name(x['ratio'])} split on {_short_day(x['ex_date'])}" for x in sp)
+    lvl = float(r["level"])
+    now = line_now(r)
+    def m(x: float) -> str:
+        return f"${x:,.2f}" if abs(x - round(x)) > 0.004 else f"${x:,.0f}"
+    return (f"{r['ticker']} {what}: the line is {m(now)} on the new price (was {m(lvl)}), the way the options "
+            f"exchange adjusts strikes. Same question.")
+
+
+def _short_day(iso: str) -> str:
+    try:
+        d = date.fromisoformat(str(iso)[:10])
+    except ValueError:
+        return str(iso)
+    return f"{d.strftime('%b')} {d.day}"
+
+
+def _record_splits(rows: list[dict]) -> set:
+    """Records on these ungraded questions every split whose ex-date is after the day the question was asked (New
+    York), on or before its expiration and on or before today, once each; updates the dicts in place. Returns the
+    tickers it could check (all of them without market-data keys: there are no splits then). A ticker the budget
+    didn't reach isn't in the set, so its questions wait for a later pass rather than grade on the wrong scale."""
+    import time as _t
+    from backend.paper_trading import _PLAIN_TICKER, _ny_day, _splits
+    checked: set = set()
+    found: dict = {}
+    t0 = _t.time()
+    for tk in dict.fromkeys(str(r["ticker"]) for r in rows):
+        if not _PLAIN_TICKER.match(tk):
+            checked.add(tk)
+            continue
+        if found and _t.time() - t0 > SPLIT_BUDGET:
+            break
+        try:
+            got = _splits(tk)
+        except Exception as e:
+            print(f"[yesno] splits {tk}: {e}")
+            continue
+        if got is None and os.getenv("ALPACA_API_KEY"):
+            continue   # couldn't tell: try again later
+        found[tk] = [x for x in (got or []) if x.get("ex_date") and float(x.get("ratio") or 0) > 0
+                     and abs(float(x["ratio"]) - 1) > 1e-9]
+        checked.add(tk)
+    today = _today()
+    for r in rows:
+        sp = found.get(str(r["ticker"]))
+        if not sp:
+            continue
+        asked = _ny_day(r.get("created_at"))
+        try:
+            exp = date.fromisoformat(str(r["expiration"])[:10])
+        except ValueError:
+            continue
+        done = _split_list(r)
+        have = {d.get("ex_date") for d in done}
+        changed = False
+        for x in sorted(sp, key=lambda x: x["ex_date"]):
+            ex = x["ex_date"]
+            if ex.isoformat() in have or asked is None or not asked < ex <= min(today, exp):
+                continue   # asked on or after the ex-date (already on the new price), after expiration, or done
+            done.append({"ex_date": ex.isoformat(), "ratio": float(x["ratio"])})
+            changed = True
+        if changed:
+            r["splits"] = json.dumps(done)
+            db.execute("UPDATE yesno_calls SET splits = ? WHERE id = ? AND graded_at IS NULL", (r["splits"], r["id"]))
+    return checked
 
 
 def grade_due(limit: int = 500) -> int:
     t = _today().isoformat()
-    rows = db.query("SELECT id, ticker, level, expiration FROM yesno_calls WHERE graded_at IS NULL AND expiration < ? LIMIT ?",
-                    (t, limit))
+    rows = db.query("SELECT id, ticker, level, expiration, created_at, splits FROM yesno_calls "
+                    "WHERE graded_at IS NULL AND expiration < ? LIMIT ?", (t, limit))
+    if not rows:
+        return 0
+    rows = [dict(r) for r in rows]
+    try:
+        checked = _record_splits(rows)
+    except Exception as e:
+        print(f"[yesno] split check failed: {e}")
+        return 0
     n = 0
     for r in rows:
+        if str(r["ticker"]) not in checked:
+            continue
         try:
             c = _close_on(r["ticker"], date.fromisoformat(r["expiration"]))
         except Exception:
@@ -1464,14 +1588,29 @@ def grade_due(limit: int = 500) -> int:
         if c is None:
             continue
         db.execute("UPDATE yesno_calls SET close_price = ?, above = ?, graded_at = ? WHERE id = ?",
-                   (c, 1 if c > float(r["level"]) else 0, datetime.now(timezone.utc).isoformat(), r["id"]))
+                   (c, 1 if c > line_now(r) else 0, datetime.now(timezone.utc).isoformat(), r["id"]))
         n += 1
     return n
+
+
+def note_open_splits(rows: list[dict]) -> None:
+    """Open questions whose expiration hasn't come: record splits so far, so the list shows the line on today's
+    price (a 2-for-1 mid-question would otherwise read 'above $150' with the stock at $76). Never raises."""
+    todo = [r for r in rows if not r.get("graded_at")]
+    if todo:
+        try:
+            _record_splits(todo)
+        except Exception as e:
+            print(f"[yesno] split check failed: {e}")
 
 
 def _view(r: dict) -> dict:
     out = {k: r[k] for k in ("id", "ticker", "level", "expiration", "side", "market_p", "brain_p", "spot", "cost",
                              "payout", "contracts", "position_id", "created_at", "close_price")}
+    note = split_note(r)
+    if note:
+        out["split_note"] = note
+        out["line_now"] = line_now(r)
     if r.get("graded_at"):
         happened = bool(r["above"])
         out["result"] = "right" if (r["side"] == "yes") == happened else "wrong"
@@ -1485,7 +1624,9 @@ def mine(user_id: str) -> list[dict]:
         grade_due(100)
     except Exception:
         pass
-    rows = db.query("SELECT * FROM yesno_calls WHERE user_id = ? ORDER BY created_at DESC LIMIT 100", ((user_id or "")[:80],))
+    rows = [dict(r) for r in db.query("SELECT * FROM yesno_calls WHERE user_id = ? ORDER BY created_at DESC LIMIT 100",
+                                      ((user_id or "")[:80],))]
+    note_open_splits(rows)
     views = [_view(r) for r in rows]
     _attach_trades(user_id, views)
     return views
@@ -1638,7 +1779,8 @@ def swing_check(rows: list[dict]) -> Optional[dict]:
         if not sd:
             continue
         key = (r.get("ticker"), str(r.get("expiration") or ""), str(r.get("created_at") or "")[:10])
-        m = moves.setdefault(key, {"sd": [], "spot": [], "close": float(r["close_price"])})
+        # the close on the scale the question was asked on (a split since asking would read as a fake move)
+        m = moves.setdefault(key, {"sd": [], "spot": [], "close": float(r["close_price"]) * split_factor(r)})
         m["sd"].append(sd)
         m["spot"].append(float(r["spot"]))
     items = []
@@ -1752,7 +1894,10 @@ def brain_questions(limit: int = 12, graded: bool = False) -> list[dict]:
         v["market_p"] = round(float(r["market_p"]), 3)
         v["brain_p"] = round(float(r["brain_p"]), 3)
         v["disagrees"] = _disagrees(r["market_p"], r["brain_p"])
-        v["result"] = _view(r)["result"]
+        vw = _view(r)
+        v["result"] = vw["result"]
+        if vw.get("split_note"):
+            v["split_note"], v["line_now"] = vw["split_note"], vw["line_now"]
         out.append(v)
     return out
 
@@ -1791,7 +1936,7 @@ def scorecard() -> dict:
     st = model_status() or {}
     learning = {k: st.get(k) for k in ("active", "graded", "test_n", "brier_gain", "t", "note", "at")}
     try:
-        swings = swing_check(db.query("SELECT ticker, level, expiration, created_at, spot, close_price, features "
+        swings = swing_check(db.query("SELECT ticker, level, expiration, created_at, spot, close_price, features, splits "
                                       "FROM yesno_calls WHERE graded_at IS NOT NULL AND features IS NOT NULL"))
     except Exception:
         swings = None
@@ -1807,6 +1952,12 @@ def daily() -> dict:
     """Hourly cron hook: grade anything past expiration; once a trading day (during market hours, so the option
     quotes are live) let the brain ask its own questions."""
     out = {"graded": grade_due()}
+    try:   # open questions on a stock that split: the line moves like the strikes (shown on the lists)
+        note_open_splits([dict(r) for r in db.query(
+            "SELECT id, ticker, level, expiration, created_at, splits, graded_at FROM yesno_calls "
+            "WHERE graded_at IS NULL AND expiration >= ? ORDER BY expiration LIMIT 500", (_today().isoformat(),))])
+    except Exception as e:
+        print(f"[yesno] open split check failed: {e}")
     try:
         st = model_status() or {}
         if (st.get("at") or "")[:10] != datetime.now(timezone.utc).date().isoformat():
