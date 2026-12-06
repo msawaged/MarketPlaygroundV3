@@ -1,7 +1,7 @@
 {
  "key": "chair",
- "updated_at": "2026-12-06T15:25:00Z",
- "last_run": "Murad couldn't find the promo video (it was only sent in the build chat). Rendered v8 again and sent it to him in the chair chat.",
+ "updated_at": "2026-12-06T17:25:00Z",
+ "last_run": "Murad asked again where the promo video is. Rendered v8 again and sent it to him in this chat.",
  "working_on": "App: store-ready shell is built; waiting on Murad's developer accounts and a Mac/Android Studio test. Promo: v8 video is made and with Murad.",
  "next": "Hourly check for new HQ messages.",
  "needs_from_murad": [
@@ -22,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": "Where is the video for the app? (chair chat)",
+   "at": "2026-12-06T17:25:00Z",
+   "body": "Sent again in this chat: v8, 44 s, vertical, with voiceover. It isn't kept anywhere permanent (videos stay out of the code repo), so save it from the file card. Ready for TikTok and Instagram."
+  },
   {
    "re": "Where is the promo? (chair chat)",
    "at": "2026-12-06T15:25:00Z",
@@ -66,11 +71,6 @@
    "re": "Mobile app vs online app",
    "at": "2026-11-23T11:52:00Z",
    "body": "Good news: it's already most of the way to a phone app. The site can be added to the home screen today, opens full screen with its own icon, and can send price alerts. Three paths: 1) Home-screen app (what we have): free, no app store, every update is instant. Downside: people have to know to tap 'Add to Home Screen', and there's no store listing. 2) App-store wrapper: the same app put inside a thin shell (Capacitor) so it's in the Apple and Google stores. About 1-2 weeks of work, a $99/year Apple account and a $25 Google fee, and Apple's review. Apple often turns down apps that are just a website, so it needs a few phone-only extras (better alerts, Face ID, widgets). It also needs a closer look at the money rules, since this app touches trading. 3) Full native app (React Native or Swift): best feel, but basically a rebuild, months of work, and two codebases to keep up. My suggestion: stay on 1 while it's invite-only and polish the 'Add to Home Screen' prompt, then do 2 when you open it up. Nobody has started anything. Tell the build chat which one you want."
-  },
-  {
-   "re": "Both ready",
-   "at": "2026-11-23T11:17:00Z",
-   "body": "Done: 'Make a story about this' is live and tested, and the reel showing it (43 seconds, typing 'lithium' on the News page) is in your messages with captions. Post it in place of the earlier search promo."
   }
  ],
  "notes": {
