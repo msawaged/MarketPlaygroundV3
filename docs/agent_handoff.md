@@ -3791,3 +3791,22 @@ and anything the others must know. Keep entries to a few lines; details go in th
   PRIVACY_UPDATED -> December 7, 2026. AGREEMENT_VERSION unchanged (no re-accept).
 - Files: frontend/src/components/MoversFeed.jsx, StoryViewer.jsx, WhatsNew.jsx, frontend/src/legal/agreement.js,
   docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-07 ~11:10 UTC (Builder, key `builder`): Brain page headline shows today's #1, not the old way with the peek
+- No new HQ messages from Murad (latest #2). feature_ideas.md's only open proposal ("Same yardstick") is brain-side.
+- Found live: since the research rule "avoid right-skewed stocks" took over the #1 (Dec 5), `luck.scoreHeadline` fell
+  back to the stored graded picks, so "How good is it?" and the honest scorecard's tiles read 53% / +1.2 pts: the old
+  way's #1 WITH the peek, which the same card then calls "too generous". (The no-peek rebuild was only used when
+  luckSubject was old_pit, i.e. no active ranker.)
+- `lib/luck.js scoreHeadline`: new basis 'ranker' when a ranker/rule picks the #1 alone (active, mix false, oos has
+  beat/avg/lift): tiles are its score on the 2,703 test calls it never saw (live: 53% / +1.5 pts, overlap t 2.9 < 3.33,
+  "not clear of luck yet"), the same numbers as its own box below. A mixing ranker now gets the no-peek rebuild when
+  the stored #1 flatters (was stored). Returns `pit` too. `scorecardNote`: ranker lead uses its own t; `which` names
+  the rule and why the bar is 3.33 (58 ways tried); old-payload paths unchanged.
+- BrainPage: one provenance line under the top tiles ("Today's #1, on 2,703 past calls it never saw."); the scorecard
+  aside gives the old way's stored numbers (53%, +1.2 pts, with the peek); "A catch we found" says "the old way's #1"
+  and "Today's #1 doesn't use that score" (the rule reads only z_rskew).
+- Display only: no research, gates, grading, auth or real-money paths touched. Tests: luck.test.mjs (Dec 7 live
+  numbers). Checked at 390x844 with the live /v4/brain payload.
+- Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -196,10 +196,17 @@ export function fadeView(m) {
 }
 
 /**
- * The honest scorecard's two headline tiles. When the #1 as stored flatters (practice calls scored each stock with
- * results that came later), the tiles show the no-peek rebuild on research's test calls and the stored numbers move
- * to a smaller "with the peek" line, so the first big number on the page is the one we stand behind.
- * Returns {basis: 'nopeek'|'stored', n, beat, avg, edge, edge_t, clears, stored} with beat/avg/edge as fractions.
+ * The honest scorecard's two headline tiles, so the first big number on the page is the one we stand behind:
+ * - 'ranker': today's #1 comes from a research rule or retrained ranker alone (ranker.active, mix false). The tiles are
+ *   its score on research's test calls it never saw (ranker.oos), the same calls and numbers as its box further down.
+ *   Before this, the tiles fell back to the stored graded picks once a ranker took over, i.e. the old way's numbers
+ *   with the peek, which the page itself calls too generous.
+ * - 'nopeek': the old way picks the #1 (or a ranker only mixes in) and the #1 as stored flatters (practice calls scored
+ *   each stock with results that came later): the no-peek rebuild on research's test calls.
+ * - 'stored': otherwise, the graded #1 picks as stored.
+ * The stored numbers ride along for the "with the peek" aside.
+ * Returns {basis: 'ranker'|'nopeek'|'stored', n, beat, avg, edge, edge_t, clears, stored, pit} with beat/avg/edge as
+ * fractions (pit: the no-peek rebuild when it flatters less than stored, else null).
  */
 export function scoreHeadline(sk) {
   const top = sk?.top;
@@ -207,18 +214,24 @@ export function scoreHeadline(sk) {
   const rest = sk.rest || { beat_rate: 0, avg_excess: 0, n: 0 };
   const L = sk.luck || {}, bar = num(L.bar_ever) ?? 3.3;
   const stored = { n: top.n, beat: top.beat_rate, avg: top.avg_excess, edge: (top.avg_excess || 0) - (rest.avg_excess || 0) };
-  const S = luckSubject(sk);
-  const pit = sk.ranker?.old_pit;
-  if (S && S.m === pit && num(pit.beat) != null && num(pit.avg) != null) {
+  const r = sk.ranker || {};
+  const pit0 = r.old_pit, old = r.old;
+  const pit = pit0?.n > 0 && num(pit0.beat) != null && num(pit0.avg) != null && old && (old.lift || 0) > (pit0.lift || 0) + 0.002 ? pit0 : null;
+  const o = r.oos;
+  if (r.active && r.mix === false && o?.n > 0 && num(o.beat) != null && num(o.avg) != null && num(o.lift) != null) {
+    const t = num(o.lift_t_nw) ?? num(o.lift_t);
+    return { basis: 'ranker', n: o.n, beat: o.beat, avg: o.avg, edge: o.lift, edge_t: t, clears: t != null && t >= bar, stored, pit };
+  }
+  if (pit) {
     const t = num(pit.lift_t_nw) ?? num(pit.lift_t);
     return {
       basis: 'nopeek', n: pit.n, beat: pit.beat, avg: pit.avg, edge: num(pit.lift) ?? 0, edge_t: t,
-      clears: t != null && t >= bar, stored,
+      clears: t != null && t >= bar, stored, pit,
     };
   }
   // As stored: clear of luck unless the luck check says overlapping calls, counted honestly, don't clear it.
   const clears = !(L.app_t_nw != null && !L.app_clears_nw);
-  return { basis: 'stored', ...stored, edge_t: num(L.app_t_nw) ?? num(L.app_t), clears, stored };
+  return { basis: 'stored', ...stored, edge_t: num(L.app_t_nw) ?? num(L.app_t), clears, stored, pit: null };
 }
 
 /**
@@ -242,20 +255,26 @@ export function scorecardNote(sk) {
     lead = 'The #1 pick is beating our average idea: that gap is the skill the brain has learned so far.';
   } else if (H.basis === 'stored' && tNw != null) {
     lead = `The #1 pick is ahead of our average idea so far, but once calls made close together are counted as the same bet (they ride the same market), that lead isn't clear of luck yet: t ${fmtT(tNw, bar)}${num(L.n) ? ` on ${Number(L.n).toLocaleString('en-US')} past test calls` : ''}, needs ${fmtBar(bar)}.`;
-  } else if (H.basis === 'nopeek' && num(H.edge_t) != null) {
+  } else if ((H.basis === 'nopeek' || H.basis === 'ranker') && num(H.edge_t) != null) {
     lead = `The #1 pick is ahead of our average idea so far, but once calls made close together are counted as the same bet (they ride the same market), that lead isn't clear of luck yet: t ${fmtT(H.edge_t, bar)}, needs ${fmtBar(bar)}.`;
   } else {
     lead = "The #1 pick is ahead of our average idea so far, but the luck check below can't yet rule out luck once overlapping calls are counted honestly.";
   }
   let which = null;
-  if (H.basis === 'stored' && r.active && r.oos?.n > 0) {
+  if (H.basis === 'ranker') {
     const RW = rankerWho(r);
+    const tries = num(L.tries_ever);
+    which = `These are today's #1 picks, chosen by ${RW.name}`
+      + (tries ? `; it was picked out of the ${tries} ways we tested, which is why the bar is ${fmtBar(bar)}, not 2.` : '.');
+  } else if (r.active && r.oos?.n > 0) {
+    const RW = rankerWho(r);
+    const asWas = H.basis === 'nopeek' ? 'chosen the old way, rebuilt without the peek' : 'as they were chosen at the time';
     if (r.mix !== false) {
-      which = `These are our #1 picks as they were chosen at the time; today's #1 also mixes in ${RW.short} below, which the luck check grades.`;
+      which = `These are our #1 picks ${asWas}; today's #1 also mixes in ${RW.short} below, which the luck check grades.`;
     } else {
       const t = num(r.oos.lift_t_nw) ?? num(r.oos.lift_t);
       const n = Number(r.oos.n).toLocaleString('en-US');
-      which = `These are our #1 picks as they were chosen at the time, the old way. Today's #1 comes from ${RW.short} below`
+      which = `These are our #1 picks ${H.basis === 'nopeek' ? asWas : `${asWas}, the old way`}. Today's #1 comes from ${RW.short} below`
         + (t == null ? ', graded in the luck check.'
           : t >= bar ? `, which does clear that bar on ${n} past calls it never saw (t ${fmtT(t, bar)}).`
             : `, which doesn't clear that bar yet either (t ${fmtT(t, bar)} on ${n} past calls it never saw).`);

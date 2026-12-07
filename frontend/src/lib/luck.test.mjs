@@ -204,9 +204,10 @@ console.log('luck tests ok');
 }
 console.log('rule ranker naming ok');
 
-// Scorecard sentence (Dec 5 live numbers): the tiles are the stored #1 picks (the old way, overlap t 1.91 < 3.33),
-// while today's #1 comes from the retrained model (mix false), which clears the bar (overlap t 3.36). The sentence
-// must say which is which, so "can't rule out luck" no longer sits above a luck box marked as passing.
+// Scorecard sentence (Dec 5 live numbers, older payload: no beat/avg on oos or old_pit): the tiles are the stored #1
+// picks (the old way, overlap t 1.91 < 3.33), while today's #1 comes from the retrained model (mix false), which clears
+// the bar (overlap t 3.36). The sentence must say which is which, so "can't rule out luck" no longer sits above a luck
+// box marked as passing.
 {
   const { scorecardNote } = await import('./luck.js');
   const live = {
@@ -214,9 +215,9 @@ console.log('rule ranker naming ok');
     luck: { bar_ever: 3.33, tries_ever: 57, n: 2703, app_t: 4.54, app_t_nw: 1.91, app_clears: true, app_clears_nw: false },
     ranker: {
       active: true, mix: false, model: 'mlp', kind: 'mlp',
-      oos: { n: 2703, lift: 0.0115, lift_t: 3.66, lift_t_nw: 3.36, beat: 0.5261, avg: 0.0209 },
+      oos: { n: 2703, lift: 0.0115, lift_t: 3.66, lift_t_nw: 3.36 },
       old: { n: 2703, lift: 0.0149, lift_t: 4.54, lift_t_nw: 1.91 },
-      old_pit: { n: 2703, lift: 0.0053, lift_t: 1.7, lift_t_nw: 0.99, beat: 0.5224, avg: 0.0147 },
+      old_pit: { n: 2703, lift: 0.0053, lift_t: 1.7, lift_t_nw: 0.99 },
     },
   };
   const n = scorecardNote(live);
@@ -238,7 +239,51 @@ console.log('rule ranker naming ok');
   assert.equal(scorecardNote({}), null);
   // Dec 6 live: ranker off, the stored #1 flatters, so the tiles are the no-peek rebuild (+0.5 pts, overlap t 0.99).
   const np = JSON.parse(JSON.stringify(live)); np.ranker.active = false;
+  Object.assign(np.ranker.old_pit, { beat: 0.5224, avg: 0.0147 });
   const npn = scorecardNote(np);
   assert.match(npn.lead, /isn't clear of luck yet: t 1\.0, needs 3\.33\./);
   assert.equal(npn.which, null);
 }
+
+// Dec 7 live: the research rule "avoid right-skewed stocks" picks the #1 alone. The headline tiles had fallen back to
+// the stored graded picks (53% / +1.2 pts, the old way WITH the peek the page calls too generous). Now they are today's
+// #1 on the 2,703 test calls it never saw (53% / +1.5 pts, overlap t 2.9 < 3.33: not clear of luck), the same numbers
+// as its own box; the old way's numbers stay in the aside and "A catch we found".
+{
+  const { scoreHeadline, scorecardNote } = await import('./luck.js');
+  const live = {
+    top: { n: 4398, beat_rate: 0.534, avg_excess: 0.0229 }, rest: { n: 18881, beat_rate: 0.513, avg_excess: 0.011 },
+    luck: { bar_ever: 3.33, tries_ever: 58, n: 2703, app_t: 4.52, app_t_nw: 1.91, app_clears: true, app_clears_nw: false },
+    ranker: {
+      active: true, mix: false, kind: 'rule', rule: 'avoid right-skewed stocks (-z_rskew)',
+      oos: { n: 2703, beat: 0.5342, avg: 0.0239, lift: 0.0145, lift_t: 4.96, lift_t_nw: 2.9 },
+      old: { n: 2703, beat: 0.5335, avg: 0.0243, lift: 0.0149, lift_t: 4.52, lift_t_nw: 1.91 },
+      old_pit: { n: 2703, beat: 0.5224, avg: 0.0147, lift: 0.0053, lift_t: 1.71, lift_t_nw: 0.99 },
+    },
+  };
+  const h = scoreHeadline(live);
+  assert.equal(h.basis, 'ranker');
+  assert.equal(h.n, 2703);
+  assert.equal(h.beat, 0.5342);
+  assert.equal(h.edge, 0.0145);
+  assert.equal(h.edge_t, 2.9);
+  assert.equal(h.clears, false);
+  assert.equal(h.pit.lift, 0.0053);
+  assert.ok(Math.abs(h.stored.edge - 0.0119) < 1e-9);   // the peek number stays only as the aside
+  const n = scorecardNote(live);
+  assert.match(n.lead, /isn't clear of luck yet: t 2\.9, needs 3\.33\./);
+  assert.equal(n.which, "These are today's #1 picks, chosen by the research rule “avoid right-skewed stocks”; it was picked out of the 58 ways we tested, which is why the bar is 3.33, not 2.");
+  // Clearing the bar reads as skill.
+  const ok = JSON.parse(JSON.stringify(live)); ok.ranker.oos.lift_t_nw = 3.4;
+  assert.equal(scoreHeadline(ok).clears, true);
+  assert.match(scorecardNote(ok).lead, /^The #1 pick is beating/);
+  // A ranker that only mixes in: the tiles are the old way's no-peek rebuild, and the note says what mixes in.
+  const mix = JSON.parse(JSON.stringify(live)); mix.ranker.mix = true;
+  assert.equal(scoreHeadline(mix).basis, 'nopeek');
+  assert.match(scorecardNote(mix).which, /chosen the old way, rebuilt without the peek; today's #1 also mixes in the research rule below/);
+  // Alone but the old way doesn't flatter: no no-peek rebuild to name.
+  const fair = JSON.parse(JSON.stringify(live)); fair.ranker.old_pit.lift = 0.0145;
+  assert.equal(scoreHeadline(fair).basis, 'ranker');
+  assert.equal(scoreHeadline(fair).pit, null);
+}
+console.log('scorecard headline follows today\'s #1 ok');

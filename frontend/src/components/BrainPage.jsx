@@ -435,6 +435,12 @@ export default function BrainPage({ viewOnly = false }) {
                   <div className="text-xs text-slate-500">#1 pick vs its average idea{H.clears ? '' : ' (not clear of luck yet)'}</div>
                 </div>
               </div>
+              <p className="mt-2 text-[11px] text-slate-500">
+                {H.basis === 'ranker' ? `Today's #1, on ${Number(H.n).toLocaleString()} past calls it never saw.`
+                  : H.basis === 'nopeek' ? `On ${Number(H.n).toLocaleString()} past test calls, each stock scored only on what was known that day.`
+                    : `On ${Number(H.n).toLocaleString()} graded #1 picks, mostly practice calls.`}
+                {' '}How sure we can be is in the full scorecard.
+              </p>
             </div>
           );
         })()}
@@ -495,25 +501,25 @@ export default function BrainPage({ viewOnly = false }) {
                   <div className="text-xs text-slate-400">#1 pick vs. our average idea for the same belief</div>
                 </div>
               </div>
-              {noPeek && (
+              {(noPeek || (H.basis === 'ranker' && H.pit)) && (
                 <div className="mt-2 text-[11px] text-slate-500">
-                  On {Number(H.n).toLocaleString()} past test calls, each stock scored only on what was known that day.
-                  {' '}With the peek described below, the {Number(H.stored.n).toLocaleString()} graded #1 picks read {Math.round(H.stored.beat * 100)}% ({pts(H.stored.avg)} pts avg) and {pts(H.stored.edge)} pts.
+                  {noPeek ? `On ${Number(H.n).toLocaleString()} past test calls, each stock scored only on what was known that day.` : `Today's #1, on ${Number(H.n).toLocaleString()} past test calls it never saw. The ${Number(H.stored.n).toLocaleString()} graded #1 picks chosen the old way, with the peek described below, read ${Math.round(H.stored.beat * 100)}% (${pts(H.stored.avg)} pts avg) and ${pts(H.stored.edge)} pts.`}
+                  {noPeek ? <>{' '}With the peek described below, the {Number(H.stored.n).toLocaleString()} graded #1 picks read {Math.round(H.stored.beat * 100)}% ({pts(H.stored.avg)} pts avg) and {pts(H.stored.edge)} pts.</> : null}
                 </div>
               )}
               <p className="mt-3 text-xs text-slate-400">
                 {SN.lead}
                 {SN.which ? ` ${SN.which}` : ''}
                 {' '}Most professional funds trail the S&P 500 over 10 years, so we show the real number.
-                {noPeek ? '' : ` Based on ${Number(H.n).toLocaleString()} graded #1 picks, mostly practice calls.`}
+                {H.basis === 'stored' ? ` Based on ${Number(H.n).toLocaleString()} graded #1 picks, mostly practice calls.` : ''}
               </p>
               {peek && (
                 <p className="mt-2 text-xs text-slate-300">
                   <span className="font-semibold text-amber-300">A catch we found.</span>
                   {' '}Practice calls are made on past dates, and the #1's score there used each stock's track record including results that came later.
-                  {' '}Rebuilt without that peek, on {Number(peek.n).toLocaleString()} test calls the #1 beat our average idea by {pts(peek.lift || 0)} pts (t {Number(peek.lift_t || 0).toFixed(1)})
+                  {' '}Rebuilt without that peek, on {Number(peek.n).toLocaleString()} test calls {H.basis === 'ranker' ? 'the old way\'s #1' : 'the #1'} beat our average idea by {pts(peek.lift || 0)} pts (t {Number(peek.lift_t || 0).toFixed(1)})
                   {' '}instead of {pts(stored.lift || 0)} pts (t {Number(stored.lift_t || 0).toFixed(1)}) on those same calls with the peek
-                  {noPeek ? ', so the numbers above are the rebuilt ones.' : ', so read the gap above as too generous.'} The live forward test below has no peek.
+                  {noPeek ? ', so the numbers above are the rebuilt ones.' : H.basis === 'ranker' ? '. Today\'s #1 doesn\'t use that score, and the numbers above are its own.' : ', so read the gap above as too generous.'} The live forward test below has no peek.
                 </p>
               )}
               {sk.luck?.tries_ever > 0 && (
