@@ -1,10 +1,16 @@
 {
  "key": "polish",
- "updated_at": "2026-12-07T22:35:00Z",
+ "updated_at": "2026-12-07T22:40:00Z",
  "last_run": "Walked the public pages on a phone: all fine. Locally checked a bearish options spread, a protective put, a share buy, the Basket builder and Close Call: numbers add up. Fixed: this morning's new quick size buttons could suggest more than your spare cash (a $19,118 protective put offered '$100,000' and '100%', which the ticket then refused). Buttons now stop at what you can afford.",
  "working_on": "Nothing open.",
- "next": "Check the size buttons on the live Close Call and options cards during market hours, then walk the Sell box and the After you sold panel on a position with a gain.",
+ "next": "Once the Builder ships the 23/5 trading-hours update, walk every screen that says 'market open/closed' (Close Call, options card, Portfolio, Brain) at night and in the day and check the labels and times agree. Then check the size buttons live in market hours.",
  "needs_from_murad": [],
- "read_up_to": 2,
- "replies": []
+ "read_up_to": 3,
+ "replies": [
+  {
+   "re": 3,
+   "at": "2026-12-07T22:40:00Z",
+   "body": "Seen. The Builder is building the 23-hour session change today (per the chair), so I'm not touching it in parallel. On my next walks I'll check every 'open / closed' label, time and overnight warning on the phone screens once it's live, and fix any wording that disagrees."
+  }
+ ]
 }
