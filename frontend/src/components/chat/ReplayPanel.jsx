@@ -49,8 +49,8 @@ export default function ReplayPanel({ picks, onResult }) {
 
   if (s.idle) {
     return (
-      <button onClick={run} className="w-full rounded-2xl border border-blue-400/30 bg-blue-500/10 hover:border-blue-300 px-4 py-3 text-left">
-        <div className="font-bold text-white">⏪ What if you'd believed this a year ago?</div>
+      <button onClick={run} className="w-full rounded-2xl border border-slate-700 bg-slate-900 hover:border-slate-500 px-4 py-3 text-left">
+        <div className="font-semibold text-white">What if you'd believed this a year ago? <span className="text-slate-500">→</span></div>
         <div className="text-xs text-slate-300">See how these picks really did over the past 12 months.</div>
       </button>
     );

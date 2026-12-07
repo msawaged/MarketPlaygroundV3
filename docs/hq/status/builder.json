@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-07T05:40:00Z",
- "last_run": "Close Call's dates reach about six weeks out again. SPY and QQQ now list options expiring every weekday (the big stocks Mon/Wed/Fri), so the page's 8 dates stopped at Dec 16 for SPY: you couldn't ask about Christmas week or January. Now it shows the next two days, then one date a week (SPY: Dec 7, 8, 11, 18, 24, 31, Jan 8, Jan 15), and says why a date is a Thursday (the market is closed that Friday). The brain's own daily questions pick their dates exactly as before. Checked on a phone locally.",
+ "updated_at": "2026-12-07T08:40:00Z",
+ "last_run": "The 30-second stories now match the new look. They still had the old purple glow and a white-to-blue gradient headline (Polish spotted it after the facelift), and Story mode is in every promo reel. Now the headline, the twist, the belief and 'Believe it or doubt it?' use the same serif titles as the Brain page, with no glow; the twist reads 'But here's the twist' in amber italics instead of a tilted sticker. Same cards, timings and numbers, so the daily reel records as before. The trade card's 'What if you'd believed this a year ago?' button lost its emoji and blue tint. Checked on a phone locally.",
  "working_on": "Nothing open.",
- "next": "Live after this deploy. Next run: Murad's next request, or another phone pass over Close Call, Agent HQ and the Brain page.",
+ "next": "Live after this deploy. Next run: Murad's next request, or a signed-in phone pass over Close Call and the trade card.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The 30-second stories now match the new look. They still had the old purple glow and a white-to-blue gradient headline (Polish spotted it after the facelift), and Story mode is in every promo reel. Now the headline, the twist, the belief and 'Believe it or doubt it?' use the same serif titles as the Brain page, with no glow; the twist reads 'But here's the twist' in amber italics instead of a tilted sticker. Same cards, timings and numbers, so the daily reel records as before. The trade card's 'What if you'd believed this a year ago?' button lost its emoji and blue tint. Checked on a phone locally.",
+   "at": "2026-12-07T08:40:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Close Call's dates reach about six weeks out again. SPY and QQQ now list options expiring every weekday (the big stocks Mon/Wed/Fri), so the page's 8 dates stopped at Dec 16 for SPY: you couldn't ask about Christmas week or January. Now it shows the next two days, then one date a week (SPY: Dec 7, 8, 11, 18, 24, 31, Jan 8, Jan 15), and says why a date is a Thursday (the market is closed that Friday). The brain's own daily questions pick their dates exactly as before. Checked on a phone locally.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Moving now said each stock's \"vs S&P\" number was \"the part the whole market doesn't explain\", but it was just the stock's move minus the S&P's, as if every stock moved one-for-one with the market. On Friday NVDA fell 9.3% on a day the S&P fell 1.5% and read -7.8 pts, though NVDA usually moves about twice as much as the market, so a finance professor would call that number wrong. Now each line allows for the stock's beta (how much it has tended to move per 1% S&P move over the past year, the same measure as the Portfolio risk card) and says which: e.g. \"-6.5 pts vs S&P at β 1.9\", which adds up by hand. Stocks with too little history keep the plain gap. Same on news search and the 30-second stories. Checked on a phone locally. Display only: grading and research unchanged.",
    "at": "2026-12-06T05:15:00Z"
-  },
-  {
-   "re": "Make it an app, step 2 (via chair)",
-   "body": "Done, step 2 of making it an app: the App Store / Google Play shell. A new mobile/ folder wraps the same app in a real iPhone and Android project (Capacitor), with the MarketPlayground icon and a dark splash screen. Inside it the app talks to the live server, sign-up with the required User Agreement and log-in work, share links point to the website, and website-only things (the 'add to home screen' card, web alerts, Face ID log-in) are hidden. Checked on a phone-sized screen locally. The website itself works as before. To try it on a phone or send it to the stores, someone needs a Mac with Xcode (iPhone) or Android Studio (Android): steps are in mobile/README.md.",
-   "at": "2026-12-06T02:30:00Z"
   }
  ]
 }

@@ -14,10 +14,10 @@ const CARD_MS = 7000;
 const INTRO_MS = 1600; // a reel's brand card, when no voiceover sets its length
 const _stories = new Map(); // headline -> story response, for this page load
 
-// The hook is huge; a long word ("Semiconductors") must still fit a 365px-wide card.
+// The hook is huge; a long word ("Semiconductors") must still fit a 350px-wide card in the serif title face.
 function hookSize(t) {
   const longest = Math.max(0, ...String(t || '').split(/\s+/).map((w) => w.length));
-  return longest > 12 ? 'text-4xl' : longest > 9 ? 'text-5xl' : 'text-6xl';
+  return longest > 13 ? 'text-5xl' : longest > 10 ? 'text-6xl' : 'text-7xl';
 }
 
 function Label({ children, tone = 'text-blue-400' }) {
@@ -30,7 +30,7 @@ function Figure({ f, i }) {
   const widths = barWidths(a, b);
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.2 }}
-      className="rounded-2xl bg-white text-slate-900 p-4 shadow-xl">
+      className="rounded-2xl bg-white text-slate-900 p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="text-sm font-black">{f.label}</div>
         {/* neutral color: a bigger number isn't always good news (a cost estimate up 31%) */}
@@ -77,14 +77,14 @@ function VsMarketNote({ companies, bench }) {
 
 function cards(data, navigate, reel = false, launched = false) {
   const { story: s, item, benchmark: bench } = data;
-  const big = 'text-[1.7rem] leading-snug font-bold text-white';
+  const big = 'text-[1.65rem] leading-snug font-medium text-white';
   // not in a reel: scripts/make_reel.js voices one line per card in a fixed order
   const numbersApart = !reel && s.figures?.length > 0 && String(s.happened || '').length + 70 * s.figures.length > 330;
   // A reel opens on a quick brand card, so viewers see this is Story mode, a feature of the app.
   const intro = (
     <div key="intro" className="flex h-full flex-col items-center justify-center text-center">
       <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }}>
-        <LogoMark size={112} className="drop-" />
+        <LogoMark size={112} />
       </motion.div>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mt-5 text-4xl">
         <Wordmark />
@@ -101,7 +101,7 @@ function cards(data, navigate, reel = false, launched = false) {
     <div key="hook" className="flex h-full flex-col justify-center">
       <Label>{item.custom ? 'Your story' : 'Moving now'}</Label>
       <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 160 }}
-        className={`mt-4 ${hookSize(s.hook_big)} font-black leading-[0.95] tracking-tight break-words pb-[0.12em] bg-gradient-to-br from-white to-blue-400 bg-clip-text text-transparent`}>
+        className={`mt-4 ${hookSize(s.hook_big)} font-display font-normal leading-[0.95] break-words text-white`}>
         {s.hook_big}
       </motion.div>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} className="mt-5 text-xl text-slate-200">{s.hook_line}</motion.p>
@@ -124,9 +124,9 @@ function cards(data, navigate, reel = false, launched = false) {
       <p className={big}>{s.why}</p>
     </div>,
     <div key="twist" className="flex h-full flex-col justify-center">
-      <div className="text-3xl font-black uppercase text-white">But here's the</div>
-      <motion.div initial={{ rotate: -4, scale: 0.6, opacity: 0 }} animate={{ rotate: -2, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, delay: 0.15 }}
-        className="mt-2 self-start bg-amber-400 px-3 py-1 text-6xl font-black uppercase text-slate-950">Twist</motion.div>
+      <div className="font-display text-5xl leading-none text-white">But here's the</div>
+      <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, delay: 0.15 }}
+        className="mt-1 font-display text-7xl italic leading-none text-amber-300">twist</motion.div>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className={`mt-8 ${big}`}>{s.twist}</motion.p>
     </div>,
   ];
@@ -178,9 +178,9 @@ function cards(data, navigate, reel = false, launched = false) {
     out.push(
       <div key="cta" className="flex h-full flex-col justify-center">
         <Label>Your call</Label>
-        <p className="mt-5 text-3xl font-black leading-tight text-white">“{item.hunch.replace(/\.$/, '')}.”</p>
+        <p className="mt-5 font-display text-4xl leading-tight text-white">“{item.hunch.replace(/\.$/, '')}.”</p>
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.4, type: 'spring', stiffness: 180 }}
-          className="mt-8 text-4xl font-black text-white">Believe it<span className="text-slate-500"> or </span>doubt it?</motion.div>
+          className="mt-8 font-display text-5xl text-white">Believe it<span className="text-slate-500"> or </span>doubt it?</motion.div>
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}
           className="mt-8 rounded-2xl bg-blue-600 px-5 py-4 text-center">
           {launched ? (<>
@@ -199,7 +199,7 @@ function cards(data, navigate, reel = false, launched = false) {
   out.push(
     <div key="call" className="flex h-full flex-col justify-center">
       <Label>Your call</Label>
-      <p className={`mt-5 font-black leading-tight text-white ${item.custom ? 'text-2xl' : 'text-3xl'}`}>“{item.hunch.replace(/\.$/, '')}.”</p>
+      <p className={`mt-5 font-display leading-tight text-white ${item.custom ? 'text-3xl' : 'text-4xl'}`}>“{item.hunch.replace(/\.$/, '')}.”</p>
       {item.custom ? <div className="mt-4"><StoryPlays q={item.q} dark compact /></div>
         : <p className="mt-3 text-slate-400">Believe it or doubt it. Either way, we'll show you the companies it moves and ways to trade it.</p>}
       <button onClick={(e) => { e.stopPropagation(); navigate(believeUrl(item.hunch)); }}
@@ -280,7 +280,6 @@ export default function StoryViewer({ headline, onClose, reel = false, cardMs: b
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950 text-white select-none" role="dialog" aria-label="Story">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(68,89,230,0.25),transparent_60%)]" />
       <div className="relative mx-auto flex h-full max-w-md flex-col px-5 pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),16px)]">
         <div className="flex gap-1.5 pt-2">
           {(list.length ? list : [0]).map((_, i) => (
@@ -290,8 +289,8 @@ export default function StoryViewer({ headline, onClose, reel = false, cardMs: b
           ))}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <div className="text-sm font-bold">Market<span className="text-blue-400">Playground</span></div>
-          {reel ? <div className="rounded-full border border-blue-500/40 bg-blue-600/15 px-2.5 py-0.5 text-[11px] font-medium text-slate-400">Story mode</div>
+          <Wordmark className="text-sm" />
+          {reel ? <div className="rounded-full border border-slate-700 px-2.5 py-0.5 text-[11px] font-medium text-slate-400">Story mode</div>
             : <button onClick={onClose} aria-label="Close story" className="rounded-full p-2 hover:bg-white/10"><X className="h-5 w-5" /></button>}
         </div>
         <div className="relative flex-1" {...(reel ? {} : { onPointerDown: onDown, onPointerUp: onUp, onPointerLeave: () => setPaused(false) })}>

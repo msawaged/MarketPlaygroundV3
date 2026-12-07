@@ -3766,3 +3766,19 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - My beliefs: "You ran this idea N times today/yesterday" (was always "that day").
 - Files: frontend/src/components/chat/StrategyCard.jsx, frontend/src/lib/payoff.js, frontend/src/lib/payoff.test.mjs,
   frontend/src/components/MyCallsPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-07 ~08:30 UTC (Builder, key `builder`): Story mode gets the facelift look
+- Polish flagged it after the facelift: the 30-second stories (/story, and /reel the daily reel records) still had the
+  old purple glow behind the cards and a white-to-blue gradient headline, and the trade card's "What if you'd believed
+  this a year ago?" button kept its ⏪ emoji and blue tint. Story mode is in every promo reel, so it showed.
+- StoryViewer: no radial glow; the hook, the twist, the quoted belief and "Believe it or doubt it?" use the serif title
+  face (Instrument Serif, regular), plain white; the twist reads "But here's the *twist*" (amber italic) instead of a
+  rotated amber sticker; body copy weight medium; header uses the shared `<Wordmark />`; neutral "Story mode" pill;
+  no shadow on the figure cards. hookSize bumped one step for the narrower serif (checked: "Semiconductors" 262px at
+  text-5xl, "Manufacturing" 306px at text-6xl, both under the 350px card). Card order, timings, voiceover marks
+  (`__reelMarks`, `__reelDone`) and every number/label unchanged; a local /reel run still finishes.
+- ReplayPanel idle button: neutral card (slate border), no emoji, "→".
+- Display only. Checked at 390x844 against live (read-only) story data. Not changed: the reel's last card still says
+  "coming soon" unless `live=1` (Growth wants that flipped; that's the Reel agent's / Murad's call).
+- Files: frontend/src/components/StoryViewer.jsx, frontend/src/components/chat/ReplayPanel.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.
