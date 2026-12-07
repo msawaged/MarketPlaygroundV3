@@ -120,6 +120,88 @@ def is_open() -> bool:
     return bool(clock().get("is_open"))
 
 
+# US stocks trade 23 hours on weekdays since Sun Dec 6 2026 (Nasdaq and NYSE Arca join the overnight session):
+# overnight 9 pm-4 am ET (it counts toward the next day's trading date), pre-market 4-9:30 am, regular 9:30 am-4 pm,
+# after-hours 4-8 pm, then a one-hour pause. The week runs Sunday 9 pm to Friday 8 pm. The official close and the
+# opening/closing auctions are unchanged, so the brain still grades on the 4 pm close, and `clock()['is_open']` still
+# means regular hours. Options are not part of it: they trade in regular hours only.
+SESSION_LABELS = {
+    "regular": "Regular hours (9:30 am–4 pm ET)",
+    "pre": "Pre-market (4–9:30 am ET)",
+    "after": "After-hours (4–8 pm ET)",
+    "overnight": "Overnight session (9 pm–4 am ET)",
+    "pause": "Nightly pause (8–9 pm ET)",
+    "closed": "Market closed",
+}
+
+
+def session_at(now: Optional[datetime] = None, regular_open: Optional[bool] = None) -> dict:
+    """Which part of the 23/5 trading day `now` (New York) is in: {'session', 'label', 'next_start'}.
+
+    `regular_open` (Alpaca's clock, which knows unscheduled closures) overrides the calendar for regular hours.
+    `next_start` (ISO) is when stocks next trade at all, set only while 'closed' or 'pause'. On early-close days
+    (1 pm) after-hours runs to 5 pm; those days are always followed by a holiday or a weekend, so no overnight."""
+    now = now or now_ny()
+    if NY and now.tzinfo:
+        now = now.astimezone(NY)
+    d = now.date()
+    hm = (now.hour, now.minute)
+    if regular_open:
+        key = "regular"
+    elif now.hour >= 21:
+        key = "overnight" if _is_session(d + timedelta(days=1)) else "closed"
+    elif not _is_session(d):
+        key = "closed"
+    elif now.hour < 4:
+        key = "overnight"
+    elif hm < (9, 30):
+        key = "pre"
+    else:
+        close_h = _close_dt(d).hour
+        if now.hour < close_h:
+            key = "closed" if regular_open is False else "regular"
+        elif now.hour < close_h + 4:
+            key = "after"
+        else:
+            key = "pause" if _is_session(d + timedelta(days=1)) else "closed"
+    if regular_open is False and key == "regular":   # Alpaca says closed in what the calendar calls regular hours
+        key = "closed"
+    out = {"session": key, "label": SESSION_LABELS[key], "next_start": None}
+    if key in ("closed", "pause"):
+        nd = d + timedelta(days=1)
+        while not _is_session(nd):
+            nd += timedelta(days=1)
+        prev = nd - timedelta(days=1)  # the overnight session for trading date nd starts at 9 pm the evening before
+        start = datetime(prev.year, prev.month, prev.day, 21, 0, tzinfo=NY) if NY else \
+            datetime(prev.year, prev.month, prev.day, 21 + 5, 0, tzinfo=timezone.utc)
+        out["next_start"] = start.isoformat()
+    return out
+
+
+def session_now() -> dict:
+    """session_at(now), with regular hours taken from Alpaca's (holiday-aware) clock."""
+    try:
+        reg = bool(clock().get("is_open"))
+    except Exception:
+        reg = None
+    return session_at(regular_open=reg)
+
+
+_WAIT_WHY = {
+    "overnight": "It's the overnight session (9 pm–4 am ET): stocks trade, but thinly and at wider prices",
+    "pre": "It's pre-market (4–9:30 am ET): stocks trade, but thinly and at wider prices",
+    "after": "It's after-hours (4–8 pm ET): stocks trade, but thinly and at wider prices",
+    "pause": "Stock trading is paused for the night (8–9 pm ET)",
+    "closed": "The market is closed",
+}
+
+
+def wait_reason(session: Optional[str]) -> str:
+    """Why a practice share order waits for the 9:30 open now (no trailing period). Extended and overnight trading
+    usually takes limit orders only, and practice share orders are market orders, so they wait like one would."""
+    return _WAIT_WHY.get(session or "closed", _WAIT_WHY["closed"])
+
+
 # NYSE full-day closures and 1pm early closes, used only by quote_years (the option-vol clock). Alpaca's clock
 # knows holidays too, but only "next open", not when the last session closed.
 NYSE_HOLIDAYS = {"2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03",

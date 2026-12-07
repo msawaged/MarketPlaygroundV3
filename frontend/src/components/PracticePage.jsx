@@ -460,6 +460,27 @@ function ClosedRow({ t }) {
 const pctTxt = weightTxt;
 
 // Closing a short means buying the shares back. Cash moves by the short's gain or loss, not by the buy-back price.
+// Outside regular hours. Since Dec 6 2026 US stocks trade 23 hours on weekdays (overnight 9 pm–4 am, pre-market,
+// after-hours), but those sessions take limit orders and practice share orders are market orders, so they still
+// fill at the 9:30 open. Options aren't part of it. `session` comes from the server (market.session_at).
+function MarketSession({ mkt }) {
+  const sess = mkt.session;
+  const trading = sess === 'overnight' || sess === 'pre' || sess === 'after';
+  const head = trading ? `${mkt.session_label}: stocks trade, but thinly and at wider prices.`
+    : sess === 'pause' ? `${mkt.session_label}. Overnight trading starts at 9 pm.`
+    : mkt.trades_again_text ? `Market closed. Stocks trade again ${mkt.trades_again_text} (overnight session).`
+    : 'Market closed.';
+  return (
+    <div className="mt-4 flex items-start gap-2 text-sm text-slate-400" role="status">
+      <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${trading ? 'bg-sky-300' : 'bg-amber-300'}`} aria-hidden />
+      <span>
+        {head} Practice share trades fill at the regular open ({mkt.next_open_text}).
+        {sess && <span className="block mt-0.5 text-xs text-slate-500">Outside 9:30 am–4 pm ET, brokers usually take only limit orders. Practice share orders are market orders, so they wait for the open. Options trade in regular hours only.</span>}
+      </span>
+    </div>
+  );
+}
+
 function CoverSheet({ p, plan, ready, mode, setMode, raw, setRaw, closedMarket, busy, onKeep, onSell }) {
   const gain = ready ? (Number(p.avg_price) - Number(p.current_price)) * plan.qty : 0;
   return (
@@ -468,7 +489,7 @@ function CoverSheet({ p, plan, ready, mode, setMode, raw, setRaw, closedMarket, 
         picks={{ pos: [25, 33, 50, 100] }} accent="red">
         {!ready ? `You're short ${shares(p.quantity)}; buying them all back costs ${usd(p.market_value, 2)} now. Type any % of it or a dollar amount.`
           : `${plan.all ? `All ${shares(plan.qty)}` : `${shares(plan.qty)} (${pctTxt(plan.pctOfPosition)} of the short)`}, about ${usd(plan.value, 2)} to buy back. You sold them at ${usd(p.avg_price, 2)}, so your cash ${gain >= 0 ? 'gains' : 'loses'} about ${usd(Math.abs(gain), 2)} and the margin comes back.${plan.all ? '' : ` You stay short ${shares(plan.left)}.`}`}
-        {ready && closedMarket ? ' The market is closed, so it happens at the opening price, which can be different.' : ''}
+        {ready && closedMarket ? ' Outside regular hours (9:30 am–4 pm ET), so it happens at the opening price, which can be different.' : ''}
       </SizeInput>
       <div className="mt-3 flex gap-2">
         <button onClick={onKeep} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700">Cancel</button>
@@ -495,7 +516,7 @@ function SellSheet({ p, closedMarket, busy, onKeep, onSell }) {
         {!ready ? `You hold ${shares(p.quantity)}, worth ${usd(p.market_value, 2)}. Type any % of it or a dollar amount.`
           : plan.all ? `All ${shares(plan.qty)}, worth ${usd(plan.value, 2)} now${plan.tooMuch ? ` (that's more than you hold)` : ''}.`
           : `${shares(plan.qty)} (${pctTxt(plan.pctOfPosition)} of the position), worth ${usd(plan.value, 2)} now. You keep ${shares(plan.left)}.`}
-        {ready && closedMarket ? ' The market is closed, so it sells at the opening price, which can be different.' : ''}
+        {ready && closedMarket ? ' Outside regular hours (9:30 am–4 pm ET), so it sells at the opening price, which can be different.' : ''}
       </SizeInput>
       <div className="mt-3 flex gap-2">
         <button onClick={onKeep} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700">Cancel</button>
@@ -528,7 +549,7 @@ function BuySheet({ p, account, closedMarket, busy, onKeep, onBuy }) {
           : <>{usd(plan.cost, 2)} buys {shares(plan.shares)} · {p.ticker} goes to <b className="text-slate-200">{pctTxt(plan.weightAfter)}</b> of your account
             {plan.over ? '' : ` · ${usd(plan.cashLeft)} cash left`}. {avgTxt}</>}
         {plan.over && <span className="block text-amber-200">That's more than your {usd(account.buying_power)} of spare practice cash.</span>}
-        {ready && closedMarket ? ' The market is closed, so it buys at the opening price, which can be different.' : ''}
+        {ready && closedMarket ? ' Outside regular hours (9:30 am–4 pm ET), so it buys at the opening price, which can be different.' : ''}
       </SizeInput>
       <div className="mt-3 flex gap-2">
         <button onClick={onKeep} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700">Cancel</button>
@@ -675,12 +696,7 @@ export default function PracticePage() {
 
       <BenchmarkCard b={s.data?.benchmark} />
 
-      {mkt && !mkt.is_open && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-slate-400" role="status">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0" aria-hidden />
-          <span>Market closed. Share trades fill at the open ({mkt.next_open_text}).</span>
-        </div>
-      )}
+      {mkt && !mkt.is_open && <MarketSession mkt={mkt} />}
 
       {queued.length > 0 && (
         <>

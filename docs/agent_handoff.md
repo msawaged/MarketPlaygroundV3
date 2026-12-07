@@ -3940,3 +3940,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
   refused). StrategyCard and YesNoPage pass `cash` (useBook's buying_power). Display only, no trade logic touched.
 - Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/chat/StrategyCard.jsx,
   frontend/src/components/YesNoPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-07 ~23:30 UTC (Builder, key `builder`): 23/5 trading window (Murad HQ #3)
+- US stocks trade 23 hours on weekdays since Sun Dec 6 (overnight 9 pm-4 am ET counts toward the next trading date,
+  pre-market 4-9:30, regular 9:30-4, after-hours 4-8, pause 8-9 pm; week = Sun 9 pm to Fri 8 pm). Official close and
+  auctions unchanged, so the brain's grading (4 pm close) is untouched.
+- `market.session_at(now, regular_open)` / `session_now()` / `wait_reason(session)`: which session a NY moment is in
+  (holidays, 1 pm early closes, Alpaca's clock wins for regular hours) and when stocks next trade. `clock()['is_open']`
+  still means REGULAR hours; nothing that keys off it changed.
+- Practice share orders still fill at the 9:30 open (decision: extended/overnight trading takes limit orders at Alpaca,
+  ours are market orders, and our IEX feed has no overnight prices; Alpaca's realtime overnight SIP needs a paid plan).
+  The queued messages now say why ("It's the overnight session (9 pm–4 am ET): stocks trade, but thinly and at wider
+  prices, so practice share orders wait for the regular open...").
+- Portfolio status line (`MarketSession`): names the session; when closed, says when stocks trade again (Sun 9 pm).
+  Portfolio's `market` payload gains `session`, `session_label`, `trades_again_text`. Sell/buy/cover sheets say
+  "Outside regular hours" instead of "The market is closed".
+- Options notes (practice_options, Close Call, price check) now say "Options trade only in regular hours" instead of
+  "The market is closed" (options are not part of 23/5). brokerage.py (real money) NOT touched.
+- Not done: filling practice trades overnight (would need overnight quotes + limit orders); a later step if wanted.
+- Files: backend/v4/market.py, backend/paper_trading.py, backend/v4/{practice_options,yesno,pricecheck}.py,
+  backend/v4/tests/test_sessions.py (new), backend/v4/tests/test_v4.py, frontend/src/components/PracticePage.jsx,
+  frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

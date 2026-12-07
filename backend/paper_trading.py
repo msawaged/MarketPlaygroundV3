@@ -184,6 +184,31 @@ def _clock() -> dict:
         return {"is_open": True}
 
 
+def _session(clk: dict) -> dict:
+    """Part of the 23/5 trading day now (overnight, pre-market, ...), regular hours from the clock above."""
+    try:
+        from backend.v4 import market as _m
+        return _m.session_at(regular_open=bool(clk.get("is_open")))
+    except Exception:
+        return {"session": "regular" if clk.get("is_open") else "closed", "label": "", "next_start": None}
+
+
+def _wait_why(clk: dict) -> str:
+    try:
+        from backend.v4 import market as _m
+        return _m.wait_reason(_session(clk).get("session"))
+    except Exception:
+        return "The market is closed"
+
+
+def _market_session(clk: dict) -> dict:
+    """For the Portfolio's status line: `session` (regular/pre/after/overnight/pause/closed), its `session_label`,
+    and `trades_again_text` (when stocks next trade at all, while closed or paused)."""
+    ss = _session(clk)
+    return {"session": ss.get("session"), "session_label": ss.get("label"),
+            "trades_again_text": _when(ss.get("next_start")) if ss.get("next_start") else None}
+
+
 def _when(iso) -> str:
     try:
         from backend.v4 import brokerage as _b
@@ -519,8 +544,9 @@ class PaperTradingEngine:
                                      (float(total_cost), user_id))
                     return {
                         "status": "queued",
-                        "message": f"The market is closed, so your {ticker} order is queued. It fills at the opening price "
-                                   f"({_when(clk.get('next_open'))}). The price can be different from now.",
+                        "message": f"{_wait_why(clk)}, so practice share orders wait for the regular open. Your {ticker} order "
+                                   f"is queued and fills at the opening price ({_when(clk.get('next_open'))}). The price "
+                                   f"can be different from now.",
                         "next_open": clk.get("next_open"),
                         "orders": [asdict(o) for o in orders],
                         "total_cost": float(total_cost),
@@ -1078,7 +1104,7 @@ class PaperTradingEngine:
             return {
                 "user_id": user_id,
                 "market": {"is_open": bool(clk.get("is_open")), "next_open": clk.get("next_open"),
-                           "next_open_text": _when(clk.get("next_open"))},
+                           "next_open_text": _when(clk.get("next_open")), **_market_session(clk)},
                 "queued_orders": queued,
                 "account": {
                     "cash_balance": float(user_data['cash_balance']),
@@ -1218,7 +1244,8 @@ class PaperTradingEngine:
                               float(want), float(est), position_id, position['belief'], datetime.now(timezone.utc).isoformat()))
                         part = "" if want >= Decimal(str(position['quantity'])) else f"{_shares_txt(want)} of "
                         return {"status": "queued",
-                                "message": f"The market is closed, so selling {part}{position['ticker']} is queued for the opening price "
+                                "message": f"{_wait_why(clk)}, so practice sales wait for the regular open. Selling "
+                                           f"{part}{position['ticker']} is queued for the opening price "
                                            f"({_when(clk.get('next_open'))}).",
                                 "next_open": clk.get("next_open"), "quantity": float(want)}
                     px = self._get_real_market_price(position['ticker'])

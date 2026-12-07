@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 7';
 export const UPDATES = [
+  "New: stocks now trade 23 hours on weekdays. Portfolio says which session it is (overnight, pre-market, after-hours) and that practice share trades still fill at the 9:30 open",
   "Fixed: on News, tap a 'pts vs S&P' number to see the stock's β, so you can check it: the move minus β × the S&P's. Story mode shows the β again",
   "Fixed: Close Call dates reach about six weeks out again. SPY and the big stocks now list options every day, so the dates stopped about 10 days out; now it's the next two days, then one date a week",
   "Fixed: a sale waiting for the open no longer sells half your shares when the stock splits overnight: it sells the shares yours became, and a waiting buy keeps its dollar amount",

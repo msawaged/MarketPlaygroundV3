@@ -4905,7 +4905,7 @@ def test_yesno_practice_trade(monkeypatch, tmp_path):
     day = f"{exp.strftime('%a %b')} {exp.day}"
     assert r["message"].startswith(f"Opened NO on WINR above ${lvl:,.0f} on {day}: 3 contracts with practice money "
                                    "(about $282 set aside)"), r["message"]
-    assert "market is closed" in r["message"] and "Close Call:" not in r["message"] and ">" not in r["message"]
+    assert "only in regular hours" in r["message"] and "Close Call:" not in r["message"] and ">" not in r["message"]
     logged = yesno.make_call("u2", "WINR", lvl, e["expirations"][0], "yes")
     assert logged["message"] == f"Logged: YES on WINR above ${lvl:,.0f} on {day}. We'll grade it after that day's close."
     assert [l["option_type"] for l in seen["legs"]] == ["Put", "Put"] and seen["legs"][0]["strike_price"] == lvl + 1

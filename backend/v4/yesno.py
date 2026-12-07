@@ -1234,10 +1234,10 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
         else:   # an older one (nobody asked about this stock in the last session): say which day, not "the last"
             when = f"last saved {at}, {was} (none was saved in {market.last_close_dt().strftime('%A')}'s session)"
         m_p, odds_source = sk["p"], (f"the option smile {when}, moved with {u} to its last price ${spot:,.2f} "
-                                     f"(skew included; the market is closed and overnight option quotes are too wide "
-                                     f"to read)")
+                                     f"(skew included; options trade only in regular hours, and their quotes "
+                                     f"outside them are too wide to read)")
     elif smile:
-        why_not = ("the market is closed, and one spread's last quotes can blur its odds a few points" if closed
+        why_not = ("options aren't trading now (regular hours only), and one spread's last quotes can blur its odds a few points" if closed
                    else "read off one curve for this date, so a higher line never shows higher odds")
         between = sk.get("between")
         near = (f"read between {_money(between[0])} and {_money(between[1])}, since the quotes right at "
@@ -1421,8 +1421,8 @@ def make_call(user_id: str, ticker: str, level: float, expiration: str, side: st
         # Priced with the market's implied volatility" (it read garbled, and the price is the one shown above).
         msg = (f"Opened {side.upper()} on {what}: {n} contract{'s' if n > 1 else ''} with practice money "
                f"(about ${float(r.get('set_aside') or 0):,.0f} set aside), at the practice price shown above."
-               + (" The market is closed, so it opened now at an estimate from the last prices; it doesn't wait "
-                  "for the open." if r.get("market_closed") else "")
+               + (" Options trade only in regular hours (9:30 am–4 pm ET), so it opened now at an estimate from the "
+                  "last prices; it doesn't wait for the open." if r.get("market_closed") else "")
                + " It's in your Portfolio and settles at the close on " + day + ".")
     cid = f"yn-{uuid.uuid4().hex[:14]}"
     db.execute("""INSERT INTO yesno_calls (id, user_id, ticker, level, expiration, side, market_p, brain_p, spot,

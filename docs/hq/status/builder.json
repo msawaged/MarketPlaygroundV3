@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-07T20:30:00Z",
- "last_run": "The Brain page now checks that live calls use the same inputs as the tests. Practice calls read each stock's numbers at a finished day's close; a real-time call made while the market is open reads the unfinished day as if it had closed (seen live: NVDA's 1-month return read -24.7% at 9am, -23.2% at 2pm and -23.5% at the close on Dec 4; 310 of 902 ticker-days this week had calls that disagreed). Once a day the grading job now re-computes the inputs of 60 recent real-time calls the practice way and stores how many match, which inputs differ, and whether today's #1 would change. The result shows as 'Same inputs as in testing?' under 'Does it hold up in real time?' after tonight's run. Reporting only; nothing about how picks are made changed. Checked on a phone locally.",
+ "updated_at": "2026-12-07T23:35:00Z",
+ "last_run": "Done (your #3): the app now knows about the 23-hour weekday trading day that started Dec 6. Portfolio says which session it is: overnight (9 pm-4 am ET), pre-market, after-hours, the nightly 8-9 pm pause, or closed (with when stocks trade again, e.g. Sunday 9 pm). Practice share trades still fill at the 9:30 am open, and the app now says why: outside regular hours brokers usually take only limit orders, our practice orders are market orders, and the free price feed has no overnight prices. Options messages now say options trade only in regular hours (they are not part of 23/5) instead of 'the market is closed'. The brain still grades on the 4 pm close, which didn't change. Checked on a phone locally in each session.",
  "working_on": "Nothing open.",
- "next": "First result after tonight's grading job. If many market-hours calls differ and the #1 changes, the fix (read the last finished close live, as practice does) changes live picks, so I'll write it up before the late-January real-time test rather than switch it silently. Next run: Murad's next request, or the next proposal.",
+ "next": "If you want practice trades to fill overnight too, that needs overnight prices (a paid Alpaca data plan) and limit orders; say so and I'll plan it. Otherwise the next proposal from the backlog.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
- "read_up_to": 2,
+ "read_up_to": 3,
  "replies": [
+  {
+   "re": 3,
+   "body": "Done (your #3): the app now knows about the 23-hour weekday trading day that started Dec 6. Portfolio says which session it is: overnight (9 pm-4 am ET), pre-market, after-hours, the nightly 8-9 pm pause, or closed (with when stocks trade again, e.g. Sunday 9 pm). Practice share trades still fill at the 9:30 am open, and the app now says why: outside regular hours brokers usually take only limit orders, our practice orders are market orders, and the free price feed has no overnight prices. Options messages now say options trade only in regular hours (they are not part of 23/5) instead of 'the market is closed'. The brain still grades on the 4 pm close, which didn't change. Checked on a phone locally in each session.",
+   "at": "2026-12-07T23:35:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The Brain page now checks that live calls use the same inputs as the tests. Practice calls read each stock's numbers at a finished day's close; a real-time call made while the market is open reads the unfinished day as if it had closed (seen live: NVDA's 1-month return read -24.7% at 9am, -23.2% at 2pm and -23.5% at the close on Dec 4; 310 of 902 ticker-days this week had calls that disagreed). Once a day the grading job now re-computes the inputs of 60 recent real-time calls the practice way and stores how many match, which inputs differ, and whether today's #1 would change. The result shows as 'Same inputs as in testing?' under 'Does it hold up in real time?' after tonight's run. Reporting only; nothing about how picks are made changed. Checked on a phone locally.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Practice options now handle stock splits the way the options exchange does. Before, after a 2-for-1 the stock read at half its price against the old strikes, so a call looked nearly worthless and would have settled on the old strikes. Now a trade held into the split is adjusted once: a 2-for-1 turns 2 contracts of a $180/$200 spread into 4 of $90/$100; an uneven split like 3-for-2 keeps the contract with 150 shares at strike / 1.5. Same value, so no gain or loss, and the row says so. Checked on a phone locally; the numbers add up by hand.",
    "at": "2026-12-06T20:45:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Practice shares now handle stock splits, like a real account. Before, a 2-for-1 split halved the live price while your share count stayed the same, so the position read as a 50% loss (and selling would have sold only half your shares at the new price). Now shares you held into the split's date are multiplied by the split (10 at $200 become 20 at $100, same total cost), once, and the stock's row says so (e.g. 'AVGO 2-for-1 split on Nov 26: your 5 shares became 10 shares. Same total cost, so no gain or loss from it.'). Reverse splits too. Later dividends pay on the new share count. Checked on a phone locally; the numbers add up by hand.",
-   "at": "2026-12-06T17:30:00Z"
   }
  ]
 }

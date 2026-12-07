@@ -244,7 +244,7 @@ def _compute(u: str, kind: str, strike: float, exp: date) -> dict:
     clock_text = None
     if not is_open and (own_iv or atm_iv):
         lc = market.last_close_dt()
-        clock_text = (f"The market is closed: these are the {lc.strftime('%a %b')} {lc.day} closing quotes, so volatility "
+        clock_text = (f"Options trade only in regular hours (9:30 am–4 pm ET): these are the {lc.strftime('%a %b')} {lc.day} closing quotes, so volatility "
                       "is measured from that close to the expiration (counting from now would make the same prices "
                       "look more volatile).")
     cost_text = ("No two-sided quote right now, so the trading cost is unknown." if spread_pct is None else
