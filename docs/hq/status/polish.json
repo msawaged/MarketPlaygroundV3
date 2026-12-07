@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-07T18:45:00Z",
- "last_run": "Walked the public pages on a phone: all fine. Locally checked Close Call, a share buy and the new Sell box (% or dollars): numbers add up. Fixed: Close Call's quick size buttons ($100-$1,000) bought nothing on most stocks because one contract costs more (TSLA about $900-$1,100). They now start at one contract's cost and step up to about 2, 3 and 5 contracts; same for the options card's Spend buttons.",
+ "updated_at": "2026-12-07T22:35:00Z",
+ "last_run": "Walked the public pages on a phone: all fine. Locally checked a bearish options spread, a protective put, a share buy, the Basket builder and Close Call: numbers add up. Fixed: this morning's new quick size buttons could suggest more than your spare cash (a $19,118 protective put offered '$100,000' and '100%', which the ticket then refused). Buttons now stop at what you can afford.",
  "working_on": "Nothing open.",
- "next": "Check the new size buttons on the live Close Call for a few tickers, then walk My beliefs and the Basket builder again.",
+ "next": "Check the size buttons on the live Close Call and options cards during market hours, then walk the Sell box and the After you sold panel on a position with a gain.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

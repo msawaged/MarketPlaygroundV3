@@ -3932,3 +3932,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   real partial-bar risk.
 - "Same yardstick" (feature_ideas.md) left proposed; it is worth building before the first real-time 90-day grades (~Jan 26).
 - Files: docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/brain.json.
+
+## 2026-12-07 ~21:45 UTC (Daily polish, key `polish`): quick size picks stay within spare cash
+- No new HQ messages from Murad (latest #2). Live public pages clean at 390.
+- `lib/sizing.contractPicks(perContract, { accountValue, cash, fallback })`: picks after the first that would spend more
+  than the spare practice cash are dropped (a $19,118 protective put offered "$100,000" / "100%", which the ticket then
+  refused). StrategyCard and YesNoPage pass `cash` (useBook's buying_power). Display only, no trade logic touched.
+- Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/chat/StrategyCard.jsx,
+  frontend/src/components/YesNoPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

@@ -129,15 +129,23 @@ export function niceUp(x) {
 
 /**
  * Quick picks for a contract ticket sized in dollars or % of account, scaled to what one contract costs, so the
- * first pick always buys one and the rest buy roughly 2, 5 and 10. Fixed $100-$1,000 picks bought nothing on a TSLA
+ * first pick always buys one and the rest buy at least 2, 3 and 5. Fixed $100-$1,000 picks bought nothing on a TSLA
  * Close Call ($886 or $1,111 a contract). Falls back to `fallback` when the cost (or, for %, the account) isn't known.
+ * With `cash` (spare practice cash) known, picks after the first that would spend more than it are left out: a
+ * $19,118 protective put on a $100,000 account with $95,000 spare offered "$100,000" / "100%", which bought 5
+ * contracts ($95,590) that the ticket then refused as more than the spare cash. The first pick always stays, so the
+ * ticket still shows what one contract costs.
  */
-export function contractPicks(perContract, { accountValue = 0, fallback = { usd: [], pct: [] } } = {}) {
+export function contractPicks(perContract, { accountValue = 0, cash = null, fallback = { usd: [], pct: [] } } = {}) {
   if (!(perContract > 0)) return fallback;
   const mult = [1, 2, 3, 5];
+  const spare = cash != null && Number.isFinite(Number(cash)) ? Number(cash) : null;
+  const fits = (dollars, i) => i === 0 || spare == null || dollars <= spare + 0.005;
   const dedup = (a) => a.filter((v, i) => v > 0 && a.indexOf(v) === i);
-  const usd = dedup(mult.map((k) => niceUp(perContract * k)));
+  const usd = dedup(mult.map((k) => niceUp(perContract * k))).filter((v, i) => fits(v, i));
   const pct = accountValue > 0
-    ? dedup(mult.map((k) => Math.min(100, niceUp((perContract * k * 100) / accountValue)))) : fallback.pct;
+    ? dedup(mult.map((k) => Math.min(100, niceUp((perContract * k * 100) / accountValue))))
+      .filter((v, i) => fits((accountValue * v) / 100, i))
+    : fallback.pct;
   return { usd, pct };
 }

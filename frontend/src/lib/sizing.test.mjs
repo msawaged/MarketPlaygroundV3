@@ -71,6 +71,13 @@ const fb = { usd: [100, 250], pct: [1, 2] };
 assert.equal(contractPicks(null, { fallback: fb }), fb);                 // no price yet: the fixed picks
 assert.deepEqual(contractPicks(200, { fallback: fb }).pct, [1, 2]);      // account not loaded: fixed % picks
 assert.ok(contractPicks(60000, { accountValue: 100000 }).pct.every((p) => p <= 100));
+// a $19,118 protective put, $100k account, $95k spare cash: no "$100,000" / "100%" pick the ticket would refuse
+const ppPicks = contractPicks(19118, { accountValue: 100000, cash: 95000 });
+assert.deepEqual(ppPicks, { usd: [20000, 40000, 60000], pct: [20, 40, 60] });
+assert.deepEqual(contractPicks(19118, { accountValue: 100000 }).usd, [20000, 40000, 60000, 100000]); // cash unknown
+assert.deepEqual(contractPicks(19118, { accountValue: 100000, cash: 100000 }).usd, [20000, 40000, 60000, 100000]);
+assert.deepEqual(contractPicks(19118, { accountValue: 100000, cash: 5000 }), { usd: [20000], pct: [20] }); // first stays
+assert.deepEqual(contractPicks(433.59, { accountValue: 100000, cash: 95000 }).usd, [500, 1000, 1500, 2500]); // untouched
 
 console.log('sizing tests passed');
 

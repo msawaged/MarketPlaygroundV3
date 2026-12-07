@@ -3034,3 +3034,27 @@ old fixed picks until a price (or, for %, the account) has loaded. Tests in sizi
 Re-checked locally: SPY $1,630.81: $2,000 / $4,000 / $5,000 / $10,000 -> 1 / 2 / 3 / 6 YES contracts; NVDA spread
 $1,012: $1,500 / $2,500 / $4,000 / $6,000. Shares tickets keep their fixed dollar picks (any amount buys shares).
 Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv, 377 passed).
+
+## 2026-12-07 (~21:30 UTC = Mon 4:30 PM ET, after the close)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #2). Moving now:
+CRWD -8.2% with S&P -1.0% at beta 1.2 -> -7.0 pts ✓.
+
+Signed in locally at 390 (offline server, throwaway SQLite, market forced open): Bear Put Spread NVDA $185/$155
+($1,083, max gain $1,917, breakeven $174.17 ✓; Spend picks $1,500 / $2,500 / $4,000 / $6,000 ✓); a $5,000 NVDA share
+buy (27.027 shares ✓); Protective Put NVDA + $165 put ($18,500 + $618 = $19,118, worst case $2,618, breakeven $191.18 ✓);
+Basket builder (5-year +536.7% = 44.8% a year ✓); Close Call SPY $675 (YES $1,630.81 + NO $1,369.19 payout split ✓);
+My beliefs fine.
+
+Found:
+- This morning's scaled quick picks (contractPicks) had no cash limit. On the protective put with $95,000 spare cash
+  the picks were $20,000 / $40,000 / $60,000 / $100,000 and 20 / 40 / 60 / 100%; tapping $100,000 or 100% set 5
+  contracts ($95,590, 96% of the account) and the ticket answered "That's more than your $95,000 of spare practice
+  cash". A size button that the same ticket refuses, and one that suggests the whole account in one trade.
+- sizing.js comment said the picks buy "roughly 2, 5 and 10" contracts; they're 1, 2, 3, 5.
+
+Changed: contractPicks takes `cash` (spare practice cash, the tickets' own `buying_power`) and leaves out picks after
+the first that would spend more than it (the first stays so the ticket still shows one contract's cost). Options card
+and Close Call pass it; unchanged while the portfolio hasn't loaded. Tests in sizing.test.mjs. Re-checked locally:
+protective put picks 20 / 40 / 60%; Close Call SPY 2 / 4 / 5 / 10% (unchanged, all fit).

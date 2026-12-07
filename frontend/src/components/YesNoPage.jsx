@@ -455,7 +455,7 @@ export default function YesNoPage() {
             <SizeInput title="Size" modes={['n', 'usd', 'pct']} mode={sizeMode}
               onMode={(m) => { setSizeMode(m); setSizeRaw(m === 'n' ? '1' : ''); }} raw={sizeRaw} onRaw={setSizeRaw}
               picks={{ n: [1, 5, 10, 25], ...contractPicks(Math.max(q.yes?.cost || 0, q.no?.cost || 0),
-                { accountValue: book?.value || 0, fallback: { usd: [100, 250, 500, 1000], pct: [0.5, 1, 2, 5] } }) }}>
+                { accountValue: book?.value || 0, cash: book && !book.error ? book.cash : null, fallback: { usd: [100, 250, 500, 1000], pct: [0.5, 1, 2, 5] } }) }}>
               {sizeMode === 'n' ? null
                 : budget > 0 ? `Up to ${usdc(budget)} at risk on whichever side you pick. Each side shows its contracts.` : 'Type how much to risk.'}
             </SizeInput>
