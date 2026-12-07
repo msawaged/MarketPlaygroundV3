@@ -974,7 +974,7 @@ export default function BrainPage({ viewOnly = false }) {
           );
         })()}
 
-        <BrainLineages data={d?.lineages} ago={ago} now={now} />
+        <BrainLineages data={d?.lineages} ago={ago} now={now} ranker={d?.skill?.ranker} />
 
         {d?.trendlab?.results?.MuLine && (() => {
           const t = d.trendlab, rows = ['MuLine', 'ALMA', '20-day average'].filter((k) => t.results[k]);

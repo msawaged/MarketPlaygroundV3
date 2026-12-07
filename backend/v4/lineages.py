@@ -161,6 +161,9 @@ def _graded_beliefs(since: Optional[str] = None, limit: int = WINDOW, pit: bool 
         if pit_ix is not None:
             from . import research
             extra["pit"] = research._pit_score(pit_ix, r, r["final_rank"] == 0, float(r.get("final_score") or 0.0))
+            # the stored inputs as the live ranker reads them, so the scoreboard can show today's #1 on these calls
+            extra["_num"] = (db.loads(r["features"], {}) or {}).get("num", {}) or {}
+            extra["_dir"] = r["direction"]
         by[r["belief_id"]].append(features_of(r["features"], r["direction"], ex=float(r["dir_excess"]),
                                               top=r["final_rank"] == 0,  # 0-based: 0 is the app's #1
                                               practice=r.get("source") == "seed_backfill",
@@ -207,7 +210,39 @@ def window_baselines(beliefs: list[list[dict]]) -> dict:
         # call's date (calls made in real time keep their stored #1, which had no peek).
         out["app_pit"] = rnd(_baseline([[{**c, "top": c is max(_lead(cands), key=lambda x: x["pit"])} for c in cands]
                                         for cands in beliefs]))
+    today = today_baseline(beliefs)
+    if today:
+        out["today"] = {**rnd({k: v for k, v in today.items() if k != "model"}), "model": today["model"]}
     return out
+
+
+def today_baseline(beliefs: list[list[dict]]) -> Optional[dict]:
+    """Today's #1 on the very calls the strategists are scored on, when ranker v2 orders the #1 on its own (a fixed
+    research rule or a model live alone, not a mix): within each call's lead group, the idea research.score_candidates
+    ranks first, exactly as engine orders a new call. Its inputs are each pick's stored features (as of the call's own
+    date), so no peek. None when the ranker is off or mixed in, or the calls lack the stored inputs.
+    Information only: selection, champions and the ranker are unchanged."""
+    from . import research
+    try:
+        r = research.ranker() or {}
+    except Exception:
+        return None
+    if not r.get("active") or r.get("mix") or research.WEIGHT < 0.999:
+        return None
+    if not beliefs or not all("_num" in c for cands in beliefs for c in cands):
+        return None
+    picked = []
+    for cands in beliefs:
+        try:
+            sc = research.score_candidates([c["_num"] for c in cands], [c["_dir"] for c in cands])
+        except Exception:
+            sc = None
+        if not sc:
+            return None  # can't score them the way it runs live: say nothing rather than half a yardstick
+        lead = [i for i, c in enumerate(cands) if c.get("lead", True)] or list(range(len(cands)))
+        best = max(lead, key=lambda i: sc[i])
+        picked.append([{**c, "top": i == best} for i, c in enumerate(cands)])
+    return {**_baseline(picked), "model": str(r.get("model") or "")}
 
 
 def _lead(cands: list[dict]) -> list[dict]:

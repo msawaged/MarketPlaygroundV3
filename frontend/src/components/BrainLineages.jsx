@@ -2,6 +2,7 @@
 // evolve into new versions. Scoreboard + family tree + births and retirements, all from the live brain snapshot.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { rankerWho } from '../lib/luck';
 
 export const STYLE = {
   Momentum: { color: '#7f92f8', blurb: 'buys what is already moving the right way' },
@@ -77,7 +78,7 @@ function Tree({ tree }) {
   );
 }
 
-export default function BrainLineages({ data, ago, now }) {
+export default function BrainLineages({ data, ago, now, ranker }) {
   if (!data || !data.alive?.length) return null;
   const top = data.alive[0];
   // Yardsticks on the very calls the strategists are scored on (stored by the daily evolve; absent on old snapshots)
@@ -90,8 +91,18 @@ export default function BrainLineages({ data, ago, now }) {
   // Gap of the two numbers as shown (one decimal), so "+2.6 vs +0.9" always reads "1.7 pts", never 1.6 or 1.8.
   const gap = win ? Math.round(top.fitness * 1000) / 10 - Math.round(base.fitness * 1000) / 10 : 0;
   const vsApp = !win ? '' : Math.abs(gap) < 0.05 ? 'about the same as' : gap > 0 ? `${gap.toFixed(1)} pts ahead of` : `${(-gap).toFixed(1)} pts behind`;
+  // Since Dec 5 ranker v2 (a research rule) orders the #1 on its own, so "the app's own #1" on these calls is the old
+  // way's. Today's #1 on the same calls (lineages.today_baseline) is shown beside it once the daily evolve stored it
+  // for the ranker that's live now.
+  const live = !!ranker?.active;
+  const RW = rankerWho(ranker);
+  const today = live && win?.today?.n && win.today.model === ranker.model ? win.today : null;
+  const tGap = today ? Math.round(top.fitness * 1000) / 10 - Math.round(today.fitness * 1000) / 10 : 0;
+  const vsToday = !today ? '' : Math.abs(tGap) < 0.05 ? 'about the same as' : tGap > 0 ? `${tGap.toFixed(1)} pts ahead of` : `${(-tGap).toFixed(1)} pts behind`;
+  const oldName = live ? "The old way's #1" : "The app's own #1";
   const rows = win
-    ? [...data.alive, { ref: true, fitness: base.fitness, beat_rate: base.beat_rate }].sort((a, b) => b.fitness - a.fitness)
+    ? [...data.alive, { ref: 'old', fitness: base.fitness, beat_rate: base.beat_rate },
+       ...(today ? [{ ref: 'today', fitness: today.fitness, beat_rate: today.beat_rate }] : [])].sort((a, b) => b.fitness - a.fitness)
     : data.alive;
   return (
     <section>
@@ -119,15 +130,21 @@ export default function BrainLineages({ data, ago, now }) {
         </div>
         {win && (
           <div className="mt-2 rounded-xl bg-slate-950/40 px-3 py-2 text-xs text-slate-300">
-            <div className="flex justify-between gap-2"><span>App's own #1, same calls{fair ? ', no peek' : ''}</span><span className="font-bold tabular-nums whitespace-nowrap">{pct(base.fitness)} pts</span></div>
+            {today && (
+              <div className="flex justify-between gap-2"><span>Today's #1 ({RW.short}), same calls</span><span className="font-bold tabular-nums whitespace-nowrap">{pct(today.fitness)} pts</span></div>
+            )}
+            <div className="flex justify-between gap-2"><span>{live ? "The old way's #1" : "App's own #1"}, same calls{fair ? ', no peek' : ''}</span><span className="font-bold tabular-nums whitespace-nowrap">{pct(base.fitness)} pts</span></div>
             {fair && Math.abs(peekGap) >= 0.001 && (
               <div className="flex justify-between gap-2 text-slate-500"><span>…as stored, with the peek</span><span className="tabular-nums whitespace-nowrap">{pct(win.app.fitness)} pts</span></div>
             )}
             <div className="flex justify-between gap-2"><span>A random idea, same calls</span><span className="font-bold tabular-nums whitespace-nowrap">{pct(win.avg_idea)} pts</span></div>
             <div className="mt-1 text-[11px] text-slate-400">
-              So the leader is {vsApp} the app's own pick{fair ? ' as it stood on each call\'s date' : ''}.
-              {fair && Math.abs(peekGap) >= 0.001 ? ` On practice calls the stored #1 was chosen with results that came later (the catch above); strategists never see those, so we compare with the app's #1 rebuilt without that peek.` : ''}
+              {today
+                ? <>So the leader is {vsToday} today's #1 on these calls, and {vsApp} the old way's pick{fair ? ' as it stood on each call\'s date' : ''}.</>
+                : <>So the leader is {vsApp} {live ? "the old way's" : "the app's own"} pick{fair ? ' as it stood on each call\'s date' : ''}.{live ? ` Today's #1 comes from ${RW.name}; its score on these calls shows here after the next daily round.` : ''}</>}
+              {fair && Math.abs(peekGap) >= 0.001 ? ` On practice calls the stored #1 was chosen with results that came later (the catch above); strategists never see those, so we compare with ${live ? "the old way's" : "the app's"} #1 rebuilt without that peek.` : ''}
               {' '}Each strategist was chosen on these same calls, which flatters it{win.practice >= 0.5 ? `, and ${win.practice >= 0.995 ? 'all' : `${Math.round(win.practice * 100)}%`} of them are practice calls made on past dates` : ''}.
+              {today ? ` Today's #1 was picked from many rules tested on past calls, which flatters it too.` : ''}
               {' '}The live record below is the fair test.
             </div>
           </div>
@@ -135,7 +152,7 @@ export default function BrainLineages({ data, ago, now }) {
         <div className="mt-2 text-[11px] text-slate-400">
           {data.champion
             ? <><span className="font-bold text-green-300">{data.champion.name}</span> proved itself on calls it never saw and now helps rank real picks.</>
-            : `None has earned a say in real picks yet. A strategist needs ${data.live_min} live calls (graded after it was born) that beat the app's own #1 pick.`}
+            : `None has earned a say in real picks yet. A strategist needs ${data.live_min} live calls (graded after it was born) that beat ${live ? 'the #1 those calls showed' : "the app's own #1 pick"}.`}
         </div>
       </div>
 
@@ -152,12 +169,12 @@ export default function BrainLineages({ data, ago, now }) {
 
       <div className="mt-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/70 divide-y divide-slate-800">
         {rows.map((s) => s.ref ? (
-          <div key="app-ref" className="flex items-center gap-3 px-3.5 py-2 bg-slate-800/30">
+          <div key={`ref-${s.ref}`} className="flex items-center gap-3 px-3.5 py-2 bg-slate-800/30">
             <div className="w-5 text-sm font-extrabold text-slate-600">–</div>
             <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-dashed border-slate-400" />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-slate-300 truncate">The app's own #1</div>
-              <div className="text-[11px] text-slate-500 truncate">for comparison, same calls{fair ? ', no peek' : ''}</div>
+              <div className="text-sm font-semibold text-slate-300 truncate">{s.ref === 'today' ? "Today's #1" : oldName}</div>
+              <div className="text-[11px] text-slate-500 truncate">{s.ref === 'today' ? `${RW.short}, same calls` : `for comparison, same calls${fair ? ', no peek' : ''}`}</div>
             </div>
             <div className="text-right leading-tight">
               <div className="text-sm font-bold tabular-nums text-slate-300">{pct(s.fitness)} pts</div>

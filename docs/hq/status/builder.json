@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-07T14:30:00Z",
- "last_run": "The Brain page's luck check lists every test for today's #1 (the research rule 'avoid right-skewed stocks'), but its last line, 'Real-time calls: +0.5 pts', was really the old way's picks (and a trained model's on some calls), not the rule's. The rule's own real-time score, further down the same page, is +1.7 pts on 784 calls. A professor would catch the mismatch. Now that line shows the rule's own number (+1.7 pts, t 4.8, on 784 calls made on 8 days; the 90-day test is what counts), and the live forward test says whose #1 it grades: at 7 days, 1,150 of 3,786 calls were ordered by a ranker that was on then, the rest the old way; all 776 at 30 days were the old way's. Display only. Checked on a phone with the live numbers.",
+ "updated_at": "2026-12-07T17:40:00Z",
+ "last_run": "The Brain page's 'Survival of the smartest' compared the leading strategist with 'the app's own #1' (+0.9 pts), but that was the old way of picking, rebuilt without the peek. Since Dec 5 the #1 comes from the research rule 'avoid right-skewed stocks', so 'the leader is 1.7 pts ahead of the app's own pick' no longer described today's app. Now the box also scores today's #1 on the same 300 calls, picked exactly as the app picks a new call (re-computed from the live data: +2.0 pts vs the S&P, 51%), so it will read 'the leader is 0.6 pts ahead of today's #1, and 1.7 pts ahead of the old way's pick', with a note that both were chosen on past calls, which flatters them. The old way's row is labeled as such. The new row appears after the strategists' next daily round. Display only; nothing about how picks are made changed. Checked on a phone with the live numbers.",
  "working_on": "Nothing open.",
- "next": "Live after this deploy. Next run: Murad's next request, or another pass for numbers that disagree across the Brain page, Close Call and the trade card.",
+ "next": "Live after this deploy; today's #1 row on the scoreboard after the next daily strategist round. Next run: Murad's next request, or another pass for numbers that disagree across the Brain page, Close Call and the trade card.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The Brain page's 'Survival of the smartest' compared the leading strategist with 'the app's own #1' (+0.9 pts), but that was the old way of picking, rebuilt without the peek. Since Dec 5 the #1 comes from the research rule 'avoid right-skewed stocks', so 'the leader is 1.7 pts ahead of the app's own pick' no longer described today's app. Now the box also scores today's #1 on the same 300 calls, picked exactly as the app picks a new call (re-computed from the live data: +2.0 pts vs the S&P, 51%), so it will read 'the leader is 0.6 pts ahead of today's #1, and 1.7 pts ahead of the old way's pick', with a note that both were chosen on past calls, which flatters them. The old way's row is labeled as such. The new row appears after the strategists' next daily round. Display only; nothing about how picks are made changed. Checked on a phone with the live numbers.",
+   "at": "2026-12-07T17:40:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The Brain page's luck check lists every test for today's #1 (the research rule 'avoid right-skewed stocks'), but its last line, 'Real-time calls: +0.5 pts', was really the old way's picks (and a trained model's on some calls), not the rule's. The rule's own real-time score, further down the same page, is +1.7 pts on 784 calls. A professor would catch the mismatch. Now that line shows the rule's own number (+1.7 pts, t 4.8, on 784 calls made on 8 days; the 90-day test is what counts), and the live forward test says whose #1 it grades: at 7 days, 1,150 of 3,786 calls were ordered by a ranker that was on then, the rest the old way; all 776 at 30 days were the old way's. Display only. Checked on a phone with the live numbers.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Practice shares now earn dividends, like a real account. Before, prices dropped on each ex-dividend date and no cash came in, so a stock paying 5% a year lost about 1.25% a quarter for nothing. Now shares you held into the ex-date are paid in cash on the pay date (a short is charged), each one once. The Portfolio shows 'Includes +$X in dividends' on the account and, on each stock, what it has paid and any dividend still coming (e.g. '+$30.00 dividend coming Dec 18 for the 20 shares you held into Dec 4'). Checked on a phone locally; the numbers add up by hand. Also checked Polish's question about betas: our own graded results give similar numbers, so they aren't a bug (staples really did barely move with the S&P this year).",
    "at": "2026-12-06T14:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Agent HQ now counts visits by link tag (the growth plan's item 3). Anyone who opens a link ending in ?ref=tag (e.g. /close-call?ref=tt in the TikTok bio, ?ref=qr-library on a poster; share cards already use ref=card) is counted, and so is whether they then make an account, answer a Close Call or make an idea (each person once, up to 30 days later). Counts only, no names. It's a table on this page under 'Home-screen app'. Checked on a phone locally. To use it: put ?ref=tt / ?ref=ig / ?ref=fb on your bio links.",
-   "at": "2026-12-06T11:55:00Z"
   }
  ]
 }

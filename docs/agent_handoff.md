@@ -3850,3 +3850,25 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Checked, not bugs: News betas (WMT ~0, HSY negative) match the year's closes from /v4/replay.
 - Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-07 ~17:40 UTC (Builder, key `builder`): Survival of the smartest compares with today's #1, not just the old way
+- No new HQ messages from Murad (latest #2). feature_ideas.md's only open proposal ("Same yardstick") is brain-side.
+- Found live: the strategist scoreboard's yardstick "App's own #1, same calls, no peek: +0.9 pts" (and the dashed
+  "The app's own #1" row) is the OLD way's #1 rebuilt without the peek. Since Dec 5 the #1 comes from the research rule
+  "avoid right-skewed stocks", so "the leader is 1.7 pts ahead of the app's own pick" no longer described today's app.
+- `lineages.today_baseline` (new; called from `window_baselines`, stored in kv `lineage_window` as `today`
+  {fitness, beat_rate, n, model} by the daily evolve): when ranker v2 orders the #1 alone (active, not mix, WEIGHT 1),
+  today's #1 on the same 300 calls = within each call's lead group, the idea `research.score_candidates` ranks first
+  from each pick's stored features, exactly as engine orders a new call (no peek). `_graded_beliefs(pit=True)` now
+  carries `_num` / `_dir` per candidate for it; strategist scoring ignores them. Information only: selection,
+  champions, the ranker and gates unchanged.
+- Re-computed from prod (read-only SQL, same 300 calls; stored #1 reproduced at +2.63%): the rule's #1 did +2.0 pts
+  vs the S&P, beat 51%. So once the next evolve stores it the box reads "leader 0.6 pts ahead of today's #1, and 1.7
+  pts ahead of the old way's pick", with "today's #1 was picked from many rules tested on past calls, which flatters it
+  too". Until then the box names the old way and says today's #1 shows after the next daily round.
+- BrainLineages gets `ranker` (d.skill.ranker): "The old way's #1" labels when a ranker is live; a "Today's #1" ref row
+  in the list (only when `today.model` matches the live ranker); champion line "beat the #1 those calls showed".
+- Tests: backend/v4/tests/test_lineages_today.py. Checked at 390x844 with the live /v4/brain payload, with and
+  without `today`.
+- Files: backend/v4/lineages.py, backend/v4/tests/test_lineages_today.py, frontend/src/components/BrainLineages.jsx,
+  frontend/src/components/BrainPage.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
