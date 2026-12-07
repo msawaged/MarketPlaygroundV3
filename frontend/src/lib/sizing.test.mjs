@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/sizing.test.mjs
 import assert from 'node:assert/strict';
-import { parseAmount, toDollars, buyPlan, contractsFor, overCash, sellPlan, weightTxt, optionTicket, heldForOrders } from './sizing.js';
+import { parseAmount, toDollars, buyPlan, contractsFor, overCash, sellPlan, weightTxt, optionTicket, heldForOrders, niceUp, contractPicks } from './sizing.js';
 
 assert.equal(parseAmount('$2,500'), 2500);
 assert.equal(parseAmount('12.5'), 12.5);
@@ -55,6 +55,22 @@ assert.equal(s1k.qty, 5.4824);
 assert.equal(sellPlan(pos, 'usd', '2499.50').all, true);   // would leave 49 cents
 assert.equal(sellPlan(pos, 'usd', '9999').tooMuch, true);
 assert.equal(sellPlan(pos, 'usd', '').qty, 0);
+
+// Quick picks scaled to one contract (live Close Calls, Dec 7: SPY $433.59/$365.45, TSLA $886.24/$1,111.35)
+assert.equal(niceUp(433.59), 500);
+assert.equal(niceUp(1111.35), 1500);
+assert.equal(niceUp(0.4336), 0.5);
+assert.equal(niceUp(2222.7), 2500);
+assert.equal(niceUp(1000), 1000);
+assert.deepEqual(contractPicks(433.59, { accountValue: 100000 }), { usd: [500, 1000, 1500, 2500], pct: [0.5, 1, 1.5, 2.5] });
+const ts = contractPicks(1111.35, { accountValue: 100000 });
+assert.deepEqual(ts.usd, [1500, 2500, 4000, 6000]);
+assert.ok(ts.usd.every((u, i) => contractsFor(u, 1111.35) >= [1, 2, 3, 5][i])); // each pick buys what it promises
+assert.ok(ts.pct.every((p, i) => contractsFor(toDollars('pct', String(p), 100000), 1111.35) >= [1, 2, 3, 5][i]));
+const fb = { usd: [100, 250], pct: [1, 2] };
+assert.equal(contractPicks(null, { fallback: fb }), fb);                 // no price yet: the fixed picks
+assert.deepEqual(contractPicks(200, { fallback: fb }).pct, [1, 2]);      // account not loaded: fixed % picks
+assert.ok(contractPicks(60000, { accountValue: 100000 }).pct.every((p) => p <= 100));
 
 console.log('sizing tests passed');
 

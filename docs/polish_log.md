@@ -3006,3 +3006,31 @@ Found:
 
 Changed: risk.measure's shock_options_linear_usd = sum(exposure x beta) x -10% (each row's dollars and beta as
 shown); test_risk asserts it. Re-checked locally: "−$612".
+
+## 2026-12-07 (~18:30 UTC = Mon 1:30 PM ET, market open)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #2). Brain: next
+market grading "10h 47m, Tue 12:13 AM ET" ✓; 133,273 graded = 23,861 real time + 109,412 practice ✓.
+
+Signed in locally at 390 (offline server, throwaway SQLite, market forced open): Close Call SPY $675 Dec 18 (YES
+$1,630.81 / $3,000 = 54% beside "Market's odds 54%" ✓, 3 contracts at 5% = $4,892.43 ✓); a $5,000 DAL share buy
+(86.2068 shares at $58 ✓) then Portfolio's Sell: 25/33/50%/All and a typed $2,500 / $20,000 ("that's more than you
+hold") all add up ✓; account beta 0.13 = 10% x 1.28 ✓.
+
+Found:
+- Close Call's size picks were fixed at $100 / $250 / $500 / $1,000 and 0.5% / 1% / 2% / 5%. One contract costs
+  more than most of them: live quotes today (public /v4/yesno/quote, Dec 18) were SPY $434 / $365, AAPL $495 / $503,
+  TSLA $886 / $1,111 a side. So on TSLA tapping $100, $250 or $500 (or 0.5%) showed "One contract risks $886.24, more
+  than $500" on both sides and nothing could be traded; $100 bought nothing on any of the four. The options card's
+  "Spend" picks ($500-$5,000) had the same gap on pricier contracts (local NVDA bull call spread: $1,012 a contract,
+  $500 pick bought none).
+
+Changed: lib/sizing `niceUp` + `contractPicks(perContract, {accountValue, fallback})`: picks are one contract's cost
+times 1, 2, 3, 5, rounded up to a round number (1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5 x 10^n), in dollars and as % of the
+account, so the first pick always buys one contract and each pick buys at least what it implies. Close Call uses the
+dearer side's cost (so both sides get at least one); the options card uses its per-contract capital. Falls back to the
+old fixed picks until a price (or, for %, the account) has loaded. Tests in sizing.test.mjs (live SPY/TSLA numbers).
+Re-checked locally: SPY $1,630.81: $2,000 / $4,000 / $5,000 / $10,000 -> 1 / 2 / 3 / 6 YES contracts; NVDA spread
+$1,012: $1,500 / $2,500 / $4,000 / $6,000. Shares tickets keep their fixed dollar picks (any amount buys shares).
+Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv, 377 passed).

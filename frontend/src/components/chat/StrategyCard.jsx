@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildModel, sizePosition, scenarios, summarize, money, plainEnglish, niceDate } from '../../lib/payoff';
 import { sendFeedback, paperTrade, paperTradeOptions } from '../../lib/api';
 import SizeInput, { useBook } from '../ui/SizeInput';
-import { toDollars, buyPlan, contractsFor, overCash, weightTxt, optionTicket } from '../../lib/sizing';
+import { toDollars, buyPlan, contractsFor, overCash, weightTxt, optionTicket, contractPicks } from '../../lib/sizing';
 import Term from '../ui/Term';
 import ReplayPanel from './ReplayPanel';
 import { shareCard } from '../../lib/shareCard';
@@ -515,7 +515,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
               {isOptions ? (<>
               {/* Options: how many contracts */}
               <SizeInput title="Spend" mode={optMode} onMode={onOptMode} raw={optRaw} onRaw={onOptRaw}
-                picks={{ usd: [500, 1000, 2500, 5000], pct: PCTS }}>
+                picks={contractPicks(model.capitalPerUnit, { accountValue: acct?.value || 0, fallback: { usd: AMOUNTS, pct: PCTS } })}>
                 {!optRaw ? 'Type dollars or a % of your account and we fit whole contracts to it, or set the count below.'
                   : optFit < 1 ? `One contract needs ${money(model.capitalPerUnit)}, more than ${money(optBudget)}.`
                   : `${money(optBudget)} fits ${optFit} contract${optFit > 1 ? 's' : ''} (${money(optFit * model.capitalPerUnit)}), leaving ${money(optBudget - optFit * model.capitalPerUnit)} unspent.`}

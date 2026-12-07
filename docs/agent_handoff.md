@@ -3887,3 +3887,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (engine computes real-time features as of `market.today()`, practice calls as of the close; nothing measures the gap).
 - Files: backend/v4/market.py, backend/v4/nn.py, backend/v4/research.py, backend/v4/tests/test_v4.py,
   docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.
+
+## 2026-12-07 ~18:40 UTC (Daily polish walk, key `polish`)
+- Close Call and the options card's "Spend" box: dollar / % quick picks now scale to one contract's cost
+  (`lib/sizing.contractPicks`, `niceUp`): cost x 1, 2, 3, 5 rounded up to a round number. Before, Close Call's fixed
+  $100-$1,000 / 0.5-5% picks bought nothing on most live tickers (TSLA $886-$1,111 a contract). Falls back to the
+  old fixed picks until prices / the account load. Shares tickets unchanged. Display only, no trade logic touched.
+- Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/YesNoPage.jsx,
+  frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

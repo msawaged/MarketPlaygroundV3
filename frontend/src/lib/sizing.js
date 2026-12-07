@@ -117,3 +117,27 @@ export function sellPlan(position, mode, raw) {
     tooMuch: (mode === 'usd' && n > held * px + 0.005) || (mode === 'pct' && n > 100),
   };
 }
+
+const NICE = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10];
+/** The smallest "round" number at or above x (1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5 times a power of ten). */
+export function niceUp(x) {
+  if (!(x > 0)) return 0;
+  const p = 10 ** Math.floor(Math.log10(x));
+  const m = x / p;
+  return Number((NICE.find((s) => s >= m - 1e-9) * p).toPrecision(6));
+}
+
+/**
+ * Quick picks for a contract ticket sized in dollars or % of account, scaled to what one contract costs, so the
+ * first pick always buys one and the rest buy roughly 2, 5 and 10. Fixed $100-$1,000 picks bought nothing on a TSLA
+ * Close Call ($886 or $1,111 a contract). Falls back to `fallback` when the cost (or, for %, the account) isn't known.
+ */
+export function contractPicks(perContract, { accountValue = 0, fallback = { usd: [], pct: [] } } = {}) {
+  if (!(perContract > 0)) return fallback;
+  const mult = [1, 2, 3, 5];
+  const dedup = (a) => a.filter((v, i) => v > 0 && a.indexOf(v) === i);
+  const usd = dedup(mult.map((k) => niceUp(perContract * k)));
+  const pct = accountValue > 0
+    ? dedup(mult.map((k) => Math.min(100, niceUp((perContract * k * 100) / accountValue)))) : fallback.pct;
+  return { usd, pct };
+}

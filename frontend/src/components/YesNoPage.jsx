@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Page, { Card } from './ui/Page';
 import { yesnoExpirations, yesnoQuote, yesnoCall, yesnoMine, yesnoMyRecord, yesnoScorecard } from '../lib/api';
 import SizeInput, { useBook } from './ui/SizeInput';
-import { toDollars, contractsFor, overCash, parseAmount, weightTxt } from '../lib/sizing';
+import { toDollars, contractsFor, overCash, parseAmount, weightTxt, contractPicks } from '../lib/sizing';
 import { leanText } from '../lib/lean';
 import { trackRefStep } from '../lib/visits';
 import { oddsCheckText, swingText } from '../lib/oddsCheck';
@@ -454,7 +454,8 @@ export default function YesNoPage() {
           <div className="mt-5">
             <SizeInput title="Size" modes={['n', 'usd', 'pct']} mode={sizeMode}
               onMode={(m) => { setSizeMode(m); setSizeRaw(m === 'n' ? '1' : ''); }} raw={sizeRaw} onRaw={setSizeRaw}
-              picks={{ n: [1, 5, 10, 25], usd: [100, 250, 500, 1000], pct: [0.5, 1, 2, 5] }}>
+              picks={{ n: [1, 5, 10, 25], ...contractPicks(Math.max(q.yes?.cost || 0, q.no?.cost || 0),
+                { accountValue: book?.value || 0, fallback: { usd: [100, 250, 500, 1000], pct: [0.5, 1, 2, 5] } }) }}>
               {sizeMode === 'n' ? null
                 : budget > 0 ? `Up to ${usdc(budget)} at risk on whichever side you pick. Each side shows its contracts.` : 'Type how much to risk.'}
             </SizeInput>

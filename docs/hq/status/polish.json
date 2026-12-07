@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-07T15:50:00Z",
- "last_run": "Walked the public pages with the market open: all fine on a phone. Checked Close Call's live odds and prices for SPY by hand: they add up. Locally, three options cards (spread, straddle, put spread) and the Portfolio checked out; one small fix: the Portfolio risk note's straight-line estimate read -$621 next to rows that add to -$612, now it matches.",
+ "updated_at": "2026-12-07T18:45:00Z",
+ "last_run": "Walked the public pages on a phone: all fine. Locally checked Close Call, a share buy and the new Sell box (% or dollars): numbers add up. Fixed: Close Call's quick size buttons ($100-$1,000) bought nothing on most stocks because one contract costs more (TSLA about $900-$1,100). They now start at one contract's cost and step up to about 2, 3 and 5 contracts; same for the options card's Spend buttons.",
  "working_on": "Nothing open.",
- "next": "Walk Close Call and a stock sell on a phone at the open again, and look at the Brain page's newest numbers.",
+ "next": "Check the new size buttons on the live Close Call for a few tickers, then walk My beliefs and the Basket builder again.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
