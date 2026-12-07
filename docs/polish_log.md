@@ -2888,3 +2888,23 @@ name, North/South/Latin..., or, backend only, a word the story writes capitalise
 "North American", "Latin American", "New York", "New Mexico", "Golden Dome", "Union Pacific", "Advanced Micro",
 "Lockheed Martin", "Big Tech", "Medicare Advantage" stay as they are (test). Old stored beliefs keep their text
 (learning dedupe is case-blind, so nothing is re-learned).
+
+## 2026-12-07 (~03:30 UTC = Sun 10:30 PM ET, market closed): first walk after the facelift
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades on the live site at 390x844 (facelift
+parts 1-2 are live): no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #2).
+Brain counts re-checked: 133,273 graded = 23,861 real time + 109,412 practice ✓; next learning round 04:13 UTC matches
+the hourly :13 rounds (feed lines at :21) ✓.
+
+Signed in locally at 390 (offline server, throwaway SQLite): the trimmed trade card. DAL $56 call 3 months, $5.23:
+breakeven $61.23 ✓, flat at expiry -$323 ✓, +20% = $69.60 -> +$837 ✓, -20% -> -$523 ✓, chart top +$1,997 at $81.20 ✓,
+103 days ET ✓. Paper traded it; Portfolio: moved like $4,760 = 64.1 sh x $58 x 1.28 ✓, beta 0.05 = $3,718 x 1.28 /
+$100k ✓, straight-line -10% = -$474 ✓. My beliefs and Home fine.
+
+Found:
+- Trade card, "More detail" open: the closed "Greeks today" and "Early exercise and dividends" folds inside it showed
+  the open arrow (▲), because Tailwind's `group-open:` matched the outer fold's `group` too (the facelift nested them).
+- Brain/Live countdown read "48:04" right beside "25h 48m": a bare 48:04 reads as 48 hours.
+
+Changed: StrategyCard's More detail is a named group (`group/more`, `group-open/more:`), so inner arrows follow their own
+fold (re-checked: ▾ while closed). BrainPage `until()` prints "48m 04s" under an hour.

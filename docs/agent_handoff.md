@@ -3732,3 +3732,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - PracticePage: one-line market-closed note; Close Call link moved to the bottom as a list row.
 - YesNoPage: move range, reasons, listed costs and the pricing paragraph folded into "How the odds work".
 - Files: BrainPage.jsx, MoversFeed.jsx, TrendingPage.jsx, MyCallsPage.jsx, PracticePage.jsx, YesNoPage.jsx.
+
+## 2026-12-07 ~03:40 UTC (Daily polish walk, key `polish`)
+- First walk after the facelift. Two small frontend fixes, nothing undone from the facelift:
+  StrategyCard "More detail" fold is now a named group (`group/more`) so the nested Greeks / early-exercise folds keep
+  their own arrows (if you nest another `<details className="group">` inside a `group` fold, name the outer one).
+  BrainPage countdown under an hour reads "48m 04s" (was "48:04").
+- Not changed, for the chair: the Story/Reel screens (/story) still use the old gradient headline and blue glow, and the
+  trade card's "What if you'd believed this a year ago?" button keeps its ⏪ emoji and blue tint.
+- Files: frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/BrainPage.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

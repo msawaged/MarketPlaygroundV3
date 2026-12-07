@@ -624,10 +624,11 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
           )}
           <RealMoneySheet open={realOpen} onClose={() => setRealOpen(false)} pick={pick} beliefId={data.belief_id} defaultAmount={amount} broker={broker} leg={realLeg} />
 
-          {/* Everything a curious user may want, folded: track record, scenarios, price levels, trend, a year ago */}
-          <details className="group border-t border-slate-800 pt-3">
+          {/* Everything a curious user may want, folded: track record, scenarios, price levels, trend, a year ago. Named group
+              (group/more) so opening it doesn't flip the arrows of the closed folds inside (Greeks, early exercise). */}
+          <details className="group/more border-t border-slate-800 pt-3">
             <summary className="cursor-pointer list-none flex items-center justify-between text-sm text-slate-400 hover:text-white">
-              <span>More detail</span><span className="transition-transform group-open:rotate-180" aria-hidden>▾</span>
+              <span>More detail</span><span className="transition-transform group-open/more:rotate-180" aria-hidden>▾</span>
             </summary>
             <div className="mt-3 space-y-4">
             {track && track.n > 0 && (

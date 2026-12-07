@@ -172,7 +172,8 @@ function until(iso, now) {
   let sec = Math.max(0, Math.round((t - now) / 1000));
   const h = Math.floor(sec / 3600); sec -= h * 3600;
   const m = Math.floor(sec / 60), s = sec % 60;
-  return h > 0 ? `${h}h ${m}m` : `${m}:${String(s).padStart(2, '0')}`;
+  // "48m 04s", not "48:04": beside the grading tile's "25h 48m", a bare 48:04 reads as 48 hours.
+  return h > 0 ? `${h}h ${m}m` : `${m}m ${String(s).padStart(2, '0')}s`;
 }
 
 // Two beliefs can pick the same stock the same way on the same day: one grade, shown once ("SGU bearish · 2 beliefs")

@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-07T00:45:00Z",
- "last_run": "Public pages hold up on a phone and the Moving now numbers check out. Fixed the 'other side' of news stories reading 'I don't think Weaker North American car demand ...' (a stray capital, 20+ times since Nov 20, shown on the Live page); the 'See the other side' button had the same slip.",
+ "updated_at": "2026-12-07T03:45:00Z",
+ "last_run": "First check after the facelift: public pages hold up on a phone and the options card, Portfolio and My beliefs numbers all add up. Fixed two small things: the closed Greeks and early-exercise folds on the trade card showed an 'open' arrow, and the Brain countdown read '48:04' (looked like 48 hours) next to '25h 48m'; it now reads '48m 04s'.",
  "working_on": "Nothing open.",
  "next": "With the market open (Monday), check live option quotes and that orders queued over the weekend fill at the open.",
  "needs_from_murad": [],
