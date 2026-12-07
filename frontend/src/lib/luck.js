@@ -119,13 +119,27 @@ export function luckGlance(sk, forward) {
     });
   }
   const fd = forward?.by_days ? Object.keys(forward.by_days).map(Number).sort((a, b) => b - a)[0] : null;
-  if (fd) {
+  const own = ruleRealtime(sk);
+  if (own) {
+    // Today's #1 is a research rule: its own score on the real-time calls (research.realtime_store), not the forward
+    // test's #1 as shown, which a different way picked (on Dec 7 that row read +0.5 pts under this rule's heading,
+    // while the rule itself was +1.7 pts on the same 784 calls).
+    const mark = own.d < 90 ? 'early' : (own.t >= 2 && own.lift > 0 ? 'pass' : 'fail');
+    rows.push({
+      key: 'live', mark, label: 'Real-time calls (no hindsight)',
+      value: `after ${own.d} days: ${pts(own.lift)} pts, t ${own.t.toFixed(1)} on ${own.n.toLocaleString()} calls`
+        + `${own.dates ? ` made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}${own.d < 90 ? '; the 90-day test is what counts' : ''}`,
+    });
+  } else if (fd) {
     const f = forward.by_days[String(fd)];
     const ft = num(f.lift_t_nw ?? f.lift_t) ?? 0;
     const mark = fd < 90 ? 'early' : (ft >= 2 && f.lift > 0 ? 'pass' : 'fail');
+    // With a trained ranker on, the forward test's #1 is whatever each call showed when it was made, not the model
+    // alone: say so rather than file it under the model's name.
+    const asShown = sk?.ranker?.active && S.m === sk.ranker.oos ? ' (the #1 each call showed at the time)' : '';
     rows.push({
       key: 'live', mark, label: 'Real-time calls (no hindsight)',
-      value: `after ${fd} days: ${pts(f.lift)} pts, t ${ft.toFixed(1)}${fd < 90 ? '; the 90-day test is what counts' : ''}`,
+      value: `after ${fd} days: ${pts(f.lift)} pts, t ${ft.toFixed(1)}${asShown}${fd < 90 ? '; the 90-day test is what counts' : ''}`,
     });
   }
   const strict = rows.find((r) => r.key === 'overlap') || rows.find((r) => r.key === 'plain');
@@ -138,6 +152,47 @@ export function luckGlance(sk, forward) {
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * When a fixed research rule orders today's #1 (ranker active, kind rule), its own score on real-time calls at the
+ * longest checkpoint research.realtime_store has scored: {d, lift, t, n, dates} (t is the more cautious of the plain
+ * and overlap counts, as the real-time table shows it). Null otherwise, or when the rule has no real-time row yet.
+ */
+export function ruleRealtime(sk) {
+  const r = sk?.ranker;
+  if (!r?.active || !rankerWho(r).rule || !r.rule) return null;
+  const by = sk?.realtime?.by_days || {};
+  const ds = Object.keys(by).map(Number).filter((d) => by[String(d)]?.rules?.[r.rule]).sort((a, b) => b - a);
+  if (!ds.length) return null;
+  const h = by[String(ds[0])], x = h.rules[r.rule];
+  const lift = num(x.lift), t = num(x.t ?? x.lift_t), n = num(x.n);
+  if (lift == null || t == null || !n || x.verdict === 'inputs_missing') return null;
+  return { d: ds[0], lift, t, n, dates: num(x.dates ?? h.dates) };
+}
+
+/**
+ * One line under the live forward test saying whose #1 it grades. It grades the #1 each call showed when it was
+ * made (the old way, or ranker v2 while one was on: brain._forward's `ranked`), so once today's #1 comes from a
+ * research rule it must not read as that rule's record. Null when there's nothing to add.
+ */
+export function forwardWho(sk, forward) {
+  const by = forward?.by_days || {};
+  const ds = Object.keys(by).map(Number).filter((d) => num(by[String(d)]?.ranked) != null).sort((a, b) => a - b);
+  const anyRanked = ds.some((d) => Number(by[String(d)].ranked) > 0);
+  const own = ruleRealtime(sk);
+  if (!ds.length || (!anyRanked && !own && !sk?.ranker?.active)) return null;  // old way only, and still the old way
+  const parts = ds.map((d) => {
+    const f = by[String(d)], k = Number(f.ranked), n = Number(f.beliefs);
+    if (k === 0) return `all ${n.toLocaleString()} at ${d} days were the old way's`;
+    if (k >= n) return `all ${n.toLocaleString()} at ${d} days were ordered by a ranker that was on then`;
+    return `at ${d} days, ${k.toLocaleString()} of ${n.toLocaleString()} were ordered by a ranker that was on then, the rest the old way`;
+  });
+  let line = `These grade the #1 each call showed when it was made: ${parts.join('; ')}.`;
+  if (own) {
+    line += ` Today's #1, ${rankerWho(sk.ranker).name}, scored on the real-time calls: ${pts(own.lift)} pts after ${own.d} days (t ${own.t.toFixed(1)}${own.dates ? `, calls made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}), in the table above.`;
+  }
+  return line;
+}
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monYr = (d) => {

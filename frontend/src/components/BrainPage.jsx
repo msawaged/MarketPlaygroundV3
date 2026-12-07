@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, luckGlance, rankerWho, realtimeView, scoreHeadline, scorecardNote } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, rankerWho, realtimeView, scoreHeadline, scorecardNote } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -915,6 +915,7 @@ export default function BrainPage({ viewOnly = false }) {
                   </div>
                 ))}
               </div>
+              {(() => { const who = forwardWho(d.skill, f); return who ? <p className="mt-2 text-[11px] text-slate-400">{who}</p> : null; })()}
               {last && last.lift_t_nw != null && last.days > 0 && (
                 last.overlap_floor ? (
                   // The overlap couldn't be measured (too few call days inside one window): never claim the calls are

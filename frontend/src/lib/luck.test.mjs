@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/luck.test.mjs
 import assert from 'node:assert/strict';
-import { luckGlance, luckSubject, fadeView, rankerWho, ruleLabel } from './luck.js';
+import { luckGlance, luckSubject, fadeView, rankerWho, ruleLabel, ruleRealtime, forwardWho } from './luck.js';
 
 // Live numbers from Nov 23: the stored #1 looks better than its no-peek rebuild, so the glance judges the rebuild.
 const sk = {
@@ -287,3 +287,38 @@ console.log('rule ranker naming ok');
   assert.equal(scoreHeadline(fair).pit, null);
 }
 console.log('scorecard headline follows today\'s #1 ok');
+
+// Dec 7 live: the research rule orders the #1, but the glance's real-time row read the forward test's #1 as shown
+// (+0.5 pts, the old way's and earlier rankers' picks) under the rule's heading. Its own real-time row is +1.7 pts.
+{
+  const RULE = 'avoid right-skewed stocks (-z_rskew)';
+  const skR = {
+    ranker: { active: true, kind: 'rule', model: `rule:${RULE}`, rule: RULE, mix: false,
+      oos: { n: 2703, lift: 0.0145, lift_t: 4.96, lift_t_nw: 2.9 } },
+    luck: { bar_ever: 3.33, tries_ever: 58, clear_nw: [] },
+    realtime: { by_days: {
+      7: { n: 3814, dates: 31, rules: { [RULE]: { n: 2792, dates: 31, lift: 0.0053, t: 5.25 } } },
+      30: { n: 784, dates: 8, rules: { [RULE]: { n: 784, dates: 8, lift: 0.0166, lift_t: 4.83, lift_t_nw: 13.03, t: 4.83 } } },
+    } },
+  };
+  const fwdR = { by_days: { 7: { beliefs: 3786, lift: 0.003, lift_t_nw: 1.84, ranked: 1150 }, 30: { beliefs: 776, lift: 0.0046, lift_t_nw: 1.32, ranked: 0 } } };
+  assert.deepEqual(ruleRealtime(skR), { d: 30, lift: 0.0166, t: 4.83, n: 784, dates: 8 });
+  const live = luckGlance(skR, fwdR).rows.find((r) => r.key === 'live');
+  assert.equal(live.mark, 'early');
+  assert.equal(live.value, 'after 30 days: +1.7 pts, t 4.8 on 784 calls made on 8 days; the 90-day test is what counts');
+  assert.equal(forwardWho(skR, fwdR),
+    "These grade the #1 each call showed when it was made: at 7 days, 1,150 of 3,786 were ordered by a ranker that was on then, the rest the old way; all 776 at 30 days were the old way's."
+    + " Today's #1, the research rule “avoid right-skewed stocks”, scored on the real-time calls: +1.7 pts after 30 days (t 4.8, calls made on 8 days), in the table above.");
+  // A rule whose inputs are still filling in on real-time calls: back to the forward test, labeled as shown.
+  const skM = { ...skR, realtime: { by_days: { 30: { rules: { [RULE]: { verdict: 'inputs_missing', n: 0 } } } } } };
+  assert.equal(ruleRealtime(skM), null);
+  assert.match(luckGlance(skM, fwdR).rows.find((r) => r.key === 'live').value, /^after 30 days: \+0\.5 pts, t 1\.3 \(the #1 each call showed at the time\)/);
+  // A trained model on: no rule row, forward row labeled as shown.
+  const skT = { ...skR, ranker: { ...skR.ranker, kind: 'mlp', model: 'mlp_adj', rule: null } };
+  assert.equal(ruleRealtime(skT), null);
+  assert.match(forwardWho(skT, fwdR), /^These grade the #1 each call showed when it was made: at 7 days, 1,150 of 3,786/);
+  // Old way on, and every graded call was the old way's: nothing to add. Old payload without `ranked`: nothing.
+  assert.equal(forwardWho({ ranker: { active: false } }, { by_days: { 7: { beliefs: 10, ranked: 0 } } }), null);
+  assert.equal(forwardWho(skR, { by_days: { 7: { beliefs: 10 } } }), null);
+}
+console.log('luck forward-who ok');

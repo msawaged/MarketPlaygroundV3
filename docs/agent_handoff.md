@@ -3822,3 +3822,23 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/strategy.py, backend/v4/pricecheck.py, backend/v4/tests/test_v4.py,
   frontend/src/components/chat/PriceCheck.jsx, scripts/dev_offline_server.py, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-07 ~14:30 UTC (Builder, key `builder`): Brain page says whose #1 the real-time numbers grade
+- No new HQ messages from Murad (latest #2). feature_ideas.md's only open proposal ("Same yardstick") is brain-side.
+- Found live: the luck check's "At a glance: the research rule 'avoid right-skewed stocks'" list ended with "Real-time
+  calls (no hindsight) · after 30 days: +0.5 pts, t 1.3". That row came from the live forward test, which grades the #1
+  each call showed when it was made (the old way, or a trained ranker on 1,150 of the 3,786 calls graded at 7 days),
+  not the rule. The rule's own real-time score, two sections down in "Does it hold up in real time?", is +1.7 pts
+  (t 4.8) on 784 calls made on 8 days. The forward test boxes ("#1 beat the S&P 48%") also didn't say whose #1.
+- `brain._forward`: each checkpoint adds `ranked` (graded calls whose #1 stored "rv2", i.e. ranker v2 was ordering
+  when the call was made; engine stores it only then) and `last` (newest call day graded). One id-only query.
+- `lib/luck.js`: `ruleRealtime(sk)` (a rule ranker's own row in skill.realtime at its longest checkpoint, cautious t);
+  `luckGlance`'s live row uses it when a rule orders the #1 ("after 30 days: +1.7 pts, t 4.8 on 784 calls made on 8
+  days; the 90-day test is what counts"), else the forward test as before, tagged "(the #1 each call showed at the
+  time)" when a trained ranker is the subject. `forwardWho(sk, forward)`: one line under the forward test boxes.
+- Reporting only: no research, gate, grading, ranking, auth or real-money path touched.
+- Tests: backend/v4/tests/test_forward_who_picked.py; luck.test.mjs (Dec 7 live numbers). Checked at 390x844 with the
+  live /v4/brain payload plus the new fields.
+- Files: backend/v4/brain.py, backend/v4/tests/test_forward_who_picked.py, frontend/src/lib/luck.js,
+  frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

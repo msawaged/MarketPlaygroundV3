@@ -303,6 +303,12 @@ def _forward() -> dict:
             if t0 and (conf_first is None or t0 < conf_first):
                 conf_first = t0
     out["confidence_since"] = conf_first
+    # Who ordered each call's #1 when it was made: the engine stores "rv2" on the picks only while ranker v2 (a trained
+    # model, or since Dec 5 a fixed research rule) orders them; otherwise it was the old way. The forward test grades
+    # the #1 as shown, so the page says how many of its calls each one picked instead of implying today's #1 made them.
+    ranked = {r["belief_id"] for r in db.query(
+        """SELECT p.belief_id FROM picks p JOIN beliefs b ON b.id = p.belief_id
+           WHERE b.source <> 'seed_backfill' AND p.final_rank = 0 AND p.features LIKE '%"rv2":%'""")}
     groups: dict = {}
     made: dict = {}
     for r in rows:
@@ -343,7 +349,7 @@ def _forward() -> dict:
         return out_
 
     for d in sorted({k[0] for k in groups}):
-        tops, lifts, dts, by_c = [], [], [], {}
+        tops, lifts, dts, by_c, bids = [], [], [], {}, []
         for (dd, bid), ideas in groups.items():
             if dd != d or len(ideas) < 2:
                 continue
@@ -354,6 +360,7 @@ def _forward() -> dict:
             tops.append(top[0])
             lifts.append(lift)
             dts.append(made.get(bid, ""))
+            bids.append(bid)
             if bid in conf:
                 by_c.setdefault(conf[bid], ([], [], []))
                 by_c[conf[bid]][0].append(top[0])
@@ -362,6 +369,8 @@ def _forward() -> dict:
         if not tops:
             continue
         out["by_days"][str(d)] = summary(tops, lifts, dts, d)
+        out["by_days"][str(d)]["ranked"] = sum(1 for b in bids if b in ranked)
+        out["by_days"][str(d)]["last"] = max((x for x in dts if x), default=None)  # newest call graded at d
         if by_c:
             out["by_confidence"][str(d)] = {c: summary(*v, d) for c, v in by_c.items()}
             out["by_confidence"][str(d)]["all"] = summary([x for v in by_c.values() for x in v[0]],
