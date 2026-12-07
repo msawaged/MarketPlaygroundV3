@@ -2984,3 +2984,25 @@ roughly $X" (tests updated + one added). pricecheck: "The card's contract ($197.
 so this check uses the closest listed one ($197.50 strike, Jun 16, 2027)" (`_strike`, `_date`; test). PriceCheck.jsx
 headers print $197.50 / $225. dev_offline_server `_HOLIDAYS` = the NYSE 2027 list in market.py (re-checked locally:
 same contract, card $17.77 vs listed mid $15.13; whole trade $8.08 / $7.74 / $7.50 ✓).
+
+## 2026-12-07 (~15:30 UTC = Mon 10:30 AM ET, market open)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #2).
+Market-hours checks on live data: Close Call SPY $725 Fri Dec 18 (spot $724.02): market odds 59% from the smile vs
+49% flat-vol; by hand N(d2) + vega x |dσ/dK| = 0.49 + 50.1 x 0.00199 = 0.59 ✓; YES $471.87 + NO $327.16 = $799 of an
+$800 payout ✓, breakevens $725.72 / $725.73 ✓. News betas looked odd (WMT -0.01, HSY -0.28, BR 0.01) but the public
+/v4/replay closes give the same (WMT -0.03, HSY -0.24, NVDA 2.78 on ~4-day returns): that's this year's data, not a bug.
+
+Signed in locally at 390 (offline server, throwaway SQLite, market forced open): Bull Call Spread NVDA $185/$202.50
+($615, max gain $1,135, breakeven $191.15 ✓), Long Straddle DAL $58 x2 ($948, breakevens $53.26 / $62.74 ✓), Bull Put
+Spread CMG $37/$35 x7 (collect $448, risk $952, breakeven $36.36 ✓). Paper traded the last two -> Portfolio: beta 0.06
+= (4,362 x 1.15 + 858 x 1.28) / 100,000 ✓; 10% fall +$23 = -$567 + $590 ✓.
+
+Found:
+- Portfolio risk note: "a straight-line delta estimate would have said −$621 on them" right under rows reading
+  "$4,362 ... beta 1.15" and "$858 ... beta 1.28", which add to (4,362 x 1.15 + 858 x 1.28) x 10% = −$612. It was
+  built from the 0.1%-of-account weights (4.4%, 0.9%), so rounding moved it $9.
+
+Changed: risk.measure's shock_options_linear_usd = sum(exposure x beta) x -10% (each row's dollars and beta as
+shown); test_risk asserts it. Re-checked locally: "−$612".

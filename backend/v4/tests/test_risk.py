@@ -132,6 +132,8 @@ def test_options_count_at_the_exposure_they_act_like_and_are_repriced_for_the_fa
     # a long spread can't lose more than it's worth; the straight-line delta estimate says it would
     assert -o["value"] - 1 <= want < 0
     assert r["shock_options_linear_usd"] < -o["value"]
+    # ...from the row's dollar exposure and beta as shown, not the rounded 0.1%-of-account weight
+    assert r["shock_options_linear_usd"] == round(row["exposure"] * row["beta"] * -0.10)
     assert r["options_measured"] == 1 and r["measured_pct"] == round((20000 + o["value"]) / 100000 * 100, 1)
     assert r["vol"] is not None  # the replay includes the option at today's delta
 

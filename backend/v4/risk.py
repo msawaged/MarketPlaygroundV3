@@ -155,7 +155,9 @@ def measure(portfolio: dict, bars: Optional[Callable] = None) -> Optional[dict]:
     beta = round(sum(_contrib(r) for r in measured) + 0.0, 2) if measured else None
     stock_beta = round(sum(_contrib(r) for r in m_stocks) + 0.0, 2) if m_stocks else 0.0
     opt_shock = round(sum(r["shock_usd"] for r in m_opts)) if m_opts else 0
-    opt_linear = round(sum(_contrib(r) for r in m_opts) * SHOCK * total) if m_opts else 0
+    # the straight-line delta estimate from each row's dollar exposure and beta as shown ("Acts like about 115 shares
+    # ($4,362)" x beta 1.15): from the rounded 0.1%-of-account weights it read -$621 beside rows that add to -$612
+    opt_linear = round(sum(r["exposure"] * r["beta"] for r in m_opts) * SHOCK) if m_opts else 0
     for r in m_opts:
         r["shock_usd"] = round(r["shock_usd"])
     out = {

@@ -3842,3 +3842,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/brain.py, backend/v4/tests/test_forward_who_picked.py, frontend/src/lib/luck.js,
   frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-07 ~15:50 UTC (Daily polish walk, key `polish`)
+- Portfolio "How much risk you hold": the straight-line delta estimate for options (risk.shock_options_linear_usd)
+  is now from each row's dollar exposure x beta as shown (read −$621 beside rows adding to −$612; it used the
+  rounded 0.1%-of-account weights). The account beta and repriced 10% fall are unchanged. Display only.
+- Checked, not bugs: News betas (WMT ~0, HSY negative) match the year's closes from /v4/replay.
+- Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

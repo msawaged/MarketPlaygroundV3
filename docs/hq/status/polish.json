@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-07T12:45:00Z",
- "last_run": "Public pages all fine on a phone. On an options card, the dividend note quoted one contract's delta (-17 shares) right under the Greeks' -35 for the 2 contracts held; it now says it's per contract. The 'Is this a fair price?' check printed $197.5 and 2027-06-17; now $197.50 and Jun 17, 2027 like the rest of the card.",
+ "updated_at": "2026-12-07T15:50:00Z",
+ "last_run": "Walked the public pages with the market open: all fine on a phone. Checked Close Call's live odds and prices for SPY by hand: they add up. Locally, three options cards (spread, straddle, put spread) and the Portfolio checked out; one small fix: the Portfolio risk note's straight-line estimate read -$621 next to rows that add to -$612, now it matches.",
  "working_on": "Nothing open.",
- "next": "With the market open, check live option quotes and that orders queued over the weekend filled at the open.",
+ "next": "Walk Close Call and a stock sell on a phone at the open again, and look at the Brain page's newest numbers.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
