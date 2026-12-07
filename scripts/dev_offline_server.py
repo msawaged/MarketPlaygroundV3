@@ -122,7 +122,11 @@ def _bs(spot, k, years, vol, kind, r=0.038):
     return c if kind == "call" else c - spot + k * math.exp(-r * years)
 
 
-_HOLIDAYS = {date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 18), date(2027, 2, 15)}
+# NYSE full-day holidays through 2027 (Juneteenth 2027 falls on a Saturday, so Fri Jun 18 is off and June's
+# monthly options expire Thu Jun 17, as the card says).
+_HOLIDAYS = {date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 18), date(2027, 2, 15), date(2027, 3, 26),
+             date(2027, 5, 31), date(2027, 6, 18), date(2027, 7, 5), date(2027, 9, 6), date(2027, 11, 25),
+             date(2027, 12, 24)}
 
 
 def _listed_day(sym, d):

@@ -4281,6 +4281,9 @@ def test_price_check_compares_the_cards_own_price_with_the_listed_quote(monkeypa
     # a strike that isn't listed: no one-for-one comparison
     c = pricecheck.card_vs_listed(res, 1.50, 91, "2026-12-18", 0.30, "historical", 100.0)
     assert not c["same_contract"] and c["diff"] is None and "isn't listed" in c["text"] and "past volatility" in c["text"] and "one number for every strike" in c["text"]
+    # printed like the card: "$91 strike, Dec 18, 2026", "$197.50" (not "$91" on "2026-12-18", "$197.5")
+    assert "The card's contract ($91 strike, Dec 18, 2026) isn't listed" in c["text"] and "($90 strike, " in c["text"]
+    assert pricecheck._strike(197.5) == "$197.50" and pricecheck._strike(225.0) == "$225" and "2026-" not in c["text"]
     assert pricecheck.card_vs_listed(res, None) is None and pricecheck.card_vs_listed({"available": False}, 2.0) is None
 
     # end to end: the card fields ride on the cached check without changing it or the feature log
@@ -7973,7 +7976,7 @@ def test_dividend_note_signs_and_size_follow_the_options_delta():
     note = c["exercise"][1]
     d = strategy.position_greeks(call["trade_legs"], 280.0, call["vol"], as_of)["delta"]
     assert f"${int(round(d) * 0.27 + 0.5):,} less" in note and "about Feb 9" in note and "0.4% a year" in note
-    assert f"delta of {round(d):+,} shares x $0.27" in note
+    assert f"each contract worth roughly" in note and f"its delta of {round(d):+,} shares x $0.27" in note
     assert "more" in p["exercise"][1] and "worse than they should" in p["exercise"][1]
     # no dividend in the past year / no data / expiry before the next ex-date
     assert "hasn't paid" in strategy.with_dividends(call, "TSLA", 400.0, as_of, [])["exercise"][1]
@@ -7984,6 +7987,9 @@ def test_dividend_note_signs_and_size_follow_the_options_delta():
     assert ", 2027:" in strategy.with_dividends(year, "AAPL", 280.0, as_of, _AAPL_DIVS)["exercise"][1]
     # shares only: nothing to say
     assert strategy.dividend_note({"expiration": "2027-03-19", "trade_legs": []}, "AAPL", 280.0, as_of, _AAPL_DIVS) is None
+    # under $1: said per contract, since the card's count (and its Greeks fold's delta) can be several contracts
+    tiny = [{"ex_date": date(2026, m, 3), "rate": 0.01, "special": False} for m in (2, 5, 8, 11)]
+    assert "under $1 a contract either way (each contract's delta of" in strategy.with_dividends(call, "NVDA", 280.0, as_of, tiny)["exercise"][1]
 
 
 def test_dividend_note_dollar_figure_is_the_printed_delta_times_the_dividend(monkeypatch):
@@ -7994,7 +8000,7 @@ def test_dividend_note_dollar_figure_is_the_printed_delta_times_the_dividend(mon
         {"instrument": "option", "option_type": "Call", "action": "Buy", "strike_price": 300, "expiration": "2027-04-16"}]}
     monkeypatch.setattr(strategy, "position_greeks", lambda *a, **k: {"delta": 80.6})
     note = strategy.dividend_note(trade, "AVGO", 340.0, as_of, divs)
-    assert "delta of +81 shares x $0.65" in note and "roughly $53 less" in note
+    assert "its delta of +81 shares x $0.65" in note and "each contract worth roughly $53 less" in note
     monkeypatch.setattr(strategy, "position_greeks", lambda *a, **k: {"delta": -50.0})  # 32.5 rounds half up
     assert "roughly $33 more" in strategy.dividend_note(trade, "AVGO", 340.0, as_of, divs)
 

@@ -248,7 +248,8 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
     """One plain sentence or three on the dividends a card's Black-Scholes prices leave out, for this stock and this
     expiration: how much it pays, which ex-dates fall before expiry, and roughly what allowing for them would do to
     the trade's value (minus the option legs' delta in shares x the dividends: the share price drops by the dividend
-    on the ex-date). None when there's nothing to say or no data. Display only: prices, Greeks and grading unchanged."""
+    on the ex-date), per contract: the legs are one contract's and the card picks the count, so the Greeks fold's
+    whole-position delta is N times this. None when there's nothing to say or no data. Display only."""
     if divs is None or not trade.get("expiration"):
         return None
     opts = [l for l in trade.get("trade_legs") or [] if l.get("instrument") == "option"]
@@ -283,10 +284,11 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
     lead = (f"{head} {count} before this expires on {exp_s}: {dates}"
             + (f" (${total:,.2f} a share in all)" if n > 1 else "") + ". The prices here leave dividends out")
     if abs(effect) < 1:
-        return f"{lead}; for this trade that's worth under $1 either way (the options' delta of {delta:+,.0f} shares x ${total:,.2f})."
+        return (f"{lead}; that's worth under $1 a contract either way (each contract's delta of {delta:+,.0f} shares x "
+                f"${total:,.2f}).")
     side = "less" if effect < 0 else "more"
-    return (f"{lead}; allowing for {'them' if n > 1 else 'it'} would make the trade worth roughly ${abs(effect):,.0f} {side} "
-            f"(the options' delta of {delta:+,.0f} shares x ${total:,.2f}), so the card's numbers look a little "
+    return (f"{lead}; allowing for {'them' if n > 1 else 'it'} would make each contract worth roughly ${abs(effect):,.0f} {side} "
+            f"(its delta of {delta:+,.0f} shares x ${total:,.2f}), so the card's numbers look a little "
             f"{'better' if effect < 0 else 'worse'} than they should.")
 
 

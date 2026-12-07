@@ -3810,3 +3810,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   numbers). Checked at 390x844 with the live /v4/brain payload.
 - Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-07 ~12:40 UTC (Daily polish walk, key `polish`)
+- Dividend note (strategy.dividend_note) is per contract and now says so ("under $1 a contract", "each contract worth
+  roughly $X", "its delta of +N shares"): it's built from one contract's legs while the card's Greeks fold shows the
+  whole position. Display only.
+- Price check (backend/v4/pricecheck.py card_vs_listed, frontend PriceCheck.jsx): strikes print $197.50 / $225 and dates
+  "Jun 17, 2027" instead of $197.5 / 2027-06-17; the not-listed line names the contract, not just the strike.
+- scripts/dev_offline_server.py `_HOLIDAYS` now carries NYSE 2027 (same as market.NYSE_HOLIDAYS), so local June 2027
+  cards find their Thursday Jun 17 contract.
+- Files: backend/v4/strategy.py, backend/v4/pricecheck.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/chat/PriceCheck.jsx, scripts/dev_offline_server.py, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

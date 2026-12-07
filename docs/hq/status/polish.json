@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-07T09:50:00Z",
- "last_run": "Public pages all fine on a phone. On News, a stock's 'pts vs S&P' couldn't be checked on a phone because its beta only showed on mouse hover (MU -4.5% read as '+0.8 pts' on a -1.5% day); now a tap shows the beta and the top line explains it. Story mode shows the beta again. The Privacy notice now says that what people type goes to the AI provider (Anthropic).",
+ "updated_at": "2026-12-07T12:45:00Z",
+ "last_run": "Public pages all fine on a phone. On an options card, the dividend note quoted one contract's delta (-17 shares) right under the Greeks' -35 for the 2 contracts held; it now says it's per contract. The 'Is this a fair price?' check printed $197.5 and 2027-06-17; now $197.50 and Jun 17, 2027 like the rest of the card.",
  "working_on": "Nothing open.",
  "next": "With the market open, check live option quotes and that orders queued over the weekend filled at the open.",
  "needs_from_murad": [],

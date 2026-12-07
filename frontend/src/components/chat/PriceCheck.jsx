@@ -7,6 +7,8 @@ import { niceDate } from '../../lib/payoff';
 const TONE = { cheap: 'text-green-300', normal: 'text-slate-100', expensive: 'text-amber-300', unknown: 'text-slate-300' };
 
 const usd = (x) => `$${Math.abs(x).toFixed(2)}`;
+// A strike as the card prints it: $225, $197.50 (not $197.5).
+const strike = (x) => { const n = Number(x); return Math.abs(n - Math.round(n)) < 0.005 ? `$${Math.round(n).toLocaleString('en-US')}` : `$${n.toFixed(2)}`; };
 
 // The whole trade per share, three ways: the card's estimate, the listed mids, and the natural price (pay the ask
 // on buys, get the bid on sells). Only when every option leg was checked against its own listed contract.
@@ -55,9 +57,9 @@ export default function PriceCheck({ ticker, legs, pickId, trade, spot }) {
         <div key={i} className={i ? 'mt-3 pt-3 border-t border-slate-800' : 'mt-2'}>
           {!r.available ? <p className="text-sm text-slate-400">{r.reason}</p> : (
             <>
-              <div className="text-xs text-slate-400">{opts.length > 1 ? `${opts[i].action || ''} ` : ''}{r.underlying} ${r.strike} {r.type} · {niceDate(r.expiration)}</div>
+              <div className="text-xs text-slate-400">{opts.length > 1 ? `${opts[i].action || ''} ` : ''}{r.underlying} {strike(r.strike)} {r.type} · {niceDate(r.expiration)}</div>
               {(Math.abs(Number(r.strike) - Number(opts[i].strike_price)) > 0.001 || r.expiration !== String(opts[i].expiration).slice(0, 10)) && (
-                <div className="text-[11px] text-slate-500">Closest listed contract to the idea's ${Number(opts[i].strike_price)} · {niceDate(String(opts[i].expiration).slice(0, 10))}</div>
+                <div className="text-[11px] text-slate-500">Closest listed contract to the idea's {strike(opts[i].strike_price)} · {niceDate(String(opts[i].expiration).slice(0, 10))}</div>
               )}
               <div className={`mt-0.5 font-bold ${TONE[r.vol_verdict]}`}>{r.headline}</div>
               {r.card && (

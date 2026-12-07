@@ -281,6 +281,17 @@ def _usd(x: float) -> str:
     return f"${x:,.2f}"
 
 
+def _strike(x: float) -> str:
+    """A strike as the card prints it: $225, $197.50 (not $197.5)."""
+    return f"${x:,.0f}" if abs(x - round(x)) < 0.005 else f"${x:,.2f}"
+
+
+def _date(d) -> str:
+    """'2027-06-17' -> 'Jun 17, 2027', as the card prints its dates."""
+    x = date.fromisoformat(str(d)[:10])
+    return f"{x:%b} {x.day}, {x.year}"
+
+
 def card_vs_listed(res: dict, card_premium: Optional[float], card_strike: Optional[float] = None,
                    card_expiration: Optional[str] = None, card_vol: Optional[float] = None,
                    card_vol_source: Optional[str] = None, card_spot: Optional[float] = None) -> Optional[dict]:
@@ -309,8 +320,9 @@ def card_vs_listed(res: dict, card_premium: Optional[float], card_strike: Option
     lines = [f"This card prices it at {_usd(card_premium)} a share{vol_txt}."]
     if not same:
         k = float(card_strike) if card_strike is not None else float(res["strike"])
-        lines.append(f"The card's ${k:g} strike{' on ' + str(card_expiration)[:10] if card_expiration else ''} isn't listed, so this check "
-                     f"uses the closest listed contract (${float(res['strike']):g}, {res['expiration']}): a different "
+        k_txt = f"{_strike(k)} strike" + (f", {_date(card_expiration)}" if card_expiration else "")
+        lines.append(f"The card's contract ({k_txt}) isn't listed, so this check uses the closest listed one "
+                     f"({_strike(float(res['strike']))} strike, {_date(res['expiration'])}): a different "
                      "contract, so its price isn't comparable one for one. A real order would use a listed contract.")
     elif not mid:
         lines.append("There's no two-sided listed quote right now to compare it with.")

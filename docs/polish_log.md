@@ -2956,3 +2956,31 @@ how far it has tended to move per 1% S&P move (past year). Tap one to see its β
 shows "at β x"; a tap there moves the story on). Privacy: one sentence naming the AI provider (words typed, not name
 or email); Privacy "Last updated December 7, 2026" (the User Agreement version is untouched, nobody re-accepts).
 WhatsNew line.
+
+## 2026-12-07 (~12:30 UTC = Mon 7:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #2). Next market
+grading "16h 47m, Tue 12:13 AM ET" at 7:25 AM ET ✓; 133,273 graded = 23,861 real time + 109,412 practice ✓.
+
+Signed in locally at 390 (offline server, throwaway SQLite): "Restaurant chains will struggle as diners cut back",
+$5,000, 6 months, Options, Earn income -> NVDA Bear Call Spread, sell $197.50 call $17.77 / buy $225 call $9.69,
+Jun 17, 2027 (Thursday: Juneteenth is observed Fri Jun 18 ✓). Checked by hand: credit $8.08 = $808, max loss $1,942,
+2 contracts = collect $1,616 / worst case $3,884, breakeven $205.58, +20% -> -$3,284 (-85% of cost); risk-neutral odds
+at 40% vol, 192 days: gain 67%, max gain 62%, max loss 23% ✓; Greeks for 2 contracts: delta -35 sh, gamma -0.16 ✓.
+
+Found:
+- Dividend note under "Early exercise" said "for this trade that's worth under $1 (the options' delta of -17 shares
+  x $0.02)" right below the Greeks fold's "delta -35 sh" for the same 2 contracts. The note is built from one
+  contract's legs; when the effect is $1 or more it said "would make the trade worth roughly $X" for one contract
+  while the card held several.
+- Price check printed strikes and dates unlike the rest of the card: "$197.5 call", "The card's $197.5 strike on
+  2027-06-17 isn't listed ... ($197.5, 2027-06-16)" (and the strike WAS listed; it was the date that differed).
+- Offline dev server's option chain lacked 2027 holidays, so it listed Wed Jun 16 instead of Thu Jun 17 and every
+  local Price check on a June 2027 card wrongly fell back to "a different contract".
+
+Changed: strategy.dividend_note says "a contract" / "each contract's delta" / "would make each contract worth
+roughly $X" (tests updated + one added). pricecheck: "The card's contract ($197.50 strike, Jun 17, 2027) isn't listed,
+so this check uses the closest listed one ($197.50 strike, Jun 16, 2027)" (`_strike`, `_date`; test). PriceCheck.jsx
+headers print $197.50 / $225. dev_offline_server `_HOLIDAYS` = the NYSE 2027 list in market.py (re-checked locally:
+same contract, card $17.77 vs listed mid $15.13; whole trade $8.08 / $7.74 / $7.50 ✓).
