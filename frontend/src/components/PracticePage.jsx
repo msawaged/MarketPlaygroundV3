@@ -197,7 +197,7 @@ function BenchmarkCard({ b }) {
   const unmatched = b.options_unmatched || 0;
   return (
     <Card className="mt-4">
-      <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">You vs the S&amp;P 500</div>
+      <div className="text-xs text-slate-400 font-semibold">You vs the S&amp;P 500</div>
       <div className="mt-2 grid grid-cols-2 gap-3">
         <div>
           <div className="text-[11px] text-slate-400">Your trades</div>
@@ -274,7 +274,7 @@ function AfterSaleCard({ a }) {
   const both = a.winners_after != null && a.losers_after != null;
   return (
     <Card className="mt-2">
-      <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">After you sold</div>
+      <div className="text-xs text-slate-400 font-semibold">After you sold</div>
       <p className="mt-1.5 text-sm text-slate-200">
         Of your {n(a.sold, 'sale')}, {a.sold_gain} {a.sold_gain === 1 ? 'was' : 'were'} at a gain and {a.sold_loss} at a loss{a.even ? ` (${a.even} about even)` : ''}.
         {(a.open_gain + a.open_loss) > 0 && <> You're holding {a.open_gain} at a gain and {a.open_loss} at a loss right now.</>}
@@ -313,7 +313,7 @@ function RiskCard({ r }) {
   const shockPct = r.shock_usd != null ? (r.shock_usd / r.account) * 100 : null;
   return (
     <Card className="mt-6">
-      <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">How much risk you hold</div>
+      <div className="text-xs text-slate-400 font-semibold">How much risk you hold</div>
       {r.beta != null ? (
         <p className="mt-1.5 text-sm text-slate-200">
           When the S&amp;P 500 moves 1%, {optsIn ? "today's holdings would tend to move your account" : 'your account has tended to move'} about{' '}
@@ -645,10 +645,10 @@ export default function PracticePage() {
       {s.error && <Card className="mt-6 text-sm text-red-200 border-red-500/40">Couldn't load your practice account: {s.error}</Card>}
 
       {a && (
-        <Card className="mt-6 bg-gradient-to-br from-blue-600/25 to-slate-900/70 border-blue-400/30">
+        <Card className="mt-6 bg-slate-900 border-slate-800">
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wider text-blue-200 font-semibold">Account value</div>
+              <div className="text-xs text-slate-400 font-semibold">Account value</div>
               <div className="mt-1 text-4xl font-extrabold tabular-nums">{usd(a.total_value)}</div>
               <div className={`mt-1 text-sm font-bold ${a.total_pnl >= 0 ? 'text-green-300' : 'text-red-300'}`}>
                 {signed(a.total_pnl)} ({fmtPct(a.total_return_pct)}) since you started with {usd(start)}
@@ -687,7 +687,7 @@ export default function PracticePage() {
 
       {queued.length > 0 && (
         <>
-          <div className="mt-6 text-xs uppercase tracking-wider text-slate-400 font-semibold">Waiting for the open</div>
+          <div className="mt-6 text-xs text-slate-400 font-semibold">Waiting for the open</div>
           <div className="mt-2 space-y-2">
             {queued.map((o) => (
               <Card key={o.order_id} className="flex items-center justify-between gap-3 py-3">
@@ -714,7 +714,7 @@ export default function PracticePage() {
         </Card>
       )}
 
-      {positions.length > 0 && <div className="mt-6 text-xs uppercase tracking-wider text-slate-400 font-semibold">Your positions</div>}
+      {positions.length > 0 && <div className="mt-6 text-xs text-slate-400 font-semibold">Your positions</div>}
       <div className="mt-2 space-y-3">
         <AnimatePresence>
           {positions.map((p) => {
@@ -766,7 +766,7 @@ export default function PracticePage() {
         </AnimatePresence>
       </div>
 
-      {opts.length > 0 && <div className="mt-6 text-xs uppercase tracking-wider text-slate-400 font-semibold">Your options trades</div>}
+      {opts.length > 0 && <div className="mt-6 text-xs text-slate-400 font-semibold">Your options trades</div>}
       <div className="mt-2 space-y-3">
         {opts.map((o) => {
           return (
@@ -820,7 +820,7 @@ export default function PracticePage() {
       {closedTrades.length > 0 && (
         <>
           <div className="mt-6 flex items-baseline justify-between gap-3">
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Closed trades</span>
+            <span className="text-xs text-slate-400 font-semibold">Closed trades</span>
             {closedKnown.length > 0 && (
               <span className="text-xs text-slate-400">
                 Locked in: <b className={realized >= 0 ? 'text-green-300' : 'text-red-300'}>{signed(realized, 0)}</b> on {closedKnown.length} trade{closedKnown.length === 1 ? '' : 's'}

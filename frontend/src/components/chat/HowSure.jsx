@@ -173,16 +173,16 @@ export default function HowSure({ beliefId, direction, horizonDays, checkpointDa
   }
 
   return (
-    <div className={`mt-3 rounded-2xl border px-3 py-2.5 ${prob != null ? 'border-blue-400/30 bg-blue-500/10' : 'border-slate-700 bg-slate-900/60'}`}>
-      <div className="text-sm font-semibold text-slate-100">How sure are you?</div>
-      <div className="text-xs text-slate-400">That the area your idea is about (<Term k="theme">its theme</Term>) {sureGoal(direction)} at the {cp}-day check{checkNote(horizonDays, cp)}. Optional, one tap.</div>
+    <div className="mt-3 rounded-2xl border border-slate-800 px-4 py-3">
+      <div className="text-sm font-semibold text-slate-100">How sure are you? <span className="font-normal text-slate-500">Optional</span></div>
+      <div className="text-xs text-slate-500">That <Term k="theme">its theme</Term> {sureGoal(direction)} at the {cp}-day check.</div>
       <BaseRateLine cell={base} direction={direction} cp={cp} prob={prob} />
       <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-label="How sure are you">
         {SURE_CHOICES.map((p) => {
           const on = prob != null && Math.abs(prob - p) < 1e-6;
           return (
             <button key={p} type="button" onClick={() => pick(p)} aria-pressed={on} disabled={!!state.saving}
-              className={`rounded-xl py-2 text-sm font-bold border transition ${on ? 'bg-blue-500 border-blue-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-200 hover:border-blue-300'} ${state.saving === p ? 'opacity-60' : ''}`}>
+              className={`rounded-lg py-2 text-sm font-medium border transition tabular-nums ${on ? 'bg-white border-white text-slate-950' : 'border-slate-700 text-slate-300 hover:border-slate-500'} ${state.saving === p ? 'opacity-60' : ''}`}>
               {Math.round(p * 100)}%
             </button>
           );
@@ -192,7 +192,7 @@ export default function HowSure({ beliefId, direction, horizonDays, checkpointDa
       <div className="mt-1.5 text-[11px] text-slate-500">
         {prob != null
           ? (inChat ? 'Saved. You can change it until tomorrow; then it\'s locked and scored when the call is graded.' : 'You can change it until the day after the call; then it\'s locked.')
-          : '50% would be a coin flip. Your answers are scored against what happens, so you learn how sure you should be.'}
+          : '50% is a coin flip. We score you against what happens.'}
       </div>
     </div>
   );
@@ -210,7 +210,7 @@ export function YourSpot({ graded, direction, ownCp }) {
   const on = graded.on ? new Date(`${graded.on}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : null;
   return (
     <div className="mt-3 rounded-2xl border border-slate-700 bg-slate-800/50 px-3 py-2.5 text-xs text-slate-300" aria-label="Your graded result">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Graded at the {cp}-day check{on ? ` (${on})` : ''}</div>
+      <div className="text-[11px] font-semibold text-slate-400">Graded at the {cp}-day check{on ? ` (${on})` : ''}</div>
       <div className="mt-0.5 text-sm text-slate-100">
         Your idea finished <b className={x > 0 ? 'text-green-300' : x < 0 ? 'text-red-300' : 'text-white'}>{ptsWay(x)}</b>{pts(x) === 0 ? '' : ' vs the S&P'}.
       </div>

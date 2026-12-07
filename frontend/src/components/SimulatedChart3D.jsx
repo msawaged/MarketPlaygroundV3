@@ -82,7 +82,7 @@ const SimulatedChart3D = ({
       case 'etf':
         return '#ffc107'; // yellow
       case 'bond':
-        return '#74c0fc'; // blue
+        return '#a1b1fc'; // blue
       case 'futures':
         return '#ff6b6b'; // red
       case 'crypto':

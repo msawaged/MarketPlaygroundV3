@@ -109,7 +109,7 @@ function OddsCheck({ check, minDays, swing }) {
   if (!t) return null;
   return (
     <div className="mt-4 pt-3 border-t border-slate-800">
-      <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Do the market's odds mean what they say?</div>
+      <div className="text-xs text-slate-400 font-semibold">Do the market's odds mean what they say?</div>
       <p className="mt-2 text-slate-300">{t.head}</p>
       {t.rows.length > 1 && (
         <table className="mt-2 w-full text-xs tabular-nums">
@@ -142,7 +142,7 @@ function OddsCheck({ check, minDays, swing }) {
       <p className="mt-2 text-[11px] text-slate-500">Every graded question, the brain's and people's, each asked once. A 40% YES counts as a 60% NO. "Gap" is how often the favourite won minus the odds it was given.</p>
       {sw && (
         <div className="mt-3">
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Did the stocks swing as far as the options priced in?</div>
+          <div className="text-xs text-slate-400 font-semibold">Did the stocks swing as far as the options priced in?</div>
           <p className="mt-2 text-slate-300">{sw.head}</p>
           <p className={`mt-2 ${sw.tone === 'notable' ? 'text-amber-200/90' : 'text-slate-300'}`}>{sw.verdict}</p>
           <p className="mt-2 text-[11px] text-slate-500">One move per stock, closing day and day asked, however many lines were asked on it, from its price when asked to its close. "Priced in" is the options' implied volatility over that time; the size compares moves up or down alike (root-mean-square).</p>
@@ -250,7 +250,7 @@ function ListedCosts({ c, open }) {
   const over = sides.filter(([k]) => c[k].ask >= c.payout).map(([, label]) => label);
   return (
     <div className="mt-4 rounded-2xl border border-slate-700/70 bg-slate-900/60 p-3">
-      <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">What a real order would pay</div>
+      <div className="text-[11px] text-slate-400 font-semibold">What a real order would pay</div>
       <div className="text-[11px] text-slate-500">Listed quotes for the same spreads right now, per contract</div>
       <div className="mt-2 space-y-1">
         {sides.map(([k, label, tone]) => (
@@ -283,7 +283,7 @@ function MoveRange({ m, spot, level }) {
   const fmt = (v) => usd(v, v % 1 ? 2 : 0);
   return (
     <div className="mt-4 rounded-2xl border border-slate-700 bg-slate-900/50 p-3">
-      <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">How far it could move</div>
+      <div className="text-xs text-slate-400 font-semibold">How far it could move</div>
       <div className="relative mt-7 mb-7 h-2 rounded-full bg-slate-800" aria-hidden="true">
         <div className="absolute h-2 rounded-full bg-slate-500/70" style={{ left: `${pos(m.low)}%`, width: `${pos(m.high) - pos(m.low)}%` }} />
         <div className="absolute -top-1 h-4 w-0.5 -ml-px bg-white" style={{ left: `${pos(spot)}%` }} />
@@ -416,7 +416,7 @@ export default function YesNoPage() {
 
       {setup && (
         <Card className="mt-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">{ticker} is at {usd(q && q.ticker === ticker && q.spot ? q.spot : setup.spot, 2)}</div>
+          <div className="text-xs text-slate-400 font-semibold">{ticker} is at {usd(q && q.ticker === ticker && q.spot ? q.spot : setup.spot, 2)}</div>
           <div className="mt-3 text-sm text-slate-300">Close above</div>
           <div className="mt-1 flex flex-wrap gap-2">
             {setup.lines.map((l) => (
@@ -497,7 +497,7 @@ export default function YesNoPage() {
       {mine.length > 0 && (
         <Card className="mt-4">
           <div className="flex items-center justify-between">
-            <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Your answers</div>
+            <div className="text-xs text-slate-400 font-semibold">Your answers</div>
             <button onClick={() => navigate('/portfolio')} className="text-xs text-blue-300">Portfolio →</button>
           </div>
           <MyRecord rec={rec} />
@@ -525,7 +525,7 @@ export default function YesNoPage() {
 
       {score && (
         <Card className="mt-4 text-sm">
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">The brain's Close Call record</div>
+          <div className="text-xs text-slate-400 font-semibold">The brain's Close Call record</div>
           {score.graded ? (
             <>
               <p className="mt-2 text-slate-300">{score.graded.toLocaleString()} question{score.graded === 1 ? '' : 's'} graded{score.days === 1 ? (score.graded > 1 ? ', all closing on the same day' : '') : score.days ? `, closing on ${score.days} different days` : ''}.

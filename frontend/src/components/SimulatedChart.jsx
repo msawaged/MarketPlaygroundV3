@@ -101,7 +101,7 @@ const SimulatedChart = ({ ticker, strategyType, price, confidence, assetClass })
           datasets: [{
             label: 'Capital Allocation (%)',
             data: [33, 33, 34],
-            backgroundColor: ['#a5d8ff', '#74c0fc', '#4dabf7'],
+            backgroundColor: ['#a5d8ff', '#a1b1fc', '#4dabf7'],
           }],
         },
       };

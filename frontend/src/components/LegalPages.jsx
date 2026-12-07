@@ -20,7 +20,7 @@ export function LegalText({ sections }) {
 export function PlanCard({ className = '' }) {
   return (
     <div className={`rounded-2xl border border-slate-700/70 bg-slate-900/70 px-3.5 py-3 text-sm ${className}`}>
-      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Plans</div>
+      <div className="text-[11px] font-medium text-slate-400">Plans</div>
       <div className="mt-1"><span className="font-semibold text-green-300">{PLAN_LINE.free}</span></div>
       <div className="text-slate-300">{PLAN_LINE.paid}</div>
     </div>

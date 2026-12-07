@@ -1,17 +1,15 @@
 // MarketPlayground chat: type (or say) a belief, get trade ideas that express it.
 import { LogoMark } from './ui/Logo';
 import React, { useEffect, useRef, useState } from 'react';
-import { MessageCircle, Search, TrendingUp, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 
 import { processBelief, getHeadlines } from '../lib/api';
 import { useMovers } from './MoversFeed';
 import BottomNavigation from './BottomNavigation';
-import TickerStrip from './chat/TickerStrip';
 import StrategyCard from './chat/StrategyCard';
 import Term from './ui/Term';
-import { recentBeliefs, rememberBelief, seen, markSeen } from '../lib/recent';
+import { recentBeliefs, rememberBelief } from '../lib/recent';
 import { getPrefs, setPrefs } from '../lib/prefs';
 import HowToTrade from './chat/HowToTrade';
 import WrongIf from './chat/WrongIf';
@@ -34,63 +32,9 @@ const RISK = [
 ];
 
 const STAGES = ['Reading your belief', 'Finding who it affects', 'Checking live prices', 'Building strategies'];
-const MORE_LESS = ['more', 'less'];
-const WHEN = [['next few months', 'over the next few months'], ['next year', 'over the next year'], ['next 5 years', 'over the next five years']];
-const THINGS = ['electric cars', 'pet food', 'air travel', 'home repairs', 'AI chips', 'streaming', 'fast food', 'solar panels'];
-
-function Builder({ onGo }) {
-  const [ml, setMl] = useState('more');
-  const [thing, setThing] = useState('');
-  const [when, setWhen] = useState(WHEN[1]);
-  const go = () => thing.trim() && onGo(`People will buy ${ml} ${thing.trim()} ${when[1]}`);
-  return (
-    <div className="mt-5 rounded-3xl border border-slate-700/80 bg-slate-900/70 p-4">
-      <div className="text-xs uppercase tracking-wider text-blue-300 font-semibold">Not sure how to say it? Build one</div>
-      <div className="mt-3 text-lg font-semibold leading-relaxed text-white">
-        People will buy{' '}
-        <span className="inline-flex rounded-xl bg-slate-800 p-0.5 align-middle">
-          {MORE_LESS.map((o) => (
-            <button key={o} onClick={() => setMl(o)} className={`px-2.5 py-0.5 rounded-lg text-sm font-bold ${ml === o ? 'bg-blue-600 text-white' : 'text-slate-300'}`}>{o}</button>
-          ))}
-        </span>{' '}
-        <input value={thing} onChange={(e) => setThing(e.target.value)} placeholder="what?" maxLength={60} aria-label="What will people buy?"
-          onKeyDown={(e) => e.key === 'Enter' && go()}
-          className="w-36 bg-transparent border-b-2 border-blue-400/60 focus:border-blue-300 focus:outline-none text-white placeholder-slate-500 px-1" />
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {THINGS.map((t) => <button key={t} onClick={() => setThing(t)} className="text-xs px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:border-blue-400">{t}</button>)}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {WHEN.map((w) => (
-          <button key={w[0]} onClick={() => setWhen(w)} className={`text-xs px-2.5 py-1 rounded-full border ${when[0] === w[0] ? 'bg-blue-600 border-blue-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`}>{w[0]}</button>
-        ))}
-      </div>
-      <ol className="mt-4 grid grid-cols-3 gap-1.5 text-[11px]" aria-label="Your belief so far">
-        {[['More or less', true], ['What', !!thing.trim()], ['When', true]].map(([label, ok]) => (
-          <li key={label} className={`flex items-center gap-1 rounded-lg px-2 py-1 border ${ok ? 'border-green-500/40 bg-green-500/10 text-green-200' : 'border-slate-700 bg-slate-800/60 text-slate-400'}`}>
-            {ok ? <Check className="w-3 h-3" aria-hidden /> : <span className="w-3 h-3 rounded-full border border-slate-500" aria-hidden />}
-            {label}
-          </li>
-        ))}
-      </ol>
-      <div className={`mt-3 rounded-xl px-3 py-2 text-sm ${thing.trim() ? 'bg-blue-500/10 border border-blue-400/30 text-white' : 'bg-slate-800/60 border border-slate-700 text-slate-400'}`}>
-        <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Your belief</span>
-        People will buy {ml} {thing.trim() || <span className="text-slate-500 italic">(what?)</span>} {when[1]}
-      </div>
-      <button onClick={go} disabled={!thing.trim()} className="mt-3 w-full rounded-2xl bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-400 disabled:border disabled:border-slate-700 py-3 font-bold">
-        {thing.trim() ? 'Ready: show me how to trade it' : 'Pick or type what people will buy'}
-      </button>
-    </div>
-  );
-}
 
 const RISK_LABEL = { conservative: 'Careful', moderate: 'Balanced', aggressive: 'Bold' };
 
-const HOW = [
-  [MessageCircle, 'Say what you believe', 'Any hunch about the world. "Pet adoptions keep rising" works.'],
-  [Search, 'We find who it affects', 'Companies and funds tied to it, checked against live prices.'],
-  [TrendingUp, 'Pick a way to trade it', 'Shares or options, sized to your budget, with a chart you can drag.'],
-];
 
 function loadRisk() {
   try { return localStorage.getItem('mp_risk') || 'moderate'; } catch { return 'moderate'; }
@@ -105,7 +49,6 @@ export default function ChatInterface() {
   const [risk, setRisk] = useState(loadRisk);
   const [listening, setListening] = useState(false);
   const [recent, setRecent] = useState(recentBeliefs);
-  const [showHow, setShowHow] = useState(() => !seen('how'));
   const autoSent = useRef(false);
   const [news, setNews] = useState([]);
   const moving = useMovers().data?.items || [];
@@ -168,7 +111,6 @@ export default function ChatInterface() {
     // Amount and time are asked for every new idea; a remembered trading style only skips the shares/options step.
     if (!prefsOverride && !riskOverride) {
       setInput('');
-      if (showHow) { setShowHow(false); markSeen('how'); }
       const id = Date.now();
       setMessages((m) => [...m.filter((x) => x.role !== 'ask'), { id: id - 1, role: 'user', text: belief, risk: null },
         { id, role: 'ask', belief }]);
@@ -176,7 +118,6 @@ export default function ChatInterface() {
     }
     const usePrefs = prefsOverride || saved;
     setInput('');
-    if (showHow) { setShowHow(false); markSeen('how'); }
     rememberBelief(belief);
     setRecent(recentBeliefs());
     if (!opts.asked) setMessages((m) => [...m, { id: Date.now(), role: 'user', text: belief, risk: riskOverride ? useRisk : null }]);
@@ -225,22 +166,18 @@ export default function ChatInterface() {
   return (
     <div className="h-screen flex flex-col mp-bg text-white">
       <div className="shrink-0" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        <TickerStrip />
-        <header className="px-4 py-3 border-b border-slate-800 bg-slate-900/80 backdrop-blur flex items-center gap-3">
-          <a href="/select-tool" aria-label="Home" className="w-9 h-9 shrink-0"><LogoMark size={36} /></a>
-          <div className="min-w-0">
-            <h1 className="font-bold leading-tight truncate">Believe</h1>
-            <p className="text-[11px] text-blue-300 truncate">MarketPlayground</p>
-          </div>
-          <span className="ml-auto text-[11px] text-slate-400 hidden min-[380px]:inline"><Term k="risk level">Risk</Term></span>
-          <div className="flex rounded-lg bg-slate-800 p-0.5" role="radiogroup" aria-label="Risk level">
+        <header className="px-4 py-2.5 border-b border-slate-800 flex items-center gap-3">
+          <a href="/select-tool" aria-label="Home" className="shrink-0"><LogoMark size={28} /></a>
+          <span className="font-semibold">Believe</span>
+          <span className="ml-auto text-xs text-slate-500 hidden min-[380px]:inline"><Term k="risk level">Risk</Term></span>
+          <div className="flex rounded-lg border border-slate-800 p-0.5" role="radiogroup" aria-label="Risk level">
             {RISK.map((r) => (
               <button
                 key={r.id}
                 role="radio"
                 aria-checked={risk === r.id}
                 onClick={() => setRisk(r.id)}
-                className={`px-2 py-1 text-[11px] font-semibold rounded-md ${risk === r.id ? 'bg-blue-600 text-white' : 'text-slate-300'}`}
+                className={`px-2 py-1 text-xs font-medium rounded-md ${risk === r.id ? 'bg-slate-800 text-white' : 'text-slate-500'}`}
               >
                 {r.label}
               </button>
@@ -252,36 +189,15 @@ export default function ChatInterface() {
       <main className="flex-1 overflow-y-auto px-4 pt-4 pb-40" style={{ WebkitOverflowScrolling: 'touch' }}>
         {empty && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="max-w-lg mx-auto pt-4">
-            <h2 className="text-2xl font-extrabold leading-tight">What do you believe about the world?</h2>
-            <p className="mt-2 text-slate-300">
-              Type it in your own words. A hunch is enough. You'll get the companies and funds it affects and a strategy for each.
-            </p>
-            {showHow && (
-              <div className="mt-5 rounded-3xl border border-slate-700/80 bg-slate-900/70 p-4">
-                <div className="flex items-center justify-between">
-                  <div className="text-xs uppercase tracking-wider text-blue-300 font-semibold">How it works</div>
-                  <button onClick={() => { setShowHow(false); markSeen('how'); }} className="text-xs text-slate-400 hover:text-white">Got it</button>
-                </div>
-                <ol className="mt-3 space-y-3">
-                  {HOW.map(([Icon, title, body], i) => (
-                    <li key={title} className="flex gap-3">
-                      <span className="w-9 h-9 shrink-0 rounded-2xl bg-slate-800 flex items-center justify-center" aria-hidden><Icon className="w-4 h-4 text-blue-300" /></span>
-                      <span>
-                        <span className="block font-semibold text-white text-sm">{i + 1}. {title}</span>
-                        <span className="block text-xs text-slate-400 leading-relaxed">{body}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
+            <h2 className="text-[2.6rem] leading-none">What do you<br />believe?</h2>
+            <p className="mt-3 text-slate-400">A hunch is enough. We find the stocks it moves and how to trade them.</p>
 
             {recent.length > 0 && (
               <>
-                <div className="mt-6 text-xs uppercase tracking-wider text-slate-500">Your recent beliefs</div>
+                <div className="mt-6 text-xs text-slate-500">Your recent beliefs</div>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {recent.map((r) => (
-                    <button key={r} onClick={() => send(r)} className="text-sm px-3 py-2 rounded-full bg-blue-500/10 border border-blue-400/30 text-blue-100 hover:border-blue-300 max-w-full truncate">
+                    <button key={r} onClick={() => send(r)} className="text-sm px-3 py-1.5 rounded-full border border-slate-800 text-slate-300 hover:border-slate-600 max-w-full truncate">
                       ↻ {r}
                     </button>
                   ))}
@@ -291,13 +207,13 @@ export default function ChatInterface() {
 
             {moving.length > 0 && (
               <>
-                <div className="mt-6 text-xs uppercase tracking-wider text-slate-500">From today's news</div>
+                <div className="mt-6 text-xs text-slate-500">From today's news</div>
                 <div className="mt-2 space-y-2">
-                  {moving.slice(0, 4).map((m) => (
+                  {moving.slice(0, 3).map((m) => (
                     <button key={m.headline} onClick={() => send(m.hunch)}
-                      className="w-full text-left rounded-2xl bg-slate-900/70 border border-slate-700/80 px-3.5 py-2.5 hover:border-blue-400/60">
+                      className="w-full text-left rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 hover:border-slate-600">
                       <div className="text-sm text-slate-100 leading-snug">{m.hunch}</div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">{m.companies.map((c) => c.ticker).join(' · ')} · tap to see the picks</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">{m.companies.map((c) => c.ticker).join(' · ')}</div>
                     </button>
                   ))}
                 </div>
@@ -306,28 +222,26 @@ export default function ChatInterface() {
 
             {!moving.length && news.length > 0 && (
               <>
-                <div className="mt-6 text-xs uppercase tracking-wider text-slate-500">In the news: what do you believe?</div>
+                <div className="mt-6 text-xs text-slate-500">In the news: what do you believe?</div>
                 <div className="mt-2 space-y-2">
                   {news.map((n) => (
                     <button key={n.headline} onClick={() => { setInput(`${n.headline}. I think this means `); inputRef.current?.focus(); }}
-                      className="w-full text-left rounded-2xl bg-slate-900/70 border border-slate-700/80 px-3.5 py-2.5 hover:border-blue-400/60">
+                      className="w-full text-left rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 hover:border-slate-600">
                       <div className="text-sm text-slate-100 leading-snug">{n.headline}</div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">{n.source}{n.symbols?.length ? ` · ${n.symbols.join(', ')}` : ''} · tap to add your take</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">{n.source}{n.symbols?.length ? ` · ${n.symbols.join(', ')}` : ''}</div>
                     </button>
                   ))}
                 </div>
               </>
             )}
 
-            <Builder onGo={(b) => send(b)} />
-
-            <div className="mt-6 text-xs uppercase tracking-wider text-slate-500">Try one</div>
+            <div className="mt-6 text-xs text-slate-500">Try one</div>
             <div className="mt-2 flex flex-wrap gap-2">
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex}
                   onClick={() => send(ex)}
-                  className="text-sm px-3 py-2 rounded-full bg-slate-800 border border-slate-700 text-slate-200 hover:border-blue-400 hover:text-white"
+                  className="text-sm px-3 py-1.5 rounded-full border border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white"
                 >
                   {ex}
                 </button>
@@ -344,7 +258,7 @@ export default function ChatInterface() {
                   <div className="flex justify-end">
                     <div className="max-w-[85%] rounded-2xl rounded-br-md bg-blue-600 px-4 py-3 text-sm">
                       {m.text}
-                      {m.risk && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide bg-white/20 rounded-full px-2 py-0.5">{RISK_LABEL[m.risk]}</span>}
+                      {m.risk && <span className="ml-2 text-[10px] font-medium bg-white/20 rounded-full px-2 py-0.5">{RISK_LABEL[m.risk]}</span>}
                     </div>
                   </div>
                 ) : m.role === 'ask' ? (
@@ -407,13 +321,13 @@ export default function ChatInterface() {
       <div className="fixed left-0 right-0 bottom-16 z-30 px-3" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <form
           onSubmit={(e) => { e.preventDefault(); send(); }}
-          className="max-w-lg mx-auto flex items-center gap-2 bg-slate-800/95 backdrop-blur border border-slate-700 rounded-full px-3 py-2 shadow-xl"
+          className="max-w-lg mx-auto flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-full px-2 py-1.5"
         >
           <button
             type="button"
             onClick={speak}
             aria-label={listening ? 'Listening' : 'Speak your belief'}
-            className={`w-9 h-9 rounded-full flex items-center justify-center ${listening ? 'bg-red-500 animate-pulse' : 'bg-slate-700 hover:bg-slate-600'}`}
+            className={`w-9 h-9 rounded-full flex items-center justify-center ${listening ? 'bg-red-500 animate-pulse' : 'text-slate-400 hover:text-white'}`}
           >
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
@@ -428,14 +342,14 @@ export default function ChatInterface() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="What do you believe?"
             maxLength={1000}
-            className="flex-1 min-w-0 bg-transparent text-base text-white placeholder-slate-400 focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-base text-white placeholder-slate-500 focus:outline-none"
             disabled={loading}
           />
           <button
             type="submit"
             disabled={!input.trim() || loading}
             aria-label="Send"
-            className="w-9 h-9 rounded-full flex items-center justify-center bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-500"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600"
           >
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
           </button>

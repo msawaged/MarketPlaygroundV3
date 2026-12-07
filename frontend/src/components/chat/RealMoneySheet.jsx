@@ -65,7 +65,7 @@ export default function RealMoneySheet({ open, onClose, pick, beliefId, defaultA
           <motion.div initial={{ y: 40 }} animate={{ y: 0 }} exit={{ y: 40 }} onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 p-5 text-left max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <div className="text-[11px] uppercase tracking-wider font-semibold text-amber-300">{paper ? 'Your Alpaca account · practice side' : 'Real money · your Alpaca account'}</div>
+              <div className="text-[11px] font-semibold text-amber-300">{paper ? 'Your Alpaca account · practice side' : 'Real money · your Alpaca account'}</div>
               <button onClick={close} className="text-slate-400 hover:text-white text-sm">Close</button>
             </div>
             <div className="mt-1 text-2xl font-extrabold break-words">{title}</div>

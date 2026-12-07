@@ -59,7 +59,7 @@ export default function WrongIf({ beliefId, picks = [], direction = null, horizo
       <div className="mt-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-3 py-2.5 text-sm">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-amber-200">You said you'd be wrong if</div>
+            <div className="text-[11px] font-semibold text-amber-200">You said you'd be wrong if</div>
             {state.saved.text && <div className="text-slate-100 break-words">{state.saved.text}</div>}
             {state.saved.price != null && (
               <div className="text-slate-200">{state.saved.ticker} closes {(lineable.find((p) => p.ticker === state.saved.ticker)?.direction || state.saved.direction) === 'bearish' ? 'above' : 'below'} ${Number(state.saved.price).toFixed(2)}</div>
@@ -74,11 +74,11 @@ export default function WrongIf({ beliefId, picks = [], direction = null, horizo
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className={inChat ? 'mt-3 w-full text-left rounded-2xl border border-dashed border-slate-600 px-3 py-2.5 hover:border-amber-300' : 'mt-3 text-xs font-semibold text-amber-200 hover:text-white'}>
+      <button onClick={() => setOpen(true)} className={inChat ? 'mt-3 w-full text-left rounded-2xl border border-dashed border-slate-700 px-4 py-3 hover:border-slate-500' : 'mt-3 text-xs font-semibold text-amber-200 hover:text-white'}>
         {inChat ? (
           <>
-            <div className="text-sm font-semibold text-amber-200">+ I'm wrong if…</div>
-            <div className="text-xs text-slate-400">Optional: write down what would prove this call wrong. We'll show it back as it plays out.</div>
+            <div className="text-sm font-semibold text-slate-100">+ I'm wrong if…</div>
+            <div className="text-xs text-slate-500">Optional: what would prove this call wrong?</div>
           </>
         ) : "+ I'm wrong if…"}
       </button>

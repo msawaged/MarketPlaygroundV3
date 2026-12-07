@@ -1,24 +1,30 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* mp-base */
-html, body { background: #020617; color: #fff; margin: 0; }
-body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 
-
-/* mp-theme: modern + friendly */
-body { font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-.mp-bg {
-  background:
-    radial-gradient(900px 500px at 85% -10%, rgba(77, 163, 255, 0.16), transparent 60%),
-    radial-gradient(700px 400px at -10% 30%, rgba(37, 99, 235, 0.10), transparent 60%),
-    linear-gradient(180deg, #020617 0%, #0b1224 50%, #020617 100%);
-  background-attachment: fixed;
+/* mp-base: warm near-black, off-white text, one serif for headlines */
+:root { --mp-bg: #111110; --mp-fg: #f7f5f0; }
+html, body { background: var(--mp-bg); color: var(--mp-fg); margin: 0; }
+body {
+  font-family: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
-.mp-gradient-text {
-  background: linear-gradient(90deg, #4DA3FF, #93c5fd 60%, #4DA3FF);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+/* Page and section titles: Instrument Serif, regular weight, whatever weight class the screen gave them. */
+h1, h2, .font-display {
+  font-family: "Instrument Serif", ui-serif, Georgia, serif;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.05;
 }
-.tabular-nums { font-variant-numeric: tabular-nums; }
+h2.font-sans, h1.font-sans { font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif; letter-spacing: normal !important; line-height: inherit; }
+.mp-bg { background: var(--mp-bg); }
+/* Was a blue gradient; now the accent word is set in italic serif. */
+.mp-gradient-text { font-style: italic; color: #a1b1fc; }
+.tabular-nums, .font-mono { font-variant-numeric: tabular-nums; }
+::selection { background: rgba(127, 146, 248, 0.35); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

@@ -12,14 +12,14 @@ const EXAMPLES = [
 ];
 
 // Neighbouring slices need hues that tell apart (two blues side by side read as one fund).
-const COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#a78bfa', '#f472b6', '#2dd4bf'];
+const COLORS = ['#5f75f2', '#22c55e', '#f59e0b', '#a78bfa', '#f472b6', '#2dd4bf'];
 
 function Donut({ items }) {
   const R = 52, C = 2 * Math.PI * R;
   let offset = 0;
   return (
     <svg viewBox="0 0 140 140" className="w-32 h-32 shrink-0" role="img" aria-label="Allocation chart">
-      <circle cx="70" cy="70" r={R} fill="none" stroke="#1e293b" strokeWidth="20" />
+      <circle cx="70" cy="70" r={R} fill="none" stroke="#282724" strokeWidth="20" />
       {items.map((it, i) => {
         const pct = parseFloat(it.allocation) || 0;
         const len = (pct / 100) * C;
@@ -34,7 +34,7 @@ function Donut({ items }) {
   );
 }
 
-const MIX = '#4DA3FF', SPX = '#94a3b8';
+const MIX = '#7f92f8', SPX = '#9e9a8f';
 const mon = (d) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
 const pct = (v) => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`);
@@ -67,18 +67,18 @@ function GrowthChart({ points }) {
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full touch-pan-y select-none" role="img"
         aria-label={`$10,000 in this mix grew to ${usd(points[n - 1][1])}, in the S&P 500 to ${usd(points[n - 1][2])}`}
         onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setHi(null)}>
-        <line x1={L} x2={W - R} y1={y(10000)} y2={y(10000)} stroke="#475569" strokeDasharray="3 3" />
+        <line x1={L} x2={W - R} y1={y(10000)} y2={y(10000)} stroke="#56534c" strokeDasharray="3 3" />
         <path d={path(2)} fill="none" stroke={SPX} strokeWidth="1.5" strokeLinejoin="round" />
         <path d={path(1)} fill="none" stroke={MIX} strokeWidth="2" strokeLinejoin="round" />
         {hi != null && (
           <>
-            <line x1={x(hi)} x2={x(hi)} y1={T} y2={H - B} stroke="#64748b" />
-            <circle cx={x(hi)} cy={y(p[2])} r="3.5" fill={SPX} stroke="#0f172a" strokeWidth="2" />
-            <circle cx={x(hi)} cy={y(p[1])} r="4" fill={MIX} stroke="#0f172a" strokeWidth="2" />
+            <line x1={x(hi)} x2={x(hi)} y1={T} y2={H - B} stroke="#78756c" />
+            <circle cx={x(hi)} cy={y(p[2])} r="3.5" fill={SPX} stroke="#1b1a18" strokeWidth="2" />
+            <circle cx={x(hi)} cy={y(p[1])} r="4" fill={MIX} stroke="#1b1a18" strokeWidth="2" />
           </>
         )}
-        <text x={L} y={H - 4} fontSize="9" fill="#64748b">{mon(points[0][0])}</text>
-        <text x={W - R} y={H - 4} fontSize="9" fill="#64748b" textAnchor="end">{mon(points[n - 1][0])}</text>
+        <text x={L} y={H - 4} fontSize="9" fill="#78756c">{mon(points[0][0])}</text>
+        <text x={W - R} y={H - 4} fontSize="9" fill="#78756c" textAnchor="end">{mon(points[n - 1][0])}</text>
       </svg>
     </div>
   );
@@ -110,7 +110,7 @@ function MixHistory({ h, tickers }) {
       <div className="mt-3"><GrowthChart points={h.points} /></div>
       <table className="mt-3 w-full text-sm">
         <thead>
-          <tr className="text-[11px] uppercase tracking-wider text-slate-500">
+          <tr className="text-[11px] text-slate-500">
             <th className="text-left font-semibold pb-1" scope="col"><span className="sr-only">Measure</span></th>
             <th className="text-right font-semibold pb-1" scope="col">This mix</th>
             <th className="text-right font-semibold pb-1 pl-3" scope="col">S&amp;P 500</th>
@@ -194,7 +194,7 @@ export default function BasketBuilderPage() {
 
         {!result && !loading && (
           <div className="mt-6">
-            <div className="text-xs uppercase tracking-wider text-slate-500">Try one</div>
+            <div className="text-xs text-slate-500">Try one</div>
             <div className="mt-2 flex flex-wrap gap-2">
               {EXAMPLES.map((ex) => (
                 <button key={ex} onClick={() => submit(ex)} className="text-sm px-3 py-2 rounded-full bg-slate-800 border border-slate-700 text-slate-200 hover:border-blue-400">
@@ -210,9 +210,9 @@ export default function BasketBuilderPage() {
             <div className="flex items-center gap-4">
               <Donut items={items} />
               <div className="min-w-0">
-                <div className="text-xs uppercase tracking-wider text-slate-500">Goal</div>
+                <div className="text-xs text-slate-500">Goal</div>
                 <div className="font-semibold">{result.goal}</div>
-                <div className="mt-2 text-xs uppercase tracking-wider text-slate-500">Risk</div>
+                <div className="mt-2 text-xs text-slate-500">Risk</div>
                 <div className="font-semibold capitalize">{result.risk_profile}</div>
               </div>
             </div>

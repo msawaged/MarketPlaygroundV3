@@ -6,8 +6,8 @@ function StrategyOpsPanel() {
   return (
     <div
       style={{
-        backgroundColor: '#0f172a',
-        color: '#f8fafc',
+        backgroundColor: '#1b1a18',
+        color: '#f6f5f1',
         minHeight: '100vh',
         padding: '2rem',
         fontFamily: 'Arial, sans-serif',
@@ -37,7 +37,7 @@ function StrategyOpsPanel() {
       </h1>
 
       {/* 📘 Description */}
-      <p style={{ color: '#94a3b8' }}>
+      <p style={{ color: '#9e9a8f' }}>
         This is your live internal dashboard for inspecting strategy logic, model outputs, and AI pipeline debugging.
       </p>
 
@@ -45,7 +45,7 @@ function StrategyOpsPanel() {
       <div
         style={{
           marginTop: '2rem',
-          backgroundColor: '#1e293b',
+          backgroundColor: '#282724',
           padding: '1.5rem',
           borderRadius: '8px',
           boxShadow: '0 0 12px rgba(100, 116, 139, 0.4)',

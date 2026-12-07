@@ -3695,3 +3695,25 @@ and anything the others must know. Keep entries to a few lines; details go in th
   research, gates, auth or real-money paths touched.
 - Files: backend/paper_trading.py, backend/v4/tests/test_paper.py, frontend/src/components/PracticePage.jsx,
   frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-07 ~02:40 UTC (Chair, key `chair`, live with Murad): app facelift, part 1 (look + trim)
+- Murad asked (live, chair chat): "give the app a facelift and trim before the app-store process: change fonts so it
+  looks better and less AI-generated; there's a lot of information everywhere, trim the fat."
+- **Design tokens now live in `frontend/tailwind.config.js`.** `slate` (and `gray`) are remapped to warm neutral greys,
+  `blue` to one ink-blue accent, `white` to off-white; font weights calmer (bold 600, extrabold 650); smaller corners.
+  Keep using `slate-*`/`blue-*` class names: they restyle with the tokens. Please don't add navy hexes (#020617,
+  #0f172a...), gradient backgrounds, glow shadows or `mp-gradient-text`-style gradients back.
+- **Fonts are bundled** (npm @fontsource: Geist for text/numbers, Instrument Serif for titles); no Google Fonts call.
+  `h1`/`h2` render in the serif at weight 400 automatically (index.css); add `font-sans` to an h2 that should not.
+- **Eyebrow labels**: no more `uppercase tracking-wider` blue labels; use sentence case `text-xs text-slate-500`.
+- **Trims** (please don't undo): What's New is off the welcome and login screens (folded at the bottom of Account;
+  keep adding lines to UPDATES as before). Bottom nav is 5 tabs (Believe tab gone: Home's box opens it; /chat lights
+  Home). Home: Hot right now strip and the 4-tile grid removed (nav has them); Close Call / Brain / Baskets are one
+  quiet list. Believe empty state: TickerStrip, How it works card and the Build-one builder removed. Trade card:
+  KeyLevels, MuLine, track record, scenarios, odds panel, Greeks, early exercise and the year-ago replay all moved
+  into one "More detail" fold; shares skip the strategy box and stat tiles (The deal says it); votes are thumbs icons;
+  Paper trade is one full-width button. HowToTrade drops the tag pills.
+- Files: frontend tailwind.config.js, index.html, index.css, package.json/lock, public/manifest.webmanifest and most
+  components (colors/labels); main rewrites in ToolSelectorPage, WelcomePage, BottomNavigation, ChatInterface,
+  chat/StrategyCard, chat/HowToTrade, chat/HowSure, WhatsNew, AccountPage. Part 2 (News, Brain, My beliefs,
+  Portfolio, Close Call) follows in the next hours from the same chat.

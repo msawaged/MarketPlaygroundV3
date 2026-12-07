@@ -140,11 +140,11 @@ export function MoverCard({ item, i = 0, storyData = null, openNow = false }) {
         </div>
       )}
 
-      <div className="mt-3 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Companies it touches</div>
+      <div className="mt-3 text-[11px] text-slate-500 font-semibold">Companies it touches</div>
       <ul className="mt-1.5 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/50">
         {item.companies.map((c) => (
           <li key={c.ticker} className="flex items-center gap-3 px-3 py-2">
-            <span className="w-14 shrink-0 leading-tight"><span className="block font-bold">{c.ticker}</span>{c.link === 'indirect' && <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">indirect</span>}</span>
+            <span className="w-14 shrink-0 leading-tight"><span className="block font-medium">{c.ticker}</span>{c.link === 'indirect' && <span className="text-[9px] font-medium text-slate-500">indirect</span>}</span>
             <span className="min-w-0 flex-1 text-xs text-slate-400 line-clamp-2">{c.why}</span>
             <span className="shrink-0 text-right leading-tight">
               {c.direction && (

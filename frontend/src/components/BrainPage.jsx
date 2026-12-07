@@ -13,7 +13,7 @@ const STATUS = {
   active: { label: 'Trusted', color: '#4ade80', note: 'Beat the baseline on beliefs it had never seen, so it gets a vote.' },
   shadow: { label: 'On probation', color: '#fbbf24', note: 'Promising, but not clear of luck yet. Watching, no vote.' },
   rejected: { label: 'Rejected', color: '#f87171', note: 'Did not beat the baseline. Thrown out.' },
-  retired: { label: 'Replaced', color: '#64748b', note: 'Was trusted until a better version passed the test.' },
+  retired: { label: 'Replaced', color: '#78756c', note: 'Was trusted until a better version passed the test.' },
 };
 
 function ago(iso, now) {
@@ -85,28 +85,28 @@ function Network({ themes, firing }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="The learning network firing">
       <defs>
-        <radialGradient id="glow"><stop offset="0%" stopColor="#60a5fa" stopOpacity="0.9" /><stop offset="100%" stopColor="#60a5fa" stopOpacity="0" /></radialGradient>
+        <radialGradient id="glow"><stop offset="0%" stopColor="#7f92f8" stopOpacity="0.9" /><stop offset="100%" stopColor="#7f92f8" stopOpacity="0" /></radialGradient>
       </defs>
       {edges.map(([a, b], i) => (
-        <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hot.has(i) ? '#60a5fa' : '#1e293b'} strokeWidth={hot.has(i) ? 1.4 : 0.6}
+        <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hot.has(i) ? '#7f92f8' : '#282724'} strokeWidth={hot.has(i) ? 1.4 : 0.6}
           strokeOpacity={hot.has(i) ? 0.9 : 0.8} className={hot.has(i) ? 'mp-fire' : ''} />
       ))}
       {pos.flat().map((n, i) => (
         <g key={i}>
           <circle cx={n.x} cy={n.y} r="11" fill="url(#glow)" className="mp-pulse" style={{ animationDelay: `${(i % 7) * 0.23}s` }} />
-          <circle cx={n.x} cy={n.y} r="4.5" fill={n.label === 'Playing out' ? '#4ade80' : n.label === 'Not yet' ? '#f87171' : '#93c5fd'} />
+          <circle cx={n.x} cy={n.y} r="4.5" fill={n.label === 'Playing out' ? '#4ade80' : n.label === 'Not yet' ? '#f87171' : '#a1b1fc'} />
         </g>
       ))}
       {pos[0].map((n, i) => {
         const lines = wrapLabel(n.label);
         const fs = Math.max(...lines.map((l) => l.length)) > 13 ? 8.5 : 9.5;
         return (
-          <text key={`i${i}`} x={n.x - 10} y={n.y + 3.5 - (lines.length - 1) * fs * 0.55} textAnchor="end" fontSize={fs} fill="#cbd5e1">
+          <text key={`i${i}`} x={n.x - 10} y={n.y + 3.5 - (lines.length - 1) * fs * 0.55} textAnchor="end" fontSize={fs} fill="#c2beb3">
             {lines.map((l, j) => <tspan key={j} x={n.x - 10} dy={j ? fs * 1.1 : 0}>{l}</tspan>)}
           </text>
         );
       })}
-      {pos[pos.length - 1].map((n, i) => <text key={`o${i}`} x={n.x + 10} y={n.y + 3.5} fontSize="9.5" fill="#cbd5e1">{n.label}</text>)}
+      {pos[pos.length - 1].map((n, i) => <text key={`o${i}`} x={n.x + 10} y={n.y + 3.5} fontSize="9.5" fill="#c2beb3">{n.label}</text>)}
     </svg>
   );
 }
@@ -139,7 +139,7 @@ function Growth({ data }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        <Spark data={data} k="beliefs" color="#60a5fa" label="Beliefs learned" />
+        <Spark data={data} k="beliefs" color="#7f92f8" label="Beliefs learned" />
         {hasLive
           ? <Spark data={data} k="live" color="#4ade80" label="Graded in real time" dashed />
           : <Spark data={data} k="graded" color="#4ade80" label="Picks graded" dashed />}
@@ -284,7 +284,7 @@ export default function BrainPage({ viewOnly = false }) {
         <p className="mt-2 text-slate-300">Every belief teaches it which companies really move. Then the market grades it. Nothing here is staged: these are the real numbers, right now.</p>
         {err && <p className="mt-4 text-sm text-amber-300">Reconnecting to the live server… showing the last numbers it sent.</p>}
 
-        <div className="mt-5 rounded-3xl border border-blue-500/25 bg-slate-950/60 p-3 shadow-2xl shadow-blue-900/30">
+        <div className="mt-5 rounded-3xl border border-blue-500/25 bg-slate-950/60 p-3 shadow-2xl ">
           <Network themes={d?.themes || []} firing={firing} />
           <p className="px-2 pb-1 text-[11px] text-slate-500">Left: the topics it knows best. Right: whether a belief is playing out in the market.</p>
         </div>
@@ -338,12 +338,12 @@ export default function BrainPage({ viewOnly = false }) {
         {d?.next && (
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl border border-blue-400/30 bg-blue-500/10 p-3">
-              <div className="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Next learning round</div>
+              <div className="text-[11px] text-slate-400 font-semibold">Next learning round</div>
               <div className="mt-0.5 text-2xl font-extrabold tabular-nums">{until(d.next.learning, now)}</div>
               <div className="text-[11px] text-slate-400">Every hour: reads the news, practices</div>
             </div>
             <div className="rounded-2xl border border-green-400/25 bg-green-500/[0.07] p-3">
-              <div className="text-[11px] uppercase tracking-wider text-green-200 font-semibold">Next market grading</div>
+              <div className="text-[11px] text-green-200 font-semibold">Next market grading</div>
               <div className="mt-0.5 text-2xl font-extrabold tabular-nums">{until(d.next.grading, now)}</div>
               <div className="text-[11px] text-slate-400">{new Date(d.next.grading).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET, once {new Date(Date.parse(d.next.grading) - 86400000).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' })}'s close is final</div>
             </div>
@@ -379,7 +379,7 @@ export default function BrainPage({ viewOnly = false }) {
             ['Graded by the market', c.graded, c.graded_live != null ? `${c.graded_live.toLocaleString()} in real time, the rest practice` : `vs the S&P 500`],
             ['Training runs', c.versions, latest ? `last ${ago(latest.at, now)}` : 'first one soon']].map(([k, v, sub]) => (
             <div key={k} className="rounded-2xl border border-slate-700/70 bg-slate-900/70 p-3.5">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">{k}</div>
+              <div className="text-[11px] text-slate-400 font-semibold">{k}</div>
               <div className="mt-1 text-3xl font-extrabold tabular-nums"><CountUp value={v || 0} /></div>
               <div className="text-[11px] text-slate-500">{sub}</div>
             </div>
@@ -402,7 +402,7 @@ export default function BrainPage({ viewOnly = false }) {
           const noPeek = H.basis === 'nopeek';
           return (
             <div className="mt-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-4">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">The honest scorecard · {sk.days} days after each call</div>
+              <div className="text-[11px] text-slate-400 font-semibold">The honest scorecard · {sk.days} days after each call</div>
               <div className="mt-2 grid grid-cols-2 gap-3">
                 <div>
                   <div className="text-2xl font-extrabold tabular-nums">{Math.round(H.beat * 100)}%</div>
@@ -436,7 +436,7 @@ export default function BrainPage({ viewOnly = false }) {
               )}
               {sk.luck?.tries_ever > 0 && (
                 <div className="mt-3 rounded-xl border border-slate-700/70 bg-slate-800/50 p-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">The luck check · we count every try</div>
+                  <div className="text-[11px] font-medium text-slate-300">The luck check · we count every try</div>
                   <div className="mt-1 text-xs text-slate-300">
                     We've tested {Number(sk.luck.tries_ever).toLocaleString()} ways to pick the #1{sk.luck.n ? ` on ${Number(sk.luck.n).toLocaleString()} past calls they never saw` : ''}.
                     {' '}Try enough ways and one will look great by chance, so a result has to reach t {fmtBar(sk.luck.bar_ever)} (not the usual 2) before we call it more than luck.
@@ -675,7 +675,7 @@ export default function BrainPage({ viewOnly = false }) {
                 const cols = `grid gap-2 ${hs.length > 1 ? 'grid-cols-3' : 'grid-cols-2'}`;
                 return (
                   <div className="mt-3 rounded-xl border border-slate-700/70 bg-slate-800/50 p-3">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Does it hold up in real time?</div>
+                    <div className="text-[11px] font-medium text-slate-300">Does it hold up in real time?</div>
                     <p className="mt-1 text-xs text-slate-300">
                       Every number above comes from practice calls, written this autumn with hindsight and dated back to 2023–2026, on companies that still trade today.
                       {V.survivor ? ` ${V.survivor}` : ''}
@@ -686,7 +686,7 @@ export default function BrainPage({ viewOnly = false }) {
                       {' '}({hs.map((h) => `${Number(h.n).toLocaleString()} graded ${h.d} days on`).join(', ')}):
                     </p>
                     <div className="mt-2 rounded-lg bg-slate-900/60 p-2.5">
-                      <div className={`${cols} text-[10px] uppercase tracking-wider text-slate-500`}>
+                      <div className={`${cols} text-[10px] text-slate-500`}>
                         <span>Practice, {sk.realtime.practice_days || 90} days</span>
                         {hs.map((h) => <span key={h.d}>Real time, {h.d} days</span>)}
                       </div>
@@ -729,7 +729,7 @@ export default function BrainPage({ viewOnly = false }) {
                 const head = RW.rule ? 'New: a research rule picks the #1' : (ahead ? 'New: a smarter #1 pick' : 'Updated #1 pick');
                 return (
                 <div className="mt-3 rounded-xl border border-green-500/30 bg-green-500/10 p-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-green-300">{head} · {RW.dated} {new Date(r.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+                  <div className="text-[11px] font-medium text-green-300">{head} · {RW.dated} {new Date(r.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
                   <div className="mt-1 text-xs text-slate-200">
                     Tested on {Number(o.n).toLocaleString()} past calls it never saw: its #1 pick beat the S&P {Math.round(o.beat * 100)}% of the time
                     and beat our average idea by {pts(o.lift)} pts.
@@ -774,7 +774,7 @@ export default function BrainPage({ viewOnly = false }) {
           const noisy = ['high', 'mid', 'low'].every((k) => Math.abs(c[k]?.lift_t_nw ?? c[k]?.lift_t ?? 0) < 2);
           return (
             <div className="mt-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-4">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">When the AI is most sure · tested on past calls it never saw</div>
+              <div className="text-[11px] text-slate-400 font-semibold">When the AI is most sure · tested on past calls it never saw</div>
               <div className="mt-2 space-y-1.5">
                 {rows.map(([k, label]) => (
                   <div key={k} className="flex items-center gap-3 text-sm">
@@ -814,7 +814,7 @@ export default function BrainPage({ viewOnly = false }) {
           const conf = confDays ? f.by_confidence[String(confDays)] : null;
           return (
             <div className="mt-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-4">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live forward test · real-time calls since {f.since ? day(f.since) : '—'}</div>
+              <div className="text-[11px] text-slate-400 font-semibold">Live forward test · real-time calls since {f.since ? day(f.since) : '—'}</div>
               <div className={`mt-2 grid ${cols} gap-2`}>
                 {Object.entries(f.by_days).map(([days, r]) => (
                   <div key={days} className="rounded-xl bg-slate-800/60 p-2.5">
@@ -911,7 +911,7 @@ export default function BrainPage({ viewOnly = false }) {
                 how many days after a real top or bottom (a {Math.round(t.swing * 100)}%+ reversal) each one turned, and how often it turned for nothing.
               </p>
               <div className="mt-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/70 overflow-hidden">
-                <div className="grid grid-cols-3 px-3.5 py-2 text-[11px] uppercase tracking-wider text-slate-400 font-semibold border-b border-slate-800">
+                <div className="grid grid-cols-3 px-3.5 py-2 text-[11px] text-slate-400 font-semibold border-b border-slate-800">
                   <span>Line</span><span className="text-center">Days late</span><span className="text-right">False turns / yr</span>
                 </div>
                 {rows.map((k) => {

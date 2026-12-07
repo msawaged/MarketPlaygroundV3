@@ -4,14 +4,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
 export const STYLE = {
-  Momentum: { color: '#60a5fa', blurb: 'buys what is already moving the right way' },
+  Momentum: { color: '#7f92f8', blurb: 'buys what is already moving the right way' },
   Value: { color: '#fbbf24', blurb: 'buys what has been beaten down' },
   Steady: { color: '#4ade80', blurb: 'buys the calmest companies' },
   'Follow-the-AI': { color: '#a78bfa', blurb: "trusts the AI's first choice" },
   'Big-picture': { color: '#f472b6', blurb: 'prefers broad funds' },
   'Trend-rider': { color: '#22d3ee', blurb: 'rides the trend line when it points your way and skips choppy names' },
 };
-const col = (s) => STYLE[s]?.color || '#94a3b8';
+const col = (s) => STYLE[s]?.color || '#9e9a8f';
 const pct = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}`;
 
 // Fits every generation into the card's width (a phone shows the newest ones, where the leaders are, not just
@@ -65,12 +65,12 @@ function Tree({ tree }) {
         {nodes.map((n) => (
           <g key={n.id}>
             {n.status === 'alive' && <circle cx={n.x} cy={n.y} r="9" fill={col(n.style)} opacity="0.18" />}
-            <circle cx={n.x} cy={n.y} r="5" fill={n.status === 'alive' ? col(n.style) : '#0f172a'} stroke={col(n.style)}
+            <circle cx={n.x} cy={n.y} r="5" fill={n.status === 'alive' ? col(n.style) : '#1b1a18'} stroke={col(n.style)}
               strokeOpacity={n.status === 'alive' ? 1 : 0.35} strokeWidth="1.5" />
           </g>
         ))}
         {labels.filter((l) => l.show).map((l) => (
-          <text key={l.g} x={l.x} y={h - 4} textAnchor="middle" fontSize="9" fill="#64748b">Gen {l.g}</text>
+          <text key={l.g} x={l.x} y={h - 4} textAnchor="middle" fontSize="9" fill="#78756c">Gen {l.g}</text>
         ))}
       </svg>
     </div>
@@ -105,13 +105,13 @@ export default function BrainLineages({ data, ago, now }) {
         {[['Generation', data.generation], ['Alive', data.alive.length], ['Retired', data.retired]].map(([k, v]) => (
           <div key={k} className="rounded-2xl border border-slate-700/70 bg-slate-900/70 p-3 text-center">
             <div className="text-2xl font-extrabold tabular-nums">{v}</div>
-            <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{k}</div>
+            <div className="text-[10px] text-slate-400 font-semibold">{k}</div>
           </div>
         ))}
       </div>
 
       <div className="mt-2.5 rounded-2xl border p-4" style={{ borderColor: `${col(top.style)}66`, background: `${col(top.style)}14` }}>
-        <div className="text-[11px] uppercase tracking-wider font-bold" style={{ color: col(top.style) }}>Leading right now</div>
+        <div className="text-[11px] font-medium" style={{ color: col(top.style) }}>Leading right now</div>
         <div className="mt-0.5 text-lg font-extrabold">{top.name}</div>
         <div className="text-xs text-slate-300">
           {STYLE[top.style]?.blurb ? `It ${STYLE[top.style].blurb}. ` : ''}
@@ -140,7 +140,7 @@ export default function BrainLineages({ data, ago, now }) {
       </div>
 
       <div className="mt-2.5 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-3">
-        <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Family tree</div>
+        <div className="text-[11px] text-slate-400 font-semibold mb-1">Family tree</div>
         <Tree tree={data.tree} />
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
           {Object.entries(STYLE).map(([k, v]) => (

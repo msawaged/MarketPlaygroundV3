@@ -1,5 +1,5 @@
-// "What's new" on the welcome and login screens. Newest first; keep each line short and plain (about 30 words at most):
-// the newest 4 are among the first things a first-time visitor reads, so put the details in docs, not here.
+// "What's new", folded at the bottom of the Account page. Newest first; keep each line short and plain (about 30 words
+// at most). Not shown on the welcome or login screens (Dec 2026 facelift): put details in docs, not here.
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
@@ -80,21 +80,19 @@ export const UPDATES = [
   'Practice options trades, priced live',
 ];
 
+// Shown folded on the Account page only (not to first-time visitors): a fix log is not a welcome.
 export default function WhatsNew({ max = 4, className = '' }) {
   return (
-    <div className={`rounded-2xl border border-slate-700/70 bg-slate-900/70 px-4 py-3 text-left ${className}`}>
-      <div className="flex items-center justify-between">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-blue-300">What's new</div>
-        <div className="text-[11px] text-slate-500">Updated {UPDATED}</div>
-      </div>
-      <ul className="mt-2 space-y-1.5">
+    <details className={`group rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-left ${className}`}>
+      <summary className="flex items-center justify-between cursor-pointer list-none text-sm font-medium">
+        <span>What's new</span>
+        <span className="text-xs text-slate-500">Updated {UPDATED} <span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
+      </summary>
+      <ul className="mt-3 space-y-2">
         {UPDATES.slice(0, max).map((u) => (
-          <li key={u} className="flex gap-2 text-sm text-slate-200">
-            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-blue-400" />
-            <span>{u}</span>
-          </li>
+          <li key={u} className="text-sm text-slate-400 leading-snug">{u}</li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }

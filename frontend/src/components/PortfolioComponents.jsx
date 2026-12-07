@@ -59,7 +59,7 @@ const PortfolioSummary = ({ refreshNonce = 0 }) => {
 
   return (
     <motion.div
-      className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 border border-blue-500/30"
+      className="bg-slate-900 rounded-xl p-4 border border-blue-500/30"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
     >
@@ -69,7 +69,7 @@ const PortfolioSummary = ({ refreshNonce = 0 }) => {
       </div>
 
       <div className="grid grid-cols-2 gap-4 mb-4">
-        <motion.div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600" whileHover={{ scale: 1.02, borderColor: "#3b82f6" }}>
+        <motion.div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600" whileHover={{ scale: 1.02, borderColor: "#5f75f2" }}>
           <div className="text-xs text-slate-400 font-semibold">Total Value</div>
           <div className="text-xl font-bold text-white">
             ${(account?.total_value ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
@@ -86,7 +86,7 @@ const PortfolioSummary = ({ refreshNonce = 0 }) => {
           </div>
         </motion.div>
 
-        <motion.div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600" whileHover={{ scale: 1.02, borderColor: "#3b82f6" }}>
+        <motion.div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600" whileHover={{ scale: 1.02, borderColor: "#5f75f2" }}>
           <div className="text-xs text-slate-400 font-semibold">Cash Balance</div>
           <div className="text-lg font-bold text-green-400">
             ${(account?.cash_balance ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
@@ -265,7 +265,7 @@ const ActivePositions = ({ refreshNonce = 0, onChanged }) => {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ delay: index * 0.05 }}
-                className="bg-gradient-to-r from-slate-800 to-slate-900 rounded-lg p-4 border border-slate-700"
+                className="bg-slate-900 rounded-lg p-4 border border-slate-700"
               >
                 <div className="flex justify-between items-start mb-3">
                   <div>
@@ -398,7 +398,7 @@ const PortfolioModal = ({ isOpen, onClose }) => {
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto"
+        className="bg-slate-900 rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-6">
@@ -457,7 +457,7 @@ const PortfolioButton = () => {
     <>
       <motion.button
         onClick={() => setIsModalOpen(true)}
-        className="fixed top-20 left-4 z-40 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl p-3 shadow-lg border border-blue-500/30"
+        className="fixed top-20 left-4 z-40 bg-blue-600 hover:bg-blue-500 text-white rounded-xl p-3 shadow-lg border border-blue-500/30"
         whileHover={{ scale: 1.05, y: -2 }}
         whileTap={{ scale: 0.95 }}
       >

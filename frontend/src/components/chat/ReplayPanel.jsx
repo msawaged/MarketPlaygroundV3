@@ -20,14 +20,14 @@ function Lines({ r }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Your picks versus the S&P 500 over the past year">
       {ticks.map((v) => (
         <g key={v}>
-          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={Math.abs(v) < 1e-9 ? '#475569' : '#1e293b'} strokeDasharray={Math.abs(v) < 1e-9 ? '3 3' : ''} />
-          <text x={L - 4} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#64748b">{pct(v)}</text>
+          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={Math.abs(v) < 1e-9 ? '#56534c' : '#282724'} strokeDasharray={Math.abs(v) < 1e-9 ? '3 3' : ''} />
+          <text x={L - 4} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#78756c">{pct(v)}</text>
         </g>
       ))}
-      <motion.path d={path(r.spy)} fill="none" stroke="#94a3b8" strokeWidth="1.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
-      <motion.path d={path(r.basket)} fill="none" stroke="#4DA3FF" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2 }} />
-      <text x={L} y={H - 6} fontSize="9" fill="#64748b">{month(r.start)}</text>
-      <text x={W - R} y={H - 6} fontSize="9" fill="#64748b" textAnchor="end">{month(r.end)}</text>
+      <motion.path d={path(r.spy)} fill="none" stroke="#9e9a8f" strokeWidth="1.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
+      <motion.path d={path(r.basket)} fill="none" stroke="#7f92f8" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2 }} />
+      <text x={L} y={H - 6} fontSize="9" fill="#78756c">{month(r.start)}</text>
+      <text x={W - R} y={H - 6} fontSize="9" fill="#78756c" textAnchor="end">{month(r.end)}</text>
     </svg>
   );
 }
@@ -62,7 +62,7 @@ export default function ReplayPanel({ picks, onResult }) {
   const bull = r.picks.filter((p) => p.direction !== 'bearish').length >= r.picks.length / 2;
   return (
     <motion.div key={key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-slate-700 bg-slate-950/60 p-3.5">
-      <div className="text-[11px] uppercase tracking-wider text-blue-300 font-semibold">If you'd believed this a year ago</div>
+      <div className="text-[11px] text-slate-400 font-semibold">If you'd believed this a year ago</div>
       <p className="mt-1 text-sm text-white leading-snug">
         These picks {r.basket_return >= 0 ? 'returned' : 'lost'} <b className={r.belief_right ? 'text-green-300' : 'text-red-300'}>{pct(Math.abs(r.basket_return)).replace('+', '')}</b> on average,
         vs {pct(r.spy_return)} for the S&amp;P 500.{' '}
@@ -70,7 +70,7 @@ export default function ReplayPanel({ picks, onResult }) {
       </p>
       <div className="mt-2"><Lines r={r} /></div>
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400 mt-1">
-        <span><span className="inline-block w-3 h-0.5 bg-[#4DA3FF] align-middle mr-1" />Your picks (equal amounts)</span>
+        <span><span className="inline-block w-3 h-0.5 bg-[#7f92f8] align-middle mr-1" />Your picks (equal amounts)</span>
         <span><span className="inline-block w-3 h-0.5 bg-slate-400 align-middle mr-1" />S&amp;P 500</span>
       </div>
       <div className="mt-2 grid grid-cols-3 gap-2">

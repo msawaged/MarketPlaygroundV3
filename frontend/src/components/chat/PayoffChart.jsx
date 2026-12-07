@@ -91,27 +91,27 @@ export default function PayoffChart({ model, units = 1, ticker, sizeLabel }) {
 
         {yTicks.map((v, i) => (i !== 1 && Math.abs(v) < (yMax - yMin) * 0.08) ? null : (
           <g key={i}>
-            <line x1={PL} x2={W - PR} y1={y(v)} y2={y(v)} stroke="#334155" strokeWidth={i === 1 ? 1 : 0.5} strokeDasharray={i === 1 ? '' : '2 3'} />
-            <text x={PL - 6} y={y(v) + 3.5} textAnchor="end" fontSize="9.5" fill="#94a3b8">{money(v, { sign: true })}</text>
+            <line x1={PL} x2={W - PR} y1={y(v)} y2={y(v)} stroke="#3b3934" strokeWidth={i === 1 ? 1 : 0.5} strokeDasharray={i === 1 ? '' : '2 3'} />
+            <text x={PL - 6} y={y(v) + 3.5} textAnchor="end" fontSize="9.5" fill="#9e9a8f">{money(v, { sign: true })}</text>
           </g>
         ))}
 
         <path d={area} fill="#22c55e" fillOpacity="0.18" clipPath={`url(#${clipId}-up)`} />
         <path d={area} fill="#ef4444" fillOpacity="0.18" clipPath={`url(#${clipId}-dn)`} />
-        {!atExpiry && <path d={path(curveExp)} fill="none" stroke="#64748b" strokeWidth="1.2" strokeDasharray="4 3" />}
-        <path d={path(active)} fill="none" stroke="#60a5fa" strokeWidth="2.4" strokeLinejoin="round" />
+        {!atExpiry && <path d={path(curveExp)} fill="none" stroke="#78756c" strokeWidth="1.2" strokeDasharray="4 3" />}
+        <path d={path(active)} fill="none" stroke="#7f92f8" strokeWidth="2.4" strokeLinejoin="round" />
 
-        <line x1={x(model.entry)} x2={x(model.entry)} y1={PT} y2={H - PB} stroke="#94a3b8" strokeWidth="1" strokeDasharray="2 3" />
+        <line x1={x(model.entry)} x2={x(model.entry)} y1={PT} y2={H - PB} stroke="#9e9a8f" strokeWidth="1" strokeDasharray="2 3" />
 
         {summary?.breakevens?.filter((b) => b > lo && b < hi).map((b, i) => (
-          <circle key={i} cx={x(b)} cy={zeroY} r="3.5" fill="#fbbf24" stroke="#0f172a" strokeWidth="1" />
+          <circle key={i} cx={x(b)} cy={zeroY} r="3.5" fill="#fbbf24" stroke="#1b1a18" strokeWidth="1" />
         ))}
 
-        <line x1={x(price)} x2={x(price)} y1={PT} y2={H - PB} stroke="#e2e8f0" strokeWidth="1.2" />
-        <circle cx={x(price)} cy={y(pnlHere)} r="5" fill={pnlHere >= 0 ? '#22c55e' : '#ef4444'} stroke="#0f172a" strokeWidth="1.5" />
+        <line x1={x(price)} x2={x(price)} y1={PT} y2={H - PB} stroke="#dcd9d0" strokeWidth="1.2" />
+        <circle cx={x(price)} cy={y(pnlHere)} r="5" fill={pnlHere >= 0 ? '#22c55e' : '#ef4444'} stroke="#1b1a18" strokeWidth="1.5" />
 
         {ticks.map((S, i) => (
-          <text key={i} x={x(S)} y={H - 8} textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'} fontSize="9.5" fill="#94a3b8">
+          <text key={i} x={x(S)} y={H - 8} textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'} fontSize="9.5" fill="#9e9a8f">
             {i === 1 ? `now $${S.toFixed(2)}` : `$${S.toFixed(0)}`}
           </text>
         ))}

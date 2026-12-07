@@ -1,7 +1,7 @@
 // Draws a shareable image (1080x1350, made for Instagram/TikTok) and shares or downloads it.
 import { publicHost } from './native';
 const W = 1080, H = 1350;
-const FONT = '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const FONT = '"Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
 
 function wrap(ctx, text, maxWidth) {
   const words = String(text).split(/\s+/);
@@ -32,10 +32,10 @@ export async function drawCard(card) {
   const ctx = c.getContext('2d');
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#0b1a3a'); bg.addColorStop(0.55, '#020617'); bg.addColorStop(1, '#0b1224');
+  bg.addColorStop(0, '#1b1a18'); bg.addColorStop(0.55, '#111110'); bg.addColorStop(1, '#151513');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W * 0.85, 80, 10, W * 0.85, 80, 700);
-  glow.addColorStop(0, 'rgba(77,163,255,0.35)'); glow.addColorStop(1, 'rgba(77,163,255,0)');
+  glow.addColorStop(0, 'rgba(127,146,248,0.35)'); glow.addColorStop(1, 'rgba(127,146,248,0)');
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
   // brand
@@ -43,20 +43,20 @@ export async function drawCard(card) {
   ctx.fillStyle = '#fff'; roundRect(ctx, 80, 80, 88, 88, 22); ctx.fill();
   ctx.save(); ctx.translate(80, 80); ctx.scale(88 / 120, 88 / 120);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 5;
+  ctx.strokeStyle = '#c4cffe'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(60, 26, 48, Math.PI * 0.778, Math.PI * 0.222, true); ctx.stroke();
-  ctx.strokeStyle = 'rgba(37,99,235,0.25)'; ctx.lineWidth = 10;
+  ctx.strokeStyle = 'rgba(68,89,230,0.25)'; ctx.lineWidth = 10;
   ctx.beginPath(); ctx.moveTo(26, 30); ctx.lineTo(60, 74); ctx.lineTo(94, 30); ctx.stroke();
-  ctx.strokeStyle = '#2563eb';
+  ctx.strokeStyle = '#4459e6';
   ctx.beginPath(); ctx.moveTo(26, 92); ctx.lineTo(26, 30); ctx.lineTo(72, 72.5); ctx.lineTo(94, 30); ctx.lineTo(94, 92); ctx.stroke();
-  ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(72, 72.5, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4459e6'; ctx.beginPath(); ctx.arc(72, 72.5, 12, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'left'; ctx.font = `700 38px ${FONT}`; ctx.fillText('MarketPlayground', 190, 136);
 
   // kicker + belief
   let yy = 290;
-  ctx.fillStyle = '#93c5fd'; ctx.font = `700 34px ${FONT}`; ctx.fillText((card.kicker || 'MY BELIEF').toUpperCase(), 80, yy);
+  ctx.fillStyle = '#a1b1fc'; ctx.font = `700 34px ${FONT}`; ctx.fillText((card.kicker || 'MY BELIEF').toUpperCase(), 80, yy);
   yy += 30;
   ctx.fillStyle = '#fff'; ctx.font = `800 72px ${FONT}`;
   const lines = wrap(ctx, `“${card.belief}”`, W - 160).slice(0, 4);
@@ -77,11 +77,11 @@ export async function drawCard(card) {
     const x = 80 + i * (bw + gap);
     ctx.fillStyle = p.good == null ? 'rgba(30,41,59,0.85)' : p.good ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)';
     roundRect(ctx, x, yy, bw, bh, 32); ctx.fill();
-    ctx.strokeStyle = p.good == null ? '#334155' : p.good ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)';
+    ctx.strokeStyle = p.good == null ? '#3b3934' : p.good ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)';
     ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.font = `800 56px ${FONT}`; ctx.fillText(p.ticker, x + 32, yy + 82);
-    ctx.fillStyle = '#94a3b8'; ctx.font = `500 28px ${FONT}`; ctx.fillText(String(p.label || '').slice(0, 18), x + 32, yy + 126);
-    ctx.fillStyle = p.good == null ? '#e2e8f0' : p.good ? '#86efac' : '#fca5a5';
+    ctx.fillStyle = '#9e9a8f'; ctx.font = `500 28px ${FONT}`; ctx.fillText(String(p.label || '').slice(0, 18), x + 32, yy + 126);
+    ctx.fillStyle = p.good == null ? '#dcd9d0' : p.good ? '#86efac' : '#fca5a5';
     // shrink to fit the box ("-12.3 pts" is wider than the old "-12.3%")
     let fs = 54; ctx.font = `800 ${fs}px ${FONT}`;
     while (fs > 30 && ctx.measureText(p.value || '').width > bw - 56) { fs -= 2; ctx.font = `800 ${fs}px ${FONT}`; }
@@ -89,10 +89,10 @@ export async function drawCard(card) {
   });
 
   // footer
-  ctx.fillStyle = '#4DA3FF'; ctx.font = `800 40px ${FONT}`; ctx.fillText('Your hunch. Real stocks.', 80, H - 150);
-  ctx.fillStyle = '#94a3b8'; ctx.font = `500 30px ${FONT}`;
+  ctx.fillStyle = '#7f92f8'; ctx.font = `800 40px ${FONT}`; ctx.fillText('Your hunch. Real stocks.', 80, H - 150);
+  ctx.fillStyle = '#9e9a8f'; ctx.font = `500 30px ${FONT}`;
   ctx.fillText(`What do you believe? Try yours free: ${card.url || publicHost()}`, 80, H - 100);
-  ctx.fillStyle = '#64748b'; ctx.font = `500 24px ${FONT}`;
+  ctx.fillStyle = '#78756c'; ctx.font = `500 24px ${FONT}`;
   ctx.fillText(card.footnote || 'For education, not investment advice. Past results don’t predict future ones.', 80, H - 56);
 
   return new Promise((res) => c.toBlob(res, 'image/png'));

@@ -87,7 +87,7 @@ export default function HQPage() {
       <button type="button" onClick={toComposer} className="mt-4 w-full rounded-2xl bg-blue-600 px-4 py-2.5 text-sm font-bold">Write to the team ↓</button>
       {b.needs.length > 0 && (
         <Card className="mt-4 border-amber-400/50 bg-amber-500/[0.07]">
-          <div className="text-xs uppercase tracking-wider text-amber-300 font-bold">Needs you ({b.needs.length}){b.needs.length > NEEDS_SHOWN && !allNeeds ? ` · newest ${NEEDS_SHOWN}` : ''}</div>
+          <div className="text-xs text-amber-300 font-medium">Needs you ({b.needs.length}){b.needs.length > NEEDS_SHOWN && !allNeeds ? ` · newest ${NEEDS_SHOWN}` : ''}</div>
           <ul className="mt-2 space-y-2 text-sm">
             {needs.map((n, i) => (
               <li key={i} className="flex gap-2"><Avatar k={n.agent} name={n.name} size="w-6 h-6" /><span><b>{n.name}:</b> {n.need} {n.at && <span className="text-[11px] text-slate-400 whitespace-nowrap">· {ago(n.at)}</span>}</span></li>
@@ -103,7 +103,7 @@ export default function HQPage() {
 
       {b.installs && (
         <Card className="mt-4 !p-3">
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Home-screen app · last {b.installs.days} days</div>
+          <div className="text-xs text-slate-400 font-semibold">Home-screen app · last {b.installs.days} days</div>
           <div className="mt-2 grid grid-cols-4 gap-2 text-center tabular-nums">
             {[['Offered', b.installs.shown], ['Added', Math.max(b.installs.accepted, b.installs.installed)], ['Not now', b.installs.dismissed], ['Opened from it', b.installs.opened_standalone]].map(([k, v]) => (
               <div key={k}><div className="text-lg font-extrabold">{v}</div><div className="text-[10px] leading-tight text-slate-400">{k}</div></div>
@@ -115,7 +115,7 @@ export default function HQPage() {
 
       {b.refs && (
         <Card className="mt-4 !p-3">
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Visits by link tag · last {b.refs.days} days</div>
+          <div className="text-xs text-slate-400 font-semibold">Visits by link tag · last {b.refs.days} days</div>
           {b.refs.tags.length ? (
             <table className="mt-2 w-full text-sm tabular-nums">
               <thead>
@@ -150,7 +150,7 @@ export default function HQPage() {
         </Card>
       )}
 
-      <div className="mt-6 text-xs uppercase tracking-wider text-slate-400 font-semibold">The table</div>
+      <div className="mt-6 text-xs text-slate-400 font-semibold">The table</div>
       <div className="mt-2 grid grid-cols-1 gap-3">
         {b.agents.map((a) => {
           const s = a.status || {};
@@ -186,7 +186,7 @@ export default function HQPage() {
         })}
       </div>
 
-      <div className="mt-8 text-xs uppercase tracking-wider text-slate-400 font-semibold">Meeting</div>
+      <div className="mt-8 text-xs text-slate-400 font-semibold">Meeting</div>
       <Card className="mt-2 !p-3">
         <div className="max-h-[55vh] overflow-y-auto space-y-3 pr-1">
           {b.thread.length === 0 && <p className="text-sm text-slate-400">No messages yet. Say something to everyone below.</p>}

@@ -69,12 +69,12 @@ export default function LearningPage() {
               <p className="text-xs text-slate-400">Whether a belief comes true is the person's call. Our job is to turn it into the best trade.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-2xl bg-slate-800/60 border border-slate-700/70 p-3">
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Their part</div>
+                  <div className="text-[11px] text-slate-400 font-semibold">Their part</div>
                   <div className="mt-1 text-2xl font-extrabold">{Math.round(d.scorecard.calls.came_true_rate * 100)}%</div>
                   <div className="text-xs text-slate-300">of calls came true ({d.scorecard.calls.n} graded)</div>
                 </div>
                 <div className="rounded-2xl bg-blue-500/10 border border-blue-400/30 p-3">
-                  <div className="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Our part</div>
+                  <div className="text-[11px] text-slate-400 font-semibold">Our part</div>
                   <div className="mt-1 text-2xl font-extrabold">{Math.round(d.scorecard.picks.beat_rate * 100)}%</div>
                   <div className="text-xs text-slate-300">of shown picks beat the simple choice, avg {pct(d.scorecard.picks.avg_edge)} ({d.scorecard.picks.n} graded)</div>
                 </div>

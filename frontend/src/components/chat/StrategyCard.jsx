@@ -1,7 +1,7 @@
 // "3 ways to trade it": every pick the v4 engine returns, each with its real
 // trade, numbers, interactive profit/loss chart and investment sizing.
 import React, { useMemo, useState } from 'react';
-import { Landmark, Factory, Globe2, Scale } from 'lucide-react';
+import { Landmark, Factory, Globe2, Scale, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PayoffChart from './PayoffChart';
 import { useNavigate } from 'react-router-dom';
@@ -70,7 +70,7 @@ function Stat({ label, value, tone }) {
   const color = tone === 'good' ? 'text-green-400' : tone === 'bad' ? 'text-red-400' : tone === 'warn' ? 'text-amber-300' : 'text-white';
   return (
     <div className="bg-slate-800/70 rounded-lg px-3 py-2 min-w-0">
-      <div className="text-[11px] uppercase tracking-wide text-slate-400">{TERM_FOR[label] ? <Term k={TERM_FOR[label]}>{label}</Term> : label}</div>
+      <div className="text-[11px] text-slate-400">{TERM_FOR[label] ? <Term k={TERM_FOR[label]}>{label}</Term> : label}</div>
       {Array.isArray(value)
         // Two breakevens (straddle, strangle, condor...) stack instead of one being cut off ("$164.04...") at 375px
         ? value.map((v) => <div key={v} className={`text-sm font-bold leading-snug whitespace-nowrap ${color}`}>{v}</div>)
@@ -116,7 +116,7 @@ function KeyLevels({ lv }) {
   return (
     <div className="rounded-xl border border-slate-700/70 bg-slate-950/40 p-3">
       <div className="flex items-center justify-between">
-        <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Key price levels</div>
+        <div className="text-[11px] text-slate-400 font-semibold">Key price levels</div>
         <div className={`text-[11px] font-semibold ${where.c}`}>{where.t}</div>
       </div>
       <div className="relative mt-3 h-2 rounded-full bg-slate-800">
@@ -164,16 +164,16 @@ function MuLine({ t, direction }) {
   return (
     <div className="rounded-xl border border-slate-700/70 bg-slate-950/40 p-3">
       <div className="flex items-center justify-between">
-        <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold"><Term k="muline">MuLine</Term></div>
+        <div className="text-[11px] text-slate-400 font-semibold"><Term k="muline">MuLine</Term></div>
         <div className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${up ? 'bg-green-500/15 text-green-300' : 'bg-red-500/15 text-red-300'}`}>
           {up ? '▲ Uptrend' : '▼ Downtrend'} · {days}
         </div>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full h-[72px]" preserveAspectRatio="none" role="img"
         aria-label={`Price and MuLine over the last ${n} trading days`}>
-        <path d={path(c.close)} fill="none" stroke="#64748b" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <path d={path(c.close)} fill="none" stroke="#78756c" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         {segments(c).map((sg, i) => (
-          <path key={i} d={path(sg.pts, sg.from)} fill="none" stroke={sg.d > 0 ? '#4ade80' : sg.d < 0 ? '#f87171' : '#94a3b8'}
+          <path key={i} d={path(sg.pts, sg.from)} fill="none" stroke={sg.d > 0 ? '#4ade80' : sg.d < 0 ? '#f87171' : '#9e9a8f'}
             strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
@@ -333,15 +333,15 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="mt-3 rounded-2xl border border-blue-500/30 bg-slate-900/95 overflow-hidden"
+      className="mt-3 rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden"
     >
       {/* Belief, as the engine understood it */}
-      <div className="p-4 bg-gradient-to-br from-blue-600/25 via-slate-900 to-slate-900 border-b border-slate-800">
-        <div className="text-[11px] uppercase tracking-wider text-blue-300 font-semibold">
+      <div className="p-4 border-b border-slate-800">
+        <div className="text-xs text-slate-500">
           {picks.length} way{picks.length > 1 ? 's' : ''} to trade it
         </div>
-        {interp.summary && <p className="mt-1 text-white font-semibold leading-snug">{interp.summary}</p>}
-        {interp.causal_chain && <p className="mt-1 text-sm text-slate-300 leading-relaxed">{interp.causal_chain}</p>}
+        {interp.summary && <p className="mt-1 text-white text-[17px] font-semibold leading-snug">{interp.summary}</p>}
+        {interp.causal_chain && <p className="mt-1 text-sm text-slate-400 leading-relaxed">{interp.causal_chain}</p>}
         {/* Picks only come as up / down / big-move (interpreter._sanitize), so a range-bound view gets directional ideas.
             Say so, or "stay in a range" above a card marked Bullish reads as a contradiction. */}
         {interp.direction === 'neutral' && picks.some((p) => p.direction === 'bullish' || p.direction === 'bearish') && (
@@ -350,16 +350,6 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
           </p>
         )}
         <Panel panel={interp.panel} />
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {(interp.themes || []).map((t) => (
-            <span key={t} className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">{t}</span>
-          ))}
-          {interp.horizon_days && (
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-              ~{interp.horizon_days >= 60 ? `${Math.round(interp.horizon_days / 30)} months` : `${interp.horizon_days} days`}
-            </span>
-          )}
-        </div>
       </div>
 
       {(interp.clarify_question && onRefine) && (
@@ -380,9 +370,6 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
         <StrategyGuide current={data.prefs || prefs} onTune={onTune} />
       </div>
 
-      <div className="px-4 pt-3">
-        <ReplayPanel picks={picks} onResult={setReplay} />
-      </div>
 
       {/* Pick tabs */}
       <div className="flex gap-2 p-3 overflow-x-auto" role="tablist" aria-label="Trade ideas">
@@ -393,11 +380,11 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
             aria-selected={i === idx}
             onClick={() => setIdx(i)}
             className={`shrink-0 text-left rounded-xl px-3 py-2 border transition-colors ${
-              i === idx ? 'bg-blue-600 border-blue-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:border-slate-500'
+              i === idx ? 'bg-white border-white text-slate-950' : 'border-slate-700 text-slate-300 hover:border-slate-500'
             }`}
           >
-            <div className="text-sm font-bold">{p.ticker}</div>
-            <div className={`text-[11px] ${i === idx ? 'text-blue-100' : 'text-slate-400'}`}>{kindLabel(useAlt[p.pick_id] && p.alt ? p.alt.structure : p.structure)}</div>
+            <div className="text-sm font-semibold">{p.ticker}</div>
+            <div className={`text-[11px] ${i === idx ? 'text-slate-600' : 'text-slate-500'}`}>{kindLabel(useAlt[p.pick_id] && p.alt ? p.alt.structure : p.structure)}</div>
           </button>
         ))}
       </div>
@@ -415,7 +402,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-extrabold text-white">{pick.ticker}</span>
+                <span className="text-2xl font-semibold text-white">{pick.ticker}</span>
                 <DirectionBadge direction={pick.direction} />
                 {basePick.confidence && (
                   <span title="How far this idea's score stands out from the other ideas for your belief. In testing on past calls the AI never saw, its most confident #1 picks beat the belief's average idea by more than its least confident ones did. A guide, not a promise."
@@ -427,45 +414,28 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
               <div className="text-sm text-slate-400 truncate">{shortName(pick.name)}</div>
             </div>
             <div className="text-right shrink-0">
-              <div className="text-xl font-bold text-white">${Number(pick.price).toFixed(2)}</div>
+              <div className="text-xl font-semibold text-white tabular-nums">${Number(pick.price).toFixed(2)}</div>
               <div className="text-[11px] text-slate-500">last price</div>
             </div>
           </div>
 
-          <p className="text-sm text-slate-300 leading-relaxed"><span className="text-slate-400">Why: </span>{pick.rationale}</p>
+          <p className="text-sm text-slate-300 leading-relaxed"><span className="text-slate-500">Why: </span>{pick.rationale}</p>
 
-          {/* Fit + track record */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs text-slate-400">
-              <span><Term k="fit">Fit with your belief</Term></span><span className="text-slate-200 font-semibold">{fit}%</span>
-            </div>
-            <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-              <div className="h-full bg-blue-500" style={{ width: `${fit}%` }} />
-            </div>
-            {track && track.n > 0 && (
-              <p className="text-xs text-slate-400">
-                <Term k="track record">Track record</Term>: past {pick.ticker} picks on this theme beat the S&amp;P 500 in {Math.round(track.hit * 100)}% of {track.n}
-                (on average {track.mean >= 0 ? '+' : ''}{(track.mean * 100).toFixed(1)} pts vs the S&amp;P 500 after 3 months{pick.direction === 'bearish' ? ', a fall counting as a win' : ''}).
-              </p>
-            )}
-          </div>
-
-          {pick.levels && <KeyLevels lv={pick.levels} />}
-          {pick.trend?.chart && <MuLine t={pick.trend} direction={pick.direction} />}
+          <p className="text-sm text-slate-300 leading-relaxed -mt-2"><span className="text-slate-500"><Term k="fit">Fit with your belief</Term>: </span>{fit}%</p>
 
           {basePick.alt && (
             <div>
-              <div className="text-xs text-slate-400 mb-1.5">How do you want to trade {pick.ticker}?</div>
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-800 p-1" role="radiogroup" aria-label="Shares or options">
+              
+              <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 p-1" role="radiogroup" aria-label="Shares or options">
                 {[basePick, { ...basePick, ...basePick.alt, _alt: true }].map((v) => {
                   const shares = FAMILY_SHARES.has(v.structure);
                   const on = !!useAlt[basePick.pick_id] === !!v._alt;
                   return (
                     <button key={v._alt ? 'alt' : 'main'} role="radio" aria-checked={on}
                       onClick={() => setUseAlt((u) => ({ ...u, [basePick.pick_id]: !!v._alt }))}
-                      className={`rounded-lg py-2 text-sm font-bold ${on ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'}`}>
+                      className={`rounded-lg py-2 text-sm font-semibold ${on ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}>
                       {shares ? 'Shares' : 'Options'}
-                      <span className={`block text-[11px] font-medium ${on ? 'text-blue-100' : 'text-slate-500'}`}>{shares ? (v.structure === 'Buy Stock' ? 'Simple: own it' : 'Stay out / sell') : v.structure}</span>
+                      <span className={`block text-[11px] font-normal ${on ? 'text-slate-400' : 'text-slate-600'}`}>{shares ? (v.structure === 'Buy Stock' ? 'Simple: own it' : 'Stay out / sell') : v.structure}</span>
                     </button>
                   );
                 })}
@@ -480,8 +450,8 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
             </button>
           )}
 
-          {/* Strategy */}
-          <div className="rounded-xl bg-slate-800/60 border border-slate-700 p-3">
+          {/* Strategy (plain shares skip it: "The deal" below already says it) */}
+          {pick.structure !== 'Buy Stock' && <div className="rounded-xl border border-slate-800 p-3">
             <div className="flex items-center justify-between">
               <div className="font-bold text-white">
                 {/spread/i.test(pick.structure) ? <Term k="spread">{pick.structure}</Term>
@@ -505,11 +475,6 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
             {pick.structure_reason && pick.structure_reason !== 'rule' && !(avoid && /what you said matters most/.test(pick.structure_reason)) && (
               <p className="text-xs text-blue-200 mt-1.5 leading-relaxed"><span className="font-semibold">Why this strategy: </span>{pick.structure_reason}</p>
             )}
-            {isOptions && model?.daysToExp > 0 && (
-              <p className="text-[11px] text-slate-500 mt-1.5">
-                {model.daysToExp} days until it expires. Options lose value as time passes, so we never suggest ones with under 30 days left.
-              </p>
-            )}
             {legs.length > 0 && (
               <ul className="mt-2 space-y-1">
                 {legs.map((l, i) => (
@@ -520,13 +485,13 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                 ))}
               </ul>
             )}
-          </div>
+          </div>}
 
           {isOptions && <PriceCheck ticker={pick.ticker} legs={legs} pickId={pick.pick_id} trade={pick.trade} spot={pick.price} />}
 
           {plain.length > 0 && (
-            <div className="rounded-2xl border border-blue-400/25 bg-blue-500/[0.07] p-3.5">
-              <div className="text-[11px] uppercase tracking-wider text-blue-300 font-semibold mb-2">The deal, in plain English</div>
+            <div className="rounded-xl border border-slate-800 p-3.5">
+              <div className="text-xs text-slate-500 mb-2">The deal</div>
               <ul className="space-y-1.5">
                 {plain.map((l, i) => (
                   <li key={i} className={`flex gap-2.5 text-sm leading-snug ${TONE[l.tone]}`}>
@@ -540,15 +505,11 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
 
           {!avoid && sum && (
             <>
-              <div className="grid grid-cols-3 gap-2">
+              {isOptions && <div className="grid grid-cols-3 gap-2">
                 <Stat label={isOptions ? 'Per contract' : 'Price'} value={isOptions ? money(model.capitalPerUnit) : `$${Number(pick.price).toFixed(2)}`} />
                 <Stat label="Max gain" value={isOptions ? money(sum.maxProfit) : 'Unlimited'} tone="good" />
                 <Stat label="Breakeven" value={sum.breakevens.length ? sum.breakevens.map((b) => `$${b.toFixed(2)}`) : '—'} tone="warn" />
-              </div>
-              {isOptions && (
-                <p className="text-[11px] text-slate-500 -mt-2">Per contract (100 shares). Max loss per contract: {money(Math.abs(sum.maxLoss))}.</p>
-              )}
-              {isOptions && pick.trade?.odds && <OddsPanel odds={pick.trade.odds} trade={pick.trade} />}
+              </div>}
 
               {isOptions ? (<>
               {/* Options: how many contracts */}
@@ -610,61 +571,33 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                 sizeLabel={isOptions ? `${contracts} contract${contracts > 1 ? 's' : ''}` : `${money(amount)} of shares`}
               />
 
-              {/* Scenarios */}
-              <div className="grid grid-cols-3 gap-2">
-                {scen.map((s) => {
-                  // Color from the dollars as shown: a result that rounds to $0 (shares if the stock is flat) is neither a gain nor a loss.
-                  const r = Math.round(s.pnl);
-                  const pc = s.cost > 0 ? Math.round((s.pnl / s.cost) * 100) : null;
-                  const box = r > 0 ? 'bg-green-500/10 border-green-500/30' : r < 0 ? 'bg-red-500/10 border-red-500/30' : 'bg-slate-800/60 border-slate-600/50';
-                  return (
-                    <div key={s.label} className={`rounded-lg p-2 text-center border ${box}`}>
-                      <div className="text-[11px] text-slate-400">{pick.ticker} {s.label.toLowerCase()}</div>
-                      <div className={`text-base font-bold ${r > 0 ? 'text-green-400' : r < 0 ? 'text-red-400' : 'text-slate-300'}`}>{money(s.pnl, { sign: true })}</div>
-                      {pc != null && <div className="text-[10px] text-slate-500">{pc > 0 ? '+' : ''}{pc === 0 ? 0 : pc}% of cost</div>}
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="text-[11px] text-slate-500 -mt-2">{isOptions ? `At expiration. ${volNote(pick.trade)} Estimates, before fees and bid/ask.` : 'Shares have no end date, so these hold on whatever day you sell, before fees and bid/ask.'}</p>
-              {isOptions && pick.trade?.greeks && <GreeksPanel g={pick.trade.greeks} n={contracts} ticker={pick.ticker} vols={strikeVols(pick.trade)} />}
-              {isOptions && pick.trade?.exercise?.length > 0 && (
-                <details className="group rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 -mt-1">
-                  <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
-                    <span>{pick.trade.trade_legs?.some((l) => l.action !== 'Buy' && l.instrument !== 'stock') ? (pick.trade.dividends ? 'Early exercise, assignment, pin risk, dividends' : 'Early exercise, assignment and pin risk') : 'Early exercise and dividends'}</span>
-                    <span className="text-slate-500 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
-                  </summary>
-                  <ul className="mt-2 space-y-1.5">
-                    {pick.trade.exercise.map((n) => <li key={n} className="text-[11px] leading-relaxed text-slate-300 flex gap-2"><span className="text-slate-500">•</span><span>{n}</span></li>)}
-                  </ul>
-                </details>
-              )}
             </>
           )}
 
           {/* Actions */}
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              onClick={() => feedback('up')}
-              aria-pressed={st === 'up'}
-              className={`rounded-lg py-3 text-sm font-bold border ${st === 'up' ? 'bg-green-600 border-green-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-200 hover:border-slate-500'}`}
-            >
-              Good pick
-            </button>
-            <button
-              onClick={() => feedback('down')}
-              aria-pressed={st === 'down'}
-              className={`rounded-lg py-3 text-sm font-bold border ${st === 'down' ? 'bg-red-600 border-red-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-200 hover:border-slate-500'}`}
-            >
-              Not for me
-            </button>
-            <button
-              onClick={doPaperTrade}
-              disabled={busy || st === 'traded' || st === 'tracking' || st?.startsWith?.('queued:') || st?.startsWith?.('opt:') || (!isOptions && !avoid && (!(amount >= 1) || plan.over))}
-              className="rounded-lg py-3 text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-60"
-            >
-              {busy ? 'Placing…' : st === 'traded' || st?.startsWith?.('opt:') ? 'Paper traded' : st?.startsWith?.('queued:') ? 'Queued for the open' : st === 'tracking' ? 'Tracking' : avoid ? 'Track it' : 'Paper trade'}
-            </button>
+          <button
+            onClick={doPaperTrade}
+            disabled={busy || st === 'traded' || st === 'tracking' || st?.startsWith?.('queued:') || st?.startsWith?.('opt:') || (!isOptions && !avoid && (!(amount >= 1) || plan.over))}
+            className="w-full rounded-xl py-3.5 font-semibold bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-60"
+          >
+            {busy ? 'Placing…' : st === 'traded' || st?.startsWith?.('opt:') ? 'Paper traded' : st?.startsWith?.('queued:') ? 'Queued for the open' : st === 'tracking' ? 'Tracking' : avoid ? 'Track it' : 'Paper trade'}
+          </button>
+          <div className="flex items-center justify-between gap-1 text-sm -mt-1 -mx-2.5">
+            <div className="flex">
+              <button onClick={() => feedback('up')} aria-pressed={st === 'up'}
+                aria-label="Good pick" title="Good pick"
+                className={`rounded-lg px-2.5 py-1.5 ${st === 'up' ? 'text-green-400' : 'text-slate-400 hover:text-white'}`}><ThumbsUp className="w-4 h-4" aria-hidden /></button>
+              <button onClick={() => feedback('down')} aria-pressed={st === 'down'}
+                aria-label="Not for me" title="Not for me"
+                className={`rounded-lg px-2.5 py-1.5 ${st === 'down' ? 'text-red-400' : 'text-slate-400 hover:text-white'}`}><ThumbsDown className="w-4 h-4" aria-hidden /></button>
+            </div>
+            <div className="flex">
+              {onRerun && next.safer && <button onClick={() => onRerun(next.safer)} className="rounded-lg px-2.5 py-1.5 text-slate-400 hover:text-white">Safer</button>}
+              {onRerun && next.bolder && <button onClick={() => onRerun(next.bolder)} className="rounded-lg px-2.5 py-1.5 text-slate-400 hover:text-white">Bolder</button>}
+              <button onClick={share} className="rounded-lg px-2.5 py-1.5 text-slate-400 hover:text-white">
+                {shared === 'making' ? 'Making…' : shared === 'saved' ? '✓ Saved' : shared === 'copied' ? '✓ Copied' : 'Share'}
+              </button>
+            </div>
           </div>
           {st === 'up' && <p className="text-xs text-green-400">Thanks. Your vote helps everyone get better picks.</p>}
           {st === 'down' && <p className="text-xs text-slate-400">Got it. We'll show picks like this less often.</p>}
@@ -691,28 +624,61 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
           )}
           <RealMoneySheet open={realOpen} onClose={() => setRealOpen(false)} pick={pick} beliefId={data.belief_id} defaultAmount={amount} broker={broker} leg={realLeg} />
 
-          {/* Variations + share */}
-          <div className="grid grid-cols-3 gap-2 pt-1">
-            {onRerun && next.safer && (
-              <button onClick={() => onRerun(next.safer)} className="rounded-full px-3.5 py-2 text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:border-blue-400">
-                Safer
-              </button>
+          {/* Everything a curious user may want, folded: track record, scenarios, price levels, trend, a year ago */}
+          <details className="group border-t border-slate-800 pt-3">
+            <summary className="cursor-pointer list-none flex items-center justify-between text-sm text-slate-400 hover:text-white">
+              <span>More detail</span><span className="transition-transform group-open:rotate-180" aria-hidden>▾</span>
+            </summary>
+            <div className="mt-3 space-y-4">
+            {track && track.n > 0 && (
+              <p className="text-xs text-slate-400">
+                <Term k="track record">Track record</Term>: past {pick.ticker} picks on this theme beat the S&amp;P 500 in {Math.round(track.hit * 100)}% of {track.n}
+                (on average {track.mean >= 0 ? '+' : ''}{(track.mean * 100).toFixed(1)} pts vs the S&amp;P 500 after 3 months{pick.direction === 'bearish' ? ', a fall counting as a win' : ''}).
+              </p>
             )}
-            {onRerun && next.bolder && (
-              <button onClick={() => onRerun(next.bolder)} className="rounded-full px-3.5 py-2 text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:border-blue-400">
-                Bolder
-              </button>
-            )}
-            <button onClick={share} className="rounded-full px-3.5 py-2 text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:border-blue-400 col-start-3">
-              {shared === 'making' ? 'Making…' : shared === 'saved' ? '✓ Image saved' : shared === 'copied' ? '✓ Link copied' : '↗ Share'}
-            </button>
-          </div>
+              {!avoid && sum && (<>
+              {/* Scenarios */}
+              <div className="grid grid-cols-3 gap-2">
+                {scen.map((s) => {
+                  // Color from the dollars as shown: a result that rounds to $0 (shares if the stock is flat) is neither a gain nor a loss.
+                  const r = Math.round(s.pnl);
+                  const pc = s.cost > 0 ? Math.round((s.pnl / s.cost) * 100) : null;
+                  const box = r > 0 ? 'bg-green-500/10 border-green-500/30' : r < 0 ? 'bg-red-500/10 border-red-500/30' : 'bg-slate-800/60 border-slate-600/50';
+                  return (
+                    <div key={s.label} className={`rounded-lg p-2 text-center border ${box}`}>
+                      <div className="text-[11px] text-slate-400">{pick.ticker} {s.label.toLowerCase()}</div>
+                      <div className={`text-base font-bold ${r > 0 ? 'text-green-400' : r < 0 ? 'text-red-400' : 'text-slate-300'}`}>{money(s.pnl, { sign: true })}</div>
+                      {pc != null && <div className="text-[10px] text-slate-500">{pc > 0 ? '+' : ''}{pc === 0 ? 0 : pc}% of cost</div>}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-slate-500 -mt-2">{isOptions ? `At expiration. ${volNote(pick.trade)} Estimates, before fees and bid/ask.` : 'Shares have no end date, so these hold on whatever day you sell, before fees and bid/ask.'}</p>
+              </>)}
+              {isOptions && pick.trade?.odds && <OddsPanel odds={pick.trade.odds} trade={pick.trade} />}
+              {isOptions && pick.trade?.greeks && <GreeksPanel g={pick.trade.greeks} n={contracts} ticker={pick.ticker} vols={strikeVols(pick.trade)} />}
+              {isOptions && pick.trade?.exercise?.length > 0 && (
+                <details className="group rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 -mt-1">
+                  <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
+                    <span>{pick.trade.trade_legs?.some((l) => l.action !== 'Buy' && l.instrument !== 'stock') ? (pick.trade.dividends ? 'Early exercise, assignment, pin risk, dividends' : 'Early exercise, assignment and pin risk') : 'Early exercise and dividends'}</span>
+                    <span className="text-slate-500 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
+                  </summary>
+                  <ul className="mt-2 space-y-1.5">
+                    {pick.trade.exercise.map((n) => <li key={n} className="text-[11px] leading-relaxed text-slate-300 flex gap-2"><span className="text-slate-500">•</span><span>{n}</span></li>)}
+                  </ul>
+                </details>
+              )}
+              {pick.levels && <KeyLevels lv={pick.levels} />}
+              {pick.trend?.chart && <MuLine t={pick.trend} direction={pick.direction} />}
+              <ReplayPanel picks={picks} onResult={setReplay} />
+            </div>
+          </details>
         </motion.div>
       </AnimatePresence>
 
       {(interp.wrong_if?.length > 0 || interp.exit_rule) && (
-        <div className="mx-4 mb-4 rounded-2xl border border-slate-700 bg-slate-800/40 p-3.5">
-          <div className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">What would prove this wrong</div>
+        <div className="mx-4 mb-4 rounded-xl border border-slate-800 p-3.5">
+          <div className="text-[11px] text-slate-300 font-semibold">What would prove this wrong</div>
           {interp.wrong_if?.length > 0 && (
             <ul className="mt-2 space-y-1">
               {interp.wrong_if.map((w) => <li key={w} className="text-sm text-slate-200 flex gap-2"><span className="text-slate-500">•</span>{w}</li>)}
@@ -722,8 +688,8 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
         </div>
       )}
 
-      <div className="px-4 py-3 bg-slate-950/60 border-t border-slate-800 text-[11px] text-slate-500 leading-relaxed">
-        Ideas for education, not investment advice. Prices are delayed; option prices are estimates. Trading involves risk, including loss of what you invest.
+      <div className="px-4 py-3 border-t border-slate-800 text-[11px] text-slate-600 leading-relaxed">
+        For education, not investment advice. Prices are delayed; option prices are estimates. You can lose what you invest.
       </div>
     </motion.div>
   );
@@ -805,7 +771,7 @@ function GreeksPanel({ g, n, ticker, vols }) {
       <dl className="mt-2 grid grid-cols-2 gap-2">
         {rows.map((r) => (
           <div key={r.k} className="rounded-md bg-slate-900/50 p-2">
-            <dt className="text-[10px] uppercase tracking-wide text-slate-500">{r.k}</dt>
+            <dt className="text-[10px] text-slate-500">{r.k}</dt>
             <dd className="text-sm font-bold tabular-nums text-slate-100">{r.v}</dd>
             <dd className="text-[10.5px] leading-snug text-slate-400 mt-0.5">{r.t}</dd>
           </div>

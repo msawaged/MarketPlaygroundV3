@@ -131,11 +131,11 @@ export default function GeneratorPage() {
   console.log("🔁 Render block A");
 
   return (
-    <div className="mp-classic" style={{ backgroundColor: '#0f172a', color: '#f8fafc', minHeight: '100vh', padding: '2rem', paddingBottom: '6rem' }}>
+    <div className="mp-classic" style={{ backgroundColor: '#1b1a18', color: '#f6f5f1', minHeight: '100vh', padding: '2rem', paddingBottom: '6rem' }}>
   <h1 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '1rem' }}>
     MarketPlayground · Classic view
   </h1>
-  <p style={{ marginBottom: '2rem', color: '#94a3b8' }}>
+  <p style={{ marginBottom: '2rem', color: '#9e9a8f' }}>
     Enter your belief and watch the strategy unfold
   </p>
 
@@ -187,10 +187,10 @@ export default function GeneratorPage() {
           {/* ✅ AI Loop Box */}
           <div style={{
             flex: '1 1 300px',
-            backgroundColor: '#1e293b',
+            backgroundColor: '#282724',
             padding: '1rem',
             borderRadius: '8px',
-            boxShadow: '0 0 10px #334155',
+            boxShadow: '0 0 10px #3b3934',
             minWidth: '280px'
           }}>
             <h3 style={{ fontWeight: 'bold' }}>🧠 AI Loop Status Dashboard</h3>
@@ -204,12 +204,12 @@ export default function GeneratorPage() {
           {/* ✅ Live Strategy Leaderboard */}
           <div style={{
             flex: '1 1 300px',
-            backgroundColor: '#0f172a',
+            backgroundColor: '#1b1a18',
             padding: '1rem',
             borderRadius: '8px',
             boxShadow: '0 0 10px #22d3ee',
             minWidth: '280px',
-            color: '#f8fafc'
+            color: '#f6f5f1'
           }}>
             <h3 style={{ fontWeight: 'bold' }}>📈 Strategy Leaderboard</h3>
             <p>Top trending strategies based on frequency:</p>
@@ -256,9 +256,9 @@ export default function GeneratorPage() {
               width: '100%',
               maxWidth: '400px',
               fontSize: '1rem',
-              backgroundColor: '#1e293b',
-              color: '#f8fafc',
-              border: '1px solid #475569',
+              backgroundColor: '#282724',
+              color: '#f6f5f1',
+              border: '1px solid #56534c',
               borderRadius: '4px'
             }}
           />
@@ -303,9 +303,9 @@ export default function GeneratorPage() {
               width: '100%',
               maxWidth: '400px',
               fontSize: '1rem',
-              backgroundColor: '#1e293b',
-              color: '#f8fafc',
-              border: '1px solid #475569',
+              backgroundColor: '#282724',
+              color: '#f6f5f1',
+              border: '1px solid #56534c',
               borderRadius: '4px'
             }}
           />
@@ -317,7 +317,7 @@ export default function GeneratorPage() {
           style={{
             padding: '0.5rem 1rem',
             fontSize: '1rem',
-            backgroundColor: '#3b82f6',
+            backgroundColor: '#5f75f2',
             color: '#fff',
             border: 'none',
             borderRadius: '4px',
@@ -337,13 +337,13 @@ export default function GeneratorPage() {
             <p style={{ color: 'red' }}>{response.error}</p>
           ) : (
             <div style={{
-              backgroundColor: '#1e293b',
-              color: '#f8fafc',
+              backgroundColor: '#282724',
+              color: '#f6f5f1',
               padding: '1.5rem',
               borderRadius: '12px',
               lineHeight: '1.6',
               marginTop: '1rem',
-              boxShadow: '0 0 20px rgba(59,130,246,0.5)'
+              boxShadow: '0 0 20px rgba(95,117,242,0.5)'
             }}>
               <p>
                <strong>🧠 Strategy:</strong> {response.strategy[currentIndex].type}{' '}
@@ -379,7 +379,7 @@ export default function GeneratorPage() {
                     response.asset_class === 'equity' ? '#10b981' :
                     response.asset_class === 'bonds' ? '#6366f1' :
                     response.asset_class === 'crypto' ? '#ec4899' :
-                    '#94a3b8',
+                    '#9e9a8f',
                   color: 'white',
                   padding: '0.25rem 0.5rem',
                   borderRadius: '0.5rem',
@@ -394,7 +394,7 @@ export default function GeneratorPage() {
                       {/* ✅ Extra breakdown for option strategies */}
         {response.asset_class === "options" && response.strategy?.trade_legs && (
           <div style={{
-            backgroundColor: '#334155',
+            backgroundColor: '#3b3934',
             padding: '1rem',
             marginTop: '1.5rem',
             borderRadius: '10px',
@@ -440,7 +440,7 @@ export default function GeneratorPage() {
         <div
           key={idx}
           style={{
-            backgroundColor: '#0f172a',
+            backgroundColor: '#1b1a18',
             padding: '0.75rem',
             marginBottom: '1rem',
             borderRadius: '8px',

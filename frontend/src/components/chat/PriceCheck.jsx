@@ -44,7 +44,7 @@ export default function PriceCheck({ ticker, legs, pickId, trade, spot }) {
   return (
     <div className="rounded-2xl border border-slate-700 bg-slate-950/40 p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Price check</div>
+        <div className="text-[11px] text-slate-300 font-semibold">Price check</div>
         {!res && (
           <button onClick={run} disabled={busy} className="rounded-xl border border-slate-600 px-3 py-1.5 text-xs font-bold hover:border-blue-300 disabled:opacity-50">
             {busy ? 'Checking live prices…' : 'Is this a fair price?'}
@@ -62,7 +62,7 @@ export default function PriceCheck({ ticker, legs, pickId, trade, spot }) {
               <div className={`mt-0.5 font-bold ${TONE[r.vol_verdict]}`}>{r.headline}</div>
               {r.card && (
                 <div className="mt-1.5 rounded-xl bg-slate-800/60 px-3 py-2">
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Card vs listed</div>
+                  <div className="text-[11px] text-slate-400 font-semibold">Card vs listed</div>
                   <div className="mt-0.5 text-sm tabular-nums">
                     <span className="text-slate-300">Card {usd(r.card.premium)}</span>
                     {r.card.same_contract && r.card.mid ? <span className="text-slate-400"> · listed mid {usd(r.card.mid)}</span> : null}
@@ -86,7 +86,7 @@ export default function PriceCheck({ ticker, legs, pickId, trade, spot }) {
         const word = (x) => (x >= 0 ? `costs ${usd(x)}` : `brings in ${usd(x)}`);
         return (
           <div className="mt-3 pt-3 border-t border-slate-800 text-sm">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Whole trade, per share</div>
+            <div className="text-[11px] text-slate-400 font-semibold">Whole trade, per share</div>
             <ul className="mt-1 space-y-0.5 text-slate-300 tabular-nums">
               <li>Card estimate: {word(w.card)}</li>
               <li>At listed mids: {word(w.mid)}</li>

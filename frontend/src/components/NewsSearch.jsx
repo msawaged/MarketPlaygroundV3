@@ -146,7 +146,7 @@ export function SearchResults({ q, setQ }) {
           </div>
           {d.headlines?.length > 0 && (
             <>
-              <div className="mt-3 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Latest headlines about {co.ticker}</div>
+              <div className="mt-3 text-[11px] text-slate-500 font-semibold">Latest headlines about {co.ticker}</div>
               <ul className="mt-1.5 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/50">
                 {d.headlines.map((h) => (
                   <li key={h.headline} className="px-3 py-2">

@@ -16,5 +16,5 @@ export function LogoMark({ size = 36, className = '', title }) {
 }
 
 export function Wordmark({ className = '' }) {
-  return <span className={`font-extrabold tracking-tight ${className}`}>market<span className="text-blue-400">playground</span></span>;
+  return <span className={`font-semibold tracking-tight ${className}`}>market<span className="text-blue-400">playground</span></span>;
 }

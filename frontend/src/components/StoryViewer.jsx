@@ -32,13 +32,13 @@ function Figure({ f, i }) {
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.2 }}
       className="rounded-2xl bg-white text-slate-900 p-4 shadow-xl">
       <div className="flex items-center justify-between gap-3">
-        <div className="text-sm font-black uppercase tracking-wider">{f.label}</div>
+        <div className="text-sm font-black">{f.label}</div>
         {/* neutral color: a bigger number isn't always good news (a cost estimate up 31%) */}
         {chg && <div className="shrink-0 rounded-lg bg-slate-900 px-2 py-0.5 text-lg font-black text-white">{chg.up ? '▲' : '▼'} {chg.text}</div>}
       </div>
       {[[f.before_label, f.before, widths[0], 'bg-slate-300'], [f.after_label, f.after, widths[1], 'bg-blue-600']].map(([lab, txt, w, color], j) => (
         <div key={j} className="mt-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{lab}</div>
+          <div className="text-[11px] font-medium text-slate-500">{lab}</div>
           <div className="mt-1 flex items-center gap-3">
             <div className="h-5 flex-1 rounded-full bg-slate-100 overflow-hidden">
               <motion.div className={`h-full rounded-full ${color}`} initial={{ width: 0 }}
@@ -84,7 +84,7 @@ function cards(data, navigate, reel = false, launched = false) {
   const intro = (
     <div key="intro" className="flex h-full flex-col items-center justify-center text-center">
       <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }}>
-        <LogoMark size={112} className="drop-shadow-[0_10px_40px_rgba(37,99,235,0.55)]" />
+        <LogoMark size={112} className="drop-" />
       </motion.div>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mt-5 text-4xl">
         <Wordmark />
@@ -139,7 +139,7 @@ function cards(data, navigate, reel = false, launched = false) {
             <motion.li key={c.ticker} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.12 }}
               className="flex items-center gap-4 rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <div className="text-2xl font-black text-white">{c.ticker}{c.link === 'indirect' && <span className="ml-2 align-middle rounded-full border border-slate-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">indirect</span>}</div>
+                <div className="text-2xl font-black text-white">{c.ticker}{c.link === 'indirect' && <span className="ml-2 align-middle rounded-full border border-slate-600 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">indirect</span>}</div>
                 {c.why && <div className="text-sm text-slate-400 line-clamp-2">{c.why}</div>}
               </div>
               <div className="text-right leading-tight">
@@ -280,7 +280,7 @@ export default function StoryViewer({ headline, onClose, reel = false, cardMs: b
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950 text-white select-none" role="dialog" aria-label="Story">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.25),transparent_60%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(68,89,230,0.25),transparent_60%)]" />
       <div className="relative mx-auto flex h-full max-w-md flex-col px-5 pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),16px)]">
         <div className="flex gap-1.5 pt-2">
           {(list.length ? list : [0]).map((_, i) => (
@@ -291,7 +291,7 @@ export default function StoryViewer({ headline, onClose, reel = false, cardMs: b
         </div>
         <div className="mt-3 flex items-center justify-between">
           <div className="text-sm font-bold">Market<span className="text-blue-400">Playground</span></div>
-          {reel ? <div className="rounded-full border border-blue-500/40 bg-blue-600/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-blue-300">Story mode</div>
+          {reel ? <div className="rounded-full border border-blue-500/40 bg-blue-600/15 px-2.5 py-0.5 text-[11px] font-medium text-slate-400">Story mode</div>
             : <button onClick={onClose} aria-label="Close story" className="rounded-full p-2 hover:bg-white/10"><X className="h-5 w-5" /></button>}
         </div>
         <div className="relative flex-1" {...(reel ? {} : { onPointerDown: onDown, onPointerUp: onUp, onPointerLeave: () => setPaused(false) })}>

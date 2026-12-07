@@ -122,7 +122,7 @@ function SignedOut() {
 
   return (
     <>
-      <Card className="mt-6 bg-gradient-to-br from-blue-600/25 to-slate-900/70 border-blue-400/30">
+      <Card className="mt-6 bg-slate-900 border-slate-800">
         <ul className="space-y-2">
           {PERKS.map((p) => (
             <li key={p} className="flex items-center gap-2.5 text-sm">
@@ -181,7 +181,6 @@ function SignedOut() {
         {mode === 'login' && (
           <p className="text-xs text-slate-400 text-center"><button type="button" onClick={forgot} className="underline text-blue-300 font-semibold">Forgot your password?</button> We'll email you a link.</p>
         )}
-        {mode === 'login' && <WhatsNew max={3} className="mt-2" />}
         {mode === 'signup' && (
           <p className="text-[11px] text-slate-500 text-center leading-relaxed">
             Anything you've already done on this device moves into your account. We never sell your data. MarketPlayground is for education and practice, not investment advice.
@@ -237,7 +236,7 @@ function RealHoldings({ broker }) {
   const pct = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
   return (
     <div className="mt-4">
-      <div className="text-xs font-bold uppercase tracking-wider text-slate-400">What you hold</div>
+      <div className="text-xs font-medium text-slate-400">What you hold</div>
       {err && <p className="mt-1 text-sm text-red-300">{err}</p>}
       {pos === null ? <p className="mt-1 text-sm text-slate-500">Loading…</p> : pos.length === 0 ? (
         <p className="mt-1 text-sm text-slate-400">Nothing yet.</p>
@@ -270,7 +269,7 @@ function RealHoldings({ broker }) {
       )}
       {ords && ords.length > 0 && (
         <>
-          <div className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">Recent orders</div>
+          <div className="mt-4 text-xs font-medium text-slate-400">Recent orders</div>
           <ul className="mt-1.5 space-y-1 text-sm">
             {ords.slice(0, 8).map((o) => (
               <li key={o.id} className="flex justify-between gap-2">
@@ -370,7 +369,7 @@ function Brokerage() {
 
       {b.owner && b.setup && !b.pilot && (
         <div className="mt-3 rounded-2xl border border-slate-700 bg-slate-950/40 p-3">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Owner setup · Render → marketplayground-backend → Environment</div>
+          <div className="text-xs font-medium text-slate-400">Owner setup · Render → marketplayground-backend → Environment</div>
           <Steps items={SETUP_ITEMS.map(([k, name, val, why]) => [b.setup[k], <><b className="text-white">{name}</b> = {val} <span className="text-slate-500">({why})</span></>])} />
           <p className="mt-2 text-[11px] text-slate-500">Save, wait a minute or two for the restart, then come back: this switch unlocks for your account only. Keys are never shown here.</p>
         </div>
@@ -378,7 +377,7 @@ function Brokerage() {
 
       {b.pilot && !b.connected && (
         <div className="mt-3">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Set up in 4 steps</div>
+          <div className="text-xs font-medium text-slate-400">Set up in 4 steps</div>
           <Steps items={[
             [false, <>Open an Alpaca brokerage account (free) and add money. <a href={b.signup_url} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline">Open Alpaca ↗</a> Want options? Ask Alpaca for options approval in their app.</>],
             [false, 'Tap Connect Alpaca below and approve. You sign in on Alpaca\'s own page; we never see your password.'],
@@ -464,22 +463,13 @@ function SignedIn({ acc }) {
   return (
     <>
       <Card className="mt-6 flex items-center gap-4">
-        <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-2xl font-extrabold shadow-lg shadow-blue-700/30">{initials(acc)}</div>
+        <div className="w-16 h-16 rounded-3xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl font-bold">{initials(acc)}</div>
         <div className="min-w-0">
           <div className="text-lg font-bold truncate">{acc.name || 'Welcome!'}</div>
           <div className="text-sm text-slate-400 truncate">{acc.email}</div>
           <div className="text-xs text-slate-500">Member since {since}</div>
         </div>
       </Card>
-
-      <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <button onClick={() => navigate('/my')} className="rounded-3xl border border-slate-700/70 bg-slate-900/70 p-4 text-left hover:border-blue-400/60">
-          <div className="font-bold">My beliefs</div><div className="text-xs text-slate-400">On every device now</div>
-        </button>
-        <button onClick={() => navigate('/portfolio')} className="rounded-3xl border border-slate-700/70 bg-slate-900/70 p-4 text-left hover:border-blue-400/60">
-          <div className="font-bold">Portfolio</div><div className="text-xs text-slate-400">Your practice trades</div>
-        </button>
-      </div>
 
       <Card className="mt-3">
         <div className="text-sm font-bold">Your name</div>
@@ -515,6 +505,8 @@ function SignedIn({ acc }) {
       <button onClick={async () => { await logout(); navigate('/select-tool'); }} className="mt-3 w-full rounded-3xl border border-slate-700 bg-slate-900/70 py-3.5 font-bold hover:border-slate-500">
         Log out
       </button>
+
+      <WhatsNew max={6} className="mt-3" />
 
       <div className="mt-6">
         <button onClick={() => { setOpen(open === 'delete' ? null : 'delete'); setCur(''); setMsg(null); }} className="text-xs text-slate-500 underline hover:text-red-300">Delete my account</button>

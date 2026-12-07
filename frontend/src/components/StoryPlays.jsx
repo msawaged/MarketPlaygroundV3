@@ -45,7 +45,7 @@ export default function StoryPlays({ q, dark = false, compact = false }) {
   if (d.status !== 'ready' || !d.plays?.length) return null;
   return (
     <div>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ways to play it · practice money</div>
+      <div className="text-[11px] font-semibold text-slate-500">Ways to play it · practice money</div>
       <ul className={`mt-1.5 divide-y divide-slate-800 rounded-xl border border-slate-800 ${dark ? 'bg-slate-900/80' : 'bg-slate-950/50'}`}>
         {d.plays.map((p) => {
           // shares can't bet on a big move either way or on a quiet stock: then the options version is the play

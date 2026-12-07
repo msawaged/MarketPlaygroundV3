@@ -71,7 +71,7 @@ export default function Term({ k, children }) {
               className="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl text-left"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="text-[11px] uppercase tracking-wider text-blue-300 font-semibold">In plain English</div>
+              <div className="text-[11px] text-slate-400 font-semibold">In plain English</div>
               <div className="mt-1 text-xl font-extrabold text-white">{entry[0]}</div>
               <p className="mt-2 text-slate-300 leading-relaxed">{entry[1]}</p>
               <button onClick={() => setOpen(false)} className="mt-5 w-full rounded-2xl bg-blue-600 hover:bg-blue-500 py-3 font-bold text-white">Got it</button>

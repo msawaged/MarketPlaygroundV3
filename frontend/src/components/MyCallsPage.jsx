@@ -73,7 +73,7 @@ function WrongIfStatus({ w, call, beliefId, onEdit, onAnswered }) {
   return (
     <div className={`mt-3 rounded-2xl border px-3 py-2.5 text-sm ${w.crossed_on ? 'border-amber-400/50 bg-amber-500/10' : 'border-slate-700 bg-slate-800/50'}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-amber-200">You said you'd be wrong if</div>
+        <div className="text-[11px] font-semibold text-amber-200">You said you'd be wrong if</div>
         <button onClick={onEdit} className="shrink-0 text-xs font-semibold text-slate-300 hover:text-white">Edit</button>
       </div>
       {w.text && <div className="text-slate-100 break-words">{w.text}</div>}
@@ -185,7 +185,7 @@ function CalibrationCard({ c }) {
             {' '}({c.graded} graded calls): <span className={`font-semibold ${tone(c.overall)}`}>{c.overall}</span>.
           </p>
           <div className="mt-3 overflow-hidden rounded-2xl border border-slate-700 text-sm">
-            <div className="grid grid-cols-[1fr_1fr_1.6fr] bg-slate-800/80 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+            <div className="grid grid-cols-[1fr_1fr_1.6fr] bg-slate-800/80 px-3 py-1.5 text-[11px] font-semibold text-slate-400">
               <span>You said</span><span>Right</span><span className="text-right">So</span>
             </div>
             {c.buckets.map((b) => (
@@ -202,7 +202,7 @@ function CalibrationCard({ c }) {
           </p>
           {c.outside && (
             <div className="mt-3 rounded-2xl border border-slate-700 bg-slate-800/40 px-3 py-2.5 text-sm">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">You vs the outside view</div>
+              <div className="text-[11px] font-semibold text-slate-400">You vs the outside view</div>
               <p className="mt-1 text-slate-300">
                 If you had said the base rate every time (how often calls like yours beat the S&amp;P, about {p(c.outside.avg_base_rate)} on
                 {' '}{c.outside.n === c.graded ? 'these' : `${c.outside.n} of these`} calls), you'd have scored{' '}
@@ -225,8 +225,8 @@ function Ring({ ahead, total }) {
   const r = 34, c = 2 * Math.PI * r, f = total ? ahead / total : 0;
   return (
     <svg viewBox="0 0 80 80" className="w-20 h-20 -rotate-90" aria-hidden>
-      <circle cx="40" cy="40" r={r} fill="none" stroke="#1e293b" strokeWidth="8" />
-      <motion.circle cx="40" cy="40" r={r} fill="none" stroke="#4DA3FF" strokeWidth="8" strokeLinecap="round"
+      <circle cx="40" cy="40" r={r} fill="none" stroke="#282724" strokeWidth="8" />
+      <motion.circle cx="40" cy="40" r={r} fill="none" stroke="#7f92f8" strokeWidth="8" strokeLinecap="round"
         strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - f) }} transition={{ duration: 0.9 }} />
     </svg>
   );
@@ -264,7 +264,7 @@ export default function MyCallsPage() {
       )}
 
       {head && (
-        <Card className="mt-6 flex items-center gap-4 bg-gradient-to-br from-blue-600/25 to-slate-900/70 border-blue-400/30">
+        <Card className="mt-6 flex items-center gap-4 bg-slate-900 border-slate-800">
           <div className="relative shrink-0">
             <Ring ahead={head.k} total={head.n} />
             <div className="absolute inset-0 flex items-center justify-center text-lg font-extrabold">{head.k}/{head.n}</div>
