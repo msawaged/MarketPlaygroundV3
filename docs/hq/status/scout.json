@@ -1,9 +1,9 @@
 {
  "key": "scout",
- "updated_at": "2026-12-06T18:30:00Z",
- "last_run": "Idea 24 (follow the market's reaction to a company's latest earnings report) is now fully tested: it did not help pick the #1 stock. Added idea 26: prefer the stock that moves least in step with the S&P 500 (a 2020 award-winning finding). Proposed for the brain: grade practice calls and real-time calls the same way on dividends, because right now practice grades include dividends and real-time grades do not.",
- "working_on": "Waiting for ideas 25 and 26 to be filled in on the older calls so they can be tested on calls they never saw.",
- "next": "Next run: record idea 25 (almost ready) and 26 once their data is complete, one new idea and one feature proposal.",
+ "updated_at": "2026-12-07T19:00:00Z",
+ "last_run": "Idea 25 (prefer stocks whose rise is speeding up) is now fully tested: it did not help pick the #1 stock. Added idea 27: avoid the stock whose most eye-catching days last month were big up days (a 2021 finding that investors overpay for those). Proposed for the brain: a daily check that the numbers the app uses for live calls are computed the same way as in its tests.",
+ "working_on": "Waiting for ideas 26 and 27 to be filled in on the older calls so they can be tested on calls they never saw.",
+ "next": "Next run: record idea 26 once its data is complete (96% now), then 27, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

@@ -8324,3 +8324,76 @@ def test_yesno_line_moves_with_a_stock_split_like_the_strikes(monkeypatch):
     assert yesno.split_ratio_name(0.1) == "1-for-10" and yesno.split_ratio_name(1.5) == "3-for-2"
     # a reverse split mid-question: the line goes up
     assert yesno.line_now({"level": 2.0, "splits": json.dumps([{"ex_date": "2026-01-02", "ratio": 0.1}])}) == 20.0
+
+
+def test_salience_theory_rule_and_enrich_backfill(monkeypatch):
+    from backend.v4 import market, research
+    import datetime as _dt, random as _r
+    rng = _r.Random(127)
+    n = 300
+    dates = [(_dt.date(2023, 1, 2) + _dt.timedelta(days=k)).isoformat() for k in range(n)]
+    i = n - 1
+    spy = [100.0] * n  # flat market: salience = |r| / (|r| + 0.1), the biggest moves stand out
+    def from_rets(rets):
+        px = [50.0]
+        for r in rets:
+            px.append(px[-1] * (1 + r))
+        return px
+    base = [0.001] * (n - 1)
+    jump_up = base[:-21] + [0.001] * 10 + [0.15] + [0.001] * 10       # one standout up day in the last month
+    jump_dn = base[:-21] + [0.001] * 10 + [-0.15] + [0.001] * 10
+    up, dn = market.st(dates, from_rets(jump_up), dates, spy, i), market.st(dates, from_rets(jump_dn), dates, spy, i)
+    assert up > 0.03 and dn < -0.03 and abs(up + dn) < 0.01                           # salient upside vs downside
+    assert abs(market.st(dates, from_rets(base), dates, spy, i)) < 1e-12               # no standout day: 0
+    # same shape scaled: a price level change does not move it
+    assert abs(market.st(dates, [3 * x for x in from_rets(jump_up)], dates, spy, i) - up) < 1e-12
+    # a day that only moved with the market is not salient: matching SPY's jump removes the effect
+    spy2 = from_rets([0.0] * (n - 22) + [0.0] * 10 + [0.15] + [0.0] * 10)
+    assert abs(market.st(dates, from_rets(jump_up), dates, spy2, i)) < abs(up) / 3
+    assert market.st(dates, from_rets(jump_up), dates, spy, 10) == 0.0                 # under 15 returns: neutral
+    assert market.st(dates, from_rets(jump_up), [], [], i) == 0.0
+    later = from_rets(jump_up)[:200] + [x * (1 + 0.3 * rng.random()) for x in from_rets(jump_up)[200:]]
+    assert market.st(dates, later, dates, spy, 199) == market.st(dates, from_rets(jump_up), dates, spy, 199)  # no look-ahead
+    assert "st" in research.FEATS and "st" in research.DIRECTIONAL
+    assert "avoid salient upside (-z_st)" in research.fixed_rules()
+    # planted: low ST pays for longs, high ST pays for shorts; -z_st finds it
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-st-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            v = rng.uniform(-0.02, 0.02)
+            ex = v * 3 if bear else -v * 3
+            pid = f"p-st-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0, db.dumps({"num": {"st": v}}), q + 1))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.005), asof))
+    r = research.run(data=research.load())["results"]["avoid salient upside (-z_st)"]
+    assert r["n"] > 100 and r["lift"] > 0.01 and r["lift_t"] > 3
+    # enrich backfills st as of each pick's own date only, leaving the other features alone
+    monkeypatch.setattr(market, "daily_closes", lambda s: (dates, spy) if s == "SPY" else (dates, later))
+    monkeypatch.setattr(market, "daily_volumes", lambda s: [1e5] * n)
+    for name in ("vp_features", "resid_features", "fip_features", "max_features", "echo_features", "mad_features",
+                 "amihud_features", "co_features", "seas_features", "dbeta_features", "ivol_features", "ltr_features",
+                 "delay_features", "rskew_features", "coskew_features", "cvvol_features", "hi_age_features",
+                 "ldvol_features", "vov_features", "rmom_features", "eslope_features", "ear_features", "acc_features",
+                 "corr_features"):
+        monkeypatch.setattr(market, name, lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    have = {"mom60": 0.1, "vp_poc_dist": 0.2, "reg_trend": 1.0, "mu_dist": 0.0, "fip_id": -0.3, "resid_mom": 1.0,
+            "beta": 1.2, "max5": 0.03, "mom_12_7": 0.4, "mad": 0.05, "amihud": 2.5, "co": 0.3, "seas": 0.02,
+            "dbeta": 0.1, "ivol": 0.25, "ltr": 0.4, "delay": 0.3, "rskew": 0.7, "coskew": -0.2, "cvvol": 0.9,
+            "hi_age": 0.4, "ldvol": 16.0, "vov": 0.2, "rmom": 1.1, "eslope": 0.6, "ear": 0.05, "acc": 0.12,
+            "corr": 0.6}
+    asof = dates[199]
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-stx", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-stx", "b-stx", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-stx", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-stx'")["features"])["num"]
+    assert abs(num["st"] - market.st(dates, from_rets(jump_up), dates, spy, 199)) < 1e-12
+    assert num["corr"] == 0.6 and num["acc"] == 0.12

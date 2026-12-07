@@ -82,13 +82,16 @@ FEATS = ("mom20", "mom60", "mom250", "rs60", "dist_high", "vol20", "vol60", "log
          # betting against correlation (Asness, Frazzini, Gormsen & Pedersen 2020): correlation of overlapping 3-day log
          # returns with SPY over ~5 years (the part of beta that is not volatility)
          "corr",
+         # salience theory (Cosemans & Frehen 2021): salience-weighted minus plain mean daily return over the last month,
+         # salience = how far a day's return stood out from the S&P's (high = the standout days were up days)
+         "st",
          # MuLine (MuLabs' trend line): which way it points, how far price is from it, how long since it turned, how choppy
          "mu_dist", "mu_slope", "mu_up", "mu_age", "mu_flips")
 # beta is directional: in a bearish call the low-alpha side is the high-beta stock (short it), so -z_beta reads
 # "low beta for longs, high beta for shorts", the betting-against-beta trade in either direction. max5 likewise:
 # lottery stocks tend to lag, so -z_max5 avoids them for longs and shorts them for bearish calls
 DIRECTIONAL = {"mom20", "mom60", "mom250", "rs60", "dist_high", "mom_12_1", "resid_mom", "beta", "max5", "mom_12_7", "mad",
-               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
+               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
                "mu_dist", "mu_slope", "mu_up"}
 VP_KEYS = ("vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value", "rvol")
 # market regime (same for every idea of a belief, so it only matters through interactions with the styles)
@@ -177,7 +180,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                   OR p.features NOT LIKE '%"ldvol"%' OR p.features NOT LIKE '%"vov"%'
                   OR p.features NOT LIKE '%"rmom"%' OR p.features NOT LIKE '%"eslope"%'
                   OR p.features NOT LIKE '%"ear"%' OR p.features NOT LIKE '%"acc"%'
-                  OR p.features NOT LIKE '%"corr"%')""" +
+                  OR p.features NOT LIKE '%"corr"%' OR p.features NOT LIKE '%"st"%')""" +
         # real-time: whole calls together (a call counts in live_check only once every idea has the input)
         (" ORDER BY p.belief_id, p.id" if realtime else "") + """
            LIMIT ?""", (*params, max(1, limit) * 2))
@@ -189,7 +192,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
             or "seas" not in num or "dbeta" not in num or "ivol" not in num or "ltr" not in num or "delay" not in num \
             or "rskew" not in num or "coskew" not in num or "cvvol" not in num \
             or "hi_age" not in num or "ldvol" not in num or "vov" not in num or "rmom" not in num \
-            or "eslope" not in num or "ear" not in num or "acc" not in num or "corr" not in num
+            or "eslope" not in num or "ear" not in num or "acc" not in num or "corr" not in num \
+            or "st" not in num
     missing = [r for r in rows if _need(r)]
     todo = missing[:limit]
     done = 0
@@ -249,6 +253,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                 vp.update(market.acc_features(r["ticker"], d0))
             if "corr" not in have:
                 vp.update(market.corr_features(r["ticker"], d0))
+            if "st" not in have:
+                vp.update(market.st_features(r["ticker"], d0))
         except Exception:
             continue
         f.setdefault("num", {}).update(vp)
@@ -1269,6 +1275,9 @@ def fixed_rules() -> dict:
         # idea log, added 2026-12-06: betting against correlation (Asness, Frazzini, Gormsen & Pedersen 2020) — the
         # stock least correlated with the S&P 500 (3-day returns, ~5 years) for a long (the most correlated, for a short)
         "betting against correlation (-z_corr)": lambda f: -f["z_corr"],
+        # idea log, added 2026-12-07: salience theory (Cosemans & Frehen 2021) — avoid the stock whose standout days of
+        # the last month (returns furthest from the S&P's) were up days, for a long (short it, for a bearish call)
+        "avoid salient upside (-z_st)": lambda f: -f["z_st"],
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],

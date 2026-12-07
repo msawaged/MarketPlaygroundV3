@@ -895,3 +895,66 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   (mixing fetches reintroduces the drift). Switching the *official* grade to total return would shift every stored
   result slightly and is Murad's call; this proposal only adds a column and reports it. Practice-trade Portfolio math
   stays price-only on both sides (Polish/Builder choice) and is untouched. No look-ahead, no real-money, no gate change.
+
+---
+
+## 2026-12-07 — "Same inputs live as in testing": a nightly training/serving skew check on the ranker's features
+- **Area:** brain (data quality, honesty of the real-time checks). Proposal only, reporting only: no change to
+  `_passes`, `fit_production`, `live_check` / `live_veto` or ranker v2's activation rules.
+- **Status:** proposed
+- **Problem:** every rule and model is tested on features computed one way and run live on features computed another
+  way, and nothing checks that the two agree.
+  - Practice calls (the whole walk-forward test) get their features from `market.features(ticker, as_of)` with
+    as_of = that day's close. Real-time calls get theirs from `engine` at the moment of the call with
+    `as_of = market.today()`: `daily_closes` asks Alpaca for daily bars up to now, so during market hours the
+    in-progress day may be in the history, and mom20, max5, rskew (the live rule's own input), vp_* and rvol would then
+    read a partial day that no practice call ever saw. Whether Alpaca's IEX feed returns that bar mid-session is exactly
+    what the check would measure; today nothing does.
+  - Inputs added later are back-filled for real-time picks as of the day *before* entry (`research._enrich_as_of`,
+    deliberately, to avoid look-ahead), while the inputs the engine stored at call time are as of the call day. So one
+    real-time pick can mix two as-of dates across its features. Since Dec 4, `live_check` and `realtime_scores` (the
+    real-time proof a ranker or fixed rule must pass) read these mixed rows.
+  - This class of problem has already bitten once without any alarm: on Dec 4 the Builder found that all 3,399
+    real-time picks graded at 30 days (and 45-71% of those graded at 7) lacked ~20 features, so the real-time checks had
+    been scoring every model with those inputs stuck at the belief average for weeks (docs/research_ideas.md /
+    research.py comment above `REALTIME_ENRICH_DAYS`). Today (read-only SQL, picks entered since Nov 16) placeholder
+    values are rare (beta exactly 1.0 on 32 of 14,128 real-time picks, ldvol 15.0 on 58, amihud 0.0 on 59), so the
+    missing-value side is fixed; the computed-differently side has never been measured.
+  - It matters in late January: `live_veto` will judge ranker v2 on its first 300 real-time 90-day calls. If live
+    features are systematically different from tested ones, a real edge could be vetoed, or a fake one kept, for a
+    reason that has nothing to do with markets.
+- **Evidence / sources:**
+  - Breck, Cai, Nielsen, Salib & Sculley (Google, IEEE Big Data 2017), "The ML Test Score: A Rubric for ML Production
+    Readiness and Technical Debt Reduction": monitoring tests "Training and serving features compute the same values"
+    (training/serving skew, because the code that makes features at training and at serving time differs) and "Data
+    invariants hold in training and serving inputs": https://research.google/pubs/pub46555/ ; checklist copy:
+    https://gist.github.com/thinkhy/b5e79c55a0db61d2fc8243528b603115
+  - Google ML crash course, production ML monitoring (training-serving skew, schema and distribution checks on live
+    inputs): https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring
+- **Build sketch (size S-M):**
+  - `backend/v4/research.py`: `serving_skew(sample=150)`, run once a day from the existing daily job (not hourly; a
+    few hundred `daily_closes` calls, cached per ticker). Take a random sample of real-time picks entered in the last
+    14 days (one small indexed query on `entry_date`, LIMIT, no scans). For each, recompute the features the way a
+    practice call gets them: `market.features(ticker, entry_date - 1 trading day)` (the last close before the call,
+    the same as-of `_enrich_as_of` uses). Compare with the stored `features.num`, per key in `research.FEATS`.
+  - Store in kv `research:skew`: per feature, the share of picks whose stored value differs beyond a tolerance
+    (|diff| > 1e-6 x scale), the median and 90th-percentile absolute difference in units of that feature's cross-belief
+    sd, and a short list of example pick ids; plus "#1 agreement": the share of sampled calls where the live
+    ranker's #1 (`score_candidates`) is the same with stored and recomputed features. Also each feature's
+    placeholder share (value equal to its `NEUTRAL` fill) on real-time vs practice calls, the data-invariant half.
+  - Brain page, under "Does it hold up in real time?": one line, e.g. "Live inputs match tested inputs on 97% of
+    checked picks; the #1 would be the same on 99% of calls", or naming the worst feature when it doesn't. HQ health
+    status can show the same number.
+  - Tests: a pick stored with a partial-day mom20 is flagged and a clean one isn't; recompute never reads closes after
+    the pick's entry date; the job reads at most `sample` picks.
+- **How we'd know it worked:** the first run gives a number we don't have today. If #1 agreement is near 100% and
+  feature differences are tiny, the real-time checks can be trusted as they are (and the Brain page can say so). If a
+  feature like mom20 or rskew differs on many picks, the Builder can decide, before the late-January `live_veto`,
+  whether the engine should compute features as of the last close (as practice does), and the brain upgrade log gets a
+  measured reason instead of a guess.
+- **Risks:** extra Alpaca calls once a day (bounded by the sample; the bars cache absorbs repeats) and some memory on a
+  512Mi job (150 picks x one history each, freed per ticker). Recomputed values can differ for a harmless reason
+  (Alpaca re-adjusts history after splits and dividends), so the report should separate "small, proportional across
+  the whole history" from "differs only in the latest days". Reporting only: changing how live features are computed
+  would change live picks and is a separate decision for Murad / the Builder. No look-ahead, no gate change, no
+  real-money path.

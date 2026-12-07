@@ -3872,3 +3872,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   without `today`.
 - Files: backend/v4/lineages.py, backend/v4/tests/test_lineages_today.py, frontend/src/components/BrainLineages.jsx,
   frontend/src/components/BrainPage.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-07 ~19:00 UTC (CTO scout, key `scout`): research idea 27 (salience theory), idea 25 result, skew proposal
+- No new HQ messages from Murad (latest #2).
+- Idea 25 (return acceleration) recorded: no edge (raw -0.36%, t -1.11; risk-matched 0.00%). Idea 26 (`corr`) still
+  provisional at 96% coverage; early read in docs/research_ideas.md.
+- Idea 27: new feature `st` (Cosemans & Frehen 2021 salience theory value: salience-weighted minus plain mean daily
+  return over the last 21 sessions, salience vs SPY's return that day). `market.st` / `st_features`, stored by
+  `market.features` and `nn.make_features` (not MODEL_NUMERIC), in `research.FEATS` and `DIRECTIONAL`, backfilled by
+  `research.enrich` after `corr` (as of each pick's own date). Fixed rule "avoid salient upside (-z_st)". Research
+  only: no gate, ranker v2 rule or live path changed. Enrich will now also re-touch picks lacking `st` (cheap, 21
+  returns each); real-time 30-day picks still go first.
+- Part B proposal in docs/feature_ideas.md: "Same inputs live as in testing", a daily training/serving skew check
+  (engine computes real-time features as of `market.today()`, practice calls as of the close; nothing measures the gap).
+- Files: backend/v4/market.py, backend/v4/nn.py, backend/v4/research.py, backend/v4/tests/test_v4.py,
+  docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.

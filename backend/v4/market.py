@@ -1436,6 +1436,51 @@ def corr_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"corr": corr(dates, closes, sdates, scloses, i) if i >= 0 else 0.5}
 
 
+def st(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int,
+       window: int = 21, delta: float = 0.7, theta: float = 0.1, min_n: int = 15) -> float:
+    """Salience theory value (Cosemans & Frehen 2021, "Salience theory and stock prices: Empirical evidence", JFE
+    140(2), 460-483; Bordalo, Gennaioli & Shleifer's salience theory of choice): investors overweight a stock's most
+    eye-catching days, i.e. the days its return differed most from the market's. Over the last `window` daily simple
+    returns up to index i only: salience of day s = |r_s - m_s| / (|r_s| + |m_s| + theta) with m_s = SPY's return that
+    day (the paper uses the equal-weighted market; it reports value-weighted gives the same picture); days ranked by
+    salience (1 = most salient, ties in date order) get weight delta**rank, rescaled to average 1; ST = the
+    salience-weighted mean return minus the plain mean (= cov(weight, return)). High ST = the stock's standout days were
+    up days (salient upside, which the paper finds is overbought and lags next month); low = salient downside. 0.0
+    (neutral) with fewer than `min_n` matched returns. Clipped to [-0.5, 0.5]."""
+    if i < 1 or i >= len(closes) or not sdates:
+        return 0.0
+    spx = {d: c for d, c in zip(sdates, scloses)}
+    rs: list[float] = []
+    ms: list[float] = []
+    for k in range(max(1, i - window + 1), i + 1):
+        a, b = closes[k - 1], closes[k]
+        sa, sb = spx.get(dates[k - 1]), spx.get(dates[k])
+        if not a or a <= 0 or not b or b <= 0 or not sa or sa <= 0 or not sb or sb <= 0:
+            continue
+        rs.append(b / a - 1.0)
+        ms.append(sb / sa - 1.0)
+    n = len(rs)
+    if n < min_n:
+        return 0.0
+    sal = [abs(r - m) / (abs(r) + abs(m) + theta) for r, m in zip(rs, ms)]
+    order = sorted(range(n), key=lambda s: -sal[s])  # stable: ties keep date order
+    w = [0.0] * n
+    for rank, s in enumerate(order, start=1):
+        w[s] = delta ** rank
+    mw = sum(w) / n
+    mean_r = sum(rs) / n
+    val = sum((w[s] / mw) * rs[s] for s in range(n)) / n - mean_r
+    return max(-0.5, min(0.5, val))
+
+
+def st_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"st": ...} using closes (stock and SPY) up to as_of only."""
+    dates, closes = daily_closes(symbol)
+    sdates, scloses = daily_closes("SPY")
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"st": st(dates, closes, sdates, scloses, i) if i >= 0 else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1556,6 +1601,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "ear": ear(dates, closes, daily_volumes(symbol), sdates, scloses, i),
         "acc": acc(closes, i),
         "corr": corr(dates, closes, sdates, scloses, i),
+        "st": st(dates, closes, sdates, scloses, i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

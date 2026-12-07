@@ -150,6 +150,8 @@ def make_features(
         "acc": market.get("acc", 0.0),
         # betting against correlation: correlation of 3-day log returns with SPY over ~5 years (research + ranker v2 only; not MODEL_NUMERIC)
         "corr": market.get("corr", 0.5),
+        # salience theory value: salience-weighted minus plain mean daily return, last ~month vs SPY (research + ranker v2 only; not MODEL_NUMERIC)
+        "st": market.get("st", 0.0),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),

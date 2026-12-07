@@ -930,8 +930,13 @@ the app's (52.9%).
   penalizes it), and the stronger one tells which half carries the information in our sample.
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `acc` is
   out of `provisional` (coverage share >= 99%). Backfilled after `ear` in the same loop (cheap: closes only).
-- **Result:** pending. Run 2026-12-06 17:43 UTC: `acc` still provisional (coverage 98.8% of test calls); not recorded
-  until it passes 99%. (Early read, not final: raw -0.28%, t -0.88; risk-matched +0.07%, t 0.22.)
+- **Result (run 2026-12-07 17:31 UTC, n=2,703, `acc` out of provisional):** no edge. Raw lift -0.36% (beat 50.6%,
+  t -1.11, t_nw -0.54); risk-matched lift 0.00% (beat 51.5%, t 0.00, t_nw 0.00). lift_w -0.19% (t -0.73), median call
+  -0.19%. Ahead in only 2 of 4 stretches (-2.61%, +0.60%, +1.00%, latest -0.43%); the decay trend rises (slope +1.9%,
+  t_nw 1.72) only because the first stretch was so bad. Same #1 as the app 23% of the time and -1.15% behind it where
+  they differ (n_diff 2,077, t -2.03, t_nw -0.90). Not near the luck bar (3.32). Read beside "momentum (z_mom60)" (raw
+  -0.14%, t -0.42, same 0.00% risk-matched) it looks like a noisier copy of plain medium-term momentum, which also has
+  no edge in our calls; acceleration adds nothing over it. Not a candidate.
 
 ### 26. Betting against correlation: the stock least tied to the market (Asness, Frazzini, Gormsen & Pedersen)
 - **Added:** 2026-12-06
@@ -966,4 +971,42 @@ the app's (52.9%).
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.5; trust the result once `corr` is
   out of `provisional` (coverage share >= 99%). Backfilled after `acc` in the same loop (closes only; up to ~1,260
   returns per pick, cheap).
+- **Result:** pending. Run 2026-12-07 17:31 UTC: `corr` still provisional (coverage 96.0%); not recorded until it
+  passes 99%. (Early read, not final: raw +0.38%, beat 51.1%, t 1.27; risk-matched +0.65%, beat 53.8%, t 2.28, t_nw 1.71;
+  ahead in 3 of 4 stretches, latest -0.56%.)
+
+### 27. Salience theory: avoid the stock whose standout days were up days (Cosemans & Frehen)
+- **Added:** 2026-12-07
+- **Source:** Cosemans & Frehen (2021), "Salience theory and stock prices: Empirical evidence", Journal of Financial
+  Economics 140(2), 460-483: https://econpapers.repec.org/RePEc:eee:jfinec:v:140:y:2021:i:2:p:460-483 ; working paper
+  with the definitions: https://www.cfr-cologne.de/download/kolloquium/2017/CosemansFrehen.pdf ; built on Bordalo,
+  Gennaioli & Shleifer's salience theory of choice. US stocks: the high-minus-low ST decile spread earns -1.91% a month
+  equal-weighted (Newey-West t -13.1) and -0.80% value-weighted (t -5.2); five-factor alphas -2.04% / -1.01%. It
+  survives controls for MAX (shrinks but stays significant), skewness, idiosyncratic skewness and short-term reversal,
+  and a 14-characteristic Fama-MacBeth regression (all t above 3.0). Caveat: the paper tests one month ahead (it holds
+  when ST is lagged a further month, longer horizons not reported), so our 90-day hold is a stretch of its horizon.
+- **Why:** salient thinkers overweight the days a stock stood out most from the market. If its standout days were up
+  days the stock looks like a lottery ticket and gets overbought (low later returns); if they were down days it looks
+  riskier than it is and gets oversold. Our lottery-style rows read the *size* of big days (MAX, idea 5) or the shape
+  of the whole distribution (realized skew, idea 16, our live rule; coskewness, idea 17); none weights days by how far
+  they stood out *from the S&P that day*, which is the paper's point (a 5% day when the market rose 5% is not salient).
+- **Computed as:** `st` = over the last 21 daily simple returns up to the pick's own date (closes up to that date
+  only), salience of day s = |r_s - m_s| / (|r_s| + |m_s| + 0.1) with m_s = SPY's return that day; days ranked by
+  salience (1 = most salient, ties in date order) get weight 0.7^rank rescaled to average 1; ST = salience-weighted
+  mean return minus the plain mean (= cov(weight, return)); clipped to [-0.5, 0.5]; 0.0 (neutral, also the default
+  fill) with under 15 matched returns. theta 0.1 and delta 0.7 are the paper's baseline. Difference from the paper:
+  SPY (value-weighted) as the reference return instead of the equal-weighted CRSP index (the paper reports the
+  value-weighted reference gives the same picture). `market.st` / `market.st_features`; stored for new picks via
+  `market.features` and `nn.make_features` (not MODEL_NUMERIC); backfilled for older picks by `research.enrich` (other
+  features untouched). Directional (bearish calls flip it, so the rule shorts the stock with the most salient upside).
+  Research rule: `avoid salient upside (-z_st)`; `z_st` is also available to the learned ridge/gbm/net once its
+  coverage passes (learn_keys).
+- **What to look at:** raw and risk-matched lift, t, t_nw, lift_w, same_as_app / lift_diff, pos_blocks /
+  last_block_lift and the luck bar (now 59 tries). Read it next to "avoid right-skewed stocks (-z_rskew)" (the live
+  rule), "avoid lottery stocks (-z_max5)" and "short-term reversal (-z_mom20)": a high-ST stock usually also had a big
+  up day and a good month, so if -z_st only mirrors -z_rskew or reversal, same_as_app and lift_diff against those rows
+  will show it. A useful result is a lift that holds where it picks a different #1 from -z_rskew.
+- **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `st` is out
+  of `provisional` (coverage share >= 99%). Backfilled after `corr` in the same loop (21 returns per pick, cheap).
+  `corr` is still filling in (96% today), so `st` will lag it by a day or two.
 - **Result:** pending.
