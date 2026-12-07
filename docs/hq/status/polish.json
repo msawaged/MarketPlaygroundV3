@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-07T03:45:00Z",
- "last_run": "First check after the facelift: public pages hold up on a phone and the options card, Portfolio and My beliefs numbers all add up. Fixed two small things: the closed Greeks and early-exercise folds on the trade card showed an 'open' arrow, and the Brain countdown read '48:04' (looked like 48 hours) next to '25h 48m'; it now reads '48m 04s'.",
+ "updated_at": "2026-12-07T06:50:00Z",
+ "last_run": "Public pages all fine on a phone. Fixed a trade card mix-up: with $1,000 typed for a $250 spread it said '4 contracts fit' but started the count at 3 ($750), from a rounding slip; it now starts at 4. Also My beliefs says 'ran this idea 3 times today' instead of 'that day'.",
  "working_on": "Nothing open.",
- "next": "With the market open (Monday), check live option quotes and that orders queued over the weekend fill at the open.",
+ "next": "With the market open, check live option quotes and that orders queued over the weekend filled at the open.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []

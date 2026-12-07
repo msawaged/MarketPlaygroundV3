@@ -220,8 +220,9 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   // Options are bought in whole contracts, so they're sized by a contract count; shares by dollars.
   const [contractsBy, setContractsBy] = useState({});
   const ckey = pick ? `${pick.pick_id}:${pick.structure}` : '';
-  // with a budget, start at as many whole contracts as it buys (at least 1)
-  const fitN = budget && model?.capitalPerUnit ? Math.max(1, Math.floor(budget / model.capitalPerUnit)) : 1;
+  // with a budget, start at as many whole contracts as it buys (at least 1). contractsFor allows for float error:
+  // ($4.15 - $1.65) x 100 is $250.00000000000006, and a bare floor read $1,000 as 3 contracts beside "Fits: 4".
+  const fitN = budget && model?.capitalPerUnit ? Math.max(1, contractsFor(budget, model.capitalPerUnit)) : 1;
   const contracts = contractsBy[ckey] || fitN;
   const setContracts = (n) => setContractsBy((c) => ({ ...c, [ckey]: Math.max(1, Math.min(1000, n)) }));
   const optAmount = model?.kind === 'options' ? contracts * model.capitalPerUnit : amount;

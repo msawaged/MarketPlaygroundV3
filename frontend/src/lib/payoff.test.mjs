@@ -194,3 +194,13 @@ assert.ok(bsPrice(60, 100, 1, 0.4, 'put') < 40);
 assert.equal(optionValue(60, 100, 1, 0.4, 'put'), 40);
 assert.equal(optionValue(95, 100, 0.25, 0.3, 'put'), bsPrice(95, 100, 0.25, 0.3, 'put'));
 assert.equal(optionValue(140, 100, 1, 0.4, 'call'), bsPrice(140, 100, 1, 0.4, 'call'));
+
+// $4.15 - $1.65 is $250.00000000000006 a contract in floating point: $1,000 still buys 4, not 3 (2026-12-07).
+{
+  const leg = (action, k, p) => ({ action, option_type: 'Call', strike_price: k, est_premium: p, quantity: 1, expiration: '2027-03-19', instrument: 'option' });
+  const m = buildModel({ type: 'Bull Call Spread', vol: 0.3, trade_legs: [leg('Buy', 58, 4.15), leg('Sell', 65, 1.65)] }, 58, today);
+  assert.ok(m.capitalPerUnit > 250, 'float error present, so the test means something');
+  assert.equal(sizePosition(m, 1000).units, 4);
+  assert.equal(sizePosition(m, 3 * m.capitalPerUnit).units, 3);
+  console.log('float-safe contract count ok');
+}

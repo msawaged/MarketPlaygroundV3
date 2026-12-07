@@ -2908,3 +2908,27 @@ Found:
 
 Changed: StrategyCard's More detail is a named group (`group/more`, `group-open/more:`), so inner arrows follow their own
 fold (re-checked: ▾ while closed). BrainPage `until()` prints "48m 04s" under an hour.
+
+## 2026-12-07 (~06:30 UTC = Mon 1:30 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain (incl. "The full scorecard" fold), /close-call, /hot-trades
+on the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest
+#2). Next market grading "22h 48m, Tue 12:13 AM ET" at 1:25 AM ET Mon ✓.
+
+Signed in locally at 390 (offline server, throwaway SQLite, `MP_DEV_MARKET_OPEN=1`): "Airlines will have a record
+holiday travel season", $1,000, 3 months, options, Limit my risk -> DAL $58/$65 bull call spread, $4.15 - $1.65.
+
+Found:
+- Trade card contradicted itself: "Fits your $1,000: 4 contracts for $1,000" and "$1,000 fits 4 contracts, leaving $0
+  unspent", but the count started at 3 and The deal read "You pay about $750 today for 3 contracts". ($4.15 - $1.65)
+  x 100 is $250.00000000000006 in floating point, and the starting count used a bare floor (1000 / 250.00000000000006
+  = 3.99999...). The Spend box's own count (lib/sizing.contractsFor) already allowed for float error. Any budget that
+  is an exact multiple of a spread's cost could hit it.
+- My beliefs: "today · ... You ran this idea 3 times that day" (reads oddly beside "today").
+
+Changed: StrategyCard's starting count uses contractsFor (re-checked: 4 contracts, $1,000, best +$1,800 = 4 x ($7 -
+$2.50) x 100 ✓, breakeven $60.50 ✓); payoff.sizePosition floors with the same 1e-9 allowance (test added in
+payoff.test.mjs). My beliefs says "3 times today" / "yesterday", else "that day".
+Also checked after a paper trade: Portfolio moved like $7,834 = 105.5 sh x $58 x 1.28 ✓, beta 0.08 ✓, straight-line
+-10% -$781 = $6,119 x 12.8% ✓; Close Call SPY Dec 18 $675: YES cost $1,630.81 / $3,000 = 54% beside "Market's odds
+54%" ✓, breakeven $660 + $16.31 = $676.31 ✓, dates row shows the Builder's new weekly spread.

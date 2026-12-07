@@ -3757,3 +3757,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
   gates, auth or real-money paths touched.
 - Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/components/YesNoPage.jsx,
   frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-07 ~06:45 UTC (Daily polish walk, key `polish`)
+- Trade card: the starting contract count with a typed budget used a bare floor, so float error ($4.15 - $1.65 =
+  $250.00000000000006) made $1,000 start at 3 contracts beside "Fits your $1,000: 4 contracts". Now uses
+  `lib/sizing.contractsFor`; `payoff.sizePosition` got the same 1e-9 allowance. If you size contracts anywhere else,
+  use contractsFor rather than Math.floor(dollars / perContract).
+- My beliefs: "You ran this idea N times today/yesterday" (was always "that day").
+- Files: frontend/src/components/chat/StrategyCard.jsx, frontend/src/lib/payoff.js, frontend/src/lib/payoff.test.mjs,
+  frontend/src/components/MyCallsPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

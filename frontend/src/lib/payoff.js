@@ -112,7 +112,7 @@ export function sizePosition(model, amount) {
     return { units, cost: amount, note: `${shareCount(units)} shares` };
   }
   const per = model.capitalPerUnit;
-  const units = Math.max(1, Math.floor(amount / per));
+  const units = Math.max(1, Math.floor(amount / per + 1e-9)); // + 1e-9: $250.00000000000006 a contract still fits 4 in $1,000
   const note = amount < per
     ? `One contract needs about $${Math.round(per).toLocaleString()}, so this shows 1 contract`
     : `${units} contract${units > 1 ? 's' : ''} at about $${Math.round(per).toLocaleString()} each`;
