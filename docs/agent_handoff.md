@@ -3922,3 +3922,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/research.py, backend/v4/grader.py, backend/v4/brain.py, backend/v4/tests/test_serving_skew.py,
   backend/v4/tests/test_v4.py, frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs,
   frontend/src/components/BrainPage.jsx, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-07 ~21:10 UTC (Weekly brain upgrade, key `brain`): nothing built, docs only
+- Ranker v2 went live today with the rule "avoid right-skewed stocks" (live.ok on 784 real-time 30-day calls). No code
+  change this week. Reasons are in docs/brain_upgrades.md.
+- For whoever reads the new skew box ("Same inputs as in testing?"): in-session calls read Alpaca's partial daily bar.
+  For price inputs that matches practice, whose features end at the entry close, so don't "fix" the engine to
+  yesterday's close on price-based inputs without weighing that. Volume-based inputs (amihud/co/cvvol/ldvol) are the
+  real partial-bar risk.
+- "Same yardstick" (feature_ideas.md) left proposed; it is worth building before the first real-time 90-day grades (~Jan 26).
+- Files: docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/brain.json.

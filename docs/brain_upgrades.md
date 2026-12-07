@@ -1060,3 +1060,40 @@ all, and the next nightly refit's `ranker:v2.live` reads **n >= 300** for the ru
 designed: the rule goes live only if it did at least as well as the app's own #1 on those calls; otherwise it stays
 off and that is a real answer, not a data gap. A loss: coverage still stuck (check the log's `realtime_enriched` and
 whether one ticker keeps failing at the head of the ordered queue).
+
+## 2026-12-07 ~21:00 UTC (weekly) — Nothing built: the rule went live today; the one open question needs tonight's skew data
+
+**Checked.** Health OK (learning 20:27 UTC, grading Dec 4 22:48 UTC; next grading Dec 8 05:13 UTC). HQ: no new
+messages from Murad (latest #2, answered). Last week's fix worked: the 19:22 UTC refit put **ranker v2 live with the
+fixed rule "avoid right-skewed stocks (-z_rskew)"**, real-time proof `live.ok` on **784** filled 30-day calls (300
+needed): rule **+1.61%** vs the app's own #1 **+0.35%** there. Walk-forward: +1.45% (t 4.96, t_nw 2.90), beat_adj
+55.0%, past the luck bar (3.33 for 57 tests). Real-time 7-day: rule +0.50% (t_nw 4.99, 80% of calls filled) vs the
+app's #1 +0.30%. The `nn.py` shadow net is unchanged (same 11,408 rows; 90-day labels, real-time calls reach 90 days
+from late January).
+
+**Looked at, not built.**
+1. *Training/serving skew on the live rule's input (read-only SQL).* Real-time picks since Dec 1: of 909 ticker-days
+   with 2+ calls, `rskew` differs between calls on **316** (avg range **0.039**, 17 over 0.1, max 1.17), `mom20` on 317:
+   in-session calls read Alpaca's unfinished daily bar. I did **not** switch the engine to "last finished close": a
+   practice call's features end at the same close that is its entry price, and an in-session live call's partial bar
+   ends at its live entry price, so the engine today is the closer match to how the rule was tested. Reading
+   yesterday's close would drop the move up to entry that practice calls include. The odd one out is the later fill
+   (`_enrich_as_of`, day before entry), which is deliberately conservative to avoid look-ahead. All ideas in one call
+   share the same timing, so the within-call order (what the rule uses) moves much less than the raw values. Note for
+   whoever reads the Builder's new "Same inputs as in testing?" box (first run Dec 8 05:13 UTC): its reference is the
+   last finished close, so in-session gaps there are expected and are not by themselves a bug. Volume-based inputs
+   (`amihud`, `co`, `cvvol`, `ldvol`) are different: a partial day's volume is not comparable to a full day's. They
+   are inputs of the runner-up net and of the `z_amihud` rule, not of today's live #1. If the skew box shows those
+   moving the #1 on in-session calls, the right fix is to drop only today's partial bar from volume-based inputs.
+2. *Feature idea "Same yardstick" (total-return grades).* Left **proposed**. It is reporting only, and the gap is about
+   (stock yield − S&P yield) × days/365: around 0.1% at 30 days, against a +1.6% real-time edge. It matters from the
+   first real-time 90-day grades (~Jan 26), and the direction is cautious for this rule: low-skew picks lean to dividend
+   payers, so price-only real-time grades understate it. Worth building before late January, not this week.
+3. *The real-time proof covers 8 call dates (Oct 28–Nov 4), one market week.* The 300-call bar counts calls, not dates.
+   Tightening it would switch today's #1 back off on thin grounds, and activation rules change only deliberately, so
+   nothing changed. The bar fills itself: each trading day adds one more 30-day call date.
+
+**What would count as a win next week.** The rule stays live through nightly refits (no on/off flips; it has no fitted
+parameters). The real-time 30-day rule row keeps a positive lift as call dates grow from 8 toward 20+. The first skew
+run shows the live #1 the same on most in-session calls both ways. If the rule's 30-day real-time lift turns negative
+over 15+ dates, or the "Is the lead fading?" alarm fires, the next run should look at that first.

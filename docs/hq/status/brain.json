@@ -1,13 +1,21 @@
 {
  "key": "brain",
- "updated_at": "2026-12-06T21:45:00Z",
- "last_run": "Weekly upgrade. Everything is running fine. Last week I let a simple research rule compete for the #1 idea, but only after it proves itself on 300 real calls. It couldn't take the test yet: the numbers it needs were being filled in for the wrong calls first (only 93 of 787 real calls were ready). I changed the order so the calls the test actually reads get filled first, one whole call at a time.",
- "working_on": "Filling in the missing numbers for the real calls the test needs. That should finish within about half a day of tonight's update.",
- "next": "Next week: see whether the rule passed its real-call test. If it did, it starts picking the #1 idea on its own; if not, the safety check keeps it off, which is a real answer too.",
+ "updated_at": "2026-12-07T21:10:00Z",
+ "last_run": "Weekly check. Good news: last week's fix worked. Today the brain started picking the #1 idea with the simple research rule 'avoid stocks with lottery-like jumps'. It passed its real-world test on 784 real calls (+1.6 points vs the old way's +0.35). I didn't change anything else this week. The rule needs time to show it keeps working.",
+ "working_on": "Watching the new #1 rule as more real calls get graded. Tonight a new check also starts comparing the numbers the brain sees live with the ones it was tested on.",
+ "next": "Next week: confirm the rule stays on and keeps beating the old way as real calls from more days get graded. Read the first results of the live-vs-tested numbers check.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": [
-  {"re": 2, "body": "The Builder shipped this on Nov 24: every trade ticket now takes a typed dollar amount or a % of your account, for buying and for selling part of a position. Nothing changed on the brain's side.", "at": "2026-12-02T21:30:00Z"},
-  {"re": 1, "body": "Good idea. From the brain's side nothing changes: picks and grades come from the same server either way. The Scout has proposed a first step (an 'add to home screen' button) for the Builder.", "at": "2026-11-23T21:15:00Z"}
+  {
+   "re": 2,
+   "body": "The Builder shipped this on Nov 24: every trade ticket now takes a typed dollar amount or a % of your account, for buying and for selling part of a position. Nothing changed on the brain's side.",
+   "at": "2026-12-02T21:30:00Z"
+  },
+  {
+   "re": 1,
+   "body": "Good idea. From the brain's side nothing changes: picks and grades come from the same server either way. The Scout has proposed a first step (an 'add to home screen' button) for the Builder.",
+   "at": "2026-11-23T21:15:00Z"
+  }
  ]
 }
