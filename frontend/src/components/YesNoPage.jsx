@@ -386,7 +386,7 @@ export default function YesNoPage() {
   const go = (e) => { e.preventDefault(); const t = typed.trim().toUpperCase(); if (t) { setTicker(t); setTyped(''); } };
 
   return (
-    <Page title="Close Call" subtitle="Yes or no: will it close above the line? Real option odds, the brain's lean, practice money.">
+    <Page title="Close Call" subtitle="Yes or no: will it close above the line?">
       <Card className="mt-6">
         <form onSubmit={go} className="flex gap-2">
           <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`Stock or ETF (now ${ticker})`}
@@ -441,23 +441,17 @@ export default function YesNoPage() {
 
       {q && (
         <Card className={`mt-4 ${busy ? 'opacity-60' : ''}`}>
-          <div className="text-xl font-extrabold leading-snug">{q.question}</div>
+          <div className="font-display text-3xl leading-tight">{q.question}</div>
           <div className="mt-4 space-y-3">
             <OddsBar label="Market's odds (risk-neutral)" p={q.market_p} tone="bg-slate-400" />
-            {q.odds_source && <div className="-mt-1 text-[11px] text-slate-500">From {q.odds_source}.</div>}
             <OddsBar label={lean.label} p={q.brain_p} tone={lean.trailing ? 'bg-blue-500/40' : 'bg-blue-500'} />
           </div>
-          <MoveRange m={q.move} spot={q.spot} level={q.level} />
-          <ul className="mt-3 text-xs text-slate-400 space-y-1">
-            {q.reasons.map((r) => <li key={r}>• {r}</li>)}
-            <li className={lean.trailing ? 'text-amber-200/90' : ''}>• {lean.note}</li>
-          </ul>
 
           <div className="mt-5">
             <SizeInput title="Size" modes={['n', 'usd', 'pct']} mode={sizeMode}
               onMode={(m) => { setSizeMode(m); setSizeRaw(m === 'n' ? '1' : ''); }} raw={sizeRaw} onRaw={setSizeRaw}
               picks={{ n: [1, 5, 10, 25], usd: [100, 250, 500, 1000], pct: [0.5, 1, 2, 5] }}>
-              {sizeMode === 'n' ? 'Or type dollars or a % of your account to risk, and each side buys the whole contracts that fit.'
+              {sizeMode === 'n' ? null
                 : budget > 0 ? `Up to ${usdc(budget)} at risk on whichever side you pick. Each side shows its contracts.` : 'Type how much to risk.'}
             </SizeInput>
           </div>
@@ -468,8 +462,8 @@ export default function YesNoPage() {
               const over = overCash(n, t.cost, book?.error ? null : book?.cash);
               const yes = side === 'yes';
               return (
-                <div key={side} className={`rounded-2xl border p-3 ${yes ? 'border-green-400/40 bg-green-500/[0.07]' : 'border-red-400/40 bg-red-500/[0.07]'}`}>
-                  <div className={`text-2xl font-black ${yes ? 'text-green-300' : 'text-red-300'}`}>{side.toUpperCase()}</div>
+                <div key={side} className="rounded-2xl border border-slate-800 p-3">
+                  <div className={`text-2xl font-semibold ${yes ? 'text-green-300' : 'text-red-300'}`}>{side.toUpperCase()}</div>
                   {t.cost != null ? (n >= 1 ? (<>
                     <div className="mt-1 text-sm text-slate-200">Risk <b>{usdc(t.cost * n)}</b> to make <b>{usdc(t.profit * n)}</b></div>
                     {over
@@ -481,14 +475,25 @@ export default function YesNoPage() {
                     <div className="mt-0.5 text-xs text-slate-400 tabular-nums">Breaks even {yes ? 'above' : 'below'} {usd(t.breakeven, 2)}</div>
                   )}
                   <button disabled={busy || t.cost == null || n < 1 || over} onClick={() => answer(side, true)}
-                    className={`mt-3 w-full rounded-xl py-2.5 font-bold disabled:opacity-40 ${yes ? 'bg-green-600' : 'bg-red-600'}`}>Practice trade</button>
-                  <button disabled={busy} onClick={() => answer(side, false)} className="mt-2 w-full rounded-xl py-2 text-sm border border-slate-600 text-slate-200">Just call it</button>
+                    className={`mt-3 w-full rounded-xl py-2.5 font-semibold disabled:opacity-40 ${yes ? 'bg-green-600 hover:bg-green-500' : 'bg-red-600 hover:bg-red-500'}`}>Practice trade</button>
+                  <button disabled={busy} onClick={() => answer(side, false)} className="mt-2 w-full rounded-xl py-2 text-sm text-slate-400 hover:text-white">Just call it</button>
                 </div>
               );
             })}
           </div>
-<ListedCosts c={q.listed} open={q.market_closed === false} />
-          <p className="mt-3 text-xs text-slate-500">{q.spread_note} Built from real listed {q.ticker} options. The odds are risk-neutral (what option prices imply, not a forecast); the record below checks how often they came true. {q.price_source === 'strikes' && q.leg_vols ? `Practice trades cost the listed mid prices of the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options, each at its own implied volatility (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included), before bid/ask costs.` : q.price_source === 'smile' && q.leg_vols ? `Practice trades price the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options at the smile's implied volatilities for those strikes (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included and YES costs about ${Math.abs((q.strikes[0] + q.strikes[1]) / 2 - q.level) < 0.005 ? 'the odds shown' : `the odds of a close above ${usd((q.strikes[0] + q.strikes[1]) / 2, 2)}, the middle of the strikes`}), before bid/ask costs.` : q.price_source === 'spread' ? `Practice trades cost the listed mid price of the same $${strikeTxt(q.strikes[0])}/$${strikeTxt(q.strikes[1])} spreads (skew included), before bid/ask costs.` : q.price_source === 'line_iv' ? "Practice trades are priced at the line's implied volatility (no tight quote on the trade's strikes), before bid/ask costs." : 'Practice trades are priced at an estimated volatility (no live option quotes), before bid/ask costs.'} Practice money. Not investment advice.</p>
+<details className="group mt-4 border-t border-slate-800 pt-3">
+            <summary className="cursor-pointer list-none flex items-center justify-between text-sm text-slate-400 hover:text-white">
+              <span>How the odds work</span><span className="transition-transform group-open:rotate-180" aria-hidden>▾</span>
+            </summary>
+            {q.odds_source && <div className="mt-3 text-[11px] text-slate-500">Market's odds from {q.odds_source}.</div>}
+              <MoveRange m={q.move} spot={q.spot} level={q.level} />
+          <ul className="mt-3 text-xs text-slate-400 space-y-1">
+            {q.reasons.map((r) => <li key={r}>• {r}</li>)}
+            <li className={lean.trailing ? 'text-amber-200/90' : ''}>• {lean.note}</li>
+          </ul>
+            <ListedCosts c={q.listed} open={q.market_closed === false} />
+          <p className="mt-3 text-xs text-slate-500 leading-relaxed">{q.spread_note} Built from real listed {q.ticker} options. The odds are risk-neutral (what option prices imply, not a forecast); the record below checks how often they came true. {q.price_source === 'strikes' && q.leg_vols ? `Practice trades cost the listed mid prices of the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options, each at its own implied volatility (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included), before bid/ask costs.` : q.price_source === 'smile' && q.leg_vols ? `Practice trades price the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options at the smile's implied volatilities for those strikes (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included and YES costs about ${Math.abs((q.strikes[0] + q.strikes[1]) / 2 - q.level) < 0.005 ? 'the odds shown' : `the odds of a close above ${usd((q.strikes[0] + q.strikes[1]) / 2, 2)}, the middle of the strikes`}), before bid/ask costs.` : q.price_source === 'spread' ? `Practice trades cost the listed mid price of the same $${strikeTxt(q.strikes[0])}/$${strikeTxt(q.strikes[1])} spreads (skew included), before bid/ask costs.` : q.price_source === 'line_iv' ? "Practice trades are priced at the line's implied volatility (no tight quote on the trade's strikes), before bid/ask costs." : 'Practice trades are priced at an estimated volatility (no live option quotes), before bid/ask costs.'} Practice money. Not investment advice.</p>
+          </details>
         </Card>
       )}
 

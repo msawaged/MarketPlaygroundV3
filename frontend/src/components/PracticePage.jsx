@@ -630,17 +630,13 @@ export default function PracticePage() {
   return (
     <Page
       title="Practice"
-      subtitle="Pretend $100,000. Real prices. Zero risk."
+      subtitle="$100,000 of pretend money. Real prices."
       right={
-        <button onClick={load} aria-label="Refresh" className="mt-2 w-10 h-10 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center hover:border-blue-400">
+        <button onClick={load} aria-label="Refresh" className="mt-2 w-10 h-10 rounded-full border border-slate-800 text-slate-400 flex items-center justify-center hover:text-white hover:border-slate-600">
           <RefreshCw className={`w-4 h-4 ${s.refreshing ? 'animate-spin' : ''}`} />
         </button>
       }
     >
-      <button onClick={() => navigate('/close-call')} className="mt-4 w-full flex items-center justify-between rounded-2xl border border-slate-700 bg-slate-900/60 px-4 py-2.5 text-left text-sm hover:border-blue-400">
-        <span><b>Close Call</b> <span className="text-slate-400">· will it close above the line? Fixed risk, fixed payout.</span></span>
-        <span className="text-blue-300" aria-hidden>→</span>
-      </button>
       {s.loading && <div className="mt-6 h-40 rounded-3xl bg-slate-800/50 animate-pulse" />}
       {s.error && <Card className="mt-6 text-sm text-red-200 border-red-500/40">Couldn't load your practice account: {s.error}</Card>}
 
@@ -648,10 +644,10 @@ export default function PracticePage() {
         <Card className="mt-6 bg-slate-900 border-slate-800">
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs text-slate-400 font-semibold">Account value</div>
-              <div className="mt-1 text-4xl font-extrabold tabular-nums">{usd(a.total_value)}</div>
-              <div className={`mt-1 text-sm font-bold ${a.total_pnl >= 0 ? 'text-green-300' : 'text-red-300'}`}>
-                {signed(a.total_pnl)} ({fmtPct(a.total_return_pct)}) since you started with {usd(start)}
+              <div className="text-xs text-slate-500">Account value</div>
+              <div className="mt-1 text-5xl font-semibold tracking-tight tabular-nums">{usd(a.total_value)}</div>
+              <div className={`mt-1 text-sm font-medium tabular-nums ${a.total_pnl >= 0 ? 'text-green-300' : 'text-red-300'}`}>
+                {signed(a.total_pnl)} ({fmtPct(a.total_return_pct)}) <span className="text-slate-500 font-normal">all time</span>
               </div>
               {Math.abs(Number(a.dividends) || 0) >= 0.005 && (
                 <div className="mt-0.5 text-xs text-slate-300">
@@ -660,7 +656,7 @@ export default function PracticePage() {
               )}
             </div>
           </div>
-          <div className="mt-4 h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+          <div className="mt-4 h-1.5 rounded-full bg-slate-800 overflow-hidden flex">
             <motion.div className="h-full bg-blue-400" initial={{ width: 0 }} animate={{ width: `${investedPct}%` }} transition={{ duration: 0.8 }} />
           </div>
           <div className="mt-1.5 flex justify-between text-xs text-slate-300">
@@ -680,8 +676,9 @@ export default function PracticePage() {
       <BenchmarkCard b={s.data?.benchmark} />
 
       {mkt && !mkt.is_open && (
-        <div className="mt-4 rounded-2xl bg-amber-400/10 border border-amber-300/30 px-4 py-3 text-sm text-amber-100" role="status">
-          <b>The market is closed.</b> New share trades wait and fill at the opening price ({mkt.next_open_text}), just like a real broker. Prices can jump overnight. Practice options and Close Calls open right away at an estimate from the last prices.
+        <div className="mt-4 flex items-center gap-2 text-sm text-slate-400" role="status">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0" aria-hidden />
+          <span>Market closed. Share trades fill at the open ({mkt.next_open_text}).</span>
         </div>
       )}
 
@@ -705,7 +702,7 @@ export default function PracticePage() {
 
       {a && positions.length === 0 && queued.length === 0 && opts.length === 0 && (
         <Card className="mt-4 text-center py-7">
-          <LineChart className="mx-auto w-9 h-9 text-blue-300" aria-hidden />
+          <LineChart className="mx-auto w-8 h-8 text-slate-600" aria-hidden />
           <div className="mt-2 font-bold text-lg">{closedTrades.length ? 'No open positions' : 'Nothing here yet'}</div>
           <p className="mt-1 text-sm text-slate-400 max-w-xs mx-auto">{closedTrades.length ? 'Your past trades are below. ' : ''}Share a belief, pick a stock idea and tap <Term k="paper trade">Paper trade</Term>. It lands here.</p>
           <button onClick={() => navigate('/chat')} className="mt-5 rounded-2xl bg-blue-600 hover:bg-blue-500 px-5 py-3 font-bold">Find an idea</button>
@@ -839,6 +836,11 @@ export default function PracticePage() {
           <p className="mt-2 text-[11px] text-slate-500">Already counted in your account value above. Options closed early are estimates; expired ones settled at the stock's official close on expiration day.</p>
         </>
       )}
+
+      <button onClick={() => navigate('/close-call')} className="mt-6 w-full flex items-center justify-between border-y border-slate-800 py-3.5 text-left group">
+        <span><span className="block font-medium">Close Call</span><span className="block text-sm text-slate-500">Yes or no: will it close above the line?</span></span>
+        <span className="text-slate-600 group-hover:text-slate-300" aria-hidden>→</span>
+      </button>
 
       <p className="mt-5 text-[11px] text-slate-500">Practice account. No real money moves. Prices may be delayed; options prices are estimates.</p>
 

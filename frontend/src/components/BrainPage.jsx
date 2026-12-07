@@ -253,7 +253,7 @@ export default function BrainPage({ viewOnly = false }) {
       <div className="min-h-screen mp-bg text-white pb-28">
         <div className="max-w-lg mx-auto px-4" style={{ paddingTop: 'max(2rem, env(safe-area-inset-top))' }}>
           {viewOnly && <div className="text-sm font-bold text-slate-300">Market<span className="text-blue-400">Playground</span></div>}
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight">The brain, learning</h1>
+          <h1 className="mt-2 text-[2.8rem] leading-none">The brain, learning</h1>
           <div className="mt-6 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-5 text-center">
             <div className="mx-auto h-8 w-8 rounded-full border-2 border-blue-400 border-t-transparent animate-spin" aria-hidden />
             <div className="mt-3 font-bold">{err ? 'Reconnecting to the live brain…' : 'Connecting to the live brain…'}</div>
@@ -280,11 +280,11 @@ export default function BrainPage({ viewOnly = false }) {
           {d?.now && <span className="text-slate-500 normal-case font-medium tracking-normal">· updated {ago(d.now, now)}</span>}
         </div>
         {viewOnly && <div className="mt-3 text-sm font-bold text-slate-300">Market<span className="text-blue-400">Playground</span></div>}
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight">The brain, learning</h1>
-        <p className="mt-2 text-slate-300">Every belief teaches it which companies really move. Then the market grades it. Nothing here is staged: these are the real numbers, right now.</p>
+        <h1 className="mt-2 text-[2.8rem] leading-none">The brain, learning</h1>
+        <p className="mt-2 text-slate-400">Every belief teaches it which companies really move. Then the market grades it. Real numbers, live.</p>
         {err && <p className="mt-4 text-sm text-amber-300">Reconnecting to the live server… showing the last numbers it sent.</p>}
 
-        <div className="mt-5 rounded-3xl border border-blue-500/25 bg-slate-950/60 p-3 shadow-2xl ">
+        <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-900 p-3">
           <Network themes={d?.themes || []} firing={firing} />
           <p className="px-2 pb-1 text-[11px] text-slate-500">Left: the topics it knows best. Right: whether a belief is playing out in the market.</p>
         </div>
@@ -305,45 +305,23 @@ export default function BrainPage({ viewOnly = false }) {
           const gradedTimes = fed.length ? fed : [g?.at].filter(Boolean);
           const lastGrade = gradedTimes.length ? gradedTimes.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a)) : null;
           return (
-            <div className={`mt-3 rounded-2xl border px-3.5 py-2.5 text-xs ${good ? 'border-green-500/30 bg-green-500/[0.06] text-green-100' : 'border-amber-300/40 bg-amber-400/10 text-amber-100'}`}>
-              <span className="font-bold">{good ? 'Healthy.' : h ? (h.ok ? 'Learning round overdue.' : 'Last learning round didn’t finish.') : 'No learning round recorded yet.'}</span>{' '}
+            <div className={`mt-3 text-xs ${good ? 'text-slate-500' : 'rounded-xl border border-amber-300/40 bg-amber-400/10 px-3.5 py-2.5 text-amber-100'}`}>
+              {good && <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-400 mr-1.5 align-middle" aria-hidden />}
+              <span className={good ? 'text-slate-300' : 'font-bold'}>{good ? 'Healthy.' : h ? (h.ok ? 'Learning round overdue.' : 'Last learning round didn’t finish.') : 'No learning round recorded yet.'}</span>{' '}
               {h?.at && <>Last learning round {ago(h.at, now)}.</>}{' '}
               {lastGrade && <>Last market grading {ago(lastGrade, now)}{g && !g.ok ? ' (the last daily run didn’t finish)' : ''}.</>}
             </div>
           );
         })()}
-        {d?.regime?.regime && d.regime.regime !== 'unknown' && (() => {
-          const r = d.regime;
-          // "calm" is the backend's name for "everything else": not a steady climb, not turbulent. It can be choppy,
-          // so it's shown as "In between", with the S&P 500's own numbers and the rule (r.rule) under the label.
-          const m = { trending: ['Steady climb', 'text-green-300 border-green-500/30 bg-green-500/[0.06]', 'The S&P 500 is climbing steadily.'],
-            calm: ['In between', 'text-blue-200 border-blue-400/30 bg-blue-500/[0.06]', 'Not a steady climb and not turbulent.'],
-            crisis: ['Turbulent', 'text-red-300 border-red-500/30 bg-red-500/[0.06]', 'Big swings: volatility is high or stocks are well off their highs.'] }[r.regime];
-          const pct = (x, sign) => `${sign && x > 0 ? '+' : ''}${(x * 100).toFixed(1)}%`;
-          return m ? (
-            <div className={`mt-2 rounded-2xl border px-3.5 py-2.5 text-xs ${m[1]}`}>
-              <span className="font-bold">Market regime: {m[0]}.</span> <span className="text-slate-300">{m[2]} Different picking styles work in different regimes; the brain tests which.</span>
-              {typeof r.spy_vol20 === 'number' && r.spy_vol20 > 0 && (
-                <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-400 tabular-nums">
-                  <span>S&amp;P 500, 3 months: <span className="text-slate-200">{pct(r.spy_r60, true)}</span></span>
-                  <span>Off its 1-year high: <span className="text-slate-200">{pct(r.spy_dd)}</span></span>
-                  <span>Volatility (20 days, yearly): <span className="text-slate-200">{pct(r.spy_vol20)}</span></span>
-                </div>
-              )}
-              {r.rule && <div className="mt-1 text-[11px] leading-snug text-slate-500">{r.rule}</div>}
-            </div>
-          ) : null;
-        })()}
-
         {d?.next && (
           <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <div className="rounded-2xl border border-blue-400/30 bg-blue-500/10 p-3">
-              <div className="text-[11px] text-slate-400 font-semibold">Next learning round</div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3">
+              <div className="text-[11px] text-slate-500">Next learning round</div>
               <div className="mt-0.5 text-2xl font-extrabold tabular-nums">{until(d.next.learning, now)}</div>
               <div className="text-[11px] text-slate-400">Every hour: reads the news, practices</div>
             </div>
-            <div className="rounded-2xl border border-green-400/25 bg-green-500/[0.07] p-3">
-              <div className="text-[11px] text-green-200 font-semibold">Next market grading</div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3">
+              <div className="text-[11px] text-slate-500">Next market grading</div>
               <div className="mt-0.5 text-2xl font-extrabold tabular-nums">{until(d.next.grading, now)}</div>
               <div className="text-[11px] text-slate-400">{new Date(d.next.grading).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET, once {new Date(Date.parse(d.next.grading) - 86400000).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' })}'s close is final</div>
             </div>
@@ -354,7 +332,7 @@ export default function BrainPage({ viewOnly = false }) {
         <div className="mt-2 space-y-2">
           {(d?.activity || []).length === 0 && <p className="text-sm text-slate-500">Quiet right now. The next round starts on the clock above.</p>}
           <AnimatePresence initial={false}>
-            {groupActivity(d?.activity).slice(0, 6).map((e) => {
+            {groupActivity(d?.activity).slice(0, 4).map((e) => {
               const k = `${e.kind}|${e.at}`; const t = eventText(e);
               return (
                 <motion.div key={k} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
@@ -385,6 +363,109 @@ export default function BrainPage({ viewOnly = false }) {
             </div>
           ))}
         </div>
+
+        <h2 className="mt-8 text-xl font-extrabold">Just learned</h2>
+        <div className="mt-2">
+          <Feed items={d?.learned || []} render={(x) => (
+            <div className="rounded-2xl border border-slate-700/70 bg-slate-900/70 px-3.5 py-2.5">
+              <div className="text-[11px] text-slate-500">{x.from_news ? 'From today\'s news' : 'Practice belief'} · {ago(x.at, now)}</div>
+              <div className="text-sm font-semibold leading-snug">“{x.text}”</div>
+              {/* volatile picks bet on a big move either way (graded on |move|), so they get ↕, never ▲ */}
+              {x.picks?.length > 0 && <div className="mt-1 text-xs text-slate-300">→ {x.picks.map((p) => `${p.ticker} ${p.direction === 'bearish' ? '▼' : p.direction === 'volatile' ? '↕' : '▲'}`).join('  ·  ')}
+                {x.picks.some((p) => p.direction === 'volatile') && <span className="text-slate-500">  (↕ a big move either way)</span>}</div>}
+            </div>
+          )} />
+        </div>
+
+        <h2 className="mt-8 text-xl font-extrabold">Just graded by the market</h2>
+        <div className="mt-2">
+          <Feed every={2100} items={mergeGraded(d?.graded)} render={(x) => {
+            // Show the stock's own move vs the S&P (a bearish call wins when it's negative), not the signed call result.
+            const stock = (x.direction === 'bullish' || x.direction === 'bearish') && x.stock_vs_market != null;
+            const v = stock ? x.stock_vs_market : x.vs_market;
+            return (
+            <div className="rounded-2xl border border-slate-700/70 bg-slate-900/70 px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-bold">{x.ticker} <span className="text-xs font-semibold text-slate-400">{x.direction} · after {x.days} days{x.n > 1 ? ` · ${x.n} beliefs` : ''}</span></div>
+                <div className="text-[11px] text-slate-500">
+                  {x.live != null && (
+                    <span className={x.live ? 'text-sky-300' : 'text-slate-400'}>
+                      {x.live ? 'Real-time call' : 'Practice call'}{calledOn(x.called_on, x.live) ? ` from ${calledOn(x.called_on, x.live)}` : ''} ·{' '}
+                    </span>
+                  )}
+                  <span className="whitespace-nowrap">graded {ago(x.at, now)}</span>
+                </div>
+              </div>
+              <div className={`text-right font-extrabold shrink-0 ${x.right ? 'text-green-300' : 'text-red-300'}`}>
+                {/* a difference of two returns, so percentage points (pts), as everywhere else on the page */}
+                {x.right ? '✓' : '✗'} {(() => { const r = Number((Number(v || 0) * 100).toFixed(1)); return r === 0 ? '0.0' : `${r > 0 ? '+' : ''}${r.toFixed(1)}`; })()} pts
+                <div className="text-[10px] font-medium text-slate-500">{stock ? 'stock vs S&P 500' : x.direction === 'volatile' ? 'size of move vs S&P' : 'vs S&P 500'}</div>
+              </div>
+            </div>
+            );
+          }} />
+        </div>
+        {(d?.graded || []).some((x) => x.live === false) && (
+          <p className="mt-1.5 text-[11px] text-slate-500">Real-time calls were made before the result existed. Practice calls are made as of a past date and graded at once, so a 365-day grade can land today.</p>
+        )}
+
+        <h2 className="mt-8 text-xl font-extrabold">Growing every day</h2>
+        <div className="mt-2 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-3.5">
+          <Growth data={d?.growth} />
+          {c.graded_live != null && c.graded > c.graded_live && (
+            <p className="mt-2 text-[11px] text-slate-400">Real time means the call was made before the result existed. The other {(c.graded - c.graded_live).toLocaleString()} grades are practice calls made on past dates, each graded at once at up to five checkpoints (7, 30, 90, 180 and 365 days).</p>
+          )}
+        </div>
+
+        {d?.skill?.top && (() => {
+          const H = scoreHeadline(d.skill);
+          if (!H) return null;
+          const pts = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}`;
+          return (
+            <div className="mt-8">
+              <h2 className="text-2xl">How good is it?</h2>
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5">
+                  <div className="text-3xl font-semibold tabular-nums">{Math.round(H.beat * 100)}%</div>
+                  <div className="text-xs text-slate-500">of its #1 picks beat the S&amp;P 500, {d.skill.days} days later</div>
+                </div>
+                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5">
+                  <div className="text-3xl font-semibold tabular-nums">{pts(H.edge)}<span className="text-lg text-slate-500"> pts</span></div>
+                  <div className="text-xs text-slate-500">#1 pick vs its average idea{H.clears ? '' : ' (not clear of luck yet)'}</div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        <details className="group mt-6 rounded-2xl border border-slate-800">
+          <summary className="cursor-pointer list-none flex items-center justify-between px-4 py-3.5">
+            <span><span className="block font-medium">The full scorecard</span><span className="block text-xs text-slate-500">Luck checks, real-time tests, the strategists, every training run</span></span>
+            <span className="text-slate-500 transition-transform group-open:rotate-180" aria-hidden>▾</span>
+          </summary>
+          <div className="px-4 pb-4">
+        {d?.regime?.regime && d.regime.regime !== 'unknown' && (() => {
+          const r = d.regime;
+          // "calm" is the backend's name for "everything else": not a steady climb, not turbulent. It can be choppy,
+          // so it's shown as "In between", with the S&P 500's own numbers and the rule (r.rule) under the label.
+          const m = { trending: ['Steady climb', 'text-green-300 border-green-500/30 bg-green-500/[0.06]', 'The S&P 500 is climbing steadily.'],
+            calm: ['In between', 'text-blue-200 border-blue-400/30 bg-blue-500/[0.06]', 'Not a steady climb and not turbulent.'],
+            crisis: ['Turbulent', 'text-red-300 border-red-500/30 bg-red-500/[0.06]', 'Big swings: volatility is high or stocks are well off their highs.'] }[r.regime];
+          const pct = (x, sign) => `${sign && x > 0 ? '+' : ''}${(x * 100).toFixed(1)}%`;
+          return m ? (
+            <div className={`mt-2 rounded-2xl border px-3.5 py-2.5 text-xs ${m[1]}`}>
+              <span className="font-bold">Market regime: {m[0]}.</span> <span className="text-slate-300">{m[2]} Different picking styles work in different regimes; the brain tests which.</span>
+              {typeof r.spy_vol20 === 'number' && r.spy_vol20 > 0 && (
+                <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-400 tabular-nums">
+                  <span>S&amp;P 500, 3 months: <span className="text-slate-200">{pct(r.spy_r60, true)}</span></span>
+                  <span>Off its 1-year high: <span className="text-slate-200">{pct(r.spy_dd)}</span></span>
+                  <span>Volatility (20 days, yearly): <span className="text-slate-200">{pct(r.spy_vol20)}</span></span>
+                </div>
+              )}
+              {r.rule && <div className="mt-1 text-[11px] leading-snug text-slate-500">{r.rule}</div>}
+            </div>
+          ) : null;
+        })()}
 
         {d?.skill?.top && (() => {
           const sk = d.skill;
@@ -930,59 +1011,6 @@ export default function BrainPage({ viewOnly = false }) {
           );
         })()}
 
-        <h2 className="mt-8 text-xl font-extrabold">Just learned</h2>
-        <div className="mt-2">
-          <Feed items={d?.learned || []} render={(x) => (
-            <div className="rounded-2xl border border-slate-700/70 bg-slate-900/70 px-3.5 py-2.5">
-              <div className="text-[11px] text-slate-500">{x.from_news ? 'From today\'s news' : 'Practice belief'} · {ago(x.at, now)}</div>
-              <div className="text-sm font-semibold leading-snug">“{x.text}”</div>
-              {/* volatile picks bet on a big move either way (graded on |move|), so they get ↕, never ▲ */}
-              {x.picks?.length > 0 && <div className="mt-1 text-xs text-slate-300">→ {x.picks.map((p) => `${p.ticker} ${p.direction === 'bearish' ? '▼' : p.direction === 'volatile' ? '↕' : '▲'}`).join('  ·  ')}
-                {x.picks.some((p) => p.direction === 'volatile') && <span className="text-slate-500">  (↕ a big move either way)</span>}</div>}
-            </div>
-          )} />
-        </div>
-
-        <h2 className="mt-8 text-xl font-extrabold">Just graded by the market</h2>
-        <div className="mt-2">
-          <Feed every={2100} items={mergeGraded(d?.graded)} render={(x) => {
-            // Show the stock's own move vs the S&P (a bearish call wins when it's negative), not the signed call result.
-            const stock = (x.direction === 'bullish' || x.direction === 'bearish') && x.stock_vs_market != null;
-            const v = stock ? x.stock_vs_market : x.vs_market;
-            return (
-            <div className="rounded-2xl border border-slate-700/70 bg-slate-900/70 px-3.5 py-2.5 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-sm font-bold">{x.ticker} <span className="text-xs font-semibold text-slate-400">{x.direction} · after {x.days} days{x.n > 1 ? ` · ${x.n} beliefs` : ''}</span></div>
-                <div className="text-[11px] text-slate-500">
-                  {x.live != null && (
-                    <span className={x.live ? 'text-sky-300' : 'text-slate-400'}>
-                      {x.live ? 'Real-time call' : 'Practice call'}{calledOn(x.called_on, x.live) ? ` from ${calledOn(x.called_on, x.live)}` : ''} ·{' '}
-                    </span>
-                  )}
-                  <span className="whitespace-nowrap">graded {ago(x.at, now)}</span>
-                </div>
-              </div>
-              <div className={`text-right font-extrabold shrink-0 ${x.right ? 'text-green-300' : 'text-red-300'}`}>
-                {/* a difference of two returns, so percentage points (pts), as everywhere else on the page */}
-                {x.right ? '✓' : '✗'} {(() => { const r = Number((Number(v || 0) * 100).toFixed(1)); return r === 0 ? '0.0' : `${r > 0 ? '+' : ''}${r.toFixed(1)}`; })()} pts
-                <div className="text-[10px] font-medium text-slate-500">{stock ? 'stock vs S&P 500' : x.direction === 'volatile' ? 'size of move vs S&P' : 'vs S&P 500'}</div>
-              </div>
-            </div>
-            );
-          }} />
-        </div>
-        {(d?.graded || []).some((x) => x.live === false) && (
-          <p className="mt-1.5 text-[11px] text-slate-500">Real-time calls were made before the result existed. Practice calls are made as of a past date and graded at once, so a 365-day grade can land today.</p>
-        )}
-
-        <h2 className="mt-8 text-xl font-extrabold">Growing every day</h2>
-        <div className="mt-2 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-3.5">
-          <Growth data={d?.growth} />
-          {c.graded_live != null && c.graded > c.graded_live && (
-            <p className="mt-2 text-[11px] text-slate-400">Real time means the call was made before the result existed. The other {(c.graded - c.graded_live).toLocaleString()} grades are practice calls made on past dates, each graded at once at up to five checkpoints (7, 30, 90, 180 and 365 days).</p>
-          )}
-        </div>
-
         <h2 className="mt-8 text-xl font-extrabold">It grades itself, honestly</h2>
         <p className="mt-1 text-sm text-slate-300">Each new brain is tested on beliefs it has never seen. If it can't beat the simple baseline, it gets no vote. Here's every version:</p>
         <div className="mt-3 space-y-2">
@@ -1035,6 +1063,9 @@ export default function BrainPage({ viewOnly = false }) {
           </button>
         )}
 
+          </div>
+        </details>
+
         {viewOnly ? (
           <div className="mt-8 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-4 text-sm text-slate-300">
             <div className="font-bold text-white">This page only watches.</div>
@@ -1042,8 +1073,8 @@ export default function BrainPage({ viewOnly = false }) {
             Want to check the numbers yourself? <a href={`${API_BASE}/v4/brain`} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline">See the raw live data</a>.
           </div>
         ) : (
-        <div className="mt-8 rounded-3xl border border-blue-400/30 bg-blue-500/10 p-5 text-center">
-          <div className="text-lg font-extrabold">Teach it something.</div>
+        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-5 text-center">
+          <div className="font-display text-3xl">Teach it something.</div>
           <p className="mt-1 text-sm text-slate-300">Type a hunch. The market will grade it, and the brain learns from it.</p>
           <button onClick={() => navigate(account ? '/chat' : '/account')} className="mt-3 rounded-2xl bg-blue-600 hover:bg-blue-500 px-5 py-3 font-bold">{account ? 'Type a belief →' : 'Create a free account →'}</button>
         </div>

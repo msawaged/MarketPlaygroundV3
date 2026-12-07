@@ -237,6 +237,7 @@ export default function MyCallsPage() {
   const [s, setS] = useState({ loading: true });
   const acc = useAccount();
   const [editing, setEditing] = useState(null);
+  const [sureOpen, setSureOpen] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -250,7 +251,7 @@ export default function MyCallsPage() {
   const head = callSummary(sum);
 
   return (
-    <Page title="My beliefs" subtitle="Every belief you've shared, and how it's playing out.">
+    <Page title="My beliefs" subtitle="How each of your calls is playing out.">
       {s.loading && <div className="mt-8 space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 rounded-3xl bg-slate-800/50 animate-pulse" />)}</div>}
       {s.error && <Card className="mt-6 border-red-500/40 text-red-200 text-sm">Couldn't load your calls: {s.error}</Card>}
 
@@ -331,15 +332,18 @@ export default function MyCallsPage() {
                 </div>
               )}
               {b.graded && <YourSpot graded={b.graded} direction={b.direction} ownCp={b.sure?.checkpoint_days || checkpointFor(b.horizon_days)} />}
-              {b.sure && (b.sure.can_set || b.sure.prob != null) && (
+              {/* Set once in chat; here it's a one-line prompt until tapped (Dec 2026 trim) */}
+              {b.sure && (b.sure.can_set || b.sure.prob != null) && (b.sure.prob != null || sureOpen === b.belief_id ? (
                 <HowSure beliefId={b.belief_id} direction={b.direction} checkpointDays={b.sure.checkpoint_days} initial={b.sure.prob} canSet={b.sure.can_set} onSaved={reload} />
-              )}
+              ) : (
+                <button onClick={() => setSureOpen(b.belief_id)} className="mt-3 mr-4 text-xs font-medium text-slate-400 hover:text-white">+ How sure are you?</button>
+              ))}
               {editing === b.belief_id ? (
                 <WrongIf beliefId={b.belief_id} picks={b.picks} direction={b.direction} horizonDays={b.horizon_days} initial={b.wrong_if} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />
               ) : b.wrong_if ? (
                 <WrongIfStatus w={b.wrong_if} call={b.call} beliefId={b.belief_id} onEdit={() => setEditing(b.belief_id)} onAnswered={reload} />
               ) : (
-                <button onClick={() => setEditing(b.belief_id)} className="mt-3 text-xs font-semibold text-amber-200 hover:text-white">+ I'm wrong if…</button>
+                <button onClick={() => setEditing(b.belief_id)} className="mt-3 text-xs font-medium text-slate-400 hover:text-white">+ I'm wrong if…</button>
               )}
             </Card>
           </motion.div>
@@ -347,9 +351,10 @@ export default function MyCallsPage() {
       </div>
 
       {beliefs.length > 0 && (
-        <p className="mt-5 text-[11px] text-slate-500 leading-relaxed">
-          Big numbers are each stock's move since the idea, compared with the S&amp;P 500 (<Term k="vs s&p">vs S&amp;P</Term>), flipped for bearish calls (for big-move calls, how much more it moved than the S&amp;P, up or down): that's how your call is doing. The small line compares each pick with the simple way to trade the same idea (usually the sector fund): that's how well we picked. Options would have moved differently. {acc ? 'Saved to your account.' : 'Saved on this device only.'}
-        </p>
+        <details className="mt-5 text-[11px] text-slate-500 leading-relaxed">
+          <summary className="cursor-pointer list-none text-xs text-slate-400 hover:text-white">How to read these numbers</summary>
+          <p className="mt-2">Big numbers are each stock's move since the idea, compared with the S&amp;P 500 (<Term k="vs s&p">vs S&amp;P</Term>), flipped for bearish calls (for big-move calls, how much more it moved than the S&amp;P, up or down): that's how your call is doing. The small line compares each pick with the simple way to trade the same idea (usually the sector fund): that's how well we picked. Options would have moved differently. {acc ? 'Saved to your account.' : 'Saved on this device only.'}</p>
+        </details>
       )}
     </Page>
   );

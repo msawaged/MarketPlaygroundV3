@@ -3717,3 +3717,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   components (colors/labels); main rewrites in ToolSelectorPage, WelcomePage, BottomNavigation, ChatInterface,
   chat/StrategyCard, chat/HowToTrade, chat/HowSure, WhatsNew, AccountPage. Part 2 (News, Brain, My beliefs,
   Portfolio, Close Call) follows in the next hours from the same chat.
+
+## 2026-12-07 ~03:20 UTC (Chair, key `chair`, live with Murad): facelift part 2 (News, Brain, My beliefs, Portfolio, Close Call)
+- Same request as part 1. Measured with live data at phone width: Brain ~9,000px -> ~3,000px, News ~6,100px ->
+  ~3,500px, Close Call ~2,500px -> ~1,500px. Nothing deleted from the Brain page; please keep new research
+  write-ups inside the fold rather than above it.
+- BrainPage.jsx: order is now hero, network, health line, countdowns, live activity (4), counts, Just learned, Just
+  graded, Growing, then "How good is it?" (two numbers from luck.scoreHeadline) and ONE fold, "The full scorecard",
+  holding the regime box, the honest scorecard, luck check, real-time check, research rule, forward test,
+  BrainLineages, MuLine vs the classics and "It grades itself".
+- MoversFeed/TrendingPage: one action row per story ("30s story" + "Invest in this"); "vs S&P" no longer prints
+  "at β x" (in the tooltip); shorter MarketLine; first 5 stories and 4 shared beliefs, then "Show more".
+- MyCallsPage: "How sure are you?" collapses to a one-line link per card until set; footer explanation folded.
+- PracticePage: one-line market-closed note; Close Call link moved to the bottom as a list row.
+- YesNoPage: move range, reasons, listed costs and the pricing paragraph folded into "How the odds work".
+- Files: BrainPage.jsx, MoversFeed.jsx, TrendingPage.jsx, MyCallsPage.jsx, PracticePage.jsx, YesNoPage.jsx.

@@ -87,7 +87,7 @@ export function VsMarket({ v, beta = null, className = 'text-[11px]' }) {
   if (v == null) return null;
   return (
     <span className={`block ${className} text-slate-500 tabular-nums`}>
-      <span className={`font-semibold ${TONE[pctTone(v)]}`}>{vsPts(v)}</span> vs S&amp;P{beta != null && <> at {betaTxt(beta)}</>}
+      <span className={`font-semibold ${TONE[pctTone(v)]}`} title={beta != null ? `Allowing for ${betaTxt(beta)}` : undefined}>{vsPts(v)}</span> vs S&amp;P
     </span>
   );
 }
@@ -98,8 +98,7 @@ export function MarketLine({ bench }) {
   return (
     <p className="mt-1 text-xs text-slate-400">
       S&amp;P 500 <span className={`font-semibold tabular-nums ${TONE[pctTone(bench.change)]}`}>{signedPct(bench.change)}</span> {sessionLabel(bench.change_day)}.
-      {' '}Under each stock: the part of its move the whole market doesn't explain: its move minus β × the S&amp;P's,
-      where β is how far it has tended to move for each 1% the S&amp;P moves (past year). No β shown: the plain gap.
+      {' '}"vs S&amp;P" is the part of each stock's move the market doesn't explain (allowing for how much it usually swings).
     </p>
   );
 }
@@ -115,9 +114,9 @@ export function MoverCard({ item, i = 0, storyData = null, openNow = false }) {
     <>
     {story && <Suspense fallback={null}><StoryViewer headline={item.headline} preloaded={storyData} onClose={() => setStory(false)} /></Suspense>}
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-      className={`rounded-2xl border p-4 ${item.custom ? 'border-blue-500/50 bg-blue-950/30' : 'border-slate-700 bg-slate-900/90'}`}>
+      className={`rounded-2xl border p-4 ${item.custom ? 'border-blue-500/50 bg-blue-950/30' : 'border-slate-800 bg-slate-900'}`}>
       <div className="text-[11px] text-slate-500">{[item.source, item.custom ? (item.created_at && `newest ${ago(item.created_at)}`) : ago(item.created_at)].filter(Boolean).join(' · ')}</div>
-      <div className="mt-1 text-base font-bold leading-snug">
+      <div className="mt-1 text-base font-semibold leading-snug">
         {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-blue-200">{item.headline}</a> : item.headline}
       </div>
       {ai && <p className="mt-1 text-sm text-slate-400"><span className="text-slate-500">What it could mean: </span>{String(item.hunch).trim().replace(/[.!?…\s]+$/, '')}.</p>}
@@ -140,8 +139,7 @@ export function MoverCard({ item, i = 0, storyData = null, openNow = false }) {
         </div>
       )}
 
-      <div className="mt-3 text-[11px] text-slate-500 font-semibold">Companies it touches</div>
-      <ul className="mt-1.5 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/50">
+      <ul className="mt-3 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/50">
         {item.companies.map((c) => (
           <li key={c.ticker} className="flex items-center gap-3 px-3 py-2">
             <span className="w-14 shrink-0 leading-tight"><span className="block font-medium">{c.ticker}</span>{c.link === 'indirect' && <span className="text-[9px] font-medium text-slate-500">indirect</span>}</span>
@@ -159,14 +157,16 @@ export function MoverCard({ item, i = 0, storyData = null, openNow = false }) {
       </ul>
 
       {item.custom && <div className="mt-3"><StoryPlays q={item.q} /></div>}
-      <button onClick={() => setStory(true)} className="mt-3 w-full flex items-center justify-center gap-2 rounded-xl border border-blue-500/60 bg-blue-500/10 hover:bg-blue-500/20 py-2.5 text-sm font-bold text-blue-100">
-        <Play className="h-4 w-4 fill-current" /> Watch the story in 30 seconds
-      </button>
-      <button onClick={() => navigate(believeUrl(item.hunch))} className="mt-2 w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 text-sm font-bold">
-        See how to invest in this →
-      </button>
+      <div className="mt-3 flex gap-2">
+        <button onClick={() => setStory(true)} className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 hover:border-slate-500 px-3.5 py-2.5 text-sm font-medium">
+          <Play className="h-3.5 w-3.5 fill-current" aria-hidden /> 30s story
+        </button>
+        <button onClick={() => navigate(believeUrl(item.hunch))} className="flex-1 rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 text-sm font-semibold">
+          Invest in this →
+        </button>
+      </div>
       {ai && (
-        <button onClick={() => navigate(doubtUrl(item.hunch))} className="mt-2 w-full text-xs text-slate-400 hover:text-slate-200">
+        <button onClick={() => navigate(doubtUrl(item.hunch))} className="mt-2.5 text-xs text-slate-500 hover:text-slate-200">
           Think it's overblown? See the other side
         </button>
       )}
