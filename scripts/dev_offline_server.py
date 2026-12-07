@@ -171,11 +171,13 @@ def cash_dividends(sym):
 def stock_splits(sym):
     """None by default. MP_DEV_SPLITS="AVGO:2,DAL:0.5" gives each a split 10 days ago (the synthetic prices don't move
     for it, so only the share count and cost per share change on screen). Needs ALPACA_API_KEY set to anything for the
-    practice account to look splits (and dividends) up. Add MP_DEV_SPLIT_PRICES=1 to put the live price on the new scale."""
+    practice account to look splits (and dividends) up. Add MP_DEV_SPLIT_PRICES=1 to put the live price on the new scale,
+    MP_DEV_SPLIT_AHEAD_DAYS=1 to date the split tomorrow instead (orders waiting for the open show how it changes them)."""
     for part in os.getenv("MP_DEV_SPLITS", "").split(","):
         tk, _, r = part.partition(":")
         if tk.strip().upper() == sym.upper() and r:
-            return [{"ex_date": market.today() - timedelta(days=10), "ratio": float(r)}]
+            ahead = int(os.getenv("MP_DEV_SPLIT_AHEAD_DAYS", "-10"))   # 1 = tomorrow: walk orders waiting for the open
+            return [{"ex_date": market.today() + timedelta(days=ahead), "ratio": float(r)}]
     return []
 
 

@@ -132,6 +132,23 @@ function OptionSplitLine({ o }) {
   );
 }
 
+// A split between placing an order and the open it fills at (backend paper_trading._order_splits): the order is
+// adjusted the way a broker adjusts open orders, so it keeps its meaning. A sale sells the shares yours became; a buy
+// keeps its dollar amount, so it gets more shares at the new, lower price (fewer after a reverse split).
+function QueuedSplitLine({ o }) {
+  const list = (o.splits || []).filter((x) => Number(x.ratio) > 0 && Number(x.ratio) !== 1);
+  if (!list.length || o.fill_quantity == null) return null;
+  const names = list.map((x) => `${splitName(Number(x.ratio))} on ${shortDate(x.ex_date)}`).join(', then ');
+  return (
+    <div className="mt-1 text-xs text-amber-200/90">
+      {o.ticker} {names}: {o.side === 'sell'
+        ? <>this sells the {shares(o.fill_quantity)} your {shares(o.quantity)} became.</>
+        : <>this fills as about {shares(o.fill_quantity)} at about {usd(o.fill_est_price, 2)} (was {shares(o.quantity)} at {usd(o.est_price, 2)}), the same money.</>}
+      {' '}Brokers adjust open orders the same way.
+    </div>
+  );
+}
+
 function SpyLine({ v, ticker }) {
   if (!v) return null;
   const m = v.matched;
@@ -674,9 +691,10 @@ export default function PracticePage() {
           <div className="mt-2 space-y-2">
             {queued.map((o) => (
               <Card key={o.order_id} className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="font-bold">{o.side === 'sell' ? 'Sell' : 'Buy'} {o.ticker}</div>
+                <div className="min-w-0">
+                  <div className="font-bold">{o.side === 'sell' ? 'Sell' : o.side === 'short' ? 'Short' : 'Buy'} {o.ticker}</div>
                   <div className="text-xs text-slate-400">{shares(o.quantity)} · fills at the opening price{o.side !== 'sell' ? ` · about ${usd(o.quantity * o.est_price)} now` : ''}</div>
+                  <QueuedSplitLine o={o} />
                 </div>
                 <button onClick={() => cancel(o)} className="rounded-xl border border-slate-600 px-3 py-2 text-sm font-semibold hover:border-slate-400">Cancel</button>
               </Card>

@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-06T23:15:00Z",
- "last_run": "Close Call questions now keep their meaning when a stock splits. Before, 'NVDA above $150 on Fri' asked before a 2-for-1 was graded against the post-split close (about $75), so YES read as wrong and NO as right for nothing, while the practice trade on the same question was adjusted by the exchange rule and could say the opposite. Now the line moves like the option strikes ($150 becomes $75; 3-for-2 and reverse splits too), the question says so in one line, and answers are graded on the expiration-day close as it printed, the same price the practice trade settles at, so the answer and the trade always agree. Checked on a phone locally.",
+ "updated_at": "2026-12-07T02:30:00Z",
+ "last_run": "Practice orders waiting for the open now handle a stock split, like a broker. Before, a sale placed Friday night for all your 10 shares, filling at Monday's open on a 2-for-1, sold only 10 of the 20 shares they became, at the new half price: a fake 50% loss on those and 10 shares left behind. A waiting $1,000 buy got only $500 of stock. Now the sale sells the 20 shares, the buy keeps its dollar amount, and the waiting order says so before the open (e.g. 'NVDA 2-for-1 split on Dec 7: this sells the 20 shares your 10 shares became'). A waiting short now reads 'Short', not 'Buy'. Checked on a phone locally.",
  "working_on": "Nothing open.",
- "next": "Live after this deploy. Next run: Murad's next request, or a Prof Brown-ready pass over the newest features (queued share sales placed before a split is a small leftover).",
+ "next": "Live after this deploy. Next run: Murad's next request, or a Prof Brown-ready pass over the newest features (Close Call, Agent HQ, Brain page) on a phone.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Practice orders waiting for the open now handle a stock split, like a broker. Before, a sale placed Friday night for all your 10 shares, filling at Monday's open on a 2-for-1, sold only 10 of the 20 shares they became, at the new half price: a fake 50% loss on those and 10 shares left behind. A waiting $1,000 buy got only $500 of stock. Now the sale sells the 20 shares, the buy keeps its dollar amount, and the waiting order says so before the open (e.g. 'NVDA 2-for-1 split on Dec 7: this sells the 20 shares your 10 shares became'). A waiting short now reads 'Short', not 'Buy'. Checked on a phone locally.",
+   "at": "2026-12-07T02:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Close Call questions now keep their meaning when a stock splits. Before, 'NVDA above $150 on Fri' asked before a 2-for-1 was graded against the post-split close (about $75), so YES read as wrong and NO as right for nothing, while the practice trade on the same question was adjusted by the exchange rule and could say the opposite. Now the line moves like the option strikes ($150 becomes $75; 3-for-2 and reverse splits too), the question says so in one line, and answers are graded on the expiration-day close as it printed, the same price the practice trade settles at, so the answer and the trade always agree. Checked on a phone locally.",
@@ -54,11 +59,6 @@
    "re": "Make it an app (via chair)",
    "body": "Done, first step of making it an app: a required User Agreement. New accounts can't be created in the app without ticking an (unticked) 'I have read and agree to the User Agreement' box, and everyone who already has an account sees a short accept screen once at their next visit before they can continue. It's saved with the date for each account. It says in plain words: education and practice only, not investment/legal/tax advice, MuLabs isn't a broker or adviser and owes no fiduciary duty, AI can be wrong, practice isn't real results, trading (options especially) can lose more than you expect, your decisions are yours, real trading will be in your own brokerage account, 18+, no warranty, limited liability, and we'll ask again when it changes. There's a Privacy page too, and sign-up and Account say 'Practice money: free. Real-money trading: paid plan, coming soon.' The text is a draft for your lawyer. One piece my rules don't let me do: making the server itself refuse a sign-up without the tick (it lives in the sign-in code). Next run: the app-store shell.",
    "at": "2026-12-06T00:50:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The Brain page's scorecard contradicted itself: under its two big numbers it said the luck check below \"can't yet rule out luck\" once overlapping calls are counted honestly, and right below, the luck check marked that same test as passed. Both were true but about different #1 picks: the big numbers are the picks as chosen at the time (the old way, t 1.9 vs a bar of 3.33), while the luck box grades the retrained model that picks today's #1 (t 3.36, clears it). Now the scorecard says so in plain words, with both numbers. Checked on a phone locally with the live numbers. Display only: no numbers or gates changed. Since tonight's retrain didn't pass, today's #1 is back to the old way and the page was already consistent; it now also gives that #1's own luck number (t 1.0 vs 3.33), and the clearer wording shows whenever a retrained model picks the #1 again.",
-   "at": "2026-12-06T00:30:00Z"
   }
  ]
 }

@@ -3668,3 +3668,30 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Tests: test_v4.py `test_opposite_side_keeps_names_and_acronyms_capitalised` (extended). No research gates touched.
 - Files: backend/v4/seeder.py, backend/v4/tests/test_v4.py, frontend/src/lib/text.js, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-07 ~02:30 UTC (Builder, key `builder`): orders waiting for the open are adjusted for a stock split
+- No new HQ messages from Murad (latest #2). feature_ideas.md's only open proposal ("Same yardstick") is still
+  brain/Murad's call. Built my last run's leftover: share orders queued while the market is closed ignored a split
+  whose ex-date came before they filled.
+- Found: a sale queued Friday night for all 10 pre-split shares, filling at Monday's open on a 2-for-1 ex-date, ran
+  `_fill_queued` before `_apply_splits` and sold 10 shares at the post-split open: a fake ~50% loss on those and 10
+  shares left over. A queued $1,000 buy (5 shares at the $200 estimate) bought 5 at $100: $500 of stock.
+- backend/paper_trading.py: `_order_splits(splits, order_type, created_at, through_day)` (pure). A sale counts splits
+  with ex-date after the New York day it was placed (exactly when close_position hadn't split the position yet); a
+  buy/short counts ex-dates whose 9:30 open came after it was placed. `_fill_queued` now looks prices up outside the
+  lock, splits the position up to the fill day first (`_apply_splits(today=fill day)`) for a sale, and sells
+  quantity x ratio; if the SPLIT row isn't on the position yet (lookup timed out) the sale waits for a later load (up to
+  7 days, then fills anyway). A buy gets quantity x ratio at estimate / ratio only if the scaled estimate is nearer the
+  open (a pre-market price on the ex-date can already be post-split); the hold released is still exactly what was set
+  aside. `_queued_split_notes` adds `splits`, `fill_quantity`, `fill_est_price` to queued_orders for splits by the next
+  open (display; the preview counts only ex-dates after the day placed).
+- PracticePage.jsx: `QueuedSplitLine` under a waiting order ("NVDA 2-for-1 split on Dec 7: this sells the 10.8108
+  shares your 5.4054 shares became. Brokers adjust open orders the same way."); a queued short now reads "Short X" (was
+  "Buy X"). WhatsNew line.
+- scripts/dev_offline_server.py: `MP_DEV_SPLIT_AHEAD_DAYS=1` dates the dev split tomorrow (to see waiting orders).
+- Checked locally at 390 and 375: sale, buy and short rows, no overflow, no page errors. The fill itself is covered by
+  the unit test (dev prices have no post-split opens).
+- Tests: test_paper.py `test_orders_waiting_for_the_open_are_adjusted_for_a_split_like_a_broker_does`. No grading,
+  research, gates, auth or real-money paths touched.
+- Files: backend/paper_trading.py, backend/v4/tests/test_paper.py, frontend/src/components/PracticePage.jsx,
+  frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py, docs/agent_handoff.md, docs/hq/status/builder.json.

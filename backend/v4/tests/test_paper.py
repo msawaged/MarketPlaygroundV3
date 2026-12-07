@@ -737,6 +737,78 @@ def test_splits_are_applied_to_shares_held_into_the_ex_date_once_each(tmp_path, 
     assert c["status"] == "success" and c["quantity"] == 20 and abs(c["realized_pnl"]) < 1e-6
 
 
+def test_orders_waiting_for_the_open_are_adjusted_for_a_split_like_a_broker_does(tmp_path, monkeypatch):
+    """A sale queued on Friday night for 10 shares, filling at Monday's open on a 2-for-1 ex-date, sells the 20 shares
+    they became at the post-split open (it used to sell 10 at half price: a fake 50% loss on those, and 10 left over);
+    a partial sale sells the same part; a $1,000 buy queued at the old price buys $1,000 of shares, not half; a buy
+    placed when the price was already post-split isn't scaled twice. The waiting list says so before the open."""
+    import sqlite3
+    from datetime import date
+    monkeypatch.setenv("MP_DATA_DIR", str(tmp_path))
+    import backend.paper_trading as pt
+    db = str(tmp_path / "qs.db")
+    eng = pt.PaperTradingEngine(db_path=db)
+    prices = {"WSO": Decimal("200"), "ABC": Decimal("50")}
+    monkeypatch.setattr(eng, "_get_real_market_price", lambda t: prices[t])
+    monkeypatch.setattr(pt, "_dividends", lambda t: None)
+    monkeypatch.setattr(pt, "_splits", lambda t: None)
+    state = {"open": True, "fill": None}
+    monkeypatch.setattr(pt, "_clock", lambda: {"is_open": state["open"], "next_open": "2026-11-23T09:30:00-05:00"})
+    monkeypatch.setattr(pt, "_open_after", lambda t, after: state["fill"] and (state["fill"][0], state["fill"][1][t]))
+    for uid in ("all", "part"):
+        r = eng.execute_paper_trade(uid, {"ticker": "WSO", "type": "Buy Stock", "asset_class": "equity",
+                                          "trade_legs": [{"action": "Buy", "ticker": "WSO"}], "investment_amount": 2000}, "x")
+        assert r["status"] == "success"
+    with sqlite3.connect(db) as c:
+        c.execute("UPDATE transactions SET executed_at = '2026-11-02T15:00:00+00:00'")
+        c.execute("UPDATE positions SET opened_at = '2026-11-02T15:00:00+00:00'")
+    start = {u: eng.get_portfolio(u)["account"]["total_value"] for u in ("all", "part")}
+
+    state["open"] = False   # Friday Nov 20 after the close
+    pid = {u: eng.get_portfolio(u)["positions"][0]["position_id"] for u in ("all", "part")}
+    assert eng.close_position("all", pid["all"])["status"] == "queued"
+    assert eng.close_position("part", pid["part"], fraction=0.4)["quantity"] == 4.0
+    for kind, amt in (("WSO", 1000), ("ABC", 500)):
+        r = eng.execute_paper_trade("all", {"ticker": kind, "type": "Buy Stock", "asset_class": "equity",
+                                            "trade_legs": [{"action": "Buy", "ticker": kind}], "investment_amount": amt}, "x")
+        assert r["status"] == "queued"
+    with sqlite3.connect(db) as c:
+        c.execute("UPDATE orders SET created_at = '2026-11-20T22:00:00+00:00' WHERE status = 'pending' AND order_type = 'close'")
+        c.execute("UPDATE orders SET created_at = '2026-11-20T22:05:00+00:00' WHERE status = 'pending' AND ticker = 'WSO' "
+                  "AND order_type != 'close'")
+        # ABC was bought on Monday before the open, at a price that was already post-split ($50, not $100)
+        c.execute("UPDATE orders SET created_at = '2026-11-23T13:00:00+00:00' WHERE status = 'pending' AND ticker = 'ABC'")
+    splits = {"WSO": [{"ex_date": date(2026, 11, 23), "ratio": 2.0}], "ABC": [{"ex_date": date(2026, 11, 23), "ratio": 2.0}]}
+    monkeypatch.setattr(pt, "_splits", lambda t: splits.get(t))
+    now = {"day": date(2026, 11, 22)}   # "now" is the weekend: no split on the positions yet
+    orig = eng._apply_splits
+    monkeypatch.setattr(eng, "_apply_splits", lambda uid, today=None: orig(uid, today=today or now["day"]))
+
+    q = {(o["ticker"], o["side"]): o for o in eng.get_portfolio("all")["queued_orders"]}
+    assert q[("WSO", "sell")]["splits"] == [{"ex_date": "2026-11-23", "ratio": 2.0}] and q[("WSO", "sell")]["fill_quantity"] == 20
+    assert q[("WSO", "buy")]["fill_quantity"] == 10 and q[("WSO", "buy")]["fill_est_price"] == 100
+    assert q[("ABC", "buy")]["splits"] == []   # placed after the split's date: nothing to adjust
+    assert eng.get_portfolio("part")["queued_orders"][0]["fill_quantity"] == 8
+
+    # Monday's open: $101 on the new scale
+    state.update(open=True, fill=("2026-11-23", {"WSO": 101.0, "ABC": 50.0}))
+    prices.update({"WSO": Decimal("101"), "ABC": Decimal("50")})
+    now["day"] = date(2026, 11, 23)
+    p = eng.get_portfolio("all")
+    assert p["queued_orders"] == []
+    pos = {x["ticker"]: x for x in p["positions"]}
+    assert pos["WSO"]["quantity"] == 10 and abs(pos["WSO"]["avg_price"] - 101) < 1e-6   # the $1,000 buy: 10 at $101
+    assert pos["ABC"]["quantity"] == 10                                                 # $500 at $50, not doubled
+    with sqlite3.connect(db) as c:
+        sold = c.execute("SELECT quantity, exit_price, realized_pnl FROM closed_trades WHERE user_id = 'all'").fetchall()
+    assert sold == [(20.0, 101.0, 20.0)]            # 20 shares (cost $100 each after the split) at $101: +$20
+    assert abs(p["account"]["total_value"] - (start["all"] + 20)) < 1e-6
+
+    pp = eng.get_portfolio("part")
+    assert pp["queued_orders"] == [] and pp["positions"][0]["quantity"] == 12        # sold 8 of the 20, 12 left
+    assert abs(pp["account"]["total_value"] - (start["part"] + 20 * 1)) < 1e-6     # 20 shares x $1 gain, none fake
+
+
 def test_split_lookup_skips_option_symbols(tmp_path, monkeypatch):
     import backend.paper_trading as pt
     assert pt._PLAIN_TICKER.match("BRK.B") and pt._PLAIN_TICKER.match("SPY")

@@ -135,6 +135,34 @@ def _held_into(rows, ticker: str, day) -> Dict[str, Decimal]:
     return {k: max(Decimal("0"), v) for k, v in out.items()}
 
 
+def _order_splits(splits, order_type: str, created_at, through_day) -> Tuple[Decimal, List[dict]]:
+    """(product of ratios, [splits]) of the splits that change an order waiting for the open, the way a broker adjusts
+    open orders on the ex-date (2-for-1: 10 shares become 20, the price estimate halves; same money). A split counts
+    when its ex-date is on or before `through_day` (the fill's session, or the next open for a preview) and:
+    - a sale (order_type 'close'): its ex-date is after the New York day the sale was placed. That's exactly when the
+      position the sale was sized from hadn't been split yet (close_position applies splits up to that day first).
+    - a buy or short: the order was placed before that ex-date's 9:30 open, when the price estimate was pre-split."""
+    placed = _ny_day(created_at)
+    try:
+        t = datetime.fromisoformat(str(created_at).strip().replace(" ", "T").replace("Z", "+00:00"))
+        t = t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    except ValueError:
+        t = None
+    if placed is None or t is None or through_day is None:
+        return Decimal("1"), []
+    from backend.v4 import market as _m
+    out, ratio = [], Decimal("1")
+    for sp in sorted(splits or [], key=lambda x: x.get("ex_date")):
+        ex, r = sp.get("ex_date"), float(sp.get("ratio") or 0)
+        if not ex or r <= 0 or abs(r - 1) < 1e-9 or ex > through_day:
+            continue
+        hit = ex > placed if order_type == 'close' else _m._session_open_dt(ex.isoformat()) > t
+        if hit:
+            out.append({"ex_date": ex, "ratio": r})
+            ratio *= Decimal(str(r))
+    return ratio, out
+
+
 def _div_key(ticker: str, ex_day, side: str) -> str:
     """Stored as the DIVIDEND transaction's order_id, so each payment is made once: div:<ticker>:<ex-date>:<side>."""
     return f"div:{ticker}:{ex_day.isoformat()}:{side}"
@@ -643,27 +671,64 @@ class PaperTradingEngine:
 
     def _fill_queued(self, user_id: str) -> int:
         """Fill orders placed while the market was closed, at the opening price of the next session."""
+        from datetime import date as _date
+        from backend.v4 import market as _m
         filled = 0
+        with self._get_db_connection() as conn:
+            pend = [dict(o) for o in self._pending(conn, user_id)]
+        hits, adj = {}, {}
+        for o in pend:  # price lookups outside the lock; the fill below re-reads what's still pending
+            try:
+                hit = _open_after(o['ticker'], o['created_at'])
+            except Exception as e:
+                logger.warning(f"queued fill check failed for {o['ticker']}: {e}")
+                continue
+            if not hit:
+                continue
+            hits[o['order_id']] = hit
+            # A split between placing the order and the session it fills in: adjust it like a broker would (a sale
+            # placed for 10 pre-split shares sells the 20 they became; a buy keeps its money, not its share count).
+            try:
+                sp = _splits(o['ticker']) if _PLAIN_TICKER.match(str(o['ticker'] or "")) else None
+            except Exception as e:
+                logger.warning(f"splits {o['ticker']}: {e}")
+                sp = None
+            ratio, used = _order_splits(sp, o['order_type'], o['created_at'], _date.fromisoformat(hit[0]))
+            if used:
+                adj[o['order_id']] = (ratio, used)
+        # A sale filling on or after a split's ex-date: split the position up to that day first, so it sells the
+        # post-split shares at the post-split open (otherwise it sold half the shares at half the price, a fake loss).
+        for day in sorted({hits[k][0] for k, v in adj.items()
+                           if next(o for o in pend if o['order_id'] == k)['order_type'] == 'close'}):
+            try:
+                self._apply_splits(user_id, today=_date.fromisoformat(day))
+            except Exception as e:
+                logger.warning(f"splits before queued sale skipped: {e}")
         with self._lock, self._get_db_connection() as conn:
             for o in self._pending(conn, user_id):
-                try:
-                    hit = _open_after(o['ticker'], o['created_at'])
-                except Exception as e:
-                    logger.warning(f"queued fill check failed for {o['ticker']}: {e}")
-                    continue
+                hit = hits.get(o['order_id'])
                 if not hit:
                     continue
                 day, open_px = hit
-                from backend.v4 import market as _m
                 when = _m._session_open_dt(day).isoformat()  # 9:30 New York with that day's offset (-05:00 in winter)
                 px = Decimal(str(round(open_px, 4)))
+                ratio, used = adj.get(o['order_id'], (Decimal("1"), []))
                 if o['order_type'] == 'close':
                     pos = conn.execute("SELECT * FROM positions WHERE position_id = ? AND user_id = ?",
                                        (o['strategy_id'], user_id)).fetchone()
+                    recent = (_ny_day(datetime.now(timezone.utc)) - _date.fromisoformat(day)).days <= 7
+                    if pos and used and recent and any(not conn.execute(
+                            "SELECT 1 FROM transactions WHERE user_id = ? AND order_id = ?",
+                            (user_id, _split_key(o['ticker'], x["ex_date"], pos['position_type']))).fetchone()
+                            for x in used):
+                        continue  # the split isn't on the position yet (lookup timed out): fill on a later load
+                        # (after a week, fill anyway: a stuck sale is worse than one sized from the unsplit position)
+                    sell_q = (Decimal(str(o['quantity'])) * ratio).quantize(SHARE_STEP, rounding=ROUND_HALF_UP)
                     if pos:
-                        self._close_at(conn, pos, px, executed_at=when, qty=o['quantity'])
+                        self._close_at(conn, pos, px, executed_at=when, qty=sell_q)
                     conn.execute("UPDATE orders SET status = ?, filled_at = ?, filled_price = ?, filled_quantity = ? WHERE order_id = ?",
-                                 ('filled' if pos else 'cancelled', when, float(px), o['quantity'] if pos else 0, o['order_id']))
+                                 ('filled' if pos else 'cancelled', when, float(px),
+                                  float(min(sell_q, Decimal(str(pos['quantity'])))) if pos else 0, o['order_id']))
                     filled += 1
                     continue
                 qty = Decimal(str(o['quantity']))
@@ -671,7 +736,14 @@ class PaperTradingEngine:
                 est_comm = Decimal(str(o['commission'] or 0))
                 is_long = o['position_type'] == PositionType.LONG.value
                 mult = Decimal('1') if is_long else Decimal(str(self.margin_requirement))
-                held = qty * est_px * mult + est_comm
+                held = qty * est_px * mult + est_comm   # exactly what was set aside when it was placed
+                if used and px > 0 and est_px > 0:
+                    # Only if the estimate really was on the old scale: the scaled estimate must be nearer the open.
+                    # (A pre-market price on the ex-date could already be post-split.)
+                    import math
+                    if abs(math.log(float(px * ratio / est_px))) < abs(math.log(float(px / est_px))):
+                        qty = (qty * ratio).quantize(SHARE_STEP, rounding=ROUND_DOWN)
+                        est_px = est_px / ratio   # same money: the hold above doesn't change
                 comm = Decimal(str(self._calculate_commission(qty, px)))
                 actual = qty * px * mult + comm
                 # If it opened higher than the estimate, buy only what the account can afford
@@ -855,6 +927,35 @@ class PaperTradingEngine:
                         applied += 1
         return applied
 
+    def _queued_split_notes(self, queued: List[dict], clk: dict) -> None:
+        """Mark orders waiting for the open that a split will change by the time they fill (ex-date on or before the
+        next open): `splits` [{ex_date, ratio}], `fill_quantity` and, for buys, `fill_est_price`. Display only; the
+        fill itself is adjusted in _fill_queued. Lookups are the cached ones (12 h), within SPLIT_BUDGET."""
+        import time as _t
+        if not queued:
+            return
+        nxt = _ny_day(clk.get("next_open")) if clk.get("next_open") and not clk.get("is_open") else None
+        through = nxt or _ny_day(datetime.now(timezone.utc))
+        t0 = _t.time()
+        for i, o in enumerate(queued):
+            o["splits"] = []
+            if (i and _t.time() - t0 > SPLIT_BUDGET) or not _PLAIN_TICKER.match(str(o["ticker"] or "")):
+                continue
+            try:
+                sp = _splits(o["ticker"])
+            except Exception as e:
+                logger.warning(f"splits {o['ticker']}: {e}")
+                continue
+            # Splits after the day it was placed only: a buy placed before the open on the ex-date itself may already
+            # have a post-split estimate, which only the opening price can tell (the fill checks; the preview doesn't).
+            ratio, used = _order_splits(sp, "close", o["placed_at"], through)
+            if not used:
+                continue
+            o["splits"] = [{"ex_date": x["ex_date"].isoformat(), "ratio": x["ratio"]} for x in used]
+            o["fill_quantity"] = float((Decimal(str(o["quantity"])) * ratio).quantize(SHARE_STEP, rounding=ROUND_HALF_UP))
+            if o["side"] != "sell":
+                o["fill_est_price"] = round(float(Decimal(str(o["est_price"])) / ratio), 4)
+
     def _split_rows(self, conn, user_id: str) -> List[dict]:
         out = []
         for r in conn.execute("SELECT order_id, ticker, quantity, price, amount FROM transactions "
@@ -972,6 +1073,7 @@ class PaperTradingEngine:
                 "side": "sell" if o['order_type'] == 'close' else ("buy" if o['position_type'] == 'long' else "short"),
                 "quantity": o['quantity'], "est_price": float(o['price']), "placed_at": o['created_at'],
             } for o in self._pending(conn, user_id)]
+            self._queued_split_notes(queued, clk)
             held_for_orders = Decimal(str(user_data['cash_balance'])) - Decimal(str(user_data['buying_power'])) - short_margin
             return {
                 "user_id": user_id,
