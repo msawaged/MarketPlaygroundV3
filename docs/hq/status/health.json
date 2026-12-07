@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-07T05:15:00Z",
- "last_run": "Health check (05:15 UTC Dec 7). All healthy. No Render alerts or user emails in the last 12 hours. Four more backend deploys since the last check (02:14, 02:33, 02:39, 03:50) all succeeded, no crashes, out-of-memory kills or restarts. Learning ran 04:25 UTC ok; grade-and-train last ran Dec 4 ok (next Dec 8, normal for the weekend). Beliefs 9,416 (+126 on Dec 6), graded picks 133,273. Site loads (200).",
- "working_on": "Watching the backend's memory. Each deploy climbs to about 490-500 MB of 512 MB for a few minutes before settling near 445-460 MB; once, at 02:14 just before a deploy swapped it out, it touched about 515 MB without being killed. Very little headroom, but no failures so far.",
- "next": "Check Monday's grade-and-train run finishes ok, and that memory stays under the limit.",
+ "updated_at": "2026-12-07T13:20:00Z",
+ "last_run": "Health check (13:20 UTC Dec 7). All healthy. No Render alerts or user emails in the last 12 hours. Six backend deploys since the last check (05:14 to 13:05) all succeeded, with no crashes, out-of-memory kills or restarts. Learning ran 12:29 UTC ok; grade-and-train last ran Dec 4 ok (next Dec 8 05:13 UTC, normal after the weekend). Beliefs 9,477 (+89 so far today), graded picks 133,273. Site loads (200).",
+ "working_on": "Watching the backend's memory: it peaks around 485-508 MB of its 537 MB limit right after deploys, then settles near 425-485 MB. Tight, but nothing has been killed.",
+ "next": "Check that Tuesday's 05:13 UTC grade-and-train run finishes ok and that memory stays under the limit.",
  "needs_from_murad": [],
  "read_up_to": 2,
  "replies": []
