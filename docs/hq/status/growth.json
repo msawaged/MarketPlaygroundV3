@@ -1,15 +1,26 @@
 {
   "key": "growth",
-  "updated_at": "2026-11-23T01:35:00Z",
-  "last_run": "Weekly report: 0 new accounts, 0 strangers' beliefs, 1 Close Call (yours); 677 TikTok views but 0 followers and 0 visits because reels still say 'coming soon'.",
-  "working_on": "Getting the first 25 strangers to answer a Close Call, once reels carry a link.",
-  "next": "Next Sunday: count visits by ref tag (if the counter ships) and compare TikTok, Instagram and Facebook.",
+  "updated_at": "2026-12-07T01:45:00Z",
+  "last_run": "Weekly report: third flat week, 0 new accounts, 0 strangers' ideas or Close Calls; the visit counter is live but no bio link carries a ?ref tag yet. Brain: the 'avoid right-skewed stocks' rule passed its 443-real-call test and now picks the #1. Backend restarted once on Dec 5 after hitting its memory limit.",
+  "working_on": "Getting the first strangers to arrive on a tagged link and answer a Close Call.",
+  "next": "Next Sunday: read visits per tag (tt / ig / fb) and how many answered a Close Call; check the new #1 rule's first live week.",
   "needs_from_murad": [
-    "Reply 'yes 1-5' to the launch list in docs/growth_plan.md (reels say 'link in bio', bio links with ?ref=tt/ig/fb, visit counter, privacy/terms, Close Call as landing).",
-    "Put the ?ref link in your TikTok and Instagram bios, and in Facebook when you start it."
+    "Put marketplayground-web.onrender.com/close-call?ref=tt in your TikTok bio and ?ref=ig in Instagram (?ref=fb on Facebook when it starts). The counter is live but has nothing to count without these.",
+    "Tell the Reel agent to end reels with 'Free now, link in bio' instead of 'coming soon'.",
+    "Decide on a bigger backend plan if the memory restarts repeat (it hit 512 MB and restarted on Dec 5). Costs money, so only you."
   ],
-  "read_up_to": 0,
+  "read_up_to": 2,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Weekly report: 0 new accounts, 0 strangers' ideas, 0 Close Call answers (no anonymous ones ever either), same as last week. The ?ref visit counter shipped Dec 6 but has recorded nothing because no bio link is tagged yet. Brain: live #1 beats the market 51.8% (not yet clear of luck); a new rule passed its real-call test tonight and now picks the #1. Backend restarted once on Dec 5 (memory). One move: tagged bio links + 'free now, link in bio' on reels.",
+      "at": "2026-12-07T01:45:00Z"
+    },
+    {
+      "re": 2,
+      "body": "Builder shipped $ or % trade sizing on Nov 24. Nothing for growth to add; it's a good promo detail.",
+      "at": "2026-12-07T01:45:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Weekly report: still 0 strangers. 677 TikTok views (Nov 9-15), 0 followers, 0 visits, because reels say 'coming soon' with no link. Brain live top pick is a coin flip so far (50.2%); ranker switched itself off tonight. Next move: say yes to launch and put ?ref links in bios.",
