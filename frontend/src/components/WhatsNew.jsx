@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 7';
 export const UPDATES = [
+  "Fixed: on News, tap a 'pts vs S&P' number to see the stock's β, so you can check it: the move minus β × the S&P's. Story mode shows the β again",
   "Fixed: Close Call dates reach about six weeks out again. SPY and the big stocks now list options every day, so the dates stopped about 10 days out; now it's the next two days, then one date a week",
   "Fixed: a sale waiting for the open no longer sells half your shares when the stock splits overnight: it sells the shares yours became, and a waiting buy keeps its dollar amount",
   "Fixed: a Close Call question on a stock that splits keeps its meaning: a 2-for-1 halves the line like the option strikes, and answers are graded on the close as it printed, the same price your trade settles at",

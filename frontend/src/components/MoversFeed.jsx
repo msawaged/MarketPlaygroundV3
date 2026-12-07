@@ -73,7 +73,7 @@ export function Timing({ t, className = 'text-[11px]' }) {
 
 // The part of the stock's move the S&P 500 doesn't explain, on the same session: on a day the whole market falls, a
 // "story helps" stock down 3% may still be ahead of it. With a beta (vs_beta), the move minus beta x the S&P's, and the
-// line says "at β 1.8" so the numbers add up; without one, the plain gap. Points, so it never reads as a second price change.
+// β is one tap away ("at β 1.8") so the numbers can be checked; without one, the plain gap. Points, so it never reads as a second price change.
 export function vsPts(v) {
   const s = signedPct(v);
   return s == null ? null : s.replace('%', '') + ' pts';
@@ -83,12 +83,20 @@ export function betaTxt(b) {
   return b == null ? null : `β ${Number(b).toFixed(1)}`;
 }
 
-export function VsMarket({ v, beta = null, className = 'text-[11px]' }) {
+export function VsMarket({ v, beta = null, className = 'text-[11px]', inline = false }) {
+  // The feed keeps the β off the row (facelift trim) but a phone has no hover, so a tap shows it: without it, "-4.5%"
+  // beside "+0.8 pts" on a -1.5% S&P day looks like a wrong subtraction. inline: always "at β x" (Story mode, where a
+  // tap moves the story on and the note under "Who it moves" explains β).
+  const [open, setOpen] = useState(false);
   if (v == null) return null;
+  const pts = <span className={`font-semibold ${TONE[pctTone(v)]}`}>{vsPts(v)}</span>;
+  if (beta == null || inline) return <span className={`block ${className} text-slate-500 tabular-nums`}>{pts} vs S&amp;P{beta != null && <> at {betaTxt(beta)}</>}</span>;
   return (
-    <span className={`block ${className} text-slate-500 tabular-nums`}>
-      <span className={`font-semibold ${TONE[pctTone(v)]}`} title={beta != null ? `Allowing for ${betaTxt(beta)}` : undefined}>{vsPts(v)}</span> vs S&amp;P
-    </span>
+    <button type="button" onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }} aria-expanded={open}
+      title={`Allowing for ${betaTxt(beta)}`}
+      className={`block text-left ${className} text-slate-500 tabular-nums underline decoration-dotted decoration-slate-600 underline-offset-2`}>
+      {pts} vs S&amp;P{open && <> at {betaTxt(beta)}</>}
+    </button>
   );
 }
 
@@ -98,7 +106,7 @@ export function MarketLine({ bench }) {
   return (
     <p className="mt-1 text-xs text-slate-400">
       S&amp;P 500 <span className={`font-semibold tabular-nums ${TONE[pctTone(bench.change)]}`}>{signedPct(bench.change)}</span> {sessionLabel(bench.change_day)}.
-      {' '}"vs S&amp;P" is the part of each stock's move the market doesn't explain (allowing for how much it usually swings).
+      {' '}"vs S&amp;P" is each stock's move minus β × the S&amp;P's, where β is how far it has tended to move per 1% S&amp;P move (past year). Tap one to see its β.
     </p>
   );
 }

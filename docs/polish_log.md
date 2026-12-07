@@ -2932,3 +2932,27 @@ payoff.test.mjs). My beliefs says "3 times today" / "yesterday", else "that day"
 Also checked after a paper trade: Portfolio moved like $7,834 = 105.5 sh x $58 x 1.28 ✓, beta 0.08 ✓, straight-line
 -10% -$781 = $6,119 x 12.8% ✓; Close Call SPY Dec 18 $675: YES cost $1,630.81 / $3,000 = 54% beside "Market's odds
 54%" ✓, breakeven $660 + $16.31 = $676.31 ✓, dates row shows the Builder's new weekly spread.
+
+## 2026-12-07 (~09:25 UTC = Mon 4:25 AM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey, /terms, /privacy on the
+live site at 390x844: no page errors, no 4xx/5xx (only /learning's owner-only 403), no horizontal overflow. No new HQ
+messages from Murad (latest #2). Signed in locally (offline server, throwaway SQLite): Home, Basket builder (5-year
+mix: $10,000 -> $63,668 = +536.7%, 6.3668^(1/5) = +44.8%/yr ✓; S&P 2.0295^(1/5) = +15.2% ✓), Account, Portfolio,
+My beliefs: fine.
+
+Found:
+- News (Moving now): since facelift part 2 the β behind "pts vs S&P" was only a hover tooltip, so on a phone the
+  numbers can't be checked: MU "stock -4.5% on Fri / +0.8 pts vs S&P" on a -1.5% S&P day reads as a wrong
+  subtraction (it's -4.5 - 3.5 x -1.5; read-only SQL: kv_cache movers:betas MU 3.48, CLVT 0.22, TRI 0.03 ✓). The
+  feed's line also called β "how much it usually swings" (that's volatility, not β). Story mode shares the component,
+  so it lost "at β x" too, while its own note still said "No β shown: the plain gap".
+- Privacy notice, "Who helps us run it": didn't say that the beliefs, basket goals and news searches people type are
+  sent to an AI model provider (Anthropic / Claude) (backend interpreter.py, basket.py, customstory.py).
+
+Changed: MoversFeed VsMarket: with a β, "pts vs S&P" is a dotted-underline button; a tap adds "at β 0.2" (re-checked
+against live data: CLVT +10.6% - 0.2 x -1.5% = +10.9 ✓). MarketLine: "each stock's move minus β × the S&P's, where β is
+how far it has tended to move per 1% S&P move (past year). Tap one to see its β." Story mode passes `inline` (always
+shows "at β x"; a tap there moves the story on). Privacy: one sentence naming the AI provider (words typed, not name
+or email); Privacy "Last updated December 7, 2026" (the User Agreement version is untouched, nobody re-accepts).
+WhatsNew line.

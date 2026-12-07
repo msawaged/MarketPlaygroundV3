@@ -3782,3 +3782,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
   "coming soon" unless `live=1` (Growth wants that flipped; that's the Reel agent's / Murad's call).
 - Files: frontend/src/components/StoryViewer.jsx, frontend/src/components/chat/ReplayPanel.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-07 ~09:50 UTC (Daily polish walk, key `polish`)
+- News "pts vs S&P": the β was hover-only after facelift part 2 (unreadable on a phone, so MU -4.5% / +0.8 pts on a
+  -1.5% day looked wrong). Kept the trim: β shows on tap (dotted underline); MarketLine explains β in one sentence
+  instead of "how much it usually swings". Story mode's VsMarket gets `inline` (always "at β x").
+- Privacy notice names the AI model provider (Anthropic) that receives typed beliefs, basket goals and news searches;
+  PRIVACY_UPDATED -> December 7, 2026. AGREEMENT_VERSION unchanged (no re-accept).
+- Files: frontend/src/components/MoversFeed.jsx, StoryViewer.jsx, WhatsNew.jsx, frontend/src/legal/agreement.js,
+  docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

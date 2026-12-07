@@ -62,7 +62,7 @@ export const AGREEMENT = [
   ]],
 ];
 
-export const PRIVACY_UPDATED = 'December 6, 2026';
+export const PRIVACY_UPDATED = 'December 7, 2026';
 
 export const PRIVACY = [
   ['What we collect', [
@@ -77,7 +77,7 @@ export const PRIVACY = [
     'We don\'t sell your personal information, and we don\'t show ads.',
   ]],
   ['Who helps us run it', [
-    'Our servers and database are hosted by a cloud provider, emails go through an email provider, and market data comes from data providers (we send them tickers, not your personal details). If you connect a brokerage, your approved orders go to it.',
+    'Our servers and database are hosted by a cloud provider, emails go through an email provider, and market data comes from data providers (we send them tickers, not your personal details). The beliefs, basket goals and news searches you type are sent to an AI model provider (Anthropic, which makes Claude) to find the companies and funds they affect; we send the words you typed, not your name or email. If you connect a brokerage, your approved orders go to it.',
   ]],
   ['Your choices', [
     'You can change your name, turn alerts and emails off, and delete your account on the Account page. Deleting it removes your email, password, passkeys and any brokerage connection. The beliefs you wrote stay, no longer tied to you, because the shared learning uses them.',
