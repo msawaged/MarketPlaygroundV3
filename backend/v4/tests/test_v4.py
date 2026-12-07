@@ -3480,7 +3480,7 @@ def test_daily_job_records_grading_and_keeps_going_when_a_phase_dies(monkeypatch
     monkeypatch.setattr(grader, "_run_phase", fake)
     monkeypatch.setattr("sys.argv", ["grader", "--train"])
     grader.main()  # a dead optional phase doesn't fail the job
-    assert ran == ["grade", "train", "lineages", "ranker", "realtime"]
+    assert ran == ["grade", "train", "lineages", "ranker", "realtime", "skew"]
     h = json.loads(seeder._kv_get("health:grading"))
     assert h["ok"] and h["summary"] == {"graded": 5, "trained": "shadow"}
 
@@ -6832,7 +6832,10 @@ def test_yesno_after_hours_odds_read_the_smile_saved_in_market_hours(monkeypatch
     assert abs(sk["vol"] / yesno.smile_from_saved(sv, s0, lvl, yrs)["vol"] - math.sqrt(9 / 7)) < 1e-6
 
     # A smile from before the last session (nobody asked in it): says which day, not "the last session".
-    sv_old = dict(sv, at=(market.last_close_dt() - timedelta(days=1, hours=1)).astimezone(timezone.utc).isoformat())
+    # (the last minute of the day before the last session: within SMILE_MAX_AGE_DAYS whatever the weekday; a full day
+    # earlier fell outside it on Monday afternoons and the quote fell back to line_iv)
+    lc = market.last_close_dt()
+    sv_old = dict(sv, at=(lc.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(minutes=1)).astimezone(timezone.utc).isoformat())
     db.execute("UPDATE kv_cache SET v = ? WHERE k = ?", (json.dumps(sv_old), yesno._smile_key("WINR", exp)))
     q = yesno.quote("WINR", lvl, exp.isoformat())
     assert q["price_source"] == "smile" and "saved in the last session" not in q["odds_source"]

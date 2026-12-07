@@ -901,7 +901,7 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 ## 2026-12-07 — "Same inputs live as in testing": a nightly training/serving skew check on the ranker's features
 - **Area:** brain (data quality, honesty of the real-time checks). Proposal only, reporting only: no change to
   `_passes`, `fit_production`, `live_check` / `live_veto` or ranker v2's activation rules.
-- **Status:** proposed
+- **Status:** built 2026-12-07, commit "Brain page: same inputs live as in testing?" (Builder). Built as sketched, with these differences: samples 60 recent real-time *calls* (all their ideas, up to 400 picks) rather than 150 picks, so the #1 can be re-picked; the practice-way reference is the last close that was final when the call was made (that day from 4pm New York, else the day before), not always the day before entry, so after-close calls are not flagged for reading their own close; an input that only matches the later fill (research.enrich, day before entry) is counted apart as "filled later"; placeholder shares were not added (already rare, Dec 7 SQL). Runs as its own phase of the daily grading job ("skew").
 - **Problem:** every rule and model is tested on features computed one way and run live on features computed another
   way, and nothing checks that the two agree.
   - Practice calls (the whole walk-forward test) get their features from `market.features(ticker, as_of)` with

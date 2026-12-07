@@ -205,6 +205,15 @@ def _skill() -> dict:
             out["realtime"] = rt
     except Exception:
         pass
+    try:  # "same inputs live as in testing?": real-time inputs re-computed the practice way (research.skew_store)
+        from . import research
+        sk = research.skew_latest()
+        if sk and sk.get("picks"):
+            out["skew"] = {k: sk.get(k) for k in ("at", "days", "calls", "picks", "all", "session", "outside",
+                                                  "session_calls", "worst", "filled_later", "top1")}
+            out["skew"]["worst_detail"] = {k: (sk.get("features") or {}).get(k) for k in sk.get("worst") or []}
+    except Exception:
+        pass
     for r in rows:
         n = int(r["n"] or 0)
         out[r["g"]] = {"n": n, "beat_rate": round(int(r["beat"] or 0) / n, 3) if n else 0.0,

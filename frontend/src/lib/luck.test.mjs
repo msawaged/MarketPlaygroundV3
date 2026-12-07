@@ -322,3 +322,23 @@ console.log('scorecard headline follows today\'s #1 ok');
   assert.equal(forwardWho(skR, { by_days: { 7: { beliefs: 10 } } }), null);
 }
 console.log('luck forward-who ok');
+
+// "Same inputs as in testing?": shapes from research.serving_skew (test_serving_skew.py's in-session / after-close case)
+{
+  const { skewView } = await import('./luck.js');
+  assert.equal(skewView(null), null);
+  assert.equal(skewView({ picks: 0 }), null);
+  const v = skewView({
+    days: 14, calls: 2, picks: 4, all: { picks: 4, differ: 2, share: 0.5 }, session: { picks: 2, differ: 2, share: 1 },
+    outside: { picks: 2, differ: 0, share: 0 }, session_calls: 1, worst: ['rskew', 'mom20'],
+    worst_detail: { rskew: { differ_session: 2 }, mom20: { differ_session: 2 } },
+    top1: { n: 2, same: 1, session_n: 1, session_same: 0 },
+  });
+  assert.match(v.result, /4 ideas from 2 real-time calls of the last 14 days the practice way: 50% of ideas matched/);
+  assert.match(v.session, /On the 1 call made while the market was open, 2 of 2 ideas had an input that differed, most often right-skew of daily returns and the past month's return\. Outside market hours, all matched\./);
+  assert.equal(v.top1, "Read the practice way, today's #1 would have been the same idea on 1 of 2 calls (50%), and on 0 of the 1 made while the market was open.");
+  const quiet = skewView({ days: 14, calls: 3, picks: 9, all: { differ: 0, share: 0 }, session: { picks: 0 }, outside: { picks: 9, differ: 0 } });
+  assert.match(quiet.session, /None of the sampled calls were made while the market was open/);
+  assert.equal(quiet.top1, '');
+}
+console.log('skewView ok');

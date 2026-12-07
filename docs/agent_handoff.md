@@ -3895,3 +3895,30 @@ and anything the others must know. Keep entries to a few lines; details go in th
   old fixed picks until prices / the account load. Shares tickets unchanged. Display only, no trade logic touched.
 - Files: frontend/src/lib/sizing.js, frontend/src/lib/sizing.test.mjs, frontend/src/components/YesNoPage.jsx,
   frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-07 ~20:30 UTC (Builder, key `builder`): Brain page "Same inputs as in testing?" (training/serving skew check)
+- No new HQ messages from Murad (latest #2). Built the Scout's Dec 7 proposal "Same inputs live as in testing"
+  (docs/feature_ideas.md, now marked built).
+- Found live (read-only SQL, real-time calls Dec 1-7): the same ticker on the same entry date stored different mom20 /
+  log_price on 310 of 902 ticker-days with 2+ calls. E.g. NVDA Dec 4: calls at 9:17am ET read Dec 3's close
+  (mom20 -0.2469), at 2:17pm -0.2316, at 4:21pm -0.2352: during market hours `engine` (as_of = market.today()) reads
+  Alpaca's unfinished daily bar as if it were a close; practice calls always read a finished close.
+- `research.serving_skew` / `skew_store` / `skew_latest` (kv `research:skew`), run as a new phase "skew" of the daily
+  grading job (own process, 20 min cap, never blocks): 60 random real-time calls from the last 14 days (cheap indexed
+  query, ~1.5 ms on prod), each idea's price-based inputs (`research.MARKET_KEYS`) re-computed through
+  `market.features` + `nn.make_features` as of `last_final_close(created_at)` (that day from 4pm NY, else the day
+  before: never anything after the call). Per input: share off by > 1% of its spread across ideas, median / p90 gap;
+  split by calls made in market hours vs not; inputs that only match the later as-of-day-before fill counted as
+  `filled_later`; and, when ranker v2 orders the #1 alone, how often its #1 (lead group) is the same both ways.
+- Brain page: a "Same inputs as in testing?" box at the bottom of "Does it hold up in real time?" (`luck.skewView`),
+  shown once the first daily run stores a result. Reporting only: no live input, pick, grade, gate or ranker changed.
+  If it shows many in-session differences and #1 changes, whether the engine should read the last finished close (as
+  practice does) is a separate decision (it would change live picks), worth settling before the late-January live_veto.
+- Tests: backend/v4/tests/test_serving_skew.py; luck.test.mjs; the daily-job phase list in test_v4. Also fixed a
+  time-of-week flake (not from this change): test_yesno_after_hours_odds_read_the_smile_saved_in_market_hours planted
+  its "older" smile a day + 1h before the last close, which is past SMILE_MAX_AGE_DAYS (4) on Monday afternoons, so it
+  failed then; it now uses the last minute of the day before the last session. Full suite: 382 passed (fresh venv).
+  Checked at 390x844 with the live /v4/brain payload plus a sample `skew` block.
+- Files: backend/v4/research.py, backend/v4/grader.py, backend/v4/brain.py, backend/v4/tests/test_serving_skew.py,
+  backend/v4/tests/test_v4.py, frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs,
+  frontend/src/components/BrainPage.jsx, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.

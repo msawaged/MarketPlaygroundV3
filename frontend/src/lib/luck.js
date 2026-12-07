@@ -438,3 +438,56 @@ function addDays(iso, d) {
   t.setUTCDate(t.getUTCDate() + d);
   return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
+
+// Plain names for the price-based inputs (research.MARKET_KEYS), for "Same inputs as in testing?".
+const INPUT_LABEL = {
+  mom20: 'the past month\'s return', mom60: 'the 3-month return', mom250: 'the past year\'s return',
+  rs60: 'the 3-month return vs the S&P', dist_high: 'distance from the 52-week high', vol20: 'the past month\'s swings',
+  vol60: '3-month swings', log_price: 'the share price', vp_poc_dist: 'distance from the most-traded price',
+  vp_vah_dist: 'distance from the top of the value area', vp_val_dist: 'distance from the bottom of the value area',
+  vp_above_value: 'above the value area', vp_below_value: 'below the value area', rvol: 'today\'s volume vs normal',
+  mom_12_1: 'the 12-1 month return', fip_id: 'how steady the year\'s move was', resid_mom: 'the return the S&P can\'t explain',
+  beta: 'beta', max5: 'the 5 biggest daily jumps', mom_12_7: 'the 12-7 month return', mad: '21- vs 200-day average',
+  amihud: 'price impact per dollar traded', co: 'signed volume over a year', seas: 'same-season returns',
+  dbeta: 'downside beta', ivol: 'stock-specific swings', ltr: 'the 3-to-1-year return', delay: 'how late it follows the S&P',
+  rskew: 'right-skew of daily returns', coskew: 'coskewness', cvvol: 'how uneven its trading is',
+  hi_age: 'days since the 52-week high', ldvol: 'dollars traded a day', vov: 'how much its swings swing',
+  rmom: 'risk-adjusted momentum', eslope: 'trend slope', ear: 'the move around its last report', acc: 'return acceleration',
+  corr: 'correlation with the S&P', st: 'eye-catching up days', mu_dist: 'distance from the trend line',
+  mu_slope: 'the trend line\'s slope', mu_up: 'the trend line\'s direction', mu_age: 'days since the trend line turned',
+  mu_flips: 'how choppy the trend line is', reg_trend: 'the market mood (trend)', reg_crisis: 'the market mood (stress)',
+  reg_calm: 'the market mood (calm)',
+};
+
+/**
+ * "Same inputs as in testing?" (research.skew_store, reporting only): a sample of recent real-time calls with their
+ * price-based inputs re-computed the way practice calls get them (from a finished day's close). `s` is
+ * /v4/brain's skill.skew. Returns null until a run has checked any ideas, else {intro, result, session, top1}.
+ */
+export function skewView(s) {
+  if (!s || !(s.picks > 0) || !s.all) return null;
+  const pc = (x) => `${Math.round(x * 100)}%`;
+  const label = (k) => INPUT_LABEL[k] || k;
+  const intro = 'Practice calls read each stock\'s numbers at a finished day\'s close. A real-time call reads them the moment it is made, and while the market is open that includes the day so far, read as if it had closed.';
+  const result = `We re-computed the inputs of ${Number(s.picks).toLocaleString()} ideas from ${s.calls} real-time calls of the last ${s.days || 14} days the practice way: ${pc(1 - s.all.share)} of ideas matched on every input.`;
+  let session = '';
+  const S = s.session || {};
+  if (S.picks > 0) {
+    const sc = `${s.session_calls} call${s.session_calls === 1 ? '' : 's'}`;
+    const w = (s.worst || []).filter((k) => (s.worst_detail?.[k]?.differ_session || 0) > 0);
+    session = S.differ > 0
+      ? ` On the ${sc} made while the market was open, ${S.differ} of ${S.picks} ideas had an input that differed${w.length ? `, most often ${w.slice(0, 2).map(label).join(' and ')}` : ''}.`
+      : ` On the ${sc} made while the market was open, every input matched.`;
+    const O = s.outside || {};
+    if (O.picks > 0) session += O.differ > 0 ? ` Outside market hours, ${O.differ} of ${O.picks} differed.` : ' Outside market hours, all matched.';
+  } else {
+    session = ' None of the sampled calls were made while the market was open, so this run can\'t say how much the unfinished day moves them.';
+  }
+  let top1 = '';
+  const T = s.top1;
+  if (T && T.n > 0) {
+    top1 = `Read the practice way, today's #1 would have been the same idea on ${T.same} of ${T.n} calls (${pc(T.same / T.n)})`;
+    top1 += T.session_n > 0 ? `, and on ${T.session_same} of the ${T.session_n} made while the market was open.` : '.';
+  }
+  return { intro, result, session, top1 };
+}

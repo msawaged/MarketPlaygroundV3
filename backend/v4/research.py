@@ -1618,6 +1618,176 @@ def realtime_latest() -> dict | None:
     return json.loads(row["v"]) if row and row.get("v") else None
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# "Same inputs live as in testing" (docs/feature_ideas.md 2026-12-07; training/serving skew, Breck et al. 2017).
+# Practice calls get their inputs from market.features(ticker, as_of) with as_of = a finished day's close. A real-time
+# call gets them at the moment it is made (engine: as_of = market.today()), and while the market is open Alpaca's daily
+# bars include the unfinished day, so mom20, max5, rskew, rvol, ... read a part-day bar as if it were a close (prod,
+# Dec 1-7: the same ticker on the same entry date stored different mom20 on 310 of 902 ticker-days with 2+ calls).
+# Once a day this re-computes the inputs of a sample of recent real-time calls the way a practice call gets them, from
+# the last close that was final when the call was made, and stores how often and how far they differ, and whether the
+# live ranker's #1 would change. Reporting only: no pick, gate, grade or live input is changed.
+SKEW_KEY = "research:skew"
+SKEW_DAYS = 14        # real-time calls made in the last this many days
+SKEW_CALLS = 60       # calls sampled per run (all their ideas: a few hundred picks, one bar history per ticker)
+SKEW_MAX_PICKS = 400
+SKEW_SD = 0.01        # an input "differs" when it is off by more than 1% of its spread across the sampled ideas
+_NOT_MARKET = ("is_etf", "same_dir", "claude_rank_frac", "log_horizon", "conviction")  # from the call, not prices
+MARKET_KEYS = tuple(k for k in FEATS if k not in _NOT_MARKET) + REG_KEYS
+
+
+def _ny(created_at: str) -> datetime:
+    from . import market
+    t = datetime.fromisoformat(str(created_at).replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return t.astimezone(market.NY) if market.NY else t - timedelta(hours=5)
+
+
+def last_final_close(created_at: str) -> date:
+    """The date whose close was final when a real-time call was made: that day from 4pm New York on, else the day
+    before (market.features then reads the last session on or before it, so weekends and holidays fall back on their
+    own). Early-close days (1pm) count from 4pm too, which can only overstate the gap for calls made 1-4pm on them."""
+    t = _ny(created_at)
+    return t.date() if (t.hour, t.minute) >= (16, 0) else t.date() - timedelta(days=1)
+
+
+def in_session(created_at: str) -> bool:
+    """Made on a weekday between 9:30am and 4pm New York (holidays aren't known here; on them nothing differs)."""
+    t = _ny(created_at)
+    return t.weekday() < 5 and (9, 30) <= (t.hour, t.minute) < (16, 0)
+
+
+def _market_num(ticker: str, direction: str, as_of: date) -> dict:
+    """A pick's price-based inputs exactly as engine stores them (via nn.make_features), from closes up to as_of."""
+    from . import market, nn
+    m = market.features(ticker, as_of)
+    rec = nn.make_features(belief_text="", themes=[], core_direction="bullish", horizon_days=90, conviction="medium",
+                           cand={"ticker": ticker, "direction": direction or "bullish"}, market=m, rank=0, n_cands=1,
+                           is_etf=False, backfill=False)["num"]
+    return {k: float(rec[k]) for k in MARKET_KEYS if k in rec}
+
+
+def serving_skew(calls: int = SKEW_CALLS, days: int = SKEW_DAYS, today: date | None = None,
+                 max_picks: int = SKEW_MAX_PICKS) -> dict:
+    """Compare the inputs real-time calls stored with the same inputs re-computed the way practice calls get them
+    (closes up to last_final_close: never anything after the call was made). Returns the report (see SKEW_KEY)."""
+    from . import market
+    today = today or market.today()
+    since = (today - timedelta(days=days)).isoformat()
+    bs = db.query("SELECT id, created_at, direction FROM beliefs WHERE as_of_date >= ? AND source <> 'seed_backfill' "
+                  "ORDER BY random() LIMIT ?", (since, int(calls)))
+    out = {"at": datetime.now(timezone.utc).isoformat(), "days": days, "calls": 0, "picks": 0}
+    if not bs:
+        return out
+    meta = {b["id"]: b for b in bs}
+    ph = ",".join("?" * len(meta))
+    rows = db.query(f"SELECT id, belief_id, ticker, direction, entry_date, features FROM picks WHERE belief_id IN ({ph}) "
+                    "ORDER BY belief_id, id", tuple(meta))[:max_picks]
+    per_call: dict[str, list] = {}
+    for r in rows:
+        b = meta[r["belief_id"]]
+        num = _with_derived((db.loads(r["features"], {}) or {}).get("num") or {})
+        if not num:
+            continue
+        ref = last_final_close(b["created_at"])
+        try:
+            rec = _market_num(r["ticker"], r["direction"], ref)
+        except Exception:  # no history / data outage: leave the pick out rather than guess
+            continue
+        per_call.setdefault(r["belief_id"], []).append(
+            {"id": r["id"], "dir": r["direction"], "num": num, "rec": rec, "ref": ref, "ticker": r["ticker"],
+             "entry": str(r["entry_date"])[:10], "session": in_session(b["created_at"])})
+    picks = [p for ps in per_call.values() for p in ps]
+    if not picks:
+        return out
+    sd = {}
+    for k in MARKET_KEYS:
+        v = np.array([p["rec"][k] for p in picks if k in p["rec"]])
+        sd[k] = float(v.std()) if len(v) > 1 and v.std() > 1e-9 else 1.0
+    feats: dict[str, dict] = {}
+    later = 0
+    for p in picks:
+        p["diff"] = []
+        alt = None  # inputs filled in later (research.enrich) use the day before entry; only checked when one differs
+        for k in MARKET_KEYS:
+            if k not in p["num"] or k not in p["rec"]:
+                continue
+            gap = abs(float(p["num"][k] or 0.0) - p["rec"][k]) / sd[k]
+            f = feats.setdefault(k, {"n": 0, "gaps": [], "differ": 0, "differ_session": 0, "n_session": 0})
+            if gap > SKEW_SD:
+                d_enrich = _enrich_as_of({"entry_date": p["entry"], "source": "live", "as_of_date": p["entry"]})
+                if d_enrich != p["ref"]:
+                    if alt is None:
+                        try:
+                            alt = _market_num(p["ticker"], p["dir"], d_enrich)
+                        except Exception:
+                            alt = {}
+                    if k in alt and abs(float(p["num"][k] or 0.0) - alt[k]) / sd[k] <= SKEW_SD:
+                        later += 1  # stored by the later fill, as of the day before entry: a date mix, not a bad value
+                        continue
+            f["n"] += 1
+            f["gaps"].append(gap)
+            f["n_session"] += int(p["session"])
+            if gap > SKEW_SD:
+                f["differ"] += 1
+                f["differ_session"] += int(p["session"])
+                p["diff"].append(k)
+    for k, f in feats.items():
+        g = np.array(f.pop("gaps")) if f["gaps"] else np.zeros(1)
+        f.update(share=round(f["differ"] / f["n"], 4) if f["n"] else 0.0,
+                 med_sd=round(float(np.median(g)), 4), p90_sd=round(float(np.percentile(g, 90)), 4))
+
+    def part(ps):
+        return {"picks": len(ps), "differ": sum(1 for p in ps if p["diff"]),
+                "share": round(sum(1 for p in ps if p["diff"]) / len(ps), 4) if ps else None}
+
+    worst = sorted((k for k in feats if feats[k]["differ"]), key=lambda k: (-feats[k]["share"], -feats[k]["p90_sd"]))
+    out.update(calls=len(per_call), picks=len(picks), all=part(picks),
+               session=part([p for p in picks if p["session"]]), outside=part([p for p in picks if not p["session"]]),
+               session_calls=sum(1 for ps in per_call.values() if ps[0]["session"]),
+               features=feats, worst=worst[:3], filled_later=later,
+               examples=[p["id"] for p in picks if p["diff"]][:5])
+    # Would the live ranker's #1 change? Only when it orders the #1 on its own (as engine does: WEIGHT 1, not a mix).
+    try:
+        rk = ranker() or {}
+    except Exception:
+        rk = {}
+    if rk.get("active") and not rk.get("mix"):
+        same = n = same_s = n_s = 0
+        for bid, ps in per_call.items():
+            if len(ps) < 2:
+                continue
+            core = meta[bid].get("direction")
+            lead = [i for i, p in enumerate(ps) if core not in ("bullish", "bearish") or p["dir"] == core] or list(range(len(ps)))
+            dirs = [p["dir"] for p in ps]
+            a = score_candidates([p["num"] for p in ps], dirs)
+            b = score_candidates([{**p["num"], **p["rec"]} for p in ps], dirs)
+            if not a or not b:
+                continue
+            hit = max(lead, key=lambda i: a[i]) == max(lead, key=lambda i: b[i])
+            n += 1
+            same += int(hit)
+            if ps[0]["session"]:
+                n_s += 1
+                same_s += int(hit)
+        out["top1"] = {"model": str(rk.get("model") or ""), "n": n, "same": same,
+                       "share": round(same / n, 4) if n else None, "session_n": n_s, "session_same": same_s}
+    return out
+
+
+def skew_store() -> dict:
+    out = serving_skew()
+    db.execute("DELETE FROM kv_cache WHERE k = ?", (SKEW_KEY,))
+    db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (SKEW_KEY, json.dumps(out), out["at"]))
+    return out
+
+
+def skew_latest() -> dict | None:
+    row = db.query_one("SELECT v FROM kv_cache WHERE k = ?", (SKEW_KEY,))
+    return json.loads(row["v"]) if row and row.get("v") else None
+
+
 def run_background() -> None:
     """Run once a few minutes after the web service starts (cheap: a few thousand rows, no Claude)."""
     import threading

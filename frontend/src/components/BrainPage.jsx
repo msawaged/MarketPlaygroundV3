@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, rankerWho, realtimeView, scoreHeadline, scorecardNote } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, rankerWho, realtimeView, scoreHeadline, scorecardNote, skewView } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -754,6 +754,7 @@ export default function BrainPage({ viewOnly = false }) {
                 // bar on practice calls, scored again on calls made in real time (no hindsight, no survivor-only list).
                 const V = realtimeView(sk.realtime, 5, d?.forward?.by_days);
                 if (!V) return null;
+                const SV = skewView(sk.skew);
                 const hs = [...V.horizons].reverse();  // longest first, next to the practice column
                 const cell = (x) => (x?.missing ? <span className="text-slate-500">not saved yet</span> : x?.lift == null ? <span className="text-slate-500">–</span> : (
                   <span className={!x.plain && x.t != null && Math.abs(x.t) >= 2 ? (x.lift > 0 ? 'text-green-400' : 'text-rose-400') : 'text-slate-200'}>
@@ -802,6 +803,15 @@ export default function BrainPage({ viewOnly = false }) {
                       {V.sameSign.m > 0 && `So far ${V.sameSign.k} of ${V.sameSign.m} ways point the same way on real-time calls (${V.main.d} days) as on practice calls. `}
                       {V.verdict}
                     </p>
+                    {SV && (
+                      <div className="mt-2 rounded-lg bg-slate-900/60 p-2.5">
+                        <div className="text-[11px] font-medium text-slate-300">Same inputs as in testing?</div>
+                        <p className="mt-1 text-xs text-slate-300">{SV.intro}</p>
+                        <p className="mt-1 text-xs text-slate-300">{SV.result}{SV.session}</p>
+                        {SV.top1 && <p className="mt-1 text-xs text-slate-300">{SV.top1}</p>}
+                        <div className="mt-1 text-[10px] text-slate-500">Checked once a day on a fresh random sample; “differed” means off by more than 1% of that input's usual spread across ideas.</div>
+                      </div>
+                    )}
                     <div className="mt-1 text-[11px] text-slate-500">Reporting only: this never changes today's #1. Learned models aren't listed; each is checked on real-time calls separately before it can go live.</div>
                   </div>
                 );

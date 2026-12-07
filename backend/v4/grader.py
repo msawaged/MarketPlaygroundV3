@@ -265,7 +265,7 @@ def _flush(rows: list) -> None:
 # one process stacked their peaks (Python keeps memory it has touched), and the run was OOM-killed after grading had
 # already finished. Now the peak is the biggest single phase, a dying phase can't take the others down, and each
 # phase prints its timing so a slow or failing step is visible in the Render logs.
-PHASE_TIMEOUT = {"grade": 3600, "train": 5400, "lineages": 1800, "ranker": 3600, "realtime": 1200}
+PHASE_TIMEOUT = {"grade": 3600, "train": 5400, "lineages": 1800, "ranker": 3600, "realtime": 1200, "skew": 1200}
 
 
 def _phase(name: str, force_train: bool = False) -> dict:
@@ -285,6 +285,10 @@ def _phase(name: str, force_train: bool = False) -> dict:
         from . import research
         rt = research.realtime_store()
         return {k: {"n": v.get("n"), "dates": v.get("dates"), "status": v.get("status")} for k, v in rt["by_days"].items()}
+    if name == "skew":  # same inputs live as in testing? a sample of real-time calls re-computed (reporting only)
+        from . import research
+        sk = research.skew_store()
+        return {"calls": sk.get("calls"), "picks": sk.get("picks"), "all": sk.get("all"), "top1": sk.get("top1")}
     raise ValueError(f"unknown phase {name}")
 
 
@@ -346,6 +350,7 @@ def main() -> None:
     _, result["lineages"] = _run_phase("lineages")  # one strategist generation per trading day; never blocks grading
     _, result["ranker_v2"] = _run_phase("ranker")    # refit ranker v2 (re-tested walk-forward; off if it stops beating)
     _, result["realtime"] = _run_phase("realtime")   # research rules on real-time calls; reporting only, never blocks
+    _, result["skew"] = _run_phase("skew")           # live inputs vs practice inputs; reporting only, never blocks
     print(json.dumps(result, indent=2, default=str), flush=True)
     if not train_ok:
         raise SystemExit(1)  # so Render flags a broken retrain instead of it failing silently

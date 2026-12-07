@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-07T17:40:00Z",
- "last_run": "The Brain page's 'Survival of the smartest' compared the leading strategist with 'the app's own #1' (+0.9 pts), but that was the old way of picking, rebuilt without the peek. Since Dec 5 the #1 comes from the research rule 'avoid right-skewed stocks', so 'the leader is 1.7 pts ahead of the app's own pick' no longer described today's app. Now the box also scores today's #1 on the same 300 calls, picked exactly as the app picks a new call (re-computed from the live data: +2.0 pts vs the S&P, 51%), so it will read 'the leader is 0.6 pts ahead of today's #1, and 1.7 pts ahead of the old way's pick', with a note that both were chosen on past calls, which flatters them. The old way's row is labeled as such. The new row appears after the strategists' next daily round. Display only; nothing about how picks are made changed. Checked on a phone with the live numbers.",
+ "updated_at": "2026-12-07T20:30:00Z",
+ "last_run": "The Brain page now checks that live calls use the same inputs as the tests. Practice calls read each stock's numbers at a finished day's close; a real-time call made while the market is open reads the unfinished day as if it had closed (seen live: NVDA's 1-month return read -24.7% at 9am, -23.2% at 2pm and -23.5% at the close on Dec 4; 310 of 902 ticker-days this week had calls that disagreed). Once a day the grading job now re-computes the inputs of 60 recent real-time calls the practice way and stores how many match, which inputs differ, and whether today's #1 would change. The result shows as 'Same inputs as in testing?' under 'Does it hold up in real time?' after tonight's run. Reporting only; nothing about how picks are made changed. Checked on a phone locally.",
  "working_on": "Nothing open.",
- "next": "Live after this deploy; today's #1 row on the scoreboard after the next daily strategist round. Next run: Murad's next request, or another pass for numbers that disagree across the Brain page, Close Call and the trade card.",
+ "next": "First result after tonight's grading job. If many market-hours calls differ and the #1 changes, the fix (read the last finished close live, as practice does) changes live picks, so I'll write it up before the late-January real-time test rather than switch it silently. Next run: Murad's next request, or the next proposal.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The Brain page now checks that live calls use the same inputs as the tests. Practice calls read each stock's numbers at a finished day's close; a real-time call made while the market is open reads the unfinished day as if it had closed (seen live: NVDA's 1-month return read -24.7% at 9am, -23.2% at 2pm and -23.5% at the close on Dec 4; 310 of 902 ticker-days this week had calls that disagreed). Once a day the grading job now re-computes the inputs of 60 recent real-time calls the practice way and stores how many match, which inputs differ, and whether today's #1 would change. The result shows as 'Same inputs as in testing?' under 'Does it hold up in real time?' after tonight's run. Reporting only; nothing about how picks are made changed. Checked on a phone locally.",
+   "at": "2026-12-07T20:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The Brain page's 'Survival of the smartest' compared the leading strategist with 'the app's own #1' (+0.9 pts), but that was the old way of picking, rebuilt without the peek. Since Dec 5 the #1 comes from the research rule 'avoid right-skewed stocks', so 'the leader is 1.7 pts ahead of the app's own pick' no longer described today's app. Now the box also scores today's #1 on the same 300 calls, picked exactly as the app picks a new call (re-computed from the live data: +2.0 pts vs the S&P, 51%), so it will read 'the leader is 0.6 pts ahead of today's #1, and 1.7 pts ahead of the old way's pick', with a note that both were chosen on past calls, which flatters them. The old way's row is labeled as such. The new row appears after the strategists' next daily round. Display only; nothing about how picks are made changed. Checked on a phone with the live numbers.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Practice shares now handle stock splits, like a real account. Before, a 2-for-1 split halved the live price while your share count stayed the same, so the position read as a 50% loss (and selling would have sold only half your shares at the new price). Now shares you held into the split's date are multiplied by the split (10 at $200 become 20 at $100, same total cost), once, and the stock's row says so (e.g. 'AVGO 2-for-1 split on Nov 26: your 5 shares became 10 shares. Same total cost, so no gain or loss from it.'). Reverse splits too. Later dividends pay on the new share count. Checked on a phone locally; the numbers add up by hand.",
    "at": "2026-12-06T17:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Practice shares now earn dividends, like a real account. Before, prices dropped on each ex-dividend date and no cash came in, so a stock paying 5% a year lost about 1.25% a quarter for nothing. Now shares you held into the ex-date are paid in cash on the pay date (a short is charged), each one once. The Portfolio shows 'Includes +$X in dividends' on the account and, on each stock, what it has paid and any dividend still coming (e.g. '+$30.00 dividend coming Dec 18 for the 20 shares you held into Dec 4'). Checked on a phone locally; the numbers add up by hand. Also checked Polish's question about betas: our own graded results give similar numbers, so they aren't a bug (staples really did barely move with the S&P this year).",
-   "at": "2026-12-06T14:30:00Z"
   }
  ]
 }
