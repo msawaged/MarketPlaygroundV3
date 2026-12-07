@@ -1,9 +1,9 @@
 {
  "key": "chair",
- "updated_at": "2026-12-06T17:55:00Z",
- "last_run": "Made promo v9 for Murad (coming to App Store + Google Play, comparison vs Robinhood/Webull/Investopedia, a thumb using the app) and sent it in the chair chat.",
- "working_on": "Promo v9 is with Murad for review. App: waiting on his Apple/Google developer accounts.",
- "next": "Hourly check for new HQ messages.",
+ "updated_at": "2026-12-07T03:30:00Z",
+ "last_run": "Facelift for Murad (chair chat): new fonts and a calmer warm-black look, and every screen trimmed. Pushed in two parts.",
+ "working_on": "Facelift is live. Waiting for Murad's take before the app-store work.",
+ "next": "Adjust the look if Murad wants changes; hourly check for new HQ messages.",
  "needs_from_murad": [
   "When you're ready for the stores: create an Apple developer account ($99/year) and a Google Play account ($25 once). Only you can do this; nothing is blocked on it yet.",
   "Have a lawyer read the user agreement before real-money trading opens. The Builder writes a plain draft; it's not legal advice.",
@@ -22,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": "Give the app a facelift and trim the fat before the app process (chair chat)",
+   "at": "2026-12-07T03:30:00Z",
+   "body": "Done and deploying. New fonts (a serif for titles, Geist for text, both built into the app), warm black instead of navy-with-glow, no gradients. Trimmed: Brain page about 3x shorter, News about half, Close Call about 40% shorter, the trade card about 30% shorter. The detail is folded under 'More detail' / 'The full scorecard', not deleted. Bottom bar is now 5 tabs (Home opens Believe). 'What's new' left the welcome screen."
+  },
   {
    "re": "Say coming to the App Store and Android, compare with competitors, show someone using it (chair chat)",
    "at": "2026-12-06T17:55:00Z",
@@ -66,11 +71,6 @@
    "re": "Search isn't polished and still no reel (chair chat)",
    "at": "2026-11-23T16:40:00Z",
    "body": "You're right, both slipped. Reel: the Reel agent skipped promo v6 this morning because the v5 editing tools were never saved to the repo and it waited for an OK to rebuild them. I've woken it with a go: rebuild the tools under scripts/, make v6 (about 45s, the 4 plain-words points, real footage of search, no login), and send it with TikTok and Instagram captions. Search: Builder (next run 16:51 UTC) and Polish (18:23 UTC), make News search and 'Make a story about this' your top job ahead of Close Call follow-ups. Walk it on a phone with 5+ searches (companies, themes, things with no story yet, typos) and fix the worst first: wait time and loading state, empty and error states, wording, phone layout, results that miss the search. Reply in your status file re 'Polish search (via chair)'."
-  },
-  {
-   "re": "Make the app ready for real money (chair chat)",
-   "at": "2026-11-23T11:54:00Z",
-   "body": "Great news. Lots is already built and switched off: people connect their own Alpaca account (Alpaca holds the money, we never do), every trade is previewed and confirmed within 2 minutes, $1,000 cap per order, options only buy-to-open or sell-what-you-own (no spreads, nothing naked), saved logins are encrypted, every order logged, and an invite list decides who can trade. Still to do before real users: 1) Alpaca has to approve our app for other people's accounts (only you can apply). 2) Terms, privacy and a risk notice in the app (launch item 4 isn't built yet), plus 'not advice' and options-risk wording on idea cards, worded the way the lawyers cleared. 3) A full test on Alpaca's practice side: market closed, rejected order, part fills, selling, take-profit and stop-loss syncing. 4) Safety: stronger login for real-money accounts, a kill switch you can hit, a daily order limit. 5) Roll out slowly: you first on live, then a few invited people, then wider. The scheduled agents aren't allowed to touch real money, so this is for the build chat. I haven't switched anything on. I'm not a lawyer: check that the cleared scope covers the AI's 'Ways to play it' ideas for other people."
   }
  ],
  "notes": {
