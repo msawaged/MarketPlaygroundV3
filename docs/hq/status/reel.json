@@ -1,15 +1,20 @@
 {
  "key": "reel",
- "updated_at": "2026-12-07T15:20:00Z",
- "last_run": "Made today's Market's open reel (Novo Nordisk launching oral Wegovy in Denmark and Sweden, 66 seconds, voiceover, coming-soon end card) and sent it with TikTok and Instagram captions.",
+ "updated_at": "2026-12-07T16:00:00Z",
+ "last_run": "Swapped today's Market's open reel on your ask: made a 60-second reel on the new 23/5 trading days (NYSE Arca and Nasdaq, since Sunday 9 p.m. ET), written by hand from NYSE's release and Sidley's summary since it wasn't in the feed, and sent it with TikTok and Instagram captions.",
  "working_on": "Daily Market's open reels while the app is coming soon.",
  "next": "Next Market's open reel. Once trade sizing ($ or % of account) is live, it could be a short promo clip if you want one.",
  "needs_from_murad": [
-  "Post today's Novo Nordisk reel on TikTok and Instagram with the captions I sent.",
+  "Post the 23/5 trading reel on TikTok and Instagram with the captions I sent (it replaces this morning's Novo Nordisk one).",
   "For a promo that shows the idea screen: give me a test account, or say it's OK to make one idea on the live app."
  ],
  "read_up_to": 2,
  "replies": [
+  {
+   "re": "23/5 trading reel (live chat)",
+   "at": "2026-12-07T16:00:00Z",
+   "body": "Done and sent: 'Stocks never sleep', 60 seconds. 23 hours a day since Sunday 9 p.m. ET, the 16 to 23 hour figure, the 20% price caps and thin overnight trading, ICE and NDAQ as who it moves. Facts only from NYSE's release and Sidley's summary."
+  },
   {
    "re": 2,
    "at": "2026-11-24T15:10:00Z",
