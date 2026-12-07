@@ -122,8 +122,20 @@ def _bs(spot, k, years, vol, kind, r=0.038):
     return c if kind == "call" else c - spot + k * math.exp(-r * years)
 
 
+_HOLIDAYS = {date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 18), date(2027, 2, 15)}
+
+
+def _listed_day(sym, d):
+    if d.weekday() > 4 or d in _HOLIDAYS:
+        return False
+    if sym in ("SPY", "QQQ"):
+        return True
+    return d.weekday() in (0, 2, 4) or (d.weekday() == 3 and d + timedelta(days=1) in _HOLIDAYS)
+
+
 def option_chain_near(sym, strike, expiration, days=21, band=0.15):
-    """Offline stand-in: weekly Friday expirations, Black-Scholes quotes at a flat 35% vol, 1-cent-wide markets
+    """Offline stand-in: expirations like the live feed (SPY/QQQ every weekday, other stocks Mon/Wed/Fri, the
+    Thursday before a Friday holiday), Black-Scholes quotes at a flat 35% vol, 1-cent-wide markets
     on either side of a 2% spread. Lets Close Call and the options card be walked without a quote feed."""
     sym = sym.upper()
     if sym not in UNIVERSE:
@@ -133,7 +145,7 @@ def option_chain_near(sym, strike, expiration, days=21, band=0.15):
     lo, hi = max(t0 + timedelta(days=1), expiration - timedelta(days=days)), expiration + timedelta(days=days)
     out, d = [], lo
     while d <= hi:
-        if d.weekday() == 4:
+        if _listed_day(sym, d):
             years = (d - t0).days / 365.0
             k = math.ceil(strike * (1 - band) / step) * step
             while k <= strike * (1 + band):

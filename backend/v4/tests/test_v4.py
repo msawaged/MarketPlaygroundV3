@@ -4697,6 +4697,44 @@ def test_yesno_quote_call_grade(monkeypatch):
     assert sc["verdict"] == "too_early" and sc["days"] == 1 and sc["brain_better"] is False and "market_side_right" in sc
 
 
+def test_close_call_dates_reach_weeks_out_when_options_expire_every_day(monkeypatch):
+    from backend.v4 import yesno
+    d = lambda s: date.fromisoformat(s)
+    # SPY live Sun Dec 6 2026: options expire every weekday (Dec 24 is the Thursday before Christmas, Dec 31 likewise)
+    days = [date(2026, 12, 7) + timedelta(days=i) for i in range(0, 70)]
+    holidays = {d("2026-12-25"), d("2027-01-01"), d("2027-01-18")}
+    spy = [x for x in days if x.weekday() < 5 and x not in holidays]
+    got = [x.isoformat() for x in yesno.spread_dates(spy)]
+    assert got == ["2026-12-07", "2026-12-08", "2026-12-11", "2026-12-18", "2026-12-24", "2026-12-31",
+                   "2027-01-08", "2027-01-15"]                         # ~6 weeks out, not Dec 7-16
+    # big stocks with Mon/Wed/Fri expirations: the same weekly reach
+    mwf = [x for x in spy if x.weekday() in (0, 2, 4) or x in (d("2026-12-24"), d("2026-12-31"))]
+    assert [x.isoformat() for x in yesno.spread_dates(mwf)][2:] == ["2026-12-11", "2026-12-18", "2026-12-24",
+                                                                      "2026-12-31", "2027-01-08", "2027-01-15"]
+    # Fridays only: every date kept, as before
+    fri = [x for x in spy if x.weekday() == 4][:10]
+    assert yesno.spread_dates(fri) == fri[:8]
+    # few weeks listed: the skipped dates fill in, nearest first, never more than 8 and never a duplicate
+    short = spy[:12]
+    out = yesno.spread_dates(short)
+    assert len(out) == 8 == len(set(out)) and out == sorted(out) and out[:2] == short[:2]
+    assert yesno.spread_dates([]) == [] and yesno.spread_dates(spy[:3]) == spy[:3]
+
+    # wired in: the page gets the spread dates, the brain's daily question keeps choosing from every listed date
+    yesno = _fake_chain(monkeypatch)
+    listed = [TODAY + timedelta(days=i) for i in range(1, 60)]
+    monkeypatch.setattr(yesno, "_listed", lambda u, spot: listed)
+    shown = yesno.expirations("WINR")["expirations"]
+    assert len(shown) == 8 and shown[:2] == [listed[0].isoformat(), listed[1].isoformat()]
+    assert d(shown[-1]) - TODAY > timedelta(days=35)
+    assert yesno.expirations("WINR", every=True)["expirations"] == [x.isoformat() for x in listed]
+    asked = []
+    monkeypatch.setattr(yesno, "log_brain", lambda u, lvl, exp: asked.append(exp) or True)
+    monkeypatch.setattr(yesno, "BRAIN_TICKERS", ("WINR",))
+    yesno.seed_daily(limit=1)
+    assert asked == [(TODAY + timedelta(days=5)).isoformat()]       # nearest 5+ days out, as before
+
+
 def test_yesno_record_verdict_counts_each_expiration_day_once():
     from backend.v4 import yesno
     # one day: the brain was right on all 11 questions; still too early (they share one market move)

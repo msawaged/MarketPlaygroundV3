@@ -987,24 +987,58 @@ def _chain(u: str, level: float, exp: date, spot: Optional[float] = None) -> lis
 
 
 EXPIRATIONS_SHOWN = 8      # dates offered on the page (and saved by snapshot_smiles)
+NEAREST_SHOWN = 2          # the nearest listed dates always shown; after them, one date per week
 
 
-def expirations(ticker: str) -> dict:
-    """Listed expirations in the next ~10 weeks, the live price and a few suggested lines."""
+def spread_dates(exps: list, n: int = EXPIRATIONS_SHOWN, nearest: int = NEAREST_SHOWN) -> list:
+    """The dates the page offers, out of every listed expiration (sorted). SPY, QQQ and the big stocks now list
+    options expiring every day or every other day, so the first 8 listed dates only reached ~10 days out (live Sun
+    Dec 6: SPY and QQQ Dec 7-16, the 'next ~10 weeks' never reached). Keep the nearest `nearest` dates, then the
+    last listed date of each later week (the weekly: a Friday, or the Thursday before a market holiday like Dec 24),
+    so 8 dates reach about six weeks out (SPY: Dec 7, 8, 11, 18, 24, 31, Jan 8, Jan 15). A stock with only Friday
+    expirations keeps every date, as before; if weeks run out first, the skipped dates fill in, nearest first."""
+    exps = sorted(set(exps))
+    picked = list(exps[:nearest])
+    weekly = {}
+    for e in exps[nearest:]:
+        weekly[e.isocalendar()[:2]] = e        # the last listed date of each ISO week wins
+    for e in sorted(weekly.values()):
+        if len(picked) >= n:
+            break
+        if e not in picked:
+            picked.append(e)
+    for e in exps:
+        if len(picked) >= n:
+            break
+        if e not in picked:
+            picked.append(e)
+    return sorted(picked)[:n]
+
+
+def _listed(u: str, spot: float) -> list:
+    """Every listed expiration of `u` in the next MAX_DAYS days, sorted."""
+    t = _today()
+    chain = market.option_chain_near(u, spot, t + timedelta(days=MAX_DAYS // 2), days=MAX_DAYS // 2 + 1, band=0.03)
+    return sorted({r["expiration"] for r in chain if t < r["expiration"] <= t + timedelta(days=MAX_DAYS)})
+
+
+def expirations(ticker: str, every: bool = False) -> dict:
+    """Listed expirations in the next ~10 weeks (the nearest two, then one a week: spread_dates), the live price and
+    a few suggested lines. every=True returns every listed date (the brain's own daily questions use those, so its
+    choice of date doesn't change with what the page shows)."""
     u = (ticker or "").upper().strip()
     if not u or not market.asset_info(u):
         raise YesNoError("That isn't a stock we can ask about.")
     spot = float(market.latest_price(u))
-    t = _today()
-    chain = market.option_chain_near(u, spot, t + timedelta(days=MAX_DAYS // 2), days=MAX_DAYS // 2 + 1, band=0.03)
-    exps = sorted({r["expiration"] for r in chain if t < r["expiration"] <= t + timedelta(days=MAX_DAYS)})
+    exps = _listed(u, spot)
     if not exps:
         raise YesNoError(f"We couldn't load options on {u} expiring in the next few weeks. The quote feed may be busy: "
                          "try again in a minute. (Not every company has listed options.)")
     step = _nice_step(spot)
     base = round(spot / step) * step
     lines = sorted({round(base + i * step, 2) for i in (-2, -1, 0, 1, 2)})
-    return {"ticker": u, "spot": spot, "expirations": [e.isoformat() for e in exps[:EXPIRATIONS_SHOWN]], "lines": lines}
+    shown = exps if every else spread_dates(exps)
+    return {"ticker": u, "spot": spot, "expirations": [e.isoformat() for e in shown], "lines": lines}
 
 
 def _nice_step(spot: float) -> float:
@@ -1427,7 +1461,7 @@ def seed_daily(limit: int = 15) -> dict:
     made, skipped = 0, 0
     for u in BRAIN_TICKERS[:limit]:
         try:
-            e = expirations(u)
+            e = expirations(u, every=True)
             t = _today()
             exp = next((x for x in e["expirations"] if (date.fromisoformat(x) - t).days >= 5), None)
             if not exp:

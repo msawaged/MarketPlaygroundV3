@@ -3742,3 +3742,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   trade card's "What if you'd believed this a year ago?" button keeps its ⏪ emoji and blue tint.
 - Files: frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/BrainPage.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-07 ~05:30 UTC (Builder, key `builder`): Close Call dates reach ~6 weeks out again
+- Found live (Sun Dec 6): SPY and QQQ now list options every weekday, the big stocks Mon/Wed/Fri, so Close Call's
+  "first 8 listed dates" only reached Dec 7-16 (SPY/QQQ) or Dec 31 (others), though MAX_DAYS says ~10 weeks.
+- `yesno.spread_dates`: the nearest two listed dates, then the last listed date of each later week (Friday, or the
+  Thursday before a market holiday), 8 in all: SPY now Dec 7, 8, 11, 18, 24, 31, Jan 8, Jan 15. Friday-only stocks
+  are unchanged. `expirations(u)` returns these (so `snapshot_smiles` saves smiles for exactly the dates shown);
+  `expirations(u, every=True)` returns every listed date and `seed_daily` uses it, so the brain's daily questions
+  pick the same date as before (nearest 5+ days out). `quote` still accepts any listed date.
+- YesNoPage: one line under the date row ("The next two listed days, then one date a week.", plus why a Thursday
+  when one is picked). WhatsNew line. Offline dev server now lists expirations like the live feed.
+- Test: test_v4.py `test_close_call_dates_reach_weeks_out_when_options_expire_every_day`. No grading, research,
+  gates, auth or real-money paths touched.
+- Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/components/YesNoPage.jsx,
+  frontend/src/components/WhatsNew.jsx, scripts/dev_offline_server.py, docs/agent_handoff.md, docs/hq/status/builder.json.
