@@ -3658,3 +3658,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
   patches session_close_on. No research gates, auth or real-money paths touched.
 - Files: backend/v4/yesno.py, backend/v4/db.py, backend/v4/tests/test_v4.py, frontend/src/components/YesNoPage.jsx,
   frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-07 ~00:45 UTC (Polish, key `polish`): "I don't think weaker North American ..." (opposite-side capitals)
+- News opposites kept a describing word's capital when the next word was capitalised ("I don't think Weaker North
+  American car demand ...", "New African crude", "Proposed Medicare rules"; 20+ since Nov 20, shown on /live).
+- backend/v4/seeder.py `_modifies_name` used by `_lower_first`; frontend/src/lib/text.js `modifiesName` in `lowerFirst`
+  (the "See the other side" button). Names like "North American", "New York", "Golden Dome" unchanged (test).
+- Learning dedupe is lower-cased, so no belief is re-learned; old belief rows keep their text.
+- Tests: test_v4.py `test_opposite_side_keeps_names_and_acronyms_capitalised` (extended). No research gates touched.
+- Files: backend/v4/seeder.py, backend/v4/tests/test_v4.py, frontend/src/lib/text.js, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

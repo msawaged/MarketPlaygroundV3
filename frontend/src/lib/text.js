@@ -20,6 +20,24 @@ const PROPER = new Set(['iran', 'israel', 'china', 'canada', 'mexico', 'europe',
   'israeli', 'argentine', 'texas', 'california', 'florida']);
 const NEGATED = /\b(not|no|never|won't|can't|cannot|don't|doesn't|isn't|aren't|wasn't|weren't|shouldn't|wouldn't)\b|n['’]t\b/i;
 
+// A plain describing word in front of a name ("Weaker North American car demand", "Stricter Indian tariffs",
+// "Proposed Medicare rules"): its capital is only the sentence's. Same rule as backend seeder._modifies_name (which
+// also reads the story's text for names like "Toyota"); "North American", "New York", "New Mexico", "Golden Dome",
+// "Advanced Micro" stay names.
+const MODIFIER_WORDS = new Set(['big', 'strong', 'weak', 'new', 'custom', 'wealthy', 'rich', 'poor', 'cheap', 'small',
+  'more', 'fewer', 'less', 'many', 'most', 'few', 'top', 'key', 'major', 'global', 'high', 'low', 'slow', 'fast', 'soft',
+  'hard', 'firm', 'steady', 'solid', 'heavy', 'record', 'fresh', 'extra', 'several', 'some', 'all']);
+const REGION_START = new Set(['north', 'south', 'east', 'west', 'latin', 'central']);
+function modifiesName(first, second) {
+  const f = first.toLowerCase();
+  const s = second.replace(/['’]s$/, '').toLowerCase();
+  if (REGION_START.has(f) || !(MODIFIER_WORDS.has(f) || /^\w{2,}(er|est|ing|ed)$/i.test(f))) return false;
+  const nationality = (PROPER.has(s) || PROPER.has(s.replace(/s+$/, ''))) && /(an|ish|ch|ss|ek|ai|li|ne|ese)s?$/.test(s);
+  if (nationality || /(ian|ese)s?$/.test(s)) return true;
+  if (f === 'new') return false;
+  return PROPER.has(s) || REGION_START.has(s);
+}
+
 /** Lower-case the first letter so it reads after "I don't think", unless the first word is a name or acronym
  *  ("AI firms", "Nvidia", "China's", "Social Security", "5G" stay as they are). */
 export function lowerFirst(s) {
@@ -31,7 +49,8 @@ export function lowerFirst(s) {
   if (['a', 'an', 'the'].includes(bare.toLowerCase())) return text.charAt(0).toLowerCase() + text.slice(1);
   const second = (words[1] || '').replace(/[^\w'’-]/g, '');
   // A capitalised second word makes a two-word name ("Hong Kong"), unless it's an acronym ("Cheaper AI chips").
-  if (/[A-Z0-9]/.test(core.slice(1)) || bare !== core || (/^[A-Z]/.test(second) && !/^[A-Z0-9]{2}/.test(second))
+  if (/[A-Z0-9]/.test(core.slice(1)) || bare !== core
+      || (/^[A-Z]/.test(second) && !/^[A-Z0-9]{2}/.test(second) && !modifiesName(bare, second))
       || PROPER.has(bare.toLowerCase()) || /(ian|ese)$/.test(bare)) return text;
   return text.charAt(0).toLowerCase() + text.slice(1);
 }

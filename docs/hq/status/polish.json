@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-06T21:45:00Z",
- "last_run": "Public pages hold up on a phone. Tried selling part of a position by % and by dollars and checked every number by hand (all add up). Fixed the Believe screen opening scrolled halfway down on an empty chat, which hid the headline and 'How it works' from new users.",
+ "updated_at": "2026-12-07T00:45:00Z",
+ "last_run": "Public pages hold up on a phone and the Moving now numbers check out. Fixed the 'other side' of news stories reading 'I don't think Weaker North American car demand ...' (a stray capital, 20+ times since Nov 20, shown on the Live page); the 'See the other side' button had the same slip.",
  "working_on": "Nothing open.",
  "next": "With the market open (Monday), check live option quotes and that orders queued over the weekend fill at the open.",
  "needs_from_murad": [],

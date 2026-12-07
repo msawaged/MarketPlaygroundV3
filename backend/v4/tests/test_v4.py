@@ -1626,6 +1626,22 @@ def test_opposite_side_keeps_names_and_acronyms_capitalised():
     assert f("European solar output will keep growing") == "European solar output will keep growing"
     assert f("Korean chipmakers will gain") == "Korean chipmakers will gain"
     assert f("Silicon photonics chips will spread") == "silicon photonics chips will spread"
+    # Live Nov 20 - Dec 7: a describing word before a name kept its capital ("I don't think Weaker North American car
+    # demand ...", "New African crude", "Stricter Indian tariffs", "Proposed Medicare rules", "Weak Toyota output").
+    assert f("Weaker North American car demand will keep trimming output", "weak North American demand") == \
+        "weaker North American car demand will keep trimming output"
+    assert f("New African crude supply will add pressure") == "new African crude supply will add pressure"
+    assert f("Stricter Indian alcohol tariffs will bite") == "stricter Indian alcohol tariffs will bite"
+    assert f("Proposed Medicare rules will pressure insurers") == "proposed Medicare rules will pressure insurers"
+    assert f("Wealthy Europeans will keep buying") == "wealthy Europeans will keep buying"
+    assert f("Weak Toyota output hints at softer demand", "a drop in output at Toyota") == \
+        "weak Toyota output hints at softer demand"
+    for name in ("North American car plants will trim shifts", "Latin American airlines will order jets",
+                 "New Mexico drilling will slow", "New Orleans ports will grow", "Golden Dome contracts will grow",
+                 "Union Pacific will merge", "Advanced Micro Devices will gain", "South Korean exports will rise",
+                 "Big Tech will spend more", "Medicare Advantage plans will win"):
+        assert f(name, "rivals to Big Tech | contracts for Lockheed Martin") == name
+    assert f("Lockheed Martin will win", "contracts for Lockheed Martin") == "Lockheed Martin will win"
 
 
 def test_news_opposite_reads_as_english_and_still_pairs_with_its_hunch(monkeypatch):

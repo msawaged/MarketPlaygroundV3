@@ -2867,3 +2867,24 @@ Found:
 Changed: ChatInterface only scrolls to the end once there is a message or a reply loading (empty chat stays at the top;
 re-checked: scrollTop 0 at 0.3/1.5/4 s, and a sent belief still scrolls down to its question).
 scripts/dev_offline_server.py: `MP_DEV_MARKET_OPEN=1` pretends the market is open, for walking fills and sells.
+
+## 2026-12-07 (~00:30 UTC = Sun 7:30 PM ET, market closed)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades on the live site at 390x844: no
+page errors, no 4xx/5xx, no horizontal overflow (only the sandbox-proxy-blocked fonts request). No new HQ messages from
+Murad (latest #2). Moving now re-checked: CSCO +0.2% at β 1.3 on a -1.5% S&P = +2.2 pts ✓, RKLB -1.8 ✓, F +7.1 ✓.
+
+Found:
+- /live "Just learned" (public, top of the feed) read "I don't think Weaker North American car demand will keep
+  trimming factory output". The opposite-side wording kept a describing word's capital whenever the second word was
+  capitalised (treated like "Hong Kong"). Read-only SQL: 20+ news opposites since Nov 20 had it ("New African crude",
+  "Stricter Indian alcohol tariffs", "Proposed Medicare rules", "Wealthy Europeans", "Cheaper Keytruda copies",
+  "Rising Guyana output", "Tighter Medicare Advantage audits" ...). The "See the other side" button (lib/text.js) has
+  the same rule, so a user's chat belief read the same way.
+
+Changed: seeder._modifies_name (and the same rule in frontend lib/text.js): a describing word (-er/-est/-ing/-ed or a
+short list: big, strong, weak, new, wealthy ...) in front of a word that is a name on its own (a nationality, a known
+name, North/South/Latin..., or, backend only, a word the story writes capitalised mid-sentence) is lower-cased.
+"North American", "Latin American", "New York", "New Mexico", "Golden Dome", "Union Pacific", "Advanced Micro",
+"Lockheed Martin", "Big Tech", "Medicare Advantage" stay as they are (test). Old stored beliefs keep their text
+(learning dedupe is case-blind, so nothing is re-learned).

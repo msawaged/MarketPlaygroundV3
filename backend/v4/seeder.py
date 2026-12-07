@@ -114,6 +114,32 @@ def _name_in(word: str, context: str) -> bool:
     return bool(re.search(rf"(?:^|[\s(\"“])[a-z][\w'’-]*[,;:]? {re.escape(word)}\b", context))
 
 
+# A plain describing word in front of a name: "Weaker North American car demand", "Stricter Indian tariffs", "Weak
+# Toyota output", "Proposed Medicare rules" (live Nov 20 - Dec 7: the capital second word read as a two-word name like
+# "Hong Kong", so the opposite said "I don't think Weaker North American ..."). Same rule as the app's lib/text.js.
+_MODIFIER = re.compile(r"\w{2,}(er|est|ing|ed)$", re.I)
+_MODIFIER_WORDS = {"big", "strong", "weak", "new", "custom", "wealthy", "rich", "poor", "cheap", "small", "more", "fewer",
+                   "less", "many", "most", "few", "top", "key", "major", "global", "high", "low", "slow", "fast", "soft",
+                   "hard", "firm", "steady", "solid", "heavy", "record", "fresh", "extra", "several", "some", "all"}
+_REGION_START = {"north", "south", "east", "west", "latin", "central"}  # "North American", "Latin American" are names
+
+
+def _modifies_name(first: str, second: str, context: str = "") -> bool:
+    """True when `first` is a describing word and `second` starts a name of its own, so the capital on `first` is only
+    the sentence's: "Weaker North American" / "New African" / "Tighter Medicare". "North American", "Latin American",
+    "New York", "New Mexico", "Golden Dome", "Union Pacific", "Advanced Micro", "Under Armour" stay names."""
+    f, s = first.lower(), re.sub(r"['’]s$", "", second)
+    if f in _REGION_START or not (f in _MODIFIER_WORDS or _MODIFIER.fullmatch(f)):
+        return False
+    sl = s.lower()
+    nationality = (sl in _PROPER or sl.rstrip("s") in _PROPER) and re.search(r"(an|ish|ch|ss|ek|ai|li|ne|ese)s?$", sl)
+    if nationality or re.search(r"(ian|ese)s?$", sl):
+        return True                       # New African, Stricter Indian, Wealthy Europeans, Strong Greek
+    if f == "new":
+        return False                      # New York, New Mexico, New Jersey, New Orleans
+    return sl in _PROPER or sl in _REGION_START or _name_in(s, context)  # Tighter Medicare, Weaker North, Weak Toyota
+
+
 def _lower_first(sentence: str, context: str = "") -> str:
     """Lower-case a hunch's first letter so it reads naturally after "I don't think ...", unless the first word is a
     name or acronym: "AI ..." / "UK ..." / "Microsoft ..." / "Iran ..." / "Tesla's ..." stay as they are.
@@ -130,7 +156,8 @@ def _lower_first(sentence: str, context: str = "") -> str:
     second = re.sub(r"[^\w'’-]", "", words[1]) if len(words) > 1 else ""
     if (any(ch.isupper() or ch.isdigit() for ch in core[1:])                 # AI, UK, US-China, McDonald's, 5G
             or bare != core                                                    # possessive: Brazil's, Oracle's
-            or (second[:1].isupper() and not re.match(r"[A-Z0-9]{2}", second))  # Hong Kong, Social Security (not "Cheaper AI")
+            or (second[:1].isupper() and not re.match(r"[A-Z0-9]{2}", second)  # Hong Kong, Social Security (not "Cheaper AI")
+                and not _modifies_name(bare, second, context))                 # not "Weaker North American", "New African"
             or bare.lower() in _PROPER or re.search(r"(ian|ese)$", bare)       # common names, Canadian, Chinese
             or _name_in(bare, context)):                                       # capitalised mid-sentence elsewhere
         return sentence
