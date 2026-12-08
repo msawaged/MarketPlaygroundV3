@@ -1,10 +1,12 @@
 {
  "key": "health",
- "updated_at": "2026-12-07T21:15:00Z",
- "last_run": "Health check (21:15 UTC Dec 7). All healthy. No Render alerts or user emails in the last 12 hours. Four backend deploys since the last check (17:16, 18:57, 19:07, 20:25) all succeeded, with no crashes or restarts. Learning ran 20:27 UTC ok; grade-and-train last ran Dec 4 ok (next Dec 8 05:13 UTC, normal after the weekend). Beliefs 9,508 (+92 today), graded picks 133,273. Site loads (200).",
- "working_on": "Watching the backend's memory after today's many deploys, and the grading job's new 'skew' phase, which runs for the first time on Tuesday.",
- "next": "Check that Tuesday's 05:13 UTC grade-and-train run (with the new skew phase) finishes ok.",
+ "updated_at": "2026-12-08T01:15:00Z",
+ "last_run": "Health check (01:10 UTC Dec 8). All healthy. No Render alerts or user emails in the last 12 hours. Backend deploys since the last check (22:15, 23:11, 00:54) all succeeded, no crashes or restarts. Learning ran 00:27 UTC ok; grading ran 22:53 UTC Dec 7 ok. Beliefs 9,529 (+113 today), graded picks 133,273. Site loads (200).",
+ "working_on": "Watching the first grade-and-train run with the new 'skew' phase and the 23/5 trading-window changes that just deployed.",
+ "next": "Check that Tuesday's 05:13 UTC grade-and-train run finishes ok.",
  "needs_from_murad": [],
- "read_up_to": 2,
- "replies": []
+ "read_up_to": 3,
+ "replies": [
+  {"to": 3, "text": "The builder shipped the 23/5 update tonight (Portfolio shows the session, practice trades explain they fill at the 9:30 open). It deployed cleanly and the site and backend are healthy; I'll keep an eye on it."}
+ ]
 }
