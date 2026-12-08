@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node src/lib/payoff.test.mjs && node src/lib/figures.test.mjs && node src/lib/text.test.mjs && node src/lib/luck.test.mjs && node src/lib/sizing.test.mjs && node src/lib/lean.test.mjs && node src/lib/settle.test.mjs && node src/lib/oddsCheck.test.mjs && node src/lib/callShare.test.mjs && node src/lib/callSummary.test.mjs && node src/lib/replayVerdict.test.mjs && node src/lib/native.test.mjs"
+    "test": "node src/lib/payoff.test.mjs && node src/lib/figures.test.mjs && node src/lib/text.test.mjs && node src/lib/luck.test.mjs && node src/lib/sizing.test.mjs && node src/lib/lean.test.mjs && node src/lib/settle.test.mjs && node src/lib/oddsCheck.test.mjs && node src/lib/callShare.test.mjs && node src/lib/callSummary.test.mjs && node src/lib/replayVerdict.test.mjs && node src/lib/native.test.mjs && node src/lib/methods.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",

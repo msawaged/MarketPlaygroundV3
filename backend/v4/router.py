@@ -212,6 +212,13 @@ class AgreeIn(BaseModel):
     version: str
 
 
+@router.get("/methods")
+async def methods_facts():
+    """The thresholds the /methods page ("How the numbers work") quotes, read from the constants the code runs on."""
+    from . import methods
+    return methods.facts()
+
+
 @router.get("/agreement")
 async def agreement_current():
     """The current User Agreement version (its text is the app's /terms page)."""

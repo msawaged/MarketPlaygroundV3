@@ -4001,3 +4001,28 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Text only; no grading, gate or ranker change. Builder: the box's logic is untouched.
 - Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-08 ~05:40 UTC (Builder, key `builder`): "How the numbers work" (/methods)
+- No new HQ messages from Murad (latest #3, done). No "proposed" items left in feature_ideas.md, so built a finishing
+  touch for Prof Brown's review: one public page with every modelling choice and known simplification, in plain words.
+- Sections: where prices come from (IEX / indicative feeds, adjusted history, 23/5 and the 9:30 fill), belief -> ideas
+  (allowed structures, AI suggestion, track-record swap, fixed strikes/expiry), grading (checkpoints, direction x
+  (stock - SPY), lead vs average idea, price-only real-time vs total-return practice, structures marked by BS at 60-day
+  realized vol), practice vs real-time calls (hindsight, survivorship), the ranker gate as `_passes` + `live_check`
+  actually run it (says plainly the gate's t is a plain t; the overlap-honest t, Holm luck bar, winsor, time blocks,
+  PBO and fade checks are reporting only), option card pricing (3 vol tiers, r, put floor, no dividends, risk-neutral
+  odds), Close Call (digital from the call spread, smile fallback, mid prices, listed bid/ask, brain lean cap), the
+  practice account, and "What this leaves out".
+- Every threshold on the page comes from GET /v4/methods (`backend/v4/methods.py facts()`), which reads the live
+  constants (grader.CHECKPOINTS, research.MIN_LIFT/MIN_T/MIN_T_ADJ/RAW_BEAT_SLACK/DAYS/LIVE_*/LUCK_ALPHA/...,
+  strategy.RISK_FREE/MIN_DAYS_TO_EXPIRY, yesno.MAX_DAYS/MAX_TILT/SKEW_BAND, feed env names). Before it loads, numbers
+  read "…", never a guess. If you change one of those constants the page follows; if you change HOW something works
+  (e.g. dividends in option prices, real-time grading switched to total return), update the prose in MethodsPage.jsx.
+- Links: bottom of the Brain page ("How the numbers work") and the User Agreement page. WhatsNew line.
+- Display only: no gate, grade, price or pick changed.
+- Tests: backend/v4/tests/test_methods.py (facts = constants, starting cash = paper engine, route), frontend
+  src/lib/methods.test.mjs (added to npm test).
+- Files: backend/v4/methods.py (new), backend/v4/router.py, backend/v4/tests/test_methods.py (new),
+  frontend/src/components/MethodsPage.jsx (new), frontend/src/lib/methods.js (new), frontend/src/lib/methods.test.mjs
+  (new), frontend/package.json, frontend/src/App.jsx, frontend/src/components/{BrainPage,LegalPages,WhatsNew}.jsx,
+  docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.

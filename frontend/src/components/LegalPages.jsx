@@ -40,7 +40,8 @@ export function TermsPage() {
       <PlanCard className="mt-3" />
       <Card className="mt-3"><LegalText sections={AGREEMENT} /></Card>
       <p className="mt-4 text-center text-xs text-slate-400">
-        See also the <Link to="/privacy" className="underline text-blue-300">Privacy notice</Link>.
+        See also the <Link to="/privacy" className="underline text-blue-300">Privacy notice</Link> and{' '}
+        <Link to="/methods" className="underline text-blue-300">how the numbers work</Link>.
       </p>
     </Page>
   );

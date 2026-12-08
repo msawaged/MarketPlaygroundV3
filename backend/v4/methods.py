@@ -1,0 +1,42 @@
+"""The numbers behind /methods ("How the numbers work"): one page an expert reviewer can read for every modelling choice
+and known simplification. The page's prose is fixed; every threshold it quotes comes from here, read straight from the
+constants the code runs on, so the page can't drift from the app. Reporting only: nothing here changes a gate, grade,
+price or pick."""
+from __future__ import annotations
+
+import os
+
+from . import grader, research, strategy, yesno
+
+
+def facts() -> dict:
+    return {
+        # Grading
+        "checkpoints": list(grader.CHECKPOINTS),
+        "research_days": research.DAYS,
+        # The ranker gate (research._passes / fit_production / live_check)
+        "min_lift_pts": round(research.MIN_LIFT * 100, 2),
+        "min_t": research.MIN_T,
+        "min_t_risk": research.MIN_T_ADJ,
+        "raw_beat_slack_pts": round(research.RAW_BEAT_SLACK * 100, 2),
+        "embargo_days": research.DAYS,
+        "live_days": research.LIVE_DAYS,
+        "live_min_calls": research.LIVE_MIN_CALLS,
+        # Reporting-only checks on the Brain page
+        "luck_alpha": research.LUCK_ALPHA,
+        "time_blocks": research.TIME_BLOCKS,
+        "pbo_blocks": research.PBO_BLOCKS,
+        "winsor_pct": round(research.WINSOR_Q * 100, 2),
+        "realtime_verdict_dates": research.REALTIME_VERDICT_DATES,
+        # Options
+        "risk_free_pct": round(strategy.RISK_FREE * 100, 2),
+        "min_days_to_expiry": strategy.MIN_DAYS_TO_EXPIRY,
+        # Close Call
+        "yesno_max_days": yesno.MAX_DAYS,
+        "yesno_max_tilt": yesno.MAX_TILT,
+        "yesno_skew_band_pct": round(yesno.SKEW_BAND * 100, 2),
+        # Practice account and data
+        "starting_cash": 100000,
+        "stock_feed": os.getenv("ALPACA_DATA_FEED", "iex"),
+        "options_feed": os.getenv("ALPACA_OPTIONS_FEED", "indicative"),
+    }

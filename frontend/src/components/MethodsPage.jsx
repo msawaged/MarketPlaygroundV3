@@ -1,0 +1,156 @@
+// /methods, "How the numbers work": every modelling choice and known simplification on one page, for users who want
+// to check our work (and for an expert reviewer). The prose is fixed; every threshold comes from GET /v4/methods
+// (backend/v4/methods.py), which reads the constants the code runs on, so the page can't drift from the app.
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Page, { Card } from './ui/Page';
+import { request } from '../lib/api';
+import { methodsView } from '../lib/methods';
+
+function Section({ id, title, children }) {
+  return (
+    <Card className="mt-3" id={id}>
+      <h2 className="font-display text-2xl leading-tight text-white">{title}</h2>
+      <div className="mt-2 space-y-2 text-sm leading-relaxed text-slate-300">{children}</div>
+    </Card>
+  );
+}
+
+function Dot({ children }) {
+  return (
+    <li className="flex gap-2">
+      <span aria-hidden className="mt-[0.55rem] h-1 w-1 shrink-0 rounded-full bg-slate-500" />
+      <span>{children}</span>
+    </li>
+  );
+}
+
+export default function MethodsPage() {
+  const [facts, setFacts] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    request('/v4/methods').then((f) => { if (live) setFacts(f); }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, []);
+  const v = methodsView(facts);
+
+  return (
+    <Page title="How the numbers work" subtitle="Every choice behind the prices, odds and grades, and what they leave out.">
+      {failed && (
+        <p className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/[0.07] px-3 py-2 text-xs text-amber-100">
+          Couldn't load the live thresholds just now, so numbers show as "…". Try again in a moment.
+        </p>
+      )}
+      <nav className="mt-4 flex flex-wrap gap-2 text-xs">
+        {[['data', 'Prices'], ['ideas', 'Ideas'], ['grades', 'Grades'], ['gate', 'The gate'], ['options', 'Options'],
+          ['closecall', 'Close Call'], ['practice', 'Practice account'], ['limits', 'Left out']].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:bg-slate-800">{label}</a>
+        ))}
+      </nav>
+
+      <Section id="data" title="Where prices come from">
+        <p>{v.stockFeed}</p>
+        <p>{v.optionsFeed}</p>
+        <p>Daily price history is adjusted for splits and dividends. Stocks now trade 23 hours on weekdays, but practice
+          share orders placed outside 9:30 am–4 pm ET wait for the next regular open (our feed has no overnight prices).</p>
+      </Section>
+
+      <Section id="ideas" title="From a belief to ideas">
+        <p>An AI model (Claude) reads the belief: which way it points (rising, falling, a big move either way, or
+          sideways), over what time, and which stocks or funds it moves. Fixed rules decide which ways to trade it are
+          allowed for that direction, your risk level and your choices (shares, or an option structure); the AI may
+          suggest one of those, and the shared track record can swap in one that has clearly done better. Fixed rules
+          set the strikes and an expiration at least {v.minDays} days out.</p>
+        <p>The ideas are then put in order. The #1 comes from the app's own ranking unless another way of ranking has
+          passed the gate below. The <Link to="/brain" className="text-blue-300 underline">Brain page</Link> names the
+          way that sets the #1 today and shows its record.</p>
+      </Section>
+
+      <Section id="grades" title="How calls are graded">
+        <p>Every idea is graded {v.checkpoints} after the call: the stock's return minus the S&amp;P 500's (SPY) over the
+          same days, with the sign flipped for a bearish call. "Beat the S&amp;P" means that number is above zero.</p>
+        <p>A ranking's "lead" is its #1's grade minus the average idea for the same belief. That separates picking well
+          from the belief simply being right. Research reads the {v.researchDays}-day grade.</p>
+        <p>Calls made in real time start from the live price when the call was made, so their grades are price change
+          only. Practice calls (below) are graded on the adjusted history, so dividends count. The Brain page's
+          "Same yardstick?" box shows both ways on the same calls.</p>
+        <p>An options idea is also graded as its structure: re-priced with Black-Scholes at the stock's past 60-day
+          volatility on each checkpoint. That is a model value, not a price anyone traded at.</p>
+        <p className="font-semibold text-white">Practice calls vs real-time calls</p>
+        <p>Practice calls were written this autumn as of past dates (2023–2026) and graded at once. They have two known
+          biases: the AI reading them may already know what happened next (hindsight), and they only use companies that
+          still trade today (survivorship). Real-time calls were made before the result existed and have neither. The
+          Brain page shows real-time results beside practice ones, and only real-time calls can let a new way of ranking go live.</p>
+      </Section>
+
+      <Section id="gate" title="The gate: when a new way of ranking goes live">
+        <p>Research tests ways of ranking walk-forward by market date, with a {v.embargo}-day gap between the calls a
+          way learns from and the calls it's tested on, so no outcome it learned from overlaps a test period.</p>
+        <p>A way can set the #1 only if, on test calls it never saw:</p>
+        <ul className="space-y-1">
+          <Dot>its lead is at least {v.minLift} with a t-statistic of at least {v.minT};</Dot>
+          <Dot>its #1 beats the S&amp;P at least as often as the app's own ranking's #1. Once each stock's beta is
+            stored, that comparison is risk-matched (the plain beat rate may then trail by up to {v.slack}), and its lead
+            on a risk-matched basis must also be above zero with t at least {v.minTRisk};</Dot>
+          <Dot>and then, on at least {v.liveCalls} calls made in real time and graded at {v.liveDays} days, it does at
+            least as well as the app's own ranking's #1 on the same calls.</Dot>
+        </ul>
+        <p>Honest caveat: the gate's t-statistic is a plain one. Calls made days apart share most of a {v.researchDays}-day
+          path, which makes a plain t look stronger than it is. So the Brain page also reports, without changing the
+          gate: a t-statistic that counts overlapping windows once (Newey-West style, by call date); a luck bar that
+          raises the bar for every way ever tried (Holm, {v.alpha}); whether the lead survives clipping the top and
+          bottom {v.winsor} of results; whether it holds in each of {v.blocks} stretches of time; the chance the winner
+          was picked by overfitting ({v.pbo}-block cross-validation); and whether the lead is fading. When the #1 isn't
+          clear of luck, the page says so.</p>
+      </Section>
+
+      <Section id="options" title="Option prices on idea cards">
+        <p>Black-Scholes with a risk-free rate of {v.riskFree} a year. The volatility is the best we have, and the card
+          says which: each strike's own implied volatility from listed options (so the skew is in the price); otherwise
+          the at-the-money implied volatility for every strike; otherwise the stock's past volatility.</p>
+        <p>Listed US options can be exercised early, so a put is never priced below what exercising it pays
+          (the larger of Black-Scholes and strike minus price). That is a floor, not a full American price.</p>
+        <p>Prices leave dividends out. Each card sizes what the dividends before expiration would change. Greeks and the
+          chances on the card come from the same volatilities as its prices. Those chances are risk-neutral: what option
+          prices imply, not our forecast. "Price check" shows the listed mid and bid/ask beside the card's price.</p>
+      </Section>
+
+      <Section id="closecall" title="Close Call">
+        <p>"Will it close above the line?" settles on the official close on expiration day. That is a digital option.
+          Its odds come from the market's own call spread around the line, so the skew is included. When that spread
+          can't be read, a smile fitted to out-of-the-money prices within {v.skewBand} of the line sets them; a single
+          volatility is only a labelled last resort.</p>
+        <p>YES and NO practice trades are those call and put spreads at the middle price. A spread is a slightly blurred
+          digital: between its two strikes it pays part of the payout. The listed bid/ask of the same spreads is shown
+          beside, with the odds you'd need to break even at the ask.</p>
+        <p>The brain's lean is shown separately and labelled not proven yet. Its nudge is capped at {v.tilt}. Dates reach
+          up to {v.maxDays} days out.</p>
+      </Section>
+
+      <Section id="practice" title="Practice account">
+        <p>{v.cash} of pretend money and no commissions. Shares held into an ex-dividend date are paid the dividend in cash
+          (a short is charged). Stock splits are applied the way a broker and the options exchange do, so a split is
+          never a gain or a loss.</p>
+        <p>Options trades open at the card's price and are re-priced from the same model as the stock moves: estimates,
+          not quotes.</p>
+      </Section>
+
+      <Section id="limits" title="What this leaves out">
+        <ul className="space-y-1">
+          <Dot>Bid/ask costs and slippage: never charged on practice trades (Close Call and Price check show the listed bid/ask).</Dot>
+          <Dot>Dividends in option prices, and the early-exercise value above a put's floor.</Dot>
+          <Dot>Hindsight and survivorship in practice calls (real-time calls have neither).</Dot>
+          <Dot>A plain t-statistic in the gate (the stricter ones are reported beside it).</Dot>
+          <Dot>Overnight and pre-market prices: practice share orders fill at the regular open.</Dot>
+          <Dot>Real-world odds: every chance shown from option prices is risk-neutral.</Dot>
+        </ul>
+        <p className="pt-1 text-xs text-slate-400">Practice money only. Past results don't predict future ones. Not investment advice.</p>
+      </Section>
+      <p className="mt-4 text-center text-xs text-slate-400">
+        <Link to="/brain" className="underline text-blue-300">Brain page</Link>
+        {' · '}<Link to="/terms" className="underline text-blue-300">User Agreement</Link>
+      </p>
+    </Page>
+  );
+}

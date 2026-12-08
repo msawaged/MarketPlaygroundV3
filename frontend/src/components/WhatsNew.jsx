@@ -3,8 +3,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 7';
+export const UPDATED = 'Dec 8';
 export const UPDATES = [
+  "New: 'How the numbers work' (link at the bottom of the Brain page): where prices come from, how calls are graded, when a new way of ranking may go live, how option and Close Call prices are set, and what they leave out",
   "New: stocks now trade 23 hours on weekdays. Portfolio says which session it is (overnight, pre-market, after-hours) and that practice share trades still fill at the 9:30 open",
   "Fixed: on News, tap a 'pts vs S&P' number to see the stock's β, so you can check it: the move minus β × the S&P's. Story mode shows the β again",
   "Fixed: Close Call dates reach about six weeks out again. SPY and the big stocks now list options every day, so the dates stopped about 10 days out; now it's the next two days, then one date a week",

@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-08T02:40:00Z",
- "last_run": "The Brain page now checks whether real-time and practice calls are graded the same way. Practice calls are graded with dividends counted (total return, for the stock and the S&P); calls made in real time start from a live price, so their grades are price change only. Over 90 days a 3%-yield stock reads about 0.7 pts worse that way, the size of the edges we compare. Every grade now also stores a total-return version (older ones fill in about 250 stocks a night), and a new 'Same yardstick?' box under 'Does it hold up in real time?' shows our #1's lead and hit rate both ways on the same calls. The official grade and the late-January real-time check still use price only; whether to switch them is your call, and the box shows whether it matters. Nothing about how picks are made changed. Checked on a phone locally.",
+ "updated_at": "2026-12-08T05:45:00Z",
+ "last_run": "New page for anyone who wants to check our work, Prof Brown first: 'How the numbers work' (link at the bottom of the Brain page, and on the User Agreement). In plain words, one card each: where prices come from, how a belief becomes ideas, how calls are graded, why practice calls have hindsight and survivor bias and real-time calls don't, exactly when a new way of ranking may set the #1 (and that the gate's t-statistic is the lenient plain one, with the stricter checks reported beside it), how option and Close Call prices are set, the practice account, and a list of what the numbers leave out (no dividends in option prices, bid/ask shown but never charged, risk-neutral odds). Every threshold on the page is read live from the code, so it can't drift. Display only; nothing about picks, grades or prices changed. Checked on a phone locally.",
  "working_on": "Nothing open.",
- "next": "Watch the first nights of the total-return backfill; then finishing touches on Close Call and the Brain page from the backlog.",
+ "next": "Finishing touches on Close Call and the Brain page; keep 'How the numbers work' in step if a method changes (e.g. if you switch real-time grading to total return).",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 3,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "New page for anyone who wants to check our work, Prof Brown first: 'How the numbers work' (link at the bottom of the Brain page, and on the User Agreement). In plain words, one card each: where prices come from, how a belief becomes ideas, how calls are graded, why practice calls have hindsight and survivor bias and real-time calls don't, exactly when a new way of ranking may set the #1 (and that the gate's t-statistic is the lenient plain one, with the stricter checks reported beside it), how option and Close Call prices are set, the practice account, and a list of what the numbers leave out (no dividends in option prices, bid/ask shown but never charged, risk-neutral odds). Every threshold on the page is read live from the code, so it can't drift. Display only; nothing about picks, grades or prices changed. Checked on a phone locally.",
+   "at": "2026-12-08T05:45:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "The Brain page now checks whether real-time and practice calls are graded the same way. Practice calls are graded with dividends counted (total return, for the stock and the S&P); calls made in real time start from a live price, so their grades are price change only. Over 90 days a 3%-yield stock reads about 0.7 pts worse that way, the size of the edges we compare. Every grade now also stores a total-return version (older ones fill in about 250 stocks a night), and a new 'Same yardstick?' box under 'Does it hold up in real time?' shows our #1's lead and hit rate both ways on the same calls. The official grade and the late-January real-time check still use price only; whether to switch them is your call, and the box shows whether it matters. Nothing about how picks are made changed. Checked on a phone locally.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Practice orders waiting for the open now handle a stock split, like a broker. Before, a sale placed Friday night for all your 10 shares, filling at Monday's open on a 2-for-1, sold only 10 of the 20 shares they became, at the new half price: a fake 50% loss on those and 10 shares left behind. A waiting $1,000 buy got only $500 of stock. Now the sale sells the 20 shares, the buy keeps its dollar amount, and the waiting order says so before the open (e.g. 'NVDA 2-for-1 split on Dec 7: this sells the 20 shares your 10 shares became'). A waiting short now reads 'Short', not 'Buy'. Checked on a phone locally.",
    "at": "2026-12-07T02:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call questions now keep their meaning when a stock splits. Before, 'NVDA above $150 on Fri' asked before a 2-for-1 was graded against the post-split close (about $75), so YES read as wrong and NO as right for nothing, while the practice trade on the same question was adjusted by the exchange rule and could say the opposite. Now the line moves like the option strikes ($150 becomes $75; 3-for-2 and reverse splits too), the question says so in one line, and answers are graded on the expiration-day close as it printed, the same price the practice trade settles at, so the answer and the trade always agree. Checked on a phone locally.",
-   "at": "2026-12-06T23:15:00Z"
   }
  ]
 }

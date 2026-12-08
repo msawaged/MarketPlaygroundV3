@@ -87,3 +87,6 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   shares, gamma, theta $/day, vega $/vol pt, Black-Scholes at the card's own vol and expiry, scaled to the contract
   count); tested against finite differences of the same `bs_price` the card's premiums use.
 - Plain words for users, but nothing a professional would call wrong.
+- **One place to check the method.** Done 2026-12-08 (Builder): /methods ("How the numbers work", linked from the
+  Brain page and the User Agreement) states every modelling choice and simplification above in plain words, with its
+  thresholds served live from the code's own constants (`methods.facts()`). Keep its prose in step when a method changes.

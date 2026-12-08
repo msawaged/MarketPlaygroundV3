@@ -18,6 +18,7 @@ import YesNoPage from './components/YesNoPage';
 import HQPage from './components/HQPage';
 import AgreementGate from './components/AgreementGate';
 import { TermsPage, PrivacyPage } from './components/LegalPages';
+import MethodsPage from './components/MethodsPage';
 import { useAccount } from './lib/auth';
 
 // Heavier, less-used screens load on demand.
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/journey" element={<JourneyPage />} />
           <Route path="/verify" element={<VerifyPage />} />
           <Route path="/reset" element={<ResetPage />} />
+          <Route path="/methods" element={<MethodsPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/basket-builder" element={g(<BasketBuilderPage />)} />

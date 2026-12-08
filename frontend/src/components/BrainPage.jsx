@@ -1,6 +1,6 @@
 // "Watch the brain learn": a public, live view of the real learning system. Every number comes from /v4/brain.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
@@ -1108,7 +1108,10 @@ export default function BrainPage({ viewOnly = false }) {
           <button onClick={() => navigate(account ? '/chat' : '/account')} className="mt-3 rounded-2xl bg-blue-600 hover:bg-blue-500 px-5 py-3 font-bold">{account ? 'Type a belief →' : 'Create a free account →'}</button>
         </div>
         )}
-        <p className="mt-4 text-[11px] text-slate-500">Practice money only. Past results don't predict future ones. Not investment advice.</p>
+        <p className="mt-4 text-[11px] text-slate-500">
+          Practice money only. Past results don't predict future ones. Not investment advice.{' '}
+          <Link to="/methods" className="text-slate-300 underline">How the numbers work</Link>
+        </p>
       </div>
       {account && !viewOnly && <BottomNavigation />}
     </div>
