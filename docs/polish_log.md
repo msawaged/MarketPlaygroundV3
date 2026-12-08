@@ -3058,3 +3058,29 @@ Changed: contractPicks takes `cash` (spare practice cash, the tickets' own `buyi
 the first that would spend more than it (the first stays so the ticket still shows one contract's cost). Options card
 and Close Call pass it; unchanged while the portfolio hasn't loaded. Tests in sizing.test.mjs. Re-checked locally:
 protective put picks 20 / 40 / 60%; Close Call SPY 2 / 4 / 5 / 10% (unchanged, all fit).
+
+## 2026-12-08 (~00:30 UTC = Mon 7:30 PM ET, after-hours)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /close-call, /hot-trades, /journey on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3, already answered).
+Checked the Builder's 23/5 change locally at 390 (signed in, throwaway SQLite): Portfolio reads "After-hours (4–8 pm
+ET): stocks trade, but thinly and at wider prices. Practice share trades fill at the regular open (Tuesday 9:30am ET)"
+✓; market.session_at walked by hand for Sun 9 pm, Fri 8 pm, Thanksgiving 10 pm, early-close days: all right.
+Live Close Call SPY $725 Thu Dec 24: YES $113.23 + NO $86.39 = $199.62 of $200 ✓, breakevens $725.13 / $725.14 ✓,
+17 days ✓, odds note now says "options trade only in regular hours" ✓.
+
+Found:
+- Close Call's date row said "Thursday: the market is closed that Friday, so options expire a day early." under EVERY
+  Thursday. SPY, QQQ and the big stocks list Thursday dailies in ordinary weeks, and the row shows the nearest two
+  listed days, so on a Tuesday evening (Wed, Thu, ...) picking an ordinary Thursday told users the market was closed
+  that Friday. Thu Dec 24 (the one real case) never mentioned the 1 pm early close it settles at.
+- On early-close days the Close Call smile snapshot window (3-4 pm) and question seeding (10:00-15:30) ran after the
+  1 pm close; and the brain's daily questions were seeded on weekday holidays: 11 on Thanksgiving (Nov 26, read-only
+  SQL on yesno_calls), off the day before's quotes, though the page says "Every trading day".
+
+Changed: yesno.date_note(d) + `date_notes` in /v4/yesno/expirations: a note only when the next day is a Friday market
+holiday ("The market is closed Fri Dec 25, so that week's options expire a day early") and/or the date is an early
+close ("... closes early on Thu Dec 24 (1 pm ET), so this settles at the 1 pm close"). YesNoPage shows that note
+instead of the Thursday guess. Daily job: smile snapshot in the last hour before the day's real close (12-1 pm on
+early-close days), seeding stops 30 min before it, and no seeding on weekday holidays. Tests in test_sessions.py.
+Re-checked locally at 390 with the live SPY payload: Fri Dec 11 no note; Thu Dec 24 shows both lines.

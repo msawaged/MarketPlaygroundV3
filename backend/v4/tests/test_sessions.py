@@ -81,3 +81,19 @@ def test_queued_order_says_why_it_waits(tmp_path, monkeypatch):
     monkeypatch.setattr(pt, "_session", lambda clk: market.session_at(_at(2026, 12, 12, 12), regular_open=False))
     m = eng.get_portfolio("u1")["market"]
     assert m["session"] == "closed" and m["trades_again_text"] == "Sunday 9:00pm ET"
+
+
+def test_close_call_date_notes_only_for_holidays_and_early_closes():
+    """Close Call used to say 'Thursday: the market is closed that Friday' under every Thursday, but the big stocks list
+    Thursday dailies in ordinary weeks. Only a holiday the next weekday, or an early close, earns a note."""
+    from datetime import date
+    from backend.v4 import yesno
+    assert yesno.date_note(date(2026, 12, 10)) is None            # an ordinary Thursday daily
+    assert yesno.date_note(date(2026, 12, 11)) is None            # an ordinary Friday
+    xmas_eve = yesno.date_note(date(2026, 12, 24))                # Fri Dec 25 closed AND a 1 pm close
+    assert "closed Fri Dec 25" in xmas_eve and "1 pm" in xmas_eve
+    nye = yesno.date_note(date(2026, 12, 31))                     # Jan 1 closed, normal 4 pm close
+    assert "closed Fri Jan 1" in nye and "1 pm" not in nye
+    assert "1 pm" in yesno.date_note(date(2026, 11, 27))          # day after Thanksgiving: early close only
+    assert "closed" not in yesno.date_note(date(2026, 11, 27))
+    assert yesno.date_note(date(2026, 11, 25)) is None            # Wed before Thanksgiving: the weekly stays Friday

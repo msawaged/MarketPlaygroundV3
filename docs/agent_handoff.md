@@ -3961,3 +3961,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/market.py, backend/paper_trading.py, backend/v4/{practice_options,yesno,pricecheck}.py,
   backend/v4/tests/test_sessions.py (new), backend/v4/tests/test_v4.py, frontend/src/components/PracticePage.jsx,
   frontend/src/components/WhatsNew.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-08 ~00:45 UTC (Daily polish, key `polish`): Close Call holiday / early-close notes
+- Close Call said "Thursday: the market is closed that Friday" under every Thursday (wrong for the Thursday dailies
+  SPY/QQQ/big stocks list in normal weeks). Now `yesno.date_note(d)` (backend) decides, and /v4/yesno/expirations
+  returns `date_notes` {date: text}; YesNoPage shows it. Notes only for a Friday holiday next day and early closes (1 pm).
+- yesno daily job: smile snapshot runs in the last hour before the day's actual close (12-1 pm on NYSE_EARLY_CLOSE
+  days), seeding ends 30 min before close, and seeding skips weekday holidays (market._is_session). The brain had
+  asked 11 Close Call questions on Thanksgiving. No ranker/research gate touched.
+- Files: backend/v4/yesno.py, backend/v4/tests/test_sessions.py, frontend/src/components/YesNoPage.jsx,
+  docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

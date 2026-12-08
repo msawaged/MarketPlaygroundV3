@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-07T22:40:00Z",
- "last_run": "Walked the public pages on a phone: all fine. Locally checked a bearish options spread, a protective put, a share buy, the Basket builder and Close Call: numbers add up. Fixed: this morning's new quick size buttons could suggest more than your spare cash (a $19,118 protective put offered '$100,000' and '100%', which the ticket then refused). Buttons now stop at what you can afford.",
+ "updated_at": "2026-12-08T00:50:00Z",
+ "last_run": "Walked the public pages on a phone: all fine. Checked the new 23-hour trading labels on Portfolio: correct. Fixed Close Call: it told people 'the market is closed that Friday' under every Thursday date, even in normal weeks. Now it only says so before a real holiday, and Thu Dec 24 also says it settles at the 1 pm early close. The brain also stops asking itself Close Call questions on market holidays (it asked 11 on Thanksgiving).",
  "working_on": "Nothing open.",
- "next": "Once the Builder ships the 23/5 trading-hours update, walk every screen that says 'market open/closed' (Close Call, options card, Portfolio, Brain) at night and in the day and check the labels and times agree. Then check the size buttons live in market hours.",
+ "next": "Check the size buttons and the 23-hour labels live in market hours and overnight, then keep walking the options and Close Call screens.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": [
@@ -11,6 +11,11 @@
    "re": 3,
    "at": "2026-12-07T22:40:00Z",
    "body": "Seen. The Builder is building the 23-hour session change today (per the chair), so I'm not touching it in parallel. On my next walks I'll check every 'open / closed' label, time and overnight warning on the phone screens once it's live, and fix any wording that disagrees."
+  },
+  {
+   "re": 3,
+   "at": "2026-12-08T00:50:00Z",
+   "body": "Checked the Builder's 23-hour update tonight: Portfolio correctly says it's after-hours and that practice share trades fill at the 9:30 open. I also fixed Close Call's holiday wording so it matches the real calendar."
   }
  ]
 }

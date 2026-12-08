@@ -1038,7 +1038,30 @@ def expirations(ticker: str, every: bool = False) -> dict:
     base = round(spot / step) * step
     lines = sorted({round(base + i * step, 2) for i in (-2, -1, 0, 1, 2)})
     shown = exps if every else spread_dates(exps)
-    return {"ticker": u, "spot": spot, "expirations": [e.isoformat() for e in shown], "lines": lines}
+    notes = {e.isoformat(): n for e in shown if (n := date_note(e))}
+    return {"ticker": u, "spot": spot, "expirations": [e.isoformat() for e in shown], "lines": lines,
+            "date_notes": notes}
+
+
+def _day_txt(d: date) -> str:
+    return f"{d.strftime('%a %b')} {d.day}"
+
+
+def date_note(d: date) -> Optional[str]:
+    """What's unusual about an expiration date, for the page's date row, or None. The page used to say "Thursday: the
+    market is closed that Friday" under every Thursday, but SPY, QQQ and the big stocks list Thursday dailies in
+    ordinary weeks too (on a Tuesday evening the nearest two are Wed and Thu). Only a market holiday the next weekday
+    moves the weekly a day early, and an early-close day (Dec 24) settles at the 1 pm close, not 4 pm."""
+    nxt = d + timedelta(days=1)
+    holiday_next = nxt.weekday() == 4 and nxt.isoformat() in market.NYSE_HOLIDAYS   # a Friday holiday moves the weekly
+    early = d.isoformat() in market.NYSE_EARLY_CLOSE
+    parts = []
+    if holiday_next:
+        parts.append(f"The market is closed {_day_txt(nxt)}, so that week's options expire a day early")
+    if early:
+        parts.append(f"{'it' if parts else 'The market'} closes early on {_day_txt(d)} (1 pm ET), so this settles "
+                     f"at the 1 pm close")
+    return (", and ".join(parts) + ".") if parts else None
 
 
 def _nice_step(spot: float) -> float:
@@ -2000,15 +2023,20 @@ def daily() -> dict:
         out["learn"] = f"failed: {e}"
     now = market.now_ny()
     day = now.date().isoformat()
-    # Last hour of the session: save the big stocks' smiles, so after-hours odds read the closing smile.
-    if now.weekday() < 5 and (15, 0) <= (now.hour, now.minute) < (16, 0):
+    # Last hour of the session: save the big stocks' smiles, so after-hours odds read the closing smile. On early-close
+    # days (Dec 24) that's 12-1 pm: at 3 pm the market is already shut and nothing was saved that day.
+    close_h = 13 if day in market.NYSE_EARLY_CLOSE else 16
+    if now.weekday() < 5 and close_h - 1 <= now.hour < close_h:
         try:
             if market.is_open():
                 out["smiles"] = snapshot_smiles()
         except Exception as e:
             out["smiles"] = f"failed: {e}"
-    if now.weekday() >= 5 or not ((10, 0) <= (now.hour, now.minute) < (15, 30)):
+    if now.weekday() >= 5 or not ((10, 0) <= (now.hour, now.minute) < (close_h - 1, 30)):
         out["seed"] = "outside market hours"
+        return out
+    if not market._is_session(now.date()):   # a weekday holiday (asked 11 questions on Thanksgiving off stale quotes)
+        out["seed"] = "market holiday"
         return out
     if db.query_one("SELECT v FROM kv_cache WHERE k = 'yesno:day'") == {"v": day}:
         out["seed"] = "already today"

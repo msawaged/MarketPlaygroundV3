@@ -438,7 +438,7 @@ export default function YesNoPage() {
           </div>
           <div className="mt-1 text-xs text-slate-500">
             {setup.expirations.length > 2 ? 'The next two listed days, then one date a week.' : 'Listed expiration dates.'}
-            {exp && new Date(`${exp}T12:00:00`).getDay() === 4 && ' Thursday: the market is closed that Friday, so options expire a day early.'}
+            {exp && setup.date_notes?.[exp] && ` ${setup.date_notes[exp]}`}
           </div>
         </Card>
       )}
