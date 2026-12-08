@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-08T08:40:00Z",
- "last_run": "Fixed a hole in the real-time record before Prof Brown looks: when a company stops trading (bought out or delisted), its ideas used to never get graded, so they silently dropped out. That is survivor bias, and our methods page said real-time calls had none. Example: 8 real-time ROKU calls from early November (Fox bought Roku) were never graded. Now such an idea is graded at the stock's last price, as if sold for cash that day, while the S&P keeps running to the checkpoint (the standard fix researchers use). The Brain page labels those rows 'Stopped trading <date>' and its scorecard counts them, plus any it still can't grade (a ticker that only changed its name). 'How the numbers work' explains the rule. Nothing about picks, gates or the grade formula changed.",
+ "updated_at": "2026-12-08T11:40:00Z",
+ "last_run": "Practice options trades now show vega P&L, the first thing a derivatives professor would poke at. Before, an open options trade was valued at the volatility it opened at forever, so if implied volatility rose or fell the gain never moved: only the stock's price and time did. Now a trade opened at each strike's own implied volatility is valued at each strike's listed implied volatility today (with guards: every strike must have a quote, and no strike's volatility may more than double or halve, else it keeps the opening ones). Closing pays that same value. Trades opened at one volatility and Close Call spreads keep theirs on purpose. Under each trade the Portfolio now says how it's valued, e.g. 'avg 32.6%, 28.6% when it opened, up 4.0 pts'; 'How the numbers work' says the same. Nothing about grading, picks or Close Call prices changed. Checked on a phone locally.",
  "working_on": "Nothing open.",
- "next": "Check that tonight's grade run grades the ROKU calls (needs the data feed to still have ROKU's history); then finishing touches on Close Call and the Brain page.",
+ "next": "Watch a live Portfolio load stays quick with the extra volatility lookups; then more finishing touches on Close Call and the Brain page.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 3,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Practice options trades now show vega P&L, the first thing a derivatives professor would poke at. Before, an open options trade was valued at the volatility it opened at forever, so if implied volatility rose or fell the gain never moved: only the stock's price and time did. Now a trade opened at each strike's own implied volatility is valued at each strike's listed implied volatility today (with guards: every strike must have a quote, and no strike's volatility may more than double or halve, else it keeps the opening ones). Closing pays that same value. Trades opened at one volatility and Close Call spreads keep theirs on purpose. Under each trade the Portfolio now says how it's valued, e.g. 'avg 32.6%, 28.6% when it opened, up 4.0 pts'; 'How the numbers work' says the same. Nothing about grading, picks or Close Call prices changed. Checked on a phone locally.",
+   "at": "2026-12-08T11:40:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Fixed a hole in the real-time record before Prof Brown looks: when a company stops trading (bought out or delisted), its ideas used to never get graded, so they silently dropped out. That is survivor bias, and our methods page said real-time calls had none. Example: 8 real-time ROKU calls from early November (Fox bought Roku) were never graded. Now such an idea is graded at the stock's last price, as if sold for cash that day, while the S&P keeps running to the checkpoint (the standard fix researchers use). The Brain page labels those rows 'Stopped trading <date>' and its scorecard counts them, plus any it still can't grade (a ticker that only changed its name). 'How the numbers work' explains the rule. Nothing about picks, gates or the grade formula changed.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "The 30-second stories now match the new look. They still had the old purple glow and a white-to-blue gradient headline (Polish spotted it after the facelift), and Story mode is in every promo reel. Now the headline, the twist, the belief and 'Believe it or doubt it?' use the same serif titles as the Brain page, with no glow; the twist reads 'But here's the twist' in amber italics instead of a tilted sticker. Same cards, timings and numbers, so the daily reel records as before. The trade card's 'What if you'd believed this a year ago?' button lost its emoji and blue tint. Checked on a phone locally.",
    "at": "2026-12-07T08:40:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Close Call's dates reach about six weeks out again. SPY and QQQ now list options expiring every weekday (the big stocks Mon/Wed/Fri), so the page's 8 dates stopped at Dec 16 for SPY: you couldn't ask about Christmas week or January. Now it shows the next two days, then one date a week (SPY: Dec 7, 8, 11, 18, 24, 31, Jan 8, Jan 15), and says why a date is a Thursday (the market is closed that Friday). The brain's own daily questions pick their dates exactly as before. Checked on a phone locally.",
-   "at": "2026-12-07T05:40:00Z"
   }
  ]
 }

@@ -194,27 +194,77 @@ def _priced(legs: list[dict], spot: float, vol: float) -> list[dict]:
     return out
 
 
+def _listed_iv(ticker: str, leg: dict, spot: float) -> Optional[float]:
+    """One option leg's strike's listed implied vol, read the idea card's way: the out-of-the-money side's vol (puts
+    below the stock price, calls at or above it), listed strike within 1% and expiry within 3 days, 5%-150%. None
+    when there's no such quote."""
+    k = float(leg["strike_price"])
+    exp = date.fromisoformat(leg["expiration"])
+    try:
+        row = market.option_iv_row(ticker, "put" if k < spot else "call", k, exp)
+    except Exception:
+        row = None
+    if not row or abs(float(row[1]) - k) > 0.01 * k or abs((row[0] - exp).days) > 3:
+        return None
+    iv = float(row[2])
+    return round(iv, 4) if 0.05 <= iv <= 1.5 else None
+
+
 def _strike_vols(ticker: str, legs: list[dict], spot: float, base: float) -> dict:
-    """{leg index: its strike's listed implied vol}, read the idea card's way: the out-of-the-money side's vol (puts
-    below the stock price, calls at or above it), listed strike within 1% and expiry within 3 days, vol within half
-    to twice the base vol. All option legs or none ({}), so a trade is never priced half one way, half the other."""
+    """{leg index: its strike's listed implied vol} (_listed_iv), each within half to twice the base vol. All option
+    legs or none ({}), so a trade is never priced half one way, half the other."""
     out = {}
     for i, l in enumerate(legs):
         if l["instrument"] != "option":
             continue
-        k = float(l["strike_price"])
-        exp = date.fromisoformat(l["expiration"])
-        try:
-            row = market.option_iv_row(ticker, "put" if k < spot else "call", k, exp)
-        except Exception:
-            row = None
-        if not row or abs(float(row[1]) - k) > 0.01 * k or abs((row[0] - exp).days) > 3:
+        iv = _listed_iv(ticker, l, spot)
+        if iv is None or not (0.5 * base <= iv <= 2.0 * base):
             return {}
-        iv = float(row[2])
-        if not (0.5 * base <= iv <= 2.0 * base) or not (0.05 <= iv <= 1.5):
-            return {}
-        out[i] = round(iv, 4)
+        out[i] = iv
     return out
+
+
+# Marking open trades (2026-12-08): a trade opened with each strike at its own implied vol is re-marked at each
+# strike's implied vol TODAY, the way a desk marks a book, so a change in volatility shows in the gain (vega P&L).
+# Before this, marks kept the opening vols forever: only the stock's move and time moved the value. All option legs or
+# none, each new vol within half to twice that leg's opening vol (a stray quote can't swing the mark); otherwise the
+# opening vols. Trades opened at one vol for every leg (no listed vol per strike then) keep that vol: re-marking them
+# at per-strike vols would book the skew as a gain or loss that never happened. Close Call's spreads (whole_cents)
+# keep theirs too: two strikes a step apart read from noisy quotes would swing a digital's mark far more than the
+# market did, and they settle on the close. Expired legs need no vol (worth what exercising pays).
+MARK_BUDGET = 4.0  # seconds of implied-vol lookups per Portfolio load (market caches each chain 30 min)
+
+
+def mark_legs(ticker: str, legs: list[dict], spot: float, on: Optional[date] = None,
+              lookup: bool = True) -> tuple[list[dict], str]:
+    """(legs to mark with, source): 'today' = each option leg at its strike's listed implied vol now; 'opened' = the
+    per-strike vols it opened at (no usable quote for every strike); 'one_vol' = one vol for every leg, as opened;
+    'close_call' = a Close Call spread, at the vols it opened at."""
+    opts = [l for l in legs if l.get("instrument") == "option"]
+    if any(l.get("whole_cents") for l in opts):
+        return legs, "close_call"
+    if not opts or not all(l.get("vol") for l in opts):
+        return legs, "one_vol"
+    on = on or market.today()
+    if not lookup or all(date.fromisoformat(l["expiration"]) <= on for l in opts):
+        return legs, "opened"
+    out = []
+    for l in legs:
+        if l.get("instrument") != "option":
+            out.append(l)
+            continue
+        iv = _listed_iv(ticker, l, spot)
+        if iv is None or not (0.5 * float(l["vol"]) <= iv <= 2.0 * float(l["vol"])):
+            return legs, "opened"
+        out.append(dict(l, vol=iv))
+    return out, "today"
+
+
+def _marks_out(legs: list[dict], marked: list[dict], source: str) -> dict:
+    """What the Portfolio says about a trade's marks: the source and, per option leg, the vol now and when opened."""
+    rows = [{"strike": l["strike_price"], "type": l["option_type"], "vol": m.get("vol"), "open_vol": l.get("vol")}
+            for l, m in zip(legs, marked) if l.get("instrument") == "option"]
+    return {"source": source, "legs": rows}
 
 
 def quote(ticker: str, legs_in: list, vol_override: Optional[float] = None, keep_leg_vols: bool = False) -> dict:
@@ -466,8 +516,10 @@ def _odds(legs: list[dict], entry_value: float, spot: float, vol: float, contrac
 def positions(user_id: str) -> list[dict]:
     """Open option trades with what they're worth now. Trades past expiration settle here, at the expiration-day
     close; until that close is in, they show as 'settling' at their value at today's price."""
+    import time as _t
     eng = _engine()
     out = []
+    t0 = _t.monotonic()
     with eng._lock:
         with eng._get_db_connection() as conn:
             init(conn)
@@ -490,22 +542,27 @@ def positions(user_id: str) -> list[dict]:
                     spot = None
                 if spot is None:
                     continue
-                v = unit_value(legs, spot, r["vol"], on=exp) if exp else unit_value(legs, spot, r["vol"])
+                # past expiry, or out of lookup time this load: the opening vols (expired legs need none)
+                mlegs, msrc = mark_legs(r["ticker"], legs, spot, on=exp,
+                                        lookup=not done and _t.monotonic() - t0 <= MARK_BUDGET)
+                v = unit_value(mlegs, spot, r["vol"], on=exp) if exp else unit_value(mlegs, spot, r["vol"])
                 pnl = (v - r["entry_value"]) * r["contracts"]
                 out.append({
                     "position_id": r["position_id"], "ticker": r["ticker"], "structure": r["structure"],
-                    "contracts": r["contracts"], "legs": legs, "spot": spot, "belief": r["belief"],
+                    "contracts": r["contracts"], "legs": mlegs, "spot": spot, "belief": r["belief"],
+                    # the legs as opened (their opening vols), for the S&P comparison sized at the open (benchmark.py)
+                    "open_legs": legs, "marks": _marks_out(legs, mlegs, msrc),
                     "set_aside": round(r["set_aside"] * r["contracts"], 2),
                     "value": round(r["set_aside"] * r["contracts"] + pnl, 2),
                     "pnl": round(pnl, 2), "pnl_pct": round(pnl / max(1.0, r["set_aside"] * r["contracts"]) * 100, 2),
                     "expiration": max(l["expiration"] for l in legs if l["instrument"] == "option"),
                     "opened_at": r["opened_at"], "estimated": True, "settling": bool(done),
                     # for the risk card: the shares the trade acts like today, and the vol its marks use
-                    "delta": round(unit_delta(legs, spot, r["vol"], on=exp) * r["contracts"], 1),
+                    "delta": round(unit_delta(mlegs, spot, r["vol"], on=exp) * r["contracts"], 1),
                     "pricing_vol": r["vol"], "open_spot": _open_spot(r), "splits": _split_list(r),
-                    "floored_puts": [] if done else floored_puts(legs, spot, r["vol"]),
+                    "floored_puts": [] if done else floored_puts(mlegs, spot, r["vol"]),
                     # risk-neutral chances from here to expiration, on the same vols as the marks (display only)
-                    "odds": None if done else _odds(legs, r["entry_value"], spot, r["vol"], r["contracts"]),
+                    "odds": None if done else _odds(mlegs, r["entry_value"], spot, r["vol"], r["contracts"]),
                 })
     return out
 
@@ -524,7 +581,8 @@ def close(user_id: str, position_id: str) -> dict:
                 raise PracticeError("This trade has expired. It settles at the closing price on expiration day, "
                                     "and the cash comes back once that price is in.")
             spot = float(market.latest_price(r["ticker"]))
-            v = unit_value(json.loads(r["legs"]), spot, r["vol"])
+            mlegs, _src = mark_legs(r["ticker"], json.loads(r["legs"]), spot)  # the Portfolio's marks (cached vols)
+            v = unit_value(mlegs, spot, r["vol"])
             back = _settle(conn, r, v)
             pnl = (v - r["entry_value"]) * r["contracts"]
     return {"status": "success", "cash_back": round(back, 2), "pnl": round(pnl, 2),

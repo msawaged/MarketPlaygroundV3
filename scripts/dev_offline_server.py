@@ -79,6 +79,19 @@ market.latest_price = lambda s: daily_closes(s)[1][-1]
 market.asset_info = lambda s: ({"symbol": s.upper(), "name": UNIVERSE[s.upper()][0], "tradable": True, "fractionable": True,
                                 "is_etf": market._looks_like_etf(UNIVERSE[s.upper()][0])} if s.upper() in UNIVERSE else None)
 market.option_iv = lambda *a, **k: None
+# MP_DEV_IV=1 lists a synthetic implied vol per strike (a gentle put skew around each stock's 60-day vol), so idea cards
+# and practice options price per strike and Portfolio marks read "today's implied vols"; MP_DEV_IV_SHIFT (e.g. 0.04)
+# moves every strike's vol by that much, to walk a change in volatility on an open trade (restart with a new shift).
+if os.getenv("MP_DEV_IV") == "1":
+    def _dev_iv_row(u, kind, k, e):
+        u = u.upper()
+        if u not in UNIVERSE:
+            return None
+        spot = daily_closes(u)[1][-1]
+        base = 0.18 + 0.12 * BETAS.get(u, 1.0) / 2.0
+        return (e, float(k), round(max(0.06, base - 0.25 * (k / spot - 1.0) + float(os.getenv("MP_DEV_IV_SHIFT", "0"))), 4))
+    market.option_iv_row = _dev_iv_row
+    market.option_iv = lambda u, kind, k, e: (_dev_iv_row(u, kind, k, e) or (None, None, None))[2]
 market.headlines = lambda limit=6: []
 # MP_DEV_MARKET_OPEN=1 pretends the market is open (to walk fills and sells on a weekend or at night).
 market.clock = (lambda: {**market._fallback_clock(), "is_open": True}) if os.getenv("MP_DEV_MARKET_OPEN") == "1" \

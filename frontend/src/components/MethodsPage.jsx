@@ -142,7 +142,10 @@ export default function MethodsPage() {
           (a short is charged). Stock splits are applied the way a broker and the options exchange do, so a split is
           never a gain or a loss.</p>
         <p>Options trades open at the card's price and are re-priced from the same model as the stock moves: estimates,
-          not quotes.</p>
+          not quotes. A trade opened with each strike at its own implied volatility is marked at each strike's listed
+          implied volatility today, so a change in volatility shows in the gain; when a strike has no usable quote (or
+          it moved more than twofold), the volatilities it opened at. A trade opened at one volatility for every strike
+          keeps it, and so do Close Call's spreads. The Portfolio says which, under each trade.</p>
       </Section>
 
       <Section id="limits" title="What this leaves out">

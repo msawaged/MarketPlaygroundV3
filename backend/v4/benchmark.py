@@ -211,7 +211,8 @@ def option_match(o: dict, spot0: Optional[float], beta: Optional[float]) -> Opti
     opening stock price `spot0`, on the opening day, with the trade's own marks (unit_delta, the Portfolio's vols)
     x spot0 x the stock's beta. None if anything is missing."""
     from .practice_options import unit_delta
-    legs, n = o.get("legs") or [], float(o.get("contracts") or 0)
+    # the legs at the vols they opened at (the Portfolio's `legs` carry today's marks: practice_options.mark_legs)
+    legs, n = o.get("open_legs") or o.get("legs") or [], float(o.get("contracts") or 0)
     vol = float(o.get("pricing_vol") or 0)
     day = _open_day(o.get("opened_at"))
     if not legs or n <= 0 or vol <= 0 or not spot0 or spot0 <= 0 or beta is None or day is None:

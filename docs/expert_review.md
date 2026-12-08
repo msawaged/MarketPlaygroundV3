@@ -44,6 +44,12 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   card's way (`practice_options._strike_vols`, same OTM-side / 1% / 3-day / half-to-twice rule), stores it on the
   leg (marks keep it) and opens at the card's debit; it used the AVERAGE of the legs' IVs (AAPL $350/$370 with a
   26%/23% smile: card $809, opened at $703).
+  Done 2026-12-08 (Builder): marks have vega now. Open practice options trades were marked at their opening vols
+  forever (sticky strike, frozen), so a change in implied vol never showed in the gain. `practice_options.mark_legs`
+  re-marks a per-strike trade at each strike's listed IV today (same OTM-side / 1% / 3-day read, all legs or none,
+  each within half to twice its opening vol, else the opening vols); closing pays that same mark. One-vol trades and
+  Close Call spreads keep their vols (re-marking would book the skew, or noise between adjacent strikes, as P&L).
+  Risk card and odds follow the marks; the S&P comparison keeps the opening vols. Portfolio says which, per trade.
 - **American exercise, dividends, early assignment, pin risk** on short legs of spreads near expiry: mention in the
   options explainer; never claim European payoffs where they aren't.
   Done 2026-11-14 (Builder): every option card has an "Early exercise, assignment and pin risk" panel from

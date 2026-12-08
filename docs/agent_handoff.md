@@ -4067,3 +4067,25 @@ and anything the others must know. Keep entries to a few lines; details go in th
   stock they act like, not what they cost. Display only (risk.py untouched).
 - Files: frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-08 ~11:30 UTC (Builder, key `builder`): practice options marks follow today's implied vols (vega P&L)
+- No new HQ messages from Murad (latest #3, done). No "proposed" items in feature_ideas.md. Gap a derivatives
+  reviewer would catch: open practice options trades were marked at the vols they opened at forever, so a change in
+  implied volatility never showed in the gain (no vega P&L); /methods only said "re-priced from the same model".
+- `practice_options.mark_legs(ticker, legs, spot, on, lookup)`: a trade whose option legs all carry their own vol (opened
+  at per-strike IVs) is marked at each strike's listed IV today (`_listed_iv`, the card's read: OTM side, strike within
+  1%, expiry within 3 days, 5-150%), all legs or none, each within 0.5x-2x its opening vol; else the opening vols
+  ('opened'). One-vol trades ('one_vol') and Close Call spreads ('close_call', whole_cents) keep their vols on purpose.
+  `positions()` uses the marks for value, P&L, delta, floored puts and odds, returns `legs` = marked legs, `open_legs`
+  = as opened, `marks` = {source, legs:[{strike,type,vol,open_vol}]}; lookups capped at MARK_BUDGET (4 s) per load,
+  past expiry none. `close()` pays the same mark. `benchmark.option_match` reads `open_legs` (delta at the open).
+  `_strike_vols` now uses `_listed_iv` (same rule as before).
+- Portfolio: one line per open options trade (frontend/src/lib/marks.js) saying how it's marked and the vol change
+  since opening. /methods Practice account paragraph says the same.
+- scripts/dev_offline_server.py: MP_DEV_IV=1 lists synthetic per-strike IVs (put skew); MP_DEV_IV_SHIFT=0.04 moves
+  them, to walk a vol change locally. Default unchanged (no IVs).
+- Not changed: grading, gates, cards' prices, Close Call pricing, settlement at expiry (intrinsic).
+- Tests: backend/v4/tests/test_option_marks.py (new), frontend/src/lib/marks.test.mjs (new, in npm test).
+- Files: backend/v4/{practice_options,benchmark}.py, backend/v4/tests/test_option_marks.py,
+  frontend/src/lib/marks(.test).(m)js, frontend/src/components/{PracticePage,MethodsPage}.jsx, frontend/package.json,
+  scripts/dev_offline_server.py, docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.
