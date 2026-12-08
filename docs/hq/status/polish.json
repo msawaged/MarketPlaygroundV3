@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-08T00:50:00Z",
- "last_run": "Walked the public pages on a phone: all fine. Checked the new 23-hour trading labels on Portfolio: correct. Fixed Close Call: it told people 'the market is closed that Friday' under every Thursday date, even in normal weeks. Now it only says so before a real holiday, and Thu Dec 24 also says it settles at the 1 pm early close. The brain also stops asking itself Close Call questions on market holidays (it asked 11 on Thanksgiving).",
+ "updated_at": "2026-12-08T03:45:00Z",
+ "last_run": "Walked the public pages on a phone tonight: all fine, numbers add up. Fixed one sentence on the Brain page's new 'Same yardstick?' box: it overstated how much dividends could change the brain's results (it used a 90-day example for 7- and 30-day numbers, and ignored that both sides of the comparison pay dividends). Now it gives the right sizes.",
  "working_on": "Nothing open.",
- "next": "Check the size buttons and the 23-hour labels live in market hours and overnight, then keep walking the options and Close Call screens.",
+ "next": "Check the size buttons and the 23-hour labels live during market hours, then keep walking the options and Close Call screens.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": [

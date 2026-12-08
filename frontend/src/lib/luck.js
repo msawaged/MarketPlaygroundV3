@@ -505,7 +505,7 @@ export function yardstickView(rt, names = []) {
     .sort((a, b) => b.d - a.d);  // longest first
   if (!hs.length) return null;
   const pc = (x) => `${Math.round(Number(x) * 100)}%`;
-  const intro = 'Practice calls are graded with dividends counted, for the stock and for the S&P (total return). Calls made in real time start from a live price, so their grades above are price change only. Over 90 days a stock paying 3% a year reads about 0.7 pts worse that way, the size of the leads in this table.';
+  const intro = 'Practice calls are graded with dividends counted, for the stock and for the S&P (total return). Calls made in real time start from a live price, so their grades above are price change only. Grades are against the S&P, and leads against our average idea, so this shifts a lead only by how much more (or less) the #1 pays in dividends than the other ideas: 2% a year more is about 0.04 pts over 7 days, 0.16 pts over 30 and 0.5 pts over 90.';
   const ok = (r) => r?.tr && num(r.tr.n) >= TR_MIN_N && num(r.tr.lift_tr) != null;
   const h = hs.find((x) => ok(x.rules['app (current #1)']));
   if (!h) {
@@ -519,7 +519,7 @@ export function yardstickView(rt, names = []) {
     .filter((n) => n !== 'app (current #1)' && ok(h.rules[n]))
     .map((n) => Math.abs(h.rules[n].tr.lift_tr - h.rules[n].tr.lift_px));
   const spread = gaps.length
-    ? `For the other ${gaps.length} ${gaps.length === 1 ? 'way' : 'ways'} in the table, counting dividends moves the lead by at most ${(Math.max(...gaps) * 100).toFixed(1)} pts.`
+    ? `For ${gaps.length === 1 ? 'the one other way' : `the other ${gaps.length} ways`} in the table, counting dividends moves the lead by at most ${(Math.max(...gaps) * 100).toFixed(1)} pts.`
     : null;
   const n = num(h.n), f = num(h.tr_calls);
   const fill = n && f != null && f < n * 0.95

@@ -3084,3 +3084,24 @@ close ("... closes early on Thu Dec 24 (1 pm ET), so this settles at the 1 pm cl
 instead of the Thursday guess. Daily job: smile snapshot in the last hour before the day's real close (12-1 pm on
 early-close days), seeding stops 30 min before it, and no seeding on weekday holidays. Tests in test_sessions.py.
 Re-checked locally at 390 with the live SPY payload: Fri Dec 11 no note; Thu Dec 24 shows both lines.
+
+## 2026-12-08 (~03:30 UTC = Mon 10:30 PM ET, overnight)
+
+Walked /welcome, /trending, /live, /story, /account, /brain (scorecard opened), /close-call, /hot-trades, /journey on
+the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3,
+already answered). Moving now: META +4.0% with S&P -1.0% -> +5.4 pts (beta 1.4) ✓; Brain "leader 0.6 pts ahead of
+today's #1" (2.6 - 2.0) ✓, "-1.0 pts a year" (+2.2 Dec '24 -> +0.6 Jul '26) ✓; the real-time "+1.6 pts vs the S&P"
+on the research-rule card is the #1's average vs the S&P (brain._live_summary), not the table's lead, ✓.
+
+Found:
+- The Builder's new "Same yardstick?" box (Brain, full scorecard) said "Over 90 days a stock paying 3% a year reads
+  about 0.7 pts worse that way, the size of the leads in this table." Two things wrong for an expert reader: grades are
+  vs the S&P (whose dividends drop out too) and the table's leads are vs our average idea, so only the #1's EXTRA yield
+  over the other ideas matters; and the table's real-time columns are 30 and 7 days, not 90 (3% over 30 days is
+  0.25 pts). It overstated how much dividends could move those leads by ~3-10x.
+- "For the other 1 way in the table" (singular) read awkwardly.
+
+Changed: luck.yardstickView intro now says grades are against the S&P and leads against our average idea, so only how
+much more (or less) the #1 pays than the other ideas moves a lead: 2% a year more is about 0.04 pts over 7 days, 0.16
+over 30 and 0.5 over 90. Singular reads "the one other way". Test updated. Numbers/grades untouched (reporting text).
+Checks: vite build passes, luck tests pass, backend tests pass (fresh venv, 394 passed).

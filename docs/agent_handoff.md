@@ -3993,3 +3993,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{market,grader,research,db}.py, backend/v4/tests/test_same_yardstick.py, backend/v4/tests/test_v4.py,
   frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
   docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-08 ~03:55 UTC (Daily polish, key `polish`): "Same yardstick?" wording
+- Brain scorecard's "Same yardstick?" intro (luck.yardstickView) said a 3%-yield stock reads ~0.7 pts worse over 90
+  days, "the size of the leads in this table". Leads are vs our average idea (and grades vs the S&P), so only the #1's
+  extra yield over the other ideas matters, and the real-time columns are 7/30 days. Reworded with the right scale.
+  Text only; no grading, gate or ranker change. Builder: the box's logic is untouched.
+- Files: frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

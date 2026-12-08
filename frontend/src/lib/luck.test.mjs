@@ -368,7 +368,7 @@ console.log('skewView ok');
   }, ['app (current #1)', 'low volatility', 'momentum']);
   assert.equal(v.d, 30);
   assert.match(v.result, /on the 390 real-time calls graded 30 days on that have both: our #1 as shown led our average idea by \+1\.7 pts on price only and \+1\.5 pts with dividends, and beat the S&P 53% vs 55% of the time\./);
-  assert.equal(v.spread, 'For the other 1 way in the table, counting dividends moves the lead by at most 0.6 pts.');
+  assert.equal(v.spread, 'For the one other way in the table, counting dividends moves the lead by at most 0.6 pts.');
   assert.match(v.fill, /400 of 800 calls have both grades so far/);
 }
 console.log('yardstickView ok');
