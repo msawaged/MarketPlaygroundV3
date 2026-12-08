@@ -487,6 +487,10 @@ def _migrations() -> list[str]:
         "ALTER TABLE beliefs ADD COLUMN wrong_if_answered_at TEXT",
         # Close Call: stock splits between asking and expiration (JSON list), so the line moves like the option strikes
         "ALTER TABLE yesno_calls ADD COLUMN splits TEXT",
+        # "Same yardstick": total-return grades (dividends counted, stock and SPY) beside the price-only ones (grader)
+        "ALTER TABLE outcomes ADD COLUMN ret_tr REAL",
+        "ALTER TABLE outcomes ADD COLUMN spy_ret_tr REAL",
+        "ALTER TABLE outcomes ADD COLUMN dir_excess_tr REAL",
     ]
 
 

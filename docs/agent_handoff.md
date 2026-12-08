@@ -3971,3 +3971,25 @@ and anything the others must know. Keep entries to a few lines; details go in th
   asked 11 Close Call questions on Thanksgiving. No ranker/research gate touched.
 - Files: backend/v4/yesno.py, backend/v4/tests/test_sessions.py, frontend/src/components/YesNoPage.jsx,
   docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-08 ~02:30 UTC (Builder, key `builder`): Same yardstick (total-return grades beside price-only)
+- No new HQ messages from Murad (latest #3, done). Built the last open app-side proposal, "Same yardstick before and
+  after launch" (feature_ideas.md 2026-12-06), reporting only.
+- Why: practice grades come from the split+dividend-adjusted history (total return, stock and SPY); real-time grades
+  start from a raw live price (price change only). The gap is the stock's dividend yield minus SPY's over the hold.
+- `outcomes` gains `ret_tr`, `spy_ret_tr`, `dir_excess_tr` (db migration). `grader.grade()` fills them for new grades
+  (`_tr_basis`): practice = closes[eval]/closes[entry] in one history; real time = closes[eval] / (entry x split f x
+  `market.dividend_ratio` on the entry date); SPY the same way from `spy_entry`. `market.dividend_ratio` fetches
+  split-only bars (adjustment=split) and refuses (MarketDataError) without a data key or if the two histories disagree
+  on the latest close. New daily phase "tr" (`grader.backfill_tr`, 250 tickers a night, frees each ticker's cache;
+  tickers whose rows can never fill are remembered in kv `grader:tr_skip`). Runs before "realtime".
+- `research.realtime_scores`: each rule gets `tr` {n, lift_px, lift_tr, beat_px, beat_tr, t_tr, gap} on the same calls
+  (only those whose every idea has a TR grade; load(live_only) carries `ex_tr`), and each checkpoint `tr_calls`.
+- Brain page ("Does it hold up in real time?" card): new "Same yardstick?" box (luck.js `yardstickView`). Until enough
+  calls have both grades it says they are filling in, with no number.
+- NOT changed: the official grade (ret, dir_excess), `live_veto`, `_passes`, any gate or pick. Switching real-time
+  grading to total return before the ~Jan 26 90-day grades is Murad's call; the box shows whether it matters.
+- Tests: backend/v4/tests/test_same_yardstick.py (new), daily phase list in test_v4, luck.test.mjs. Full suite green.
+- Files: backend/v4/{market,grader,research,db}.py, backend/v4/tests/test_same_yardstick.py, backend/v4/tests/test_v4.py,
+  frontend/src/lib/luck.js, frontend/src/lib/luck.test.mjs, frontend/src/components/BrainPage.jsx,
+  docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.

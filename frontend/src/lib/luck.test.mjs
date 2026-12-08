@@ -342,3 +342,33 @@ console.log('luck forward-who ok');
   assert.equal(quiet.top1, '');
 }
 console.log('skewView ok');
+
+// "Same yardstick?": real-time grades are price only, practice ones total return; the box compares on the same calls.
+{
+  const { yardstickView } = await import('./luck.js');
+  assert.equal(yardstickView(null), null);
+  // the realtime table ran before total-return grades existed: nothing to say
+  assert.equal(yardstickView({ by_days: { 30: { n: 500, rules: { 'app (current #1)': { lift: 0.01 } } } } }), null);
+  // columns exist but too few calls have both: say it's coming, no number
+  const pend = yardstickView({ by_days: { 30: { n: 500, tr_calls: 10, rules: { 'app (current #1)': { tr: { n: 10 } } } } } });
+  assert.match(pend.result, /older grades fill in/);
+  assert.equal(pend.spread, null);
+  const v = yardstickView({
+    by_days: {
+      7: { n: 4000, tr_calls: 3990, rules: { 'app (current #1)': { tr: { n: 3900, lift_px: 0.001, lift_tr: 0.0012, beat_px: 0.5, beat_tr: 0.52 } } } },
+      30: {
+        n: 800, tr_calls: 400,
+        rules: {
+          'app (current #1)': { tr: { n: 390, lift_px: 0.017, lift_tr: 0.015, beat_px: 0.53, beat_tr: 0.55 } },
+          'low volatility': { tr: { n: 400, lift_px: -0.004, lift_tr: 0.002 } },
+          'momentum': { tr: { n: 12, lift_px: 0.0, lift_tr: 0.05 } },  // too few: left out
+        },
+      },
+    },
+  }, ['app (current #1)', 'low volatility', 'momentum']);
+  assert.equal(v.d, 30);
+  assert.match(v.result, /on the 390 real-time calls graded 30 days on that have both: our #1 as shown led our average idea by \+1\.7 pts on price only and \+1\.5 pts with dividends, and beat the S&P 53% vs 55% of the time\./);
+  assert.equal(v.spread, 'For the other 1 way in the table, counting dividends moves the lead by at most 0.6 pts.');
+  assert.match(v.fill, /400 of 800 calls have both grades so far/);
+}
+console.log('yardstickView ok');

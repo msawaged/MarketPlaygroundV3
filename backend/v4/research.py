@@ -378,7 +378,8 @@ def load(include_aug: bool = False, days: int = DAYS, live_only: bool = False) -
     live_only: calls made in real time only (no practice/backfill), for the live check."""
     rows = db.query(
         """SELECT p.belief_id, p.direction, p.features, p.final_rank, p.final_score, o.dir_excess, o.ret, o.spy_ret,
-                  b.as_of_date, p.ticker, p.claude_score, o.sel_edge, o.eval_date, b.direction AS bdir, b.source
+                  b.as_of_date, p.ticker, p.claude_score, o.sel_edge, o.eval_date, b.direction AS bdir, b.source"""
+        + (", o.dir_excess_tr" if live_only else "") + """
            FROM outcomes o JOIN picks p ON p.id = o.pick_id JOIN beliefs b ON b.id = p.belief_id
            WHERE o.checkpoint_days = ?""" + (" AND b.source <> 'seed_backfill'" if live_only else ""), (days,))
     pit = _pit_index(rows) if days == PIT_DAYS and not live_only else None
@@ -435,6 +436,8 @@ def load(include_aug: bool = False, days: int = DAYS, live_only: bool = False) -
                            "pit_app": _pit_app(pit, r, app),
                            # the engine always shows an idea in the belief's own direction first (engine._leads)
                            "lead": core not in ("bullish", "bearish") or str(r["direction"]).lower() == core})
+        if live_only:  # "same yardstick": the total-return grade (grader._tr_basis), real-time calls only (memory)
+            b["cands"][-1]["ex_tr"] = None if r.get("dir_excess_tr") is None else float(r["dir_excess_tr"])
     _set_keys()
     del rows, pit  # the raw rows (full feature JSON) are the biggest thing in memory; drop them before building more
     out = [b for b in by.values() if len(b["cands"]) >= 2]
@@ -1479,6 +1482,39 @@ def _rt_row(m: dict) -> dict:
     return r
 
 
+TR_MIN_N = 30  # calls with every idea's total-return grade before a rule's "same yardstick" line is shown
+
+
+def _tr_lift(chosen: list[tuple], window: int) -> dict:
+    """"Same yardstick" (docs/feature_ideas.md 2026-12-06): one rule's real-time #1s graded both ways on the SAME calls
+    (those where every idea has its total-return grade): price change only (the official real-time grade) and with
+    dividends counted for the stock and the S&P, as practice calls are graded. chosen: [(belief, chosen cand)].
+    Reporting only."""
+    tr, px, dts = [], [], []
+    for b, c in chosen:
+        cs = b["cands"]
+        if c.get("ex_tr") is None or any(x.get("ex_tr") is None for x in cs):
+            continue
+        tr.append((c["ex_tr"], float(np.mean([x["ex_tr"] for x in cs]))))
+        px.append((c["ex"], float(np.mean([x["ex"] for x in cs]))))
+        dts.append(b["date"])
+    out: dict = {"n": len(tr)}
+    if len(tr) < TR_MIN_N:
+        return out
+    lt = np.array([a - m for a, m in tr])
+    lp = np.array([a - m for a, m in px])
+    se = lt.std(ddof=1) / math.sqrt(len(lt)) if len(lt) > 1 else 0.0
+    se_nw = _se_overlap(lt, dts, window)
+    ts = [float(lt.mean() / x) for x in (se, se_nw) if x and x > 0]
+    out.update({"lift_tr": round(float(lt.mean()), 4), "lift_px": round(float(lp.mean()), 4),
+                "beat_tr": round(float(np.mean([a > 0 for a, _ in tr])), 4),
+                "beat_px": round(float(np.mean([a > 0 for a, _ in px])), 4),
+                "t_tr": round(min(ts, key=abs), 2) if ts else 0.0,
+                # the gap per call: stock's dividend yield minus SPY's over the hold (for the #1 itself)
+                "gap": round(float(np.mean([a for a, _ in tr]) - np.mean([a for a, _ in px])), 4)})
+    return out
+
+
 def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data: dict | None = None,
                     min_n: int = REALTIME_MIN_N, min_dates: int = REALTIME_MIN_DATES,
                     verdict_dates: int = REALTIME_VERDICT_DATES) -> dict:
@@ -1507,6 +1543,8 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
             continue
         early = nd < verdict_dates or d < REALTIME_VERDICT_MIN_DAYS
         row["status"] = "too_early" if early else "ok"
+        # calls whose every idea already has its total-return grade (older ones fill in via grader.backfill_tr)
+        row["tr_calls"] = sum(1 for b in live if all(c.get("ex_tr") is not None for c in b["cands"]))
         rules = {}
         for name, fn in fixed.items():
             if fn is None:  # the #1 the app actually showed (point-in-time when it was made)
@@ -1514,7 +1552,8 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
                 # way) idea, graded on size of move, load() drops it, and taking cands[0] instead scored an idea that
                 # wasn't the #1 shown (prod 2026-12-03: 4 of 499 calls at 30 days, 25 of 3,553 at 7). This is the same
                 # set the Brain page's live forward test (brain._forward) uses, so the two numbers agree.
-                picks = [_pick(b, c) for b in live for c in b["cands"] if c["top"]]  # one #1 per call
+                chosen = [(b, c) for b in live for c in b["cands"] if c["top"]]  # one #1 per call
+                picks = [_pick(b, c) for b, c in chosen]
                 use = len(picks)
                 if not picks:
                     rules[name] = {"n": 0, "verdict": "inputs_missing"}
@@ -1531,9 +1570,12 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
                                    **({"practice_lift": p["lift"], "practice_t": p.get("lift_t")}
                                       if p.get("lift") is not None else {})}
                     continue
-                picks = [_pick(b, b["cands"][_top(b, [fn(c["f"]) for c in b["cands"]])]) for b in ok]
+                chosen = [(b, b["cands"][_top(b, [fn(c["f"]) for c in b["cands"]])]) for b in ok]
+                picks = [_pick(b, c) for b, c in chosen]
                 del ok
             r = _rt_row(_metrics(picks, window=d))
+            r["tr"] = _tr_lift(chosen, d)
+            del chosen
             p = practice.get(name) or {}
             if fn is None and (practice.get("app, no look-ahead") or {}).get("lift") is not None:
                 # A live #1 never peeks, so its practice yardstick is the #1 rebuilt without the peek (the stored one

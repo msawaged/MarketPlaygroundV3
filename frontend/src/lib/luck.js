@@ -491,3 +491,39 @@ export function skewView(s) {
   }
   return { intro, result, session, top1 };
 }
+
+// "Same yardstick?" (research._tr_lift, docs/feature_ideas.md 2026-12-06): practice calls are graded from a history
+// adjusted for dividends (total return, stock and S&P alike); real-time calls start from a live price, so their grades
+// are price change only. Each real-time grade is now also stored with dividends counted; this says, on the SAME calls,
+// how much that moves our #1's lead and hit rate, and the most it moves any way shown above. Reporting only.
+export const TR_MIN_N = 30;
+export function yardstickView(rt, names = []) {
+  const by = rt?.by_days || {};
+  const hs = Object.entries(by)
+    .map(([d, r]) => ({ d: Number(d), ...r }))
+    .filter((h) => h.rules && Object.keys(h.rules).length)
+    .sort((a, b) => b.d - a.d);  // longest first
+  if (!hs.length) return null;
+  const pc = (x) => `${Math.round(Number(x) * 100)}%`;
+  const intro = 'Practice calls are graded with dividends counted, for the stock and for the S&P (total return). Calls made in real time start from a live price, so their grades above are price change only. Over 90 days a stock paying 3% a year reads about 0.7 pts worse that way, the size of the leads in this table.';
+  const ok = (r) => r?.tr && num(r.tr.n) >= TR_MIN_N && num(r.tr.lift_tr) != null;
+  const h = hs.find((x) => ok(x.rules['app (current #1)']));
+  if (!h) {
+    // the columns exist (rt has run) but no total-return grades yet: say they are coming, don't show a number
+    if (!hs.some((x) => x.tr_calls != null)) return null;
+    return { intro, result: 'Each real-time grade is now also stored with dividends counted; older grades fill in a few hundred stocks a night, and the comparison shows here once enough calls have both.', spread: null, fill: null };
+  }
+  const t = h.rules['app (current #1)'].tr;
+  const result = `Re-graded with dividends counted, on the ${Number(t.n).toLocaleString()} real-time calls graded ${h.d} days on that have both: our #1 as shown led our average idea by ${pts(t.lift_px)} pts on price only and ${pts(t.lift_tr)} pts with dividends, and beat the S&P ${pc(t.beat_px)} vs ${pc(t.beat_tr)} of the time.`;
+  const gaps = names
+    .filter((n) => n !== 'app (current #1)' && ok(h.rules[n]))
+    .map((n) => Math.abs(h.rules[n].tr.lift_tr - h.rules[n].tr.lift_px));
+  const spread = gaps.length
+    ? `For the other ${gaps.length} ${gaps.length === 1 ? 'way' : 'ways'} in the table, counting dividends moves the lead by at most ${(Math.max(...gaps) * 100).toFixed(1)} pts.`
+    : null;
+  const n = num(h.n), f = num(h.tr_calls);
+  const fill = n && f != null && f < n * 0.95
+    ? `${Number(f).toLocaleString()} of ${Number(n).toLocaleString()} calls have both grades so far; older ones fill in a few hundred stocks a night.`
+    : null;
+  return { intro, result, spread, fill, d: h.d };
+}

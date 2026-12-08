@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-07T23:35:00Z",
- "last_run": "Done (your #3): the app now knows about the 23-hour weekday trading day that started Dec 6. Portfolio says which session it is: overnight (9 pm-4 am ET), pre-market, after-hours, the nightly 8-9 pm pause, or closed (with when stocks trade again, e.g. Sunday 9 pm). Practice share trades still fill at the 9:30 am open, and the app now says why: outside regular hours brokers usually take only limit orders, our practice orders are market orders, and the free price feed has no overnight prices. Options messages now say options trade only in regular hours (they are not part of 23/5) instead of 'the market is closed'. The brain still grades on the 4 pm close, which didn't change. Checked on a phone locally in each session.",
+ "updated_at": "2026-12-08T02:40:00Z",
+ "last_run": "The Brain page now checks whether real-time and practice calls are graded the same way. Practice calls are graded with dividends counted (total return, for the stock and the S&P); calls made in real time start from a live price, so their grades are price change only. Over 90 days a 3%-yield stock reads about 0.7 pts worse that way, the size of the edges we compare. Every grade now also stores a total-return version (older ones fill in about 250 stocks a night), and a new 'Same yardstick?' box under 'Does it hold up in real time?' shows our #1's lead and hit rate both ways on the same calls. The official grade and the late-January real-time check still use price only; whether to switch them is your call, and the box shows whether it matters. Nothing about how picks are made changed. Checked on a phone locally.",
  "working_on": "Nothing open.",
- "next": "If you want practice trades to fill overnight too, that needs overnight prices (a paid Alpaca data plan) and limit orders; say so and I'll plan it. Otherwise the next proposal from the backlog.",
+ "next": "Watch the first nights of the total-return backfill; then finishing touches on Close Call and the Brain page from the backlog.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 3,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The Brain page now checks whether real-time and practice calls are graded the same way. Practice calls are graded with dividends counted (total return, for the stock and the S&P); calls made in real time start from a live price, so their grades are price change only. Over 90 days a 3%-yield stock reads about 0.7 pts worse that way, the size of the edges we compare. Every grade now also stores a total-return version (older ones fill in about 250 stocks a night), and a new 'Same yardstick?' box under 'Does it hold up in real time?' shows our #1's lead and hit rate both ways on the same calls. The official grade and the late-January real-time check still use price only; whether to switch them is your call, and the box shows whether it matters. Nothing about how picks are made changed. Checked on a phone locally.",
+   "at": "2026-12-08T02:40:00Z"
+  },
   {
    "re": 3,
    "body": "Done (your #3): the app now knows about the 23-hour weekday trading day that started Dec 6. Portfolio says which session it is: overnight (9 pm-4 am ET), pre-market, after-hours, the nightly 8-9 pm pause, or closed (with when stocks trade again, e.g. Sunday 9 pm). Practice share trades still fill at the 9:30 am open, and the app now says why: outside regular hours brokers usually take only limit orders, our practice orders are market orders, and the free price feed has no overnight prices. Options messages now say options trade only in regular hours (they are not part of 23/5) instead of 'the market is closed'. The brain still grades on the 4 pm close, which didn't change. Checked on a phone locally in each session.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Close Call questions now keep their meaning when a stock splits. Before, 'NVDA above $150 on Fri' asked before a 2-for-1 was graded against the post-split close (about $75), so YES read as wrong and NO as right for nothing, while the practice trade on the same question was adjusted by the exchange rule and could say the opposite. Now the line moves like the option strikes ($150 becomes $75; 3-for-2 and reverse splits too), the question says so in one line, and answers are graded on the expiration-day close as it printed, the same price the practice trade settles at, so the answer and the trade always agree. Checked on a phone locally.",
    "at": "2026-12-06T23:15:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Practice options now handle stock splits the way the options exchange does. Before, after a 2-for-1 the stock read at half its price against the old strikes, so a call looked nearly worthless and would have settled on the old strikes. Now a trade held into the split is adjusted once: a 2-for-1 turns 2 contracts of a $180/$200 spread into 4 of $90/$100; an uneven split like 3-for-2 keeps the contract with 150 shares at strike / 1.5. Same value, so no gain or loss, and the row says so. Checked on a phone locally; the numbers add up by hand.",
-   "at": "2026-12-06T20:45:00Z"
   }
  ]
 }

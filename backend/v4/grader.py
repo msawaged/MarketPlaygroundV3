@@ -31,9 +31,9 @@ CHECKPOINTS = (7, 30, 90, 180, 365)
 def _due_picks(limit: int) -> list[dict]:
     last_cp = (market.today() - timedelta(days=min(CHECKPOINTS) + 1)).isoformat()
     return db.query(
-        """SELECT p.id, p.ticker, p.direction, p.entry_date, p.entry_price, p.legs, p.spy_entry,
+        """SELECT p.id, p.ticker, p.direction, p.entry_date, p.entry_price, p.legs, p.spy_entry, b.source,
                   (SELECT COUNT(*) FROM outcomes o WHERE o.pick_id = p.id) AS n_done
-           FROM picks p
+           FROM picks p LEFT JOIN beliefs b ON b.id = p.belief_id
            WHERE p.entry_date <= ?
            ORDER BY p.entry_date
            LIMIT ?""",
@@ -66,6 +66,7 @@ def grade(limit: int = 50000) -> dict:
             continue
         sign = 1.0 if p["direction"] == "bullish" else -1.0
         trade = db.loads(p["legs"], {})
+        tr_basis = _tr_basis(p, dates, closes, f)  # total-return grade beside the price-only one (reporting only)
         for cp in due:
             if cp in have:
                 continue
@@ -83,8 +84,9 @@ def grade(limit: int = 50000) -> dict:
                 sret = None
             # volatile picks were a bet on a BIG move either way: did it move more than the market?
             dx = (abs(ret) - abs(spy_ret)) if p["direction"] == "volatile" else sign * (ret - spy_ret)
+            tr = tr_basis(tk[0]) if tr_basis else (None, None, None)
             rows_out.append((p["id"], cp, tk[0], tk[1], ret, spy_ret, dx, sret,
-                             datetime.now(timezone.utc).isoformat()))
+                             datetime.now(timezone.utc).isoformat(), *tr))
             done += 1
         if len(rows_out) >= 500:
             _flush(rows_out)
@@ -252,11 +254,117 @@ def score_selection(max_beliefs: int = 5000) -> int:
     return len(updates)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# "Same yardstick before and after launch" (docs/feature_ideas.md 2026-12-06). Practice calls are graded from the
+# split-and-dividend-adjusted history, so their ret / spy_ret are total return; real-time calls start from a raw live
+# price, so theirs are price change only. The gap is each stock's dividend yield minus SPY's over the hold, the size of
+# the edges we argue about. Every outcome now also stores ret_tr / spy_ret_tr / dir_excess_tr: both sides with
+# dividends counted, read within one fetched history (market.total_return). The official grade (ret, dir_excess) is
+# unchanged; switching it is Murad's call. Reporting only.
+def _is_practice(p: dict) -> bool:
+    return str(p.get("source") or "") == "seed_backfill"
+
+
+def _tr_basis(p: dict, dates: list[str], closes: list[float], f):
+    """A function eval_date -> (ret_tr, spy_ret_tr, dir_excess_tr) for one pick, or None when it can't be had (no
+    data key, data error). Practice calls entered at the entry date's close; real-time ones at a raw price (and SPY at
+    spy_entry, the same moment), put on the adjusted scale with market.dividend_ratio."""
+    try:
+        practice = _is_practice(p)
+        ratio = None if practice else market.dividend_ratio(p["ticker"])
+        sd, sc = market.daily_closes("SPY")
+        spy_raw = None if practice or not p.get("spy_entry") else float(p["spy_entry"])
+        spy_ratio = market.dividend_ratio("SPY") if spy_raw else None
+    except (market.MarketDataError, ValueError, TypeError):
+        return None
+    entry = str(p["entry_date"])[:10]
+    sign = 1.0 if p["direction"] == "bullish" else -1.0
+
+    def at(eval_date: str):
+        r = market.total_return(dates, closes, entry, eval_date, None if practice else p["entry_price"], f or 1.0, ratio)
+        s = market.total_return(sd, sc, entry, eval_date, spy_raw, 1.0, spy_ratio)
+        if r is None or s is None:
+            return None, None, None
+        dx = (abs(r) - abs(s)) if p["direction"] == "volatile" else sign * (r - s)
+        return r, s, dx
+    return at
+
+
+TR_KEY = "grader:tr_skip"      # tickers whose history can't be had (delisted): skipped by the backfill
+TR_TICKERS = 250               # tickers per daily backfill run (each one or two history fetches; ~2,200 in all)
+
+
+def backfill_tr(max_tickers: int = TR_TICKERS) -> dict:
+    """Fill ret_tr / spy_ret_tr / dir_excess_tr on outcomes graded before they existed, a few hundred tickers a day
+    (its own phase of the daily job). Reads closes only up to each outcome's own eval_date. Idempotent: only NULL rows,
+    and tickers with no usable history are remembered in kv_cache and skipped."""
+    skip = set()
+    row = db.query_one("SELECT v FROM kv_cache WHERE k = ?", (TR_KEY,))
+    if row and row.get("v"):
+        try:
+            skip = set(json.loads(row["v"]))
+        except ValueError:
+            skip = set()
+    tickers = [r["ticker"] for r in db.query(
+        """SELECT p.ticker, COUNT(*) AS n FROM outcomes o JOIN picks p ON p.id = o.pick_id
+           WHERE o.dir_excess_tr IS NULL GROUP BY p.ticker ORDER BY n DESC""") if r["ticker"] not in skip]
+    left = len(tickers)
+    done = rows_n = no_basis = 0
+    new_skip = []
+    for tk in tickers[:max_tickers]:
+        rows = db.query(
+            """SELECT o.pick_id, o.checkpoint_days, o.eval_date, p.ticker, p.direction, p.entry_date, p.entry_price,
+                      p.spy_entry, b.source
+               FROM outcomes o JOIN picks p ON p.id = o.pick_id LEFT JOIN beliefs b ON b.id = p.belief_id
+               WHERE p.ticker = ? AND o.dir_excess_tr IS NULL""", (tk,))
+        try:
+            dates, closes = market.daily_closes(tk)
+        except market.MarketDataError:
+            new_skip.append(tk)
+            continue
+        ups = []
+        by_pick: dict = {}
+        never = 0  # rows that can't ever be filled: the history lacks their dates, or the entry doesn't fit it
+        for r in rows:
+            fn = by_pick.get(r["pick_id"], 0)
+            if fn == 0:
+                f = market.split_factor(dates, closes, r["entry_date"], r["entry_price"])
+                fn = _tr_basis(r, dates, closes, f) if f is not None else "never"
+                by_pick[r["pick_id"]] = fn
+            if fn is None:  # a data error (e.g. the split-only fetch): left for another day
+                no_basis += 1
+                continue
+            tr = fn(str(r["eval_date"])[:10]) if fn != "never" else (None, None, None)
+            if tr[2] is None:
+                no_basis += 1
+                never += 1
+                continue
+            ups.append((*tr, r["pick_id"], r["checkpoint_days"]))
+        if ups:
+            db.executemany("UPDATE outcomes SET ret_tr = ?, spy_ret_tr = ?, dir_excess_tr = ? "
+                           "WHERE pick_id = ? AND checkpoint_days = ?", ups)
+        if never:
+            new_skip.append(tk)  # its leftovers can't be filled from this history: don't refetch it every day
+        rows_n += len(ups)
+        done += 1
+        with market._lock:  # one ticker at a time: free its histories (512Mi job)
+            market._bars_cache.pop(tk.upper(), None)
+            market._vol_cache.pop(tk.upper(), None)
+            market._div_cache.pop(tk.upper(), None)
+    if new_skip:
+        db.execute("DELETE FROM kv_cache WHERE k = ?", (TR_KEY,))
+        db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
+                   (TR_KEY, json.dumps(sorted(skip | set(new_skip))), datetime.now(timezone.utc).isoformat()))
+    return {"tickers": done, "rows": rows_n, "no_basis": no_basis, "skipped_now": len(new_skip),
+            "tickers_left": max(0, left - done - len(new_skip))}
+
+
 def _flush(rows: list) -> None:
     if not rows:
         return
-    sql = """INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, structure_ret, graded_at)
-             VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT (pick_id, checkpoint_days) DO NOTHING"""
+    sql = """INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, structure_ret, graded_at,
+                                   ret_tr, spy_ret_tr, dir_excess_tr)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (pick_id, checkpoint_days) DO NOTHING"""
     db.executemany(sql, rows)
     rows.clear()
 
@@ -265,13 +373,15 @@ def _flush(rows: list) -> None:
 # one process stacked their peaks (Python keeps memory it has touched), and the run was OOM-killed after grading had
 # already finished. Now the peak is the biggest single phase, a dying phase can't take the others down, and each
 # phase prints its timing so a slow or failing step is visible in the Render logs.
-PHASE_TIMEOUT = {"grade": 3600, "train": 5400, "lineages": 1800, "ranker": 3600, "realtime": 1200, "skew": 1200}
+PHASE_TIMEOUT = {"tr": 1800, "grade": 3600, "train": 5400, "lineages": 1800, "ranker": 3600, "realtime": 1200, "skew": 1200}
 
 
 def _phase(name: str, force_train: bool = False) -> dict:
     """Run one phase in this process and return its JSON-able result."""
     if name == "grade":
         return grade()
+    if name == "tr":  # total-return grades for outcomes graded before they were stored (reporting only)
+        return backfill_tr()
     if name == "train":
         return nn.train(force=force_train)
     if name == "lineages":
@@ -349,6 +459,7 @@ def main() -> None:
                    "trained": (result.get("train") or {}).get("status") or (result.get("train") or {}).get("error")})
     _, result["lineages"] = _run_phase("lineages")  # one strategist generation per trading day; never blocks grading
     _, result["ranker_v2"] = _run_phase("ranker")    # refit ranker v2 (re-tested walk-forward; off if it stops beating)
+    _, result["tr"] = _run_phase("tr")               # same yardstick: total-return grades backfill; never blocks
     _, result["realtime"] = _run_phase("realtime")   # research rules on real-time calls; reporting only, never blocks
     _, result["skew"] = _run_phase("skew")           # live inputs vs practice inputs; reporting only, never blocks
     print(json.dumps(result, indent=2, default=str), flush=True)

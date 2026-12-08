@@ -3480,7 +3480,7 @@ def test_daily_job_records_grading_and_keeps_going_when_a_phase_dies(monkeypatch
     monkeypatch.setattr(grader, "_run_phase", fake)
     monkeypatch.setattr("sys.argv", ["grader", "--train"])
     grader.main()  # a dead optional phase doesn't fail the job
-    assert ran == ["grade", "train", "lineages", "ranker", "realtime", "skew"]
+    assert ran == ["grade", "train", "lineages", "ranker", "tr", "realtime", "skew"]
     h = json.loads(seeder._kv_get("health:grading"))
     assert h["ok"] and h["summary"] == {"graded": 5, "trained": "shadow"}
 

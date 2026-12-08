@@ -774,6 +774,109 @@ def split_factor(dates: list[str], closes: list[float], entry_date: str, entry_p
     return f if abs(math.log(r / f)) <= math.log(1.0 + SPLIT_SNAP) else None
 
 
+# "Same yardstick" (docs/feature_ideas.md 2026-12-06). daily_closes is split AND dividend adjusted, so a practice call
+# (entry = the history's close on its date) is graded on total return: dividends paid during the hold are folded in, for
+# the stock and for SPY. A real-time call's entry is a raw live price, so its grade is price change only. To put both on
+# one basis the grader also needs, for real-time calls, how much the dividend adjustment has scaled the history on the
+# entry date: ratio(d) = dividend-and-split-adjusted close / split-only close (1.0 from the last ex-date on, below 1.0
+# before each ex-date, by the dividend's share of the price). Read from two fetches of the same bars; a cheap array.
+_div_cache: dict = {}
+_div_at: dict[str, float] = {}
+DIV_SAME = 1e-3  # both histories must agree on the latest close to within this (else one is stale: refetch once)
+
+
+def _split_only_closes(symbol: str) -> tuple[list[str], list[float]]:
+    start = (today() - timedelta(days=365 * HISTORY_YEARS + 30)).isoformat()
+    params = {"timeframe": "1Day", "start": start, "adjustment": "split",
+              "feed": os.getenv("ALPACA_DATA_FEED", "iex"), "limit": 10000}
+    dates: list[str] = []
+    closes: list[float] = []
+    page = None
+    for _ in range(20):
+        if page:
+            params["page_token"] = page
+        try:
+            r = _session.get(f"{_data_base()}/v2/stocks/{symbol}/bars", headers=_headers(), params=params, timeout=15)
+        except requests.RequestException as e:
+            raise MarketDataError(f"split bars fetch failed for {symbol}: {e}") from e
+        if r.status_code != 200:
+            raise MarketDataError(f"split bars {symbol}: HTTP {r.status_code} {r.text[:120]}")
+        data = r.json()
+        for b in data.get("bars") or []:
+            dates.append(b["t"][:10])
+            closes.append(float(b["c"]))
+        page = data.get("next_page_token")
+        if not page:
+            break
+    return dates, closes
+
+
+def dividend_ratio(symbol: str) -> tuple[list[str], "array"]:
+    """(dates ascending, ratio) with ratio = daily_closes' close / the split-only close on that date: the factor by
+    which dividends paid after that date have scaled the adjusted history down (1.0 = none since). Cached per process
+    like daily_closes. Raises MarketDataError without a data key (tests, local runs) or when the two histories don't
+    agree on the latest close (one of them predates an adjustment; refetched once first)."""
+    from array import array
+    import time as _t
+    symbol = symbol.upper()
+    with _lock:
+        if symbol in _div_cache and _t.time() - _div_at.get(symbol, 0) < BARS_TTL:
+            return _div_cache[symbol]
+    if not os.getenv("ALPACA_API_KEY"):
+        raise MarketDataError("no market data key")
+    sd, sc = _split_only_closes(symbol)
+    if not sd:
+        raise MarketDataError(f"no split-only history for {symbol}")
+    for attempt in range(2):
+        ad, ac = daily_closes(symbol)
+        pos = {d: i for i, d in enumerate(ad)}
+        dates: list[str] = []
+        ratio = array("d")
+        for d, c in zip(sd, sc):
+            i = pos.get(d)
+            if i is not None and c > 0 and ac[i] > 0:
+                dates.append(d)
+                ratio.append(ac[i] / c)
+        if dates and abs(ratio[-1] - 1.0) <= DIV_SAME and dates[-1] == ad[-1]:
+            break
+        if attempt == 0:  # the cached adjusted history is older than the split-only one: fetch it again
+            with _lock:
+                _bars_cache.pop(symbol, None)
+                _bars_at.pop(symbol, None)
+    else:
+        raise MarketDataError(f"adjusted histories disagree for {symbol}")
+    with _lock:
+        _div_cache[symbol] = (dates, ratio)
+        _div_at[symbol] = _t.time()
+    return dates, ratio
+
+
+def total_return(dates: list[str], closes: list[float], entry_date: str, eval_date: str,
+                 entry_price: Optional[float] = None, f: float = 1.0, ratio=None) -> Optional[float]:
+    """Return with dividends reinvested from the entry to eval_date's close, read within ONE adjusted history (so any
+    later re-adjustment scales both ends alike). entry_price None: the entry was the entry date's close (a practice
+    call): closes[eval] / closes[entry] - 1. Otherwise a raw price paid on entry_date (a real-time call), put on the
+    history's scale with the split factor f and the dividend ratio on the entry date (dividend_ratio's (dates, ratio)).
+    None when a needed close or ratio is missing. Never reads a close after eval_date."""
+    ic = _index_on_or_before(dates, str(eval_date)[:10])
+    if ic < 0 or dates[ic] != str(eval_date)[:10] or not closes[ic] > 0:
+        return None
+    if entry_price is None:
+        ie = _index_on_or_before(dates, str(entry_date)[:10])
+        if ie < 0 or ie > ic or not closes[ie] > 0:
+            return None
+        return closes[ic] / closes[ie] - 1.0
+    if ratio is None:
+        return None
+    rd, rv = ratio
+    j = _index_on_or_before(rd, str(entry_date)[:10])
+    try:
+        e = float(entry_price) * float(f) * (rv[j] if j >= 0 else 0.0)
+    except (TypeError, ValueError):
+        return None
+    return closes[ic] / e - 1.0 if e > 0 else None
+
+
 def _ret(closes: list[float], i: int, lag: int) -> float:
     if i - lag < 0 or closes[i - lag] <= 0:
         return 0.0
@@ -1699,6 +1802,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
 def clear_cache() -> None:
     with _lock:
         _bars_cache.clear()
+        _div_cache.clear()
         _asset_cache.clear()
         _clock_cache.update(at=0.0, v=None)
 

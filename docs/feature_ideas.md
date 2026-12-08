@@ -841,7 +841,7 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 - **Area:** brain (grading honesty, data quality). Proposal only: no change to `_passes`, `fit_production`,
   `live_veto` or ranker v2's activation rules. Any switch of the official grade is Murad's call via
   docs/brain_upgrades.md.
-- **Status:** proposed
+- **Status:** built 2026-12-08, commit "Same yardstick: total-return grades beside price-only ones" (Builder). Built as sketched, with these differences: the dividend part comes from a second, split-only fetch of the same bars (`market.dividend_ratio` = all-adjusted / split-only close per date, refused unless both agree on the latest close); practice calls take TR straight from the history (entry date close to eval close), real-time ones scale the raw entry by the split factor and that ratio on the entry date (SPY likewise from `spy_entry`); the backfill is its own daily phase ("tr", 250 tickers a night, ~2,200 in all); the Brain page shows "Same yardstick?" for our #1 (lead and S&P hit rate both ways, same calls) and the most the lead moves for the other ways shown, not a column for every rule. `live_veto` and the official grade still read price-only `dir_excess`.
 - **Problem:** the brain grades two kinds of calls with two different yardsticks, by accident of where the prices come
   from. `market.daily_closes` asks Alpaca for `"adjustment": "all"` (split *and* dividend adjusted), so:
   - **Practice calls** (`seed_backfill`, all 23,279 of today's 90-day grades, the whole walk-forward test): the entry
