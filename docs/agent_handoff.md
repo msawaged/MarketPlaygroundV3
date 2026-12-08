@@ -4089,3 +4089,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{practice_options,benchmark}.py, backend/v4/tests/test_option_marks.py,
   frontend/src/lib/marks(.test).(m)js, frontend/src/components/{PracticePage,MethodsPage}.jsx, frontend/package.json,
   scripts/dev_offline_server.py, docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-08 ~12:45 UTC (Daily polish, key `polish`): options fill vs card price said out loud
+- Paper-trading an options card could set aside a different amount than the card's total (server re-prices at trade
+  time) while the message said "as on the card". StrategyCard now appends sizing.fillNote(optAmount, r.set_aside)
+  when they differ by >= $1 and 0.5%; practice_options.open_trade message says "from the latest listed options".
+- Checked the Builder's vega marks locally (MP_DEV_IV_SHIFT): value, P&L, vol line, risk card all add up.
+- Files: frontend/src/lib/sizing(.test).(m)js, frontend/src/components/chat/StrategyCard.jsx,
+  backend/v4/practice_options.py, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

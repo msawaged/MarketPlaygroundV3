@@ -87,6 +87,21 @@ export function optionTicket(n, perContract, worstPerContract, accountValue) {
 }
 
 /**
+ * After a practice options trade opens: one line when what it set aside differs from the total the card showed.
+ * The server re-reads the stock price and each strike's implied vol at the moment of the trade, so a card left open
+ * a while (or re-opened from My beliefs) can fill at a different price. '' when they match (within $1 or 0.5%).
+ * Without this, a card reading "$4,044 total" filled at $4,180 with nothing saying why.
+ */
+export function fillNote(cardTotal, setAside) {
+  const c = Number(cardTotal), s = Number(setAside);
+  if (!(c > 0) || !(s > 0)) return '';
+  const d = s - c;
+  if (Math.abs(d) < Math.max(1, 0.005 * c)) return '';
+  const $ = (x) => `$${Math.round(x).toLocaleString('en-US')}`;
+  return `That's ${$(Math.abs(d))} ${d > 0 ? 'more' : 'less'} than the card's ${$(c)}: prices are re-read from the latest quotes when you trade.`;
+}
+
+/**
  * Practice cash set aside for share buys waiting for the open (cash minus buying power). The header's "Cash" is the
  * whole balance; tickets check the spare part, so say how much is held. 0 when nothing is (under 50 cents).
  */

@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/sizing.test.mjs
 import assert from 'node:assert/strict';
-import { parseAmount, toDollars, buyPlan, contractsFor, overCash, sellPlan, weightTxt, optionTicket, heldForOrders, niceUp, contractPicks } from './sizing.js';
+import { parseAmount, toDollars, buyPlan, contractsFor, overCash, sellPlan, weightTxt, optionTicket, heldForOrders, niceUp, contractPicks, fillNote } from './sizing.js';
 
 assert.equal(parseAmount('$2,500'), 2500);
 assert.equal(parseAmount('12.5'), 12.5);
@@ -79,7 +79,6 @@ assert.deepEqual(contractPicks(19118, { accountValue: 100000, cash: 100000 }).us
 assert.deepEqual(contractPicks(19118, { accountValue: 100000, cash: 5000 }), { usd: [20000], pct: [20] }); // first stays
 assert.deepEqual(contractPicks(433.59, { accountValue: 100000, cash: 95000 }).usd, [500, 1000, 1500, 2500]); // untouched
 
-console.log('sizing tests passed');
 
 // weights on a ticket: a $32 Close Call on a $100k account isn't "0.0% of account"; part of a position isn't "100%"
 assert.equal(weightTxt((32.14 / 100000) * 100), 'under 0.1%');
@@ -111,3 +110,12 @@ assert.equal(heldForOrders({ cash_balance: 50000, buying_power: 49999.8 }), 0); 
 assert.equal(heldForOrders(null), 0);
 assert.equal(heldForOrders({ cash_balance: 100000, buying_power: 99750, short_margin: 250 }), 0); // short margin isn't an order
 assert.equal(heldForOrders({ cash_balance: 100000, buying_power: 98750, short_margin: 250 }), 1000);
+
+// A practice options trade that fills at a different price than the card showed says so (card $4,044, filled $4,180).
+assert.equal(fillNote(4044, 4180), "That's $136 more than the card's $4,044: prices are re-read from the latest quotes when you trade.");
+assert.equal(fillNote(4044, 3900), "That's $144 less than the card's $4,044: prices are re-read from the latest quotes when you trade.");
+assert.equal(fillNote(4044, 4050), ''); // within 0.5%
+assert.equal(fillNote(250, 250.6), ''); // within $1
+assert.equal(fillNote(0, 4180), '');
+assert.equal(fillNote(4044, undefined), '');
+console.log('sizing tests passed');

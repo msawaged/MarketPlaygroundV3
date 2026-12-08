@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-08T09:55:00Z",
- "last_run": "Walked the public pages on a phone: all fine, and the Builder's new 'stopped trading' grades look right in the database. Signed in locally and checked an options trade end to end. Fixed one thing: the Portfolio risk table showed an options trade's stock beta (1.28) next to an account beta of -0.08 and didn't add up; it now says how much each options trade counts toward the account's beta and why.",
+ "updated_at": "2026-12-08T12:45:00Z",
+ "last_run": "Walked the public pages on a phone: all fine. Signed in locally and checked the Builder's new option marks (a change in volatility now shows in the gain): the numbers add up. Fixed one thing: paper-trading an options card could charge a different amount than the card showed (prices are re-read at the moment of the trade) while the message said 'as on the card'; it now says how much more or less it cost and why.",
  "working_on": "Nothing open.",
  "next": "Check the size buttons and 23-hour labels live during market hours, then keep walking the options and Close Call screens.",
  "needs_from_murad": [],

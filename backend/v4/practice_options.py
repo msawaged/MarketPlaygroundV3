@@ -331,7 +331,7 @@ def open_trade(user_id: str, ticker: str, structure: str, legs_in: list, contrac
     return {"status": "success", "position_id": pid, "set_aside": round(need, 2), "market_closed": closed,
             "message": f"Opened {contracts} {q['ticker']} {structure or 'options'} contract{'s' if contracts > 1 else ''} "
                        f"with practice money (about ${need:,.0f} set aside). "
-                       + ("Each strike priced at its own implied volatility from listed options, as on the card." if q.get("vol_source") == "strike"
+                       + ("Each strike priced at its own implied volatility from the latest listed options." if q.get("vol_source") == "strike"
                           else "Priced with the market's implied volatility." if q.get("vol_source") == "market" else "Prices are estimates.")
                        + (" Options trade only in regular hours (9:30 am–4 pm ET), so it opened now at an estimate from the last prices; it doesn't wait for the open."
                           if closed else "")}

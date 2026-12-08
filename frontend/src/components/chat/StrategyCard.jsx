@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildModel, sizePosition, scenarios, summarize, money, plainEnglish, niceDate } from '../../lib/payoff';
 import { sendFeedback, paperTrade, paperTradeOptions } from '../../lib/api';
 import SizeInput, { useBook } from '../ui/SizeInput';
-import { toDollars, buyPlan, contractsFor, overCash, weightTxt, optionTicket, contractPicks } from '../../lib/sizing';
+import { toDollars, buyPlan, contractsFor, overCash, weightTxt, optionTicket, contractPicks, fillNote } from '../../lib/sizing';
 import Term from '../ui/Term';
 import ReplayPanel from './ReplayPanel';
 import { shareCard } from '../../lib/shareCard';
@@ -299,7 +299,8 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
         const r = await paperTradeOptions({ ticker: pick.ticker, structure: pick.structure, trade_legs: legs, contracts, belief });
         if (r?.status === 'success') {
           sendFeedback(data.belief_id, 'executed', pick.pick_id);
-          setStatus((s) => ({ ...s, [skey]: `opt:${r.message}` }));
+          const note = fillNote(optAmount, r.set_aside);
+          setStatus((s) => ({ ...s, [skey]: `opt:${r.message}${note ? ` ${note}` : ''}` }));
         } else {
           setStatus((s) => ({ ...s, [skey]: `error:${r?.message || 'The practice trade did not go through.'}` }));
         }

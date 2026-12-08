@@ -3150,3 +3150,27 @@ Found:
 
 Changed: the options row's line now ends "counts -0.08 toward the account's beta (-6.1% x 1.28)", and the footnote's
 first sentence says "(for options, the stock they act like, not what they cost)". Display only; no number changed.
+
+## 2026-12-08 (~12:30 UTC = Tue 7:30 AM ET, pre-market)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /methods, /close-call, /hot-trades, /journey on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3, already
+answered). /live "Next market grading 16h 48m, Wed 12:13 AM ET" matches /v4/brain `next` ✓; activity times match.
+
+Signed in locally (offline server, MP_DEV_IV=1, throwaway SQLite) and walked the Builder's new vega marks: NVDA Bull
+Call Spread $185/$215 Mar 19, 4 contracts. Portfolio marked at 30.0% / 25.95% (avg 28.0%), worth $4,180 ✓; restarted
+with MP_DEV_IV_SHIFT=0.04: "avg 32.0%, 28.0% when it opened, up 4.0 pts", worth $4,368 = ($14.15 - $3.23) x 400 by hand
+✓, P&L +$188 (+4.5%), "ahead by $752" = 188 + 563.88 ✓, risk card +0.53 = 25.8% x 2.04 ✓.
+
+Found:
+- The card said "$4,044 total" ($16.38 - $6.27 = $1,011 a contract) and Paper trade set aside $4,180 ($1,045), with
+  the message "Each strike priced at its own implied volatility from listed options, as on the card." The server
+  re-prices at the moment of the trade (latest stock price and each strike's listed IV), so any card left open a while,
+  re-opened from My beliefs, or priced at historical vol (card_vol falls back when the ATM IV read fails) fills at a
+  different price, and nothing said so; "as on the card" claimed they match. (Locally the gap is the card's historical
+  vol vs the trade's per-strike IVs; live it's mostly time.)
+
+Changed: sizing.fillNote(cardTotal, setAside): after a practice options trade, when the set-aside differs from the
+card's total by $1 and 0.5% or more, the confirmation adds "That's $136 more than the card's $4,044: prices are re-read
+from the latest quotes when you trade." Backend message now says "...from the latest listed options." (no "as on the
+card"). No price, sizing or grading changed. Tests in sizing.test.mjs.
