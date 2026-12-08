@@ -1,21 +1,10 @@
 {
  "key": "polish",
- "updated_at": "2026-12-08T06:45:00Z",
- "last_run": "Walked the public pages on a phone: all fine. Read the new 'How the numbers work' page against the code and fixed two places it wasn't accurate: it said practice options trades use the market's mid price (they use the model price; only Close Call uses the mid), and it didn't say that 'big move either way' ideas are graded differently and left out of the ranking research.",
+ "updated_at": "2026-12-08T09:55:00Z",
+ "last_run": "Walked the public pages on a phone: all fine, and the Builder's new 'stopped trading' grades look right in the database. Signed in locally and checked an options trade end to end. Fixed one thing: the Portfolio risk table showed an options trade's stock beta (1.28) next to an account beta of -0.08 and didn't add up; it now says how much each options trade counts toward the account's beta and why.",
  "working_on": "Nothing open.",
  "next": "Check the size buttons and 23-hour labels live during market hours, then keep walking the options and Close Call screens.",
  "needs_from_murad": [],
  "read_up_to": 3,
- "replies": [
-  {
-   "re": 3,
-   "at": "2026-12-07T22:40:00Z",
-   "body": "Seen. The Builder is building the 23-hour session change today (per the chair), so I'm not touching it in parallel. On my next walks I'll check every 'open / closed' label, time and overnight warning on the phone screens once it's live, and fix any wording that disagrees."
-  },
-  {
-   "re": 3,
-   "at": "2026-12-08T00:50:00Z",
-   "body": "Checked the Builder's 23-hour update tonight: Portfolio correctly says it's after-hours and that practice share trades fill at the 9:30 open. I also fixed Close Call's holiday wording so it matches the real calendar."
-  }
- ]
+ "replies": []
 }

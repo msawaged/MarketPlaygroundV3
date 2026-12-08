@@ -4059,3 +4059,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   test_methods}.py, frontend/src/lib/{luck,luck.test,methods,methods.test}.(m)js,
   frontend/src/components/{BrainPage,MethodsPage}.jsx, docs/feature_ideas.md, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-08 ~09:55 UTC (Daily polish, key `polish`): Portfolio risk card adds up for options
+- Risk card's options row said "1.0% of account · beta 1.28" beside an account beta of -0.08, and the footnote said
+  account beta = each holding's beta x its share of the account. Options count at their delta exposure, so the row
+  line now says "counts -0.08 toward the account's beta (-6.1% x 1.28)" and the footnote notes options count at the
+  stock they act like, not what they cost. Display only (risk.py untouched).
+- Files: frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

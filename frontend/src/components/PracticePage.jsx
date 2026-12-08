@@ -305,6 +305,7 @@ function RiskCard({ r }) {
   const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
   const b2 = (v) => Number(v).toFixed(2);
   const p1 = (v) => `${Number(v).toFixed(1)}%`;
+  const signedBeta = (v) => (Math.abs(v) < 0.005 ? '0.00' : `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`);
   const stocks = r.rows.filter((x) => x.kind !== 'options');
   const left = [];
   if (r.unmeasured?.length) left.push(`${r.unmeasured.join(', ')} ${r.unmeasured.length === 1 ? "doesn't" : "don't"} have 6 months of prices yet`);
@@ -359,7 +360,7 @@ function RiskCard({ r }) {
                 <tr><td colSpan={4} className="pb-1.5 text-[11px] leading-snug text-slate-400">
                   {Math.abs(x.delta) < 0.05
                     ? 'No stock exposure right now.'
-                    : <>Acts like {x.delta < 0 ? 'a short of ' : ''}<b className="text-slate-200">{Math.abs(x.delta) >= 10 ? `about ${shares(Math.round(Math.abs(x.delta)))}` : shares(Math.abs(x.delta))}</b> of {x.ticker} today ({usd(Math.abs(x.exposure))}, {p1(Math.abs(x.exposure_pct))} of your account{x.delta < 0 ? ', against the market' : ''}){x.shock_usd != null ? <> · if the S&amp;P 500 fell 10%: <span className={x.shock_usd < 0 ? 'text-red-300' : x.shock_usd > 0 ? 'text-green-300' : ''}>{signed(x.shock_usd, 0)}</span></> : null}.</>}
+                    : <>Acts like {x.delta < 0 ? 'a short of ' : ''}<b className="text-slate-200">{Math.abs(x.delta) >= 10 ? `about ${shares(Math.round(Math.abs(x.delta)))}` : shares(Math.abs(x.delta))}</b> of {x.ticker} today ({usd(Math.abs(x.exposure))}, {p1(Math.abs(x.exposure_pct))} of your account{x.delta < 0 ? ', against the market' : ''}){x.beta != null && x.exposure_pct != null ? <> · counts {signedBeta(x.exposure_pct / 100 * x.beta)} toward the account's beta ({x.exposure_pct < 0 ? '−' : ''}{p1(Math.abs(x.exposure_pct))} × {b2(x.beta)})</> : null}{x.shock_usd != null ? <> · if the S&amp;P 500 fell 10%: <span className={x.shock_usd < 0 ? 'text-red-300' : x.shock_usd > 0 ? 'text-green-300' : ''}>{signed(x.shock_usd, 0)}</span></> : null}.</>}
                 </td></tr>
               )}
             </Fragment>
@@ -367,7 +368,7 @@ function RiskCard({ r }) {
         </tbody>
       </table>
       <p className="mt-2 text-[11px] text-slate-500">
-        From each stock's daily closes over the past year beside the S&amp;P 500 ({r.symbol || 'SPY'}). The account's beta is each holding's beta times its share of the account, added up; cash counts as 0 and shorts count against.
+        From each stock's daily closes over the past year beside the S&amp;P 500 ({r.symbol || 'SPY'}). The account's beta is each holding's beta times its share of the account (for options, the stock they act like, not what they cost), added up; cash counts as 0 and shorts count against.
         Stocks also move on their own news, which beta doesn't capture, so this is a guide to how the account has moved with the market, not a forecast. {optsIn
           ? <> Options count at the shares they act like today (their <Term k="delta">delta</Term>): that exposure times the stock's beta goes into the account's beta and swings. That exposure changes as the stock moves, so for the 10% fall each options trade is repriced at the price the stock would reach (its beta times 10% lower), with the same estimated prices as above{r.shock_options_linear_usd != null && Math.abs(r.shock_options_linear_usd - r.shock_options_usd) >= 1 ? `; a straight-line delta estimate would have said ${signed(r.shock_options_linear_usd, 0)} on them` : ''}.</>
           : r.options_pct > 0 ? ' Options count in the sizes; their stock exposure needs 6 months of prices for that stock.' : ''} A description, not advice.

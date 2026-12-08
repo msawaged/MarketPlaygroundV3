@@ -3126,3 +3126,27 @@ Found:
 Changed: methods.js option-feed text now says idea cards and practice options trades use model prices built from the
 quotes, only Close Call trades at the mid. MethodsPage grading paragraph adds the big-move rule, and that research reads
 rising and falling ideas only, with why. Text only; no grade, gate or price changed. Test in methods.test.mjs.
+
+## 2026-12-08 (~09:30 UTC = Tue 4:30 AM ET, pre-market)
+
+Walked /welcome, /trending, /live, /story, /account, /brain (scorecard opened), /methods, /close-call, /hot-trades,
+/journey on the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from
+Murad (latest #3, already answered). Checked the Builder's stopped-trading grades in the database (read-only SQL):
+ROKU picks graded at the Nov 6 last close ($160.56) with SPY run to each checkpoint, `stopped_on` set ✓. Moving now:
+FTNT -5.5% with S&P -1.0% -> -4.5 pts ✓.
+
+Signed in locally at 390 (offline server, throwaway SQLite): Bear Put Spread DAL $58/$51 Mar 19, 2027 ($3.49 - $0.99
+= $250 a contract, max gain $450, breakeven $55.50, 4 contracts for $1,000, best case +$1,800 ✓); price check spreads
+2.2% / 2.8% ✓; paper-traded it; Portfolio odds 40% gain / 22% max gain / 49% max loss checked by hand against
+Black-Scholes at 31% vol, 101 days ✓; "$7,837 short in the S&P" = 105.6 x $58 x 1.28 ✓; risk card beta -0.08 =
+-6.1% x 1.28 ✓, 10% fall +$868 (straight-line $784) ✓. My beliefs and Close Call fine.
+
+Found:
+- Portfolio "How much risk you hold": the table row read "DAL options · 1.0% of account · beta 1.28" while the account's
+  beta above it was -0.08, and the footnote said "The account's beta is each holding's beta times its share of the
+  account, added up". Following that sentence gives 1.0% x 1.28 = +0.01, the wrong sign and size: options count at the
+  stock they act like (-6.1% x 1.28 = -0.08), which only a later sentence said. A professor checking the table against
+  the headline would find it doesn't add up.
+
+Changed: the options row's line now ends "counts -0.08 toward the account's beta (-6.1% x 1.28)", and the footnote's
+first sentence says "(for options, the stock they act like, not what they cost)". Display only; no number changed.
