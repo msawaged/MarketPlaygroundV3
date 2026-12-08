@@ -28,9 +28,9 @@ function feedText(feed, kind) {
     if (f === 'sip') return "Stock prices come from Alpaca's SIP feed: every US exchange's trades.";
     return f ? `Stock prices come from Alpaca's ${f.toUpperCase()} feed.` : `Stock prices come from Alpaca (${DOTS}).`;
   }
-  if (f === 'indicative') return "Option quotes come from Alpaca's free \"indicative\" feed, which can lag the real market a little. Practice prices use the middle of bid and ask, before trading costs.";
-  if (f === 'opra') return "Option quotes come from Alpaca's OPRA feed (every US options exchange). Practice prices use the middle of bid and ask, before trading costs.";
-  return `Option quotes come from Alpaca${f ? ` (${f} feed)` : ''}. Practice prices use the middle of bid and ask, before trading costs.`;
+  if (f === 'indicative') return "Option quotes come from Alpaca's free \"indicative\" feed, which can lag the real market a little. Idea cards and practice options trades use model prices built from those quotes (see Options); only Close Call trades at the middle of bid and ask. No trading costs either way.";
+  if (f === 'opra') return "Option quotes come from Alpaca's OPRA feed (every US options exchange). Idea cards and practice options trades use model prices built from those quotes (see Options); only Close Call trades at the middle of bid and ask. No trading costs either way.";
+  return `Option quotes come from Alpaca${f ? ` (${f} feed)` : ''}. Idea cards and practice options trades use model prices built from those quotes (see Options); only Close Call trades at the middle of bid and ask. No trading costs either way.`;
 }
 
 export function methodsView(f) {

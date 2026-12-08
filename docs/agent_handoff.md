@@ -4026,3 +4026,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   frontend/src/components/MethodsPage.jsx (new), frontend/src/lib/methods.js (new), frontend/src/lib/methods.test.mjs
   (new), frontend/package.json, frontend/src/App.jsx, frontend/src/components/{BrainPage,LegalPages,WhatsNew}.jsx,
   docs/expert_review.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-08 ~06:45 UTC (Daily polish, key `polish`): /methods wording fixes
+- /methods "Where prices come from" said practice prices use the bid/ask mid; practice options trades are model (BS)
+  prices, only Close Call trades at the mid. Fixed in methods.js feedText (all three feed variants).
+- /methods grading paragraph now states the big-move-either-way rule (|stock| - |S&P|) and that research reads rising
+  and falling ideas only (research.directional). Builder: if grading rules change, update both paragraphs.
+- Text only. Files: frontend/src/lib/methods.js, frontend/src/lib/methods.test.mjs,
+  frontend/src/components/MethodsPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

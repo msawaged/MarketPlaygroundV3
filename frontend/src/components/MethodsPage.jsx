@@ -69,9 +69,12 @@ export default function MethodsPage() {
 
       <Section id="grades" title="How calls are graded">
         <p>Every idea is graded {v.checkpoints} after the call: the stock's return minus the S&amp;P 500's (SPY) over the
-          same days, with the sign flipped for a bearish call. "Beat the S&amp;P" means that number is above zero.</p>
+          same days, with the sign flipped for a bearish call. A big-move-either-way idea is graded on the size of the move:
+          how far the stock moved, up or down, minus how far the S&amp;P moved. "Beat the S&amp;P" means that number is
+          above zero.</p>
         <p>A ranking's "lead" is its #1's grade minus the average idea for the same belief. That separates picking well
-          from the belief simply being right. Research reads the {v.researchDays}-day grade.</p>
+          from the belief simply being right. Research reads the {v.researchDays}-day grade, on rising and falling ideas
+          only: a single stock outmoves the index most of the time, so big-move ideas would look like skill.</p>
         <p>Calls made in real time start from the live price when the call was made, so their grades are price change
           only. Practice calls (below) are graded on the adjusted history, so dividends count. The Brain page's
           "Same yardstick?" box shows both ways on the same calls.</p>

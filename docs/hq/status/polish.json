@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-08T03:45:00Z",
- "last_run": "Walked the public pages on a phone tonight: all fine, numbers add up. Fixed one sentence on the Brain page's new 'Same yardstick?' box: it overstated how much dividends could change the brain's results (it used a 90-day example for 7- and 30-day numbers, and ignored that both sides of the comparison pay dividends). Now it gives the right sizes.",
+ "updated_at": "2026-12-08T06:45:00Z",
+ "last_run": "Walked the public pages on a phone: all fine. Read the new 'How the numbers work' page against the code and fixed two places it wasn't accurate: it said practice options trades use the market's mid price (they use the model price; only Close Call uses the mid), and it didn't say that 'big move either way' ideas are graded differently and left out of the ranking research.",
  "working_on": "Nothing open.",
- "next": "Check the size buttons and the 23-hour labels live during market hours, then keep walking the options and Close Call screens.",
+ "next": "Check the size buttons and 23-hour labels live during market hours, then keep walking the options and Close Call screens.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": [

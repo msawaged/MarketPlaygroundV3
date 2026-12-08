@@ -3105,3 +3105,24 @@ Changed: luck.yardstickView intro now says grades are against the S&P and leads 
 much more (or less) the #1 pays than the other ideas moves a lead: 2% a year more is about 0.04 pts over 7 days, 0.16
 over 30 and 0.5 over 90. Singular reads "the one other way". Test updated. Numbers/grades untouched (reporting text).
 Checks: vite build passes, luck tests pass, backend tests pass (fresh venv, 394 passed).
+
+## 2026-12-08 (~06:30 UTC = Tue 1:30 AM ET, overnight)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /methods, /close-call, /hot-trades, /journey on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3, already
+answered). Read the Builder's new /methods page ("How the numbers work") line by line against the code, as Prof Brown
+would: checkpoints, gate thresholds, Holm 5%, 1% clipping, 4 stretches, 8 CSCV blocks, 60-day vol in grading, 2% smile
+band, 0.3 log-odds cap = ±7 pts near 50% (1/(1+e^-0.3) = 57.4%) ✓, 70-day Close Call dates ✓, practice calls dated
+2023-10-31 to 2026 (read-only SQL on beliefs) ✓.
+
+Found:
+- "Where prices come from" said "Practice prices use the middle of bid and ask", but practice options trades open and
+  are marked at the card's Black-Scholes price (practice_options.py; the page's own Practice account section says so).
+  Only Close Call trades at the mid. The page contradicted itself.
+- "How calls are graded" gave one rule (stock minus S&P, sign flipped for bearish) for every idea, but big-move-either-way
+  ideas (1,694 of 49,412 picks, read-only SQL) are graded |stock move| - |S&P move| (grader.py), and research leaves
+  them out (research.directional) because a single stock outmoves the index most of the time. Undisclosed.
+
+Changed: methods.js option-feed text now says idea cards and practice options trades use model prices built from the
+quotes, only Close Call trades at the mid. MethodsPage grading paragraph adds the big-move rule, and that research reads
+rising and falling ideas only, with why. Text only; no grade, gate or price changed. Test in methods.test.mjs.

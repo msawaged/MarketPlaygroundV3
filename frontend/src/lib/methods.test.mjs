@@ -25,6 +25,9 @@ assert.equal(v.cash, '$100,000');
 assert.equal(v.tilt, '0.3 in log-odds (about ±7 points near 50%)');
 assert.match(v.stockFeed, /IEX/);
 assert.match(v.optionsFeed, /indicative/);
+// options practice trades are model prices; only Close Call trades at the mid
+assert.match(v.optionsFeed, /model prices/);
+assert.match(v.optionsFeed, /only Close Call trades at the middle/);
 
 // Nothing loaded (or the request failed): no guessed numbers anywhere.
 const e = methodsView(null);
