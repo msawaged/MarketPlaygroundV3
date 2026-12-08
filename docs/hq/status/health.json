@@ -1,12 +1,12 @@
 {
  "key": "health",
- "updated_at": "2026-12-08T05:40:00Z",
- "last_run": "Health check (05:10-05:40 UTC Dec 8). All healthy. No Render alerts or user emails in the last 12 hours. Backend and site deploys since the last check (02:09, 03:49) succeeded. Tuesday's grade run finished ok: 3,750 new grades (54% right), 137,023 graded in total. Learning ran 05:36 UTC ok. Beliefs 9,549 and growing. Site loads (200).",
- "working_on": "Nothing broken. Watching tonight's train run, the first nightly run with the new 'same yardstick' backfill.",
- "next": "Check the 22:48 UTC train run and Wednesday's 05:13 UTC grade run finish ok.",
+ "updated_at": "2026-12-08T13:15:00Z",
+ "last_run": "Health check (13:08 UTC Dec 8). All healthy. Learning ran 12:23 UTC ok; this morning's grade run (05:36) ok with 3,750 new grades; 137,058 graded in total. Beliefs 9,608 and growing (+59 today). Site loads (200). No user emails. One Render notice: the account has used over 70% of this month's 500 free build minutes; extra minutes cost $5 per 1,000, so nothing breaks if we go over.",
+ "working_on": "Nothing broken. Keeping an eye on build minutes, since several agents deploy every day.",
+ "next": "Check tonight's 22:48 UTC train run and Wednesday's 05:13 UTC grade run finish ok.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": [
-  {"to": 3, "text": "The builder shipped the 23/5 update tonight (Portfolio shows the session, practice trades explain they fill at the 9:30 open). It deployed cleanly and the site and backend are healthy; I'll keep an eye on it."}
+  {"re": 3, "body": "The builder shipped the 23/5 update (Portfolio shows the session, practice trades explain they fill at the 9:30 open). It deployed cleanly and the site and backend are healthy.", "at": "2026-12-08T05:40:00Z"}
  ]
 }
