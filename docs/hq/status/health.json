@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-08T01:15:00Z",
- "last_run": "Health check (01:10 UTC Dec 8). All healthy. No Render alerts or user emails in the last 12 hours. Backend deploys since the last check (22:15, 23:11, 00:54) all succeeded, no crashes or restarts. Learning ran 00:27 UTC ok; grading ran 22:53 UTC Dec 7 ok. Beliefs 9,529 (+113 today), graded picks 133,273. Site loads (200).",
- "working_on": "Watching the first grade-and-train run with the new 'skew' phase and the 23/5 trading-window changes that just deployed.",
- "next": "Check that Tuesday's 05:13 UTC grade-and-train run finishes ok.",
+ "updated_at": "2026-12-08T05:40:00Z",
+ "last_run": "Health check (05:10-05:40 UTC Dec 8). All healthy. No Render alerts or user emails in the last 12 hours. Backend and site deploys since the last check (02:09, 03:49) succeeded. Tuesday's grade run finished ok: 3,750 new grades (54% right), 137,023 graded in total. Learning ran 05:36 UTC ok. Beliefs 9,549 and growing. Site loads (200).",
+ "working_on": "Nothing broken. Watching tonight's train run, the first nightly run with the new 'same yardstick' backfill.",
+ "next": "Check the 22:48 UTC train run and Wednesday's 05:13 UTC grade run finish ok.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": [
