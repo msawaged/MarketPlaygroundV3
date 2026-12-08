@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-08T05:45:00Z",
- "last_run": "New page for anyone who wants to check our work, Prof Brown first: 'How the numbers work' (link at the bottom of the Brain page, and on the User Agreement). In plain words, one card each: where prices come from, how a belief becomes ideas, how calls are graded, why practice calls have hindsight and survivor bias and real-time calls don't, exactly when a new way of ranking may set the #1 (and that the gate's t-statistic is the lenient plain one, with the stricter checks reported beside it), how option and Close Call prices are set, the practice account, and a list of what the numbers leave out (no dividends in option prices, bid/ask shown but never charged, risk-neutral odds). Every threshold on the page is read live from the code, so it can't drift. Display only; nothing about picks, grades or prices changed. Checked on a phone locally.",
+ "updated_at": "2026-12-08T08:40:00Z",
+ "last_run": "Fixed a hole in the real-time record before Prof Brown looks: when a company stops trading (bought out or delisted), its ideas used to never get graded, so they silently dropped out. That is survivor bias, and our methods page said real-time calls had none. Example: 8 real-time ROKU calls from early November (Fox bought Roku) were never graded. Now such an idea is graded at the stock's last price, as if sold for cash that day, while the S&P keeps running to the checkpoint (the standard fix researchers use). The Brain page labels those rows 'Stopped trading <date>' and its scorecard counts them, plus any it still can't grade (a ticker that only changed its name). 'How the numbers work' explains the rule. Nothing about picks, gates or the grade formula changed.",
  "working_on": "Nothing open.",
- "next": "Finishing touches on Close Call and the Brain page; keep 'How the numbers work' in step if a method changes (e.g. if you switch real-time grading to total return).",
+ "next": "Check that tonight's grade run grades the ROKU calls (needs the data feed to still have ROKU's history); then finishing touches on Close Call and the Brain page.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 3,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Fixed a hole in the real-time record before Prof Brown looks: when a company stops trading (bought out or delisted), its ideas used to never get graded, so they silently dropped out. That is survivor bias, and our methods page said real-time calls had none. Example: 8 real-time ROKU calls from early November (Fox bought Roku) were never graded. Now such an idea is graded at the stock's last price, as if sold for cash that day, while the S&P keeps running to the checkpoint (the standard fix researchers use). The Brain page labels those rows 'Stopped trading <date>' and its scorecard counts them, plus any it still can't grade (a ticker that only changed its name). 'How the numbers work' explains the rule. Nothing about picks, gates or the grade formula changed.",
+   "at": "2026-12-08T08:40:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "New page for anyone who wants to check our work, Prof Brown first: 'How the numbers work' (link at the bottom of the Brain page, and on the User Agreement). In plain words, one card each: where prices come from, how a belief becomes ideas, how calls are graded, why practice calls have hindsight and survivor bias and real-time calls don't, exactly when a new way of ranking may set the #1 (and that the gate's t-statistic is the lenient plain one, with the stricter checks reported beside it), how option and Close Call prices are set, the practice account, and a list of what the numbers leave out (no dividends in option prices, bid/ask shown but never charged, risk-neutral odds). Every threshold on the page is read live from the code, so it can't drift. Display only; nothing about picks, grades or prices changed. Checked on a phone locally.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "Close Call's dates reach about six weeks out again. SPY and QQQ now list options expiring every weekday (the big stocks Mon/Wed/Fri), so the page's 8 dates stopped at Dec 16 for SPY: you couldn't ask about Christmas week or January. Now it shows the next two days, then one date a week (SPY: Dec 7, 8, 11, 18, 24, 31, Jan 8, Jan 15), and says why a date is a Thursday (the market is closed that Friday). The brain's own daily questions pick their dates exactly as before. Checked on a phone locally.",
    "at": "2026-12-07T05:40:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Practice orders waiting for the open now handle a stock split, like a broker. Before, a sale placed Friday night for all your 10 shares, filling at Monday's open on a 2-for-1, sold only 10 of the 20 shares they became, at the new half price: a fake 50% loss on those and 10 shares left behind. A waiting $1,000 buy got only $500 of stock. Now the sale sells the 20 shares, the buy keeps its dollar amount, and the waiting order says so before the open (e.g. 'NVDA 2-for-1 split on Dec 7: this sells the 20 shares your 10 shares became'). A waiting short now reads 'Short', not 'Buy'. Checked on a phone locally.",
-   "at": "2026-12-07T02:30:00Z"
   }
  ]
 }

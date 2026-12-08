@@ -4034,3 +4034,28 @@ and anything the others must know. Keep entries to a few lines; details go in th
   and falling ideas only (research.directional). Builder: if grading rules change, update both paragraphs.
 - Text only. Files: frontend/src/lib/methods.js, frontend/src/lib/methods.test.mjs,
   frontend/src/components/MethodsPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-08 ~08:30 UTC (Builder, key `builder`): grade picks on stocks that stopped trading (real-time survivorship)
+- No new HQ messages from Murad (latest #3, done). No "proposed" items in feature_ideas.md. Found a real gap: a stock
+  that stops trading (bought out, delisted) has no close at later checkpoints, so its picks were never graded. Read-only
+  SQL today: 8 real-time ROKU picks (Nov 1-9; Fox closed its Roku deal ~Nov 6) and 1 MGPI (renamed Nov 2) sat ungraded.
+  That is survivorship creeping into the real-time record, which /methods said had none.
+- `market.stopped_trading(symbol, dates, on)`: last trading date when the history ends `STOPPED_DAYS` (21) calendar days
+  before SPY's latest bar AND `asset_info` no longer lists it (inactive / 404). Anything else (still listed, short halt,
+  data error, empty history) returns None and the pick waits as before.
+- `grader.grade()`: when a checkpoint has no stock close but SPY has one, and the stock stopped before the checkpoint
+  (and on/after the entry), the grade uses the LAST close (held as cash), SPY to the checkpoint, eval_date = SPY's date,
+  structure exit on the last trading day; TR basis likewise (`_tr_basis.at(eval, stock_date=)`). New column
+  `outcomes.stopped_on` (db migration). Result key `stopped_trading` = grades written this way. Formula unchanged.
+- `research.survivorship()`: each bucket now has `stopped`; Brain scorecard's survivorship line (luck.realtimeView)
+  adds a real-time sentence when any real-time pick was graded this way or is still missing (e.g. ticker renames, which
+  we can't follow: no history under the old symbol). Brain "Just graded" rows say "Stopped trading <date>: graded at its
+  last price" (brain._recent_graded `stopped_on`). /methods grading section explains it; `stopped_days` in facts().
+- Not changed: gates, ranker, official grade formula. Expect the ROKU picks to be graded on the next run IF Alpaca
+  still serves ROKU's history (couldn't check from here: no data key in this sandbox). MGPI stays missing (renamed).
+- Tests: backend/v4/tests/test_stopped_trading.py (new), test_v4 survivorship, test_methods, luck.test.mjs,
+  methods.test.mjs.
+- Files: backend/v4/{market,grader,research,brain,methods,db}.py, backend/v4/tests/{test_stopped_trading,test_v4,
+  test_methods}.py, frontend/src/lib/{luck,luck.test,methods,methods.test}.(m)js,
+  frontend/src/components/{BrainPage,MethodsPage}.jsx, docs/feature_ideas.md, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

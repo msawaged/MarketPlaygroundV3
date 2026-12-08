@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import os
 
-from . import grader, research, strategy, yesno
+from . import grader, market, research, strategy, yesno
 
 
 def facts() -> dict:
@@ -14,6 +14,7 @@ def facts() -> dict:
         # Grading
         "checkpoints": list(grader.CHECKPOINTS),
         "research_days": research.DAYS,
+        "stopped_days": market.STOPPED_DAYS,  # a stock that stopped trading this long is graded at its last close
         # The ranker gate (research._passes / fit_production / live_check)
         "min_lift_pts": round(research.MIN_LIFT * 100, 2),
         "min_t": research.MIN_T,

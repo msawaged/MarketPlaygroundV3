@@ -7865,8 +7865,9 @@ def test_realtime_scores_rules_on_real_time_calls_only_and_says_too_early_under_
     assert research.realtime_scores(practice, days_list=(7,), min_n=50, min_dates=5)["by_days"]["7"]["status"] == "too_early"
 
     sv = research.survivorship(today=date(2027, 6, 1))
-    assert sv["practice"] == {"due": 180, "graded": 0, "missing": 180}   # no 90-day grades planted
+    assert sv["practice"] == {"due": 180, "graded": 0, "missing": 180, "stopped": 0}   # no 90-day grades planted
     assert sv["realtime"]["7"]["missing"] == 1 and sv["realtime"]["7"]["due"] == 363
+    assert sv["realtime"]["7"]["stopped"] == 0
 
 
 def test_realtime_our_1_as_shown_scores_only_calls_whose_1_was_up_or_down_same_as_forward_test():

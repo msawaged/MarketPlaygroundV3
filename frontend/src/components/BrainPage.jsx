@@ -395,6 +395,7 @@ export default function BrainPage({ viewOnly = false }) {
                     </span>
                   )}
                   <span className="whitespace-nowrap">graded {ago(x.at, now)}</span>
+                  {x.stopped_on && <div className="text-amber-300/90">Stopped trading {calledOn(x.stopped_on, true)}: graded at its last price</div>}
                 </div>
               </div>
               <div className={`text-right font-extrabold shrink-0 ${x.right ? 'text-green-300' : 'text-red-300'}`}>

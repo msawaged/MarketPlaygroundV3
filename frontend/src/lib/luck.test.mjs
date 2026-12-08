@@ -126,6 +126,13 @@ assert.deepEqual(luckGlance({}).rows, []);
   assert.match(v.verdict, /^Too early to judge: these calls were made on 6 days/);
   assert.match(v.verdict, /start around Jan 27, 2027\./);
   assert.match(v.survivor, /23,279 practice picks .* all were graded/);
+  assert.doesNotMatch(v.survivor, /Real-time/);                 // nothing stopped or missing: no real-time line
+  rt.survivorship.realtime = { 7: { due: 27000, graded: 26997, missing: 3, stopped: 8 }, 30: { due: 5000, graded: 5000, missing: 0, stopped: 2 } };
+  const sv2 = realtimeView(rt, 4).survivor;
+  assert.match(sv2, /of 27,000 real-time picks old enough for a 7-day grade, 8 were companies that stopped trading .* and 3 still can't be graded/);
+  rt.survivorship.realtime = { 7: { due: 27000, graded: 27000, missing: 0, stopped: 1 } };
+  assert.match(realtimeView(rt, 4).survivor, /1 was a company that stopped trading[^,]*, graded at the last price as if sold for cash then, while the S&P ran on\.$/);
+  delete rt.survivorship.realtime;
   assert.equal(v.shown, null);                                  // every #1 shown was up/down: nothing to explain
   rt.by_days[30].rules['app (current #1)'] = r(0.0004, 0.1, 0.01, 3.4, { n: 495, not_dir: 4 });
   const w = realtimeView(rt, 4);

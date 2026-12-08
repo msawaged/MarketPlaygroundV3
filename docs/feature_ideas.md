@@ -678,7 +678,7 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   the web service after research and by a new `realtime` phase at the end of the nightly grade-and-train job, each in
   its own step so the practice set is freed first); a verdict needs 20+ call dates AND a 30+ day checkpoint (7-day
   results are a preview only); the survivorship count covers practice picks at 90 days and real-time picks at 7/30/90
-  (5 days' grading slack); the grader change for delisted tickers is not built. Brain page: a "Does it hold up in real
+  (5 days' grading slack); the grader change for delisted tickers was built 2026-12-08 (Builder, commit "Grade picks on stocks that stopped trading": last close, S&P runs on to the checkpoint). Brain page: a "Does it hold up in real
   time?" block (the ways that cleared the bar on practice calls, our #1 as shown, then the strongest others by practice t).
 - **Problem:** every number in the research table (55 rules, luck bar, PBO, composite) comes from the 2,703 graded
   **practice** calls (`seed_backfill`): beliefs written Oct 30 - Nov 2 2026 and dated back to 2023-2026. Two biases

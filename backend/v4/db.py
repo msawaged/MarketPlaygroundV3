@@ -491,6 +491,8 @@ def _migrations() -> list[str]:
         "ALTER TABLE outcomes ADD COLUMN ret_tr REAL",
         "ALTER TABLE outcomes ADD COLUMN spy_ret_tr REAL",
         "ALTER TABLE outcomes ADD COLUMN dir_excess_tr REAL",
+        # a stock that stopped trading (bought out, delisted) is graded at its last close: that date (grader)
+        "ALTER TABLE outcomes ADD COLUMN stopped_on TEXT",
     ]
 
 

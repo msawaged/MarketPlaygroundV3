@@ -774,6 +774,35 @@ def split_factor(dates: list[str], closes: list[float], entry_date: str, entry_p
     return f if abs(math.log(r / f)) <= math.log(1.0 + SPLIT_SNAP) else None
 
 
+# A company bought out, delisted or gone bust stops trading: its history just ends, so a later checkpoint has no close
+# and the pick was never graded (ROKU after the Fox deal closed in Nov 2026: 8 real-time picks). Leaving those out is
+# survivorship bias creeping into the real-time record. The usual fix (CRSP's delisting return) is to grade the pick at
+# its last price, as if the position turned to cash then, while the S&P runs on to the checkpoint.
+STOPPED_DAYS = 21  # history ends 3+ weeks before the S&P's: not a quiet day or a short halt
+
+
+def stopped_trading(symbol: str, dates: list[str], on: Optional[date] = None) -> Optional[str]:
+    """The last trading date if `symbol` has stopped trading, else None. Both must hold: its history ends STOPPED_DAYS+
+    calendar days before SPY's latest bar (and before `on`, when given), and Alpaca no longer lists it as an active,
+    tradable stock. None when it can't tell (no history, a data error): such a pick simply waits, as before."""
+    if not dates:
+        return None
+    last = str(dates[-1])[:10]
+    if on is not None and last >= on.isoformat():
+        return None
+    try:
+        spy_dates, _ = daily_closes("SPY")
+    except MarketDataError:
+        return None
+    if not spy_dates or (date.fromisoformat(spy_dates[-1][:10]) - date.fromisoformat(last)).days < STOPPED_DAYS:
+        return None
+    try:
+        info = asset_info(symbol)
+    except MarketDataError:
+        return None
+    return last if info is None else None
+
+
 # "Same yardstick" (docs/feature_ideas.md 2026-12-06). daily_closes is split AND dividend adjusted, so a practice call
 # (entry = the history's close on its date) is graded on total return: dividends paid during the hold are folded in, for
 # the stock and for SPY. A real-time call's entry is a raw live price, so its grade is price change only. To put both on

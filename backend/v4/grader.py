@@ -42,7 +42,7 @@ def _due_picks(limit: int) -> list[dict]:
 
 
 def grade(limit: int = 50000) -> dict:
-    done, skipped, errors, suspect = 0, 0, 0, 0
+    done, skipped, errors, suspect, stopped = 0, 0, 0, 0, 0
     today = market.today()
     rows_out = []
     for p in _due_picks(limit):
@@ -67,27 +67,37 @@ def grade(limit: int = 50000) -> dict:
         sign = 1.0 if p["direction"] == "bullish" else -1.0
         trade = db.loads(p["legs"], {})
         tr_basis = _tr_basis(p, dates, closes, f)  # total-return grade beside the price-only one (reporting only)
+        stop_checked, stopped_on = False, None
         for cp in due:
             if cp in have:
                 continue
             target = entry + timedelta(days=cp)
             tk = market.close_on_or_after(p["ticker"], target)
             sp = market.close_on_or_after("SPY", target)
+            stop = None
+            if not tk and sp and sp[0] < today.isoformat():
+                if not stop_checked:  # no close at the checkpoint: did the company stop trading (bought out, delisted)?
+                    stop_checked, stopped_on = True, market.stopped_trading(p["ticker"], dates, target)
+                if stopped_on and stopped_on >= p["entry_date"][:10] and stopped_on < target.isoformat():
+                    stop = stopped_on  # graded at its last close, held as cash from then; the S&P runs to the checkpoint
+                    tk = (sp[0], closes[-1])
             if not tk or not sp or tk[0] >= today.isoformat():
                 skipped += 1
                 continue
             ret = tk[1] / (p["entry_price"] * f) - 1.0
             spy_ret = sp[1] / spy_entry - 1.0
+            exit_day = date.fromisoformat(stop or tk[0])
             try:  # exit put back on the entry's (pre-split) scale, where the trade's strikes live
-                sret = strategy.structure_return(trade, p["entry_price"], tk[1] / f, entry, date.fromisoformat(tk[0]), vol)
+                sret = strategy.structure_return(trade, p["entry_price"], tk[1] / f, entry, exit_day, vol)
             except Exception:
                 sret = None
             # volatile picks were a bet on a BIG move either way: did it move more than the market?
             dx = (abs(ret) - abs(spy_ret)) if p["direction"] == "volatile" else sign * (ret - spy_ret)
-            tr = tr_basis(tk[0]) if tr_basis else (None, None, None)
+            tr = tr_basis(tk[0], stock_date=stop) if tr_basis else (None, None, None)
             rows_out.append((p["id"], cp, tk[0], tk[1], ret, spy_ret, dx, sret,
-                             datetime.now(timezone.utc).isoformat(), *tr))
+                             datetime.now(timezone.utc).isoformat(), *tr, stop))
             done += 1
+            stopped += 1 if stop else 0
         if len(rows_out) >= 500:
             _flush(rows_out)
     _flush(rows_out)
@@ -104,7 +114,8 @@ def grade(limit: int = 50000) -> dict:
         baserate.compute()
     except Exception as e:
         print(f"[grade] baserate failed: {type(e).__name__}: {e}", flush=True)
-    return {"graded": done, "skipped": skipped, "errors": errors, "suspect": suspect, "selection_scored": sel,
+    return {"graded": done, "skipped": skipped, "errors": errors, "suspect": suspect, "stopped_trading": stopped,
+            "selection_scored": sel,
             "split_repaired": fixed["repaired"], "split_suspect": fixed["suspect"]}
 
 
@@ -280,8 +291,10 @@ def _tr_basis(p: dict, dates: list[str], closes: list[float], f):
     entry = str(p["entry_date"])[:10]
     sign = 1.0 if p["direction"] == "bullish" else -1.0
 
-    def at(eval_date: str):
-        r = market.total_return(dates, closes, entry, eval_date, None if practice else p["entry_price"], f or 1.0, ratio)
+    def at(eval_date: str, stock_date: str | None = None):
+        # stock_date: the last close of a stock that stopped trading (its grade stops there; the S&P's runs on)
+        r = market.total_return(dates, closes, entry, stock_date or eval_date, None if practice else p["entry_price"],
+                                f or 1.0, ratio)
         s = market.total_return(sd, sc, entry, eval_date, spy_raw, 1.0, spy_ratio)
         if r is None or s is None:
             return None, None, None
@@ -363,8 +376,8 @@ def _flush(rows: list) -> None:
     if not rows:
         return
     sql = """INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, structure_ret, graded_at,
-                                   ret_tr, spy_ret_tr, dir_excess_tr)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (pick_id, checkpoint_days) DO NOTHING"""
+                                   ret_tr, spy_ret_tr, dir_excess_tr, stopped_on)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (pick_id, checkpoint_days) DO NOTHING"""
     db.executemany(sql, rows)
     rows.clear()
 

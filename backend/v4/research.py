@@ -1608,14 +1608,14 @@ def survivorship(today: date | None = None) -> dict:
     today = today or datetime.now(timezone.utc).date()
     out: dict = {"days": DAYS, "slack": GRADE_SLACK}
 
-    def due_vs_graded(src_sql: str, d: int) -> tuple[int, int]:
+    def due_vs_graded(src_sql: str, d: int) -> tuple[int, int, int]:
         rows = db.query(
-            """SELECT b.as_of_date AS dt, COUNT(*) AS n, COUNT(o.pick_id) AS g
+            """SELECT b.as_of_date AS dt, COUNT(*) AS n, COUNT(o.pick_id) AS g, COUNT(o.stopped_on) AS s
                FROM picks p JOIN beliefs b ON b.id = p.belief_id
                LEFT JOIN outcomes o ON o.pick_id = p.id AND o.checkpoint_days = ?
                WHERE """ + src_sql + " GROUP BY b.as_of_date", (d,))
         cut = today - timedelta(days=d + GRADE_SLACK)
-        due = graded = 0
+        due = graded = stopped = 0
         for r in rows:
             try:
                 dt = date.fromisoformat(str(r["dt"])[:10])
@@ -1624,15 +1624,16 @@ def survivorship(today: date | None = None) -> dict:
             if dt <= cut:
                 due += int(r["n"] or 0)
                 graded += int(r["g"] or 0)
-        return due, graded
+                stopped += int(r["s"] or 0)
+        return due, graded, stopped
 
-    due, graded = due_vs_graded("b.source = 'seed_backfill'", DAYS)
-    out["practice"] = {"due": due, "graded": graded, "missing": due - graded}
+    due, graded, stopped = due_vs_graded("b.source = 'seed_backfill'", DAYS)
+    out["practice"] = {"due": due, "graded": graded, "missing": due - graded, "stopped": stopped}
     out["realtime"] = {}
     for d in REALTIME_DAYS:
-        due, graded = due_vs_graded("b.source <> 'seed_backfill'", d)
-        if due:
-            out["realtime"][str(d)] = {"due": due, "graded": graded, "missing": due - graded}
+        due, graded, stopped = due_vs_graded("b.source <> 'seed_backfill'", d)
+        if due:  # stopped: graded at the last close of a company that stopped trading (grader, market.stopped_trading)
+            out["realtime"][str(d)] = {"due": due, "graded": graded, "missing": due - graded, "stopped": stopped}
     return out
 
 

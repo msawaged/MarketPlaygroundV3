@@ -398,6 +398,19 @@ export function realtimeView(rt, max = 5, fwd = null) {
       ? `Of ${Number(P.due).toLocaleString()} practice picks old enough for a ${sv.days || 90}-day grade, all were graded: not one company was bought out, delisted or went bust first. That only happens when the list was picked after the fact.`
       : `Of ${Number(P.due).toLocaleString()} practice picks old enough for a ${sv.days || 90}-day grade, ${Number(P.missing).toLocaleString()} were never graded.`;
   }
+  // Real-time picks can vanish: a company bought out or delisted is graded at its last close (as if sold for cash then,
+  // the S&P running on to the checkpoint), not left out. Read at the checkpoint with the most picks due (7 days).
+  const RT = Object.entries(sv.realtime || {}).map(([d, x]) => ({ d: Number(d), ...x }))
+    .filter((x) => num(x.due) > 0).sort((a, b) => b.due - a.due)[0];
+  if (RT && (num(RT.stopped) > 0 || num(RT.missing) > 0)) {
+    const st = num(RT.stopped) || 0;
+    const mi = num(RT.missing) || 0;
+    const parts = [];
+    if (st > 0) parts.push(`${st.toLocaleString()} ${st === 1 ? 'was a company' : 'were companies'} that stopped trading (bought out or delisted), graded at the last price as if sold for cash then, while the S&P ran on`);
+    if (mi > 0) parts.push(`${mi.toLocaleString()} still can't be graded (no price under that ticker, e.g. after a name change)`);
+    const rtLine = `Real-time calls can't dodge this: of ${Number(RT.due).toLocaleString()} real-time picks old enough for a ${RT.d}-day grade, ${parts.join(', and ')}.`;
+    survivor = survivor ? `${survivor} ${rtLine}` : rtLine;
+  }
   const missing = Object.values(R).filter((r) => r.verdict === 'inputs_missing').length;
   // "Our #1 as shown" is scored only on calls whose #1 was an up/down idea (a ↕ #1 is graded on the size of the move,
   // not comparable): the same calls as the live forward test, so the page can say so and the counts match.

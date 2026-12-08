@@ -81,7 +81,7 @@ def _recent_learned(limit: int = 14) -> list[dict]:
 def _recent_graded(limit: int = 14) -> list[dict]:
     rows = db.query(
         """SELECT p.ticker, p.direction, o.checkpoint_days, o.dir_excess, o.ret, o.spy_ret, o.graded_at,
-                  b.source, b.as_of_date
+                  o.stopped_on, b.source, b.as_of_date
            FROM outcomes o JOIN picks p ON p.id = o.pick_id JOIN beliefs b ON b.id = p.belief_id
            ORDER BY o.graded_at DESC, o.checkpoint_days DESC LIMIT ?""", (limit,))
     return [{"ticker": r["ticker"], "direction": r["direction"], "days": r["checkpoint_days"],
@@ -90,6 +90,8 @@ def _recent_graded(limit: int = 14) -> list[dict]:
              # or a practice call dated in the past and graded at once. "WOOD after 365 days, graded 2h ago" read as
              # a year-old live call though real-time calls began Oct 28. called_on = the date the call is made as of.
              "live": r["source"] != "seed_backfill", "called_on": str(r["as_of_date"] or "")[:10] or None,
+             # the company stopped trading (bought out, delisted) on this date: graded at that last price
+             "stopped_on": str(r.get("stopped_on") or "")[:10] or None,
              # the stock's own move minus the S&P's. The feed shows this next to "bearish"/"bullish": the signed call
              # result (vs_market) read as "FXA bearish ✗ -3.8% vs S&P", which looks like the stock lagged (a win).
              "stock_vs_market": (round(float(r["ret"]) - float(r["spy_ret"]), 4)

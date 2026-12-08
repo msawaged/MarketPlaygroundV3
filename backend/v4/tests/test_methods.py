@@ -2,12 +2,13 @@
 import re
 from pathlib import Path
 
-from backend.v4 import grader, methods, research, strategy, yesno
+from backend.v4 import grader, market, methods, research, strategy, yesno
 
 
 def test_methods_facts_are_the_live_constants():
     f = methods.facts()
     assert f["checkpoints"] == list(grader.CHECKPOINTS)
+    assert f["stopped_days"] == market.STOPPED_DAYS
     assert f["min_lift_pts"] == round(research.MIN_LIFT * 100, 2)
     assert f["min_t"] == research.MIN_T and f["min_t_risk"] == research.MIN_T_ADJ
     assert f["raw_beat_slack_pts"] == round(research.RAW_BEAT_SLACK * 100, 2)

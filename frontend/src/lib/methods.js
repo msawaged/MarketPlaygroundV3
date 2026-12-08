@@ -40,6 +40,7 @@ export function methodsView(f) {
     optionsFeed: feedText(x.options_feed, 'options'),
     checkpoints: listDays(x.checkpoints),
     researchDays: num(x.research_days) ?? DOTS,
+    stoppedWeeks: num(x.stopped_days) == null ? DOTS : `${Math.round(x.stopped_days / 7)} weeks`,
     embargo: num(x.embargo_days) ?? DOTS,
     minLift: pts(x.min_lift_pts),
     minT: num(x.min_t) ?? DOTS,
