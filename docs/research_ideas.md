@@ -971,9 +971,13 @@ the app's (52.9%).
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.5; trust the result once `corr` is
   out of `provisional` (coverage share >= 99%). Backfilled after `acc` in the same loop (closes only; up to ~1,260
   returns per pick, cheap).
-- **Result:** pending. Run 2026-12-07 17:31 UTC: `corr` still provisional (coverage 96.0%); not recorded until it
-  passes 99%. (Early read, not final: raw +0.38%, beat 51.1%, t 1.27; risk-matched +0.65%, beat 53.8%, t 2.28, t_nw 1.71;
-  ahead in 3 of 4 stretches, latest -0.56%.)
+- **Result (run 2026-12-09 22:59 UTC, n=2,703, `corr` coverage 100%, out of provisional):** no edge. Raw lift +0.33%
+  (beat 51.1%, t 1.13, t_nw 1.00); risk-matched +0.62% (beat 53.9%, t 2.20, t_nw 1.75). The raw lift is a few big
+  winners: lift_w -0.22% (t -0.92), median call -0.32%, top10_share 1.23 (the 10 best calls carry more than the whole
+  lift). Ahead in 3 of 4 stretches, latest -0.55%; decay slope -0.8% (t_nw -1.37), no CUSUM alarm. Same #1 as the app
+  17% of the time and -0.24% behind it where they differ (n_diff 2,235, t -0.47). Not near the luck bar (3.33). The
+  risk-matched lift is the low-beta effect again (correlation is part of beta): like BAB (idea 4) it looks better
+  against a beta-scaled S&P, but not enough to matter and not robust to outliers. Not a candidate.
 
 ### 27. Salience theory: avoid the stock whose standout days were up days (Cosemans & Frehen)
 - **Added:** 2026-12-07
@@ -1009,4 +1013,46 @@ the app's (52.9%).
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `st` is out
   of `provisional` (coverage share >= 99%). Backfilled after `corr` in the same loop (21 returns per pick, cheap).
   `corr` is still filling in (96% today), so `st` will lag it by a day or two.
+- **Result (run 2026-12-09 22:59 UTC, n=2,703, `st` coverage 100%, out of provisional):** a modest, broad, steady
+  effect that does not clear the luck bar. Raw lift +0.74% (beat 51.4%, t 2.32, t_nw 2.13); risk-matched +0.83% (beat
+  52.9%, t 2.72, t_nw 2.80). Not a few lottery tickets: lift_w +0.74% (t 2.90, t_nw 2.73), median call +0.39%,
+  top10_share 0.51. Ahead in 3 of 4 stretches, latest +0.53%, block spread 1.9% (one of the narrowest); no decay (slope
+  +0.06%, t_nw 0.05), no CUSUM alarm. Same #1 as the app 26% of the time and +0.28% ahead of it where they differ
+  (n_diff 2,003, t 0.53, t_nw 0.40). Below the luck bar (3.33 at 57 tests / 59 tries ever), so not in `clear`/`steady`.
+  Next to the live rule "avoid right-skewed stocks (-z_rskew)" (raw +1.45%, t 4.96, t_nw 2.90) it is about half the
+  size; both lean against lottery-shaped recent returns, so most of it is probably the same effect seen another way
+  (the kv has no rule-vs-rule same-#1 share to confirm). Not a candidate on its own; worth keeping as a learned-model
+  input (z_st is in learn_keys).
+
+### 28. Short-term momentum: last month's move continues if it came on heavy trading, reverses if light (Medhat & Schmeling)
+- **Added:** 2026-12-10
+- **Source:** Medhat & Schmeling (2022), "Short-term Momentum", Review of Financial Studies 35(3), 1480-1526:
+  https://econpapers.repec.org/RePEc:oup:rfinst:v:35:y:2022:i:3:p:1480-1526. ; working paper:
+  https://repec.cepr.org/repec/cpr/ceprdp/DP15857.pdf ; practitioner summary: https://alphaarchitect.com/short-term-momentum/ .
+  US stocks 1963-2018, double sort on last month's return and last month's share turnover: winners-minus-losers earns
+  +1.37% a month in the highest-turnover decile (t 4.74; continuation) and -1.41% in the lowest (t 7.13; the classic
+  reversal). Short-term momentum is strongest among large, liquid stocks, survives trading costs, does not reverse
+  within 12 months (the reversal leg fades after ~2 months), and holds in 22 developed markets and back to 1926.
+- **Why:** our plain short-term reversal row (idea 12, -z_mom20) mixes two opposite effects. The paper's point is that
+  turnover tells them apart: a month's move made on heavy trading carries information and keeps going; one made on
+  light trading is liquidity noise and snaps back. Its 12-month persistence fits our 90-day hold better than most
+  one-month signals. None of our rows conditions last month's return on last month's trading.
+- **Computed as:** `atv` (abnormal turnover) = log(mean daily volume over the last 21 sessions up to the pick's own date
+  / mean daily volume over the 231 sessions before them), volumes up to that date only; zero-volume days skipped;
+  clipped to [-3, 3]; 0.0 (neutral) with under 120 base or 15 recent usable days. Rule `short-term momentum (z_mom20 x
+  z_atv)` = z_mom20 x z_atv: high for the heavy-volume winner and the light-volume loser (a long), the mirror image for a
+  bearish call (mom20 is directional, atv is not, so the product flips with the call). Differences from the paper: it
+  sorts on the level of share turnover (volume / shares outstanding) across all stocks; we have no share counts, so we
+  use each stock's turnover against its own past ~11 months (shares outstanding barely move within a year, so the
+  volume ratio equals the turnover ratio). That is "unusually heavy for this stock", not "heavily traded stock", so it
+  is closer to the abnormal-volume reading of the effect; and we rank a belief's few ideas, not deciles. Uses the
+  stored 20-session return (`mom20`), so only `atv` is new. `market.atv` / `market.atv_features`; stored for new picks
+  via `market.features` and `nn.make_features` (not MODEL_NUMERIC); backfilled for older picks by `research.enrich`
+  (other features untouched). `z_atv` is also available to the learned ridge/gbm/net once its coverage passes.
+- **What to look at:** raw and risk-matched lift, t, t_nw, lift_w, same_as_app / lift_diff, pos_blocks /
+  last_block_lift and the luck bar (now 60 tries). Read it next to "short-term reversal (-z_mom20)" and "heavy recent
+  volume (rvol)": if this row beats reversal while picking a different #1 often, the turnover split adds something; if
+  it only mirrors -z_mom20 (or rvol on its own), it doesn't.
+- **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `atv` is
+  out of `provisional` (coverage share >= 99%). Backfilled after `st` in the same loop (volumes only, cheap).
 - **Result:** pending.

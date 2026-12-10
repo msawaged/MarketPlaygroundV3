@@ -958,3 +958,45 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   the whole history" from "differs only in the latest days". Reporting only: changing how live features are computed
   would change live picks and is a separate decision for Murad / the Builder. No look-ahead, no gate change, no
   real-money path.
+
+## 2026-12-10 — "How much of that lead is likely real?": shrink each research rule's lift toward the pack (empirical Bayes)
+- **Area:** brain (honesty of the research numbers; reporting only).
+- **Status:** proposed.
+- **Problem:** the research leaderboard reports each rule's lift as measured, and the best rows are the ones luck helped
+  most (the winner's curse). The luck bar, PBO and time blocks say *whether* a rule passes, but no number says *how big*
+  its lead probably is. Rough check on the 2026-12-09 22:59 UTC run (41 fixed rules plus the no-look-ahead app row,
+  n=2,703 calls each, se = lift / t_nw): the lifts spread with variance 5.4e-5, of which 3.5e-5 is what sampling noise
+  alone would produce, so the true spread across rules is only about ±0.44 pts (tau). A plain normal-normal empirical
+  Bayes estimate then keeps only ~45-50% of each top rule's lead: "avoid right-skewed stocks" +1.45% -> about +0.69%,
+  illiquidity +1.21% -> +0.63%, high vol +1.05% -> +0.52%, intermediate momentum +1.03% -> +0.53%. That is the number
+  a user or Murad should expect if the live #1 followed that rule, and it is not on the Brain page today.
+- **Sources:** Efron & Morris (1975), "Data analysis using Stein's estimator and its generalizations", JASA 70(350)
+  (the method). Chen & Zimmermann (2020), "Publication Bias and the Cross-Section of Stock Returns", Review of Asset
+  Pricing Studies (empirical Bayes across 156 published predictors: bias-adjusted returns ~12% below in-sample):
+  https://www.federalreserve.gov/econres/feds/publication-bias-and-the-cross-section-of-stock-returns.htm . Jensen,
+  Kelly & Pedersen (2023), "Is There a Replication Crisis in Finance?", Journal of Finance (Bayesian hierarchical model
+  that shrinks each factor's alpha toward its theme's mean; 13 themes; replication rate 82%):
+  https://nber.org/system/files/working_papers/w28432/w28432.pdf . Our sample is far noisier than theirs (2 years of
+  overlapping 90-day calls, not 50 years of monthly returns), which is why our shrink is ~50%, not ~12%.
+- **Build sketch (S-M):**
+  - `backend/v4/research.py`: new `shrink_lifts(results)` called at the end of `run()`. Uses the fixed rules plus "app,
+    no look-ahead" (not the look-ahead "app (current #1)", not the learned models or mixes, which are fitted on the same
+    data and would double count). For each: lift and se_nw = |lift / lift_t_nw| (skip |t_nw| < 0.05). mu = mean lift,
+    tau2 = max(0, var(lift) - mean(se_nw^2)) (method of moments), B_i = tau2 / (tau2 + se_i^2), shrunk_i = mu + B_i x
+    (lift_i - mu). Store `out["shrink"] = {"mu", "tau", "n_rules", "rules": {name: {"lift_eb", "keep": B_i}}}` and
+    `lift_eb` on each result row. Pure arithmetic over ~45 numbers: no memory or SQL cost.
+  - Phase 2 (M), as in Jensen-Kelly-Pedersen: shrink toward a theme's mean instead of one grand mean, themes fixed by
+    hand in a dict (momentum, lottery/skew, liquidity, low-risk, volume, MuLine/VP), with a second tau across themes.
+  - `frontend/src/lib/luck.js` + Brain luck card: one line under the leader, e.g. "Its measured lead is +1.45 pts; after
+    allowing for luck across the 42 ways we tried, expect about +0.7." Plus a test in `luck.test.mjs`.
+  - `backend/v4/methods.py` / MethodsPage: one sentence that the Brain page shows a luck-adjusted size.
+  - Tests: planted data where all rules have zero true lift (shrink ~100%, lift_eb ~ mu) and where one rule has a big
+    true lift with small se (keep ~1).
+- **How we'd know it worked:** the shrunk lift predicts what a rule does next better than the raw lift. Check with the
+  existing real-time scores (`realtime_scores`, ~Jan 26 for the first 90-day grades) and the CSCV splits: on each PBO
+  split, compare out-of-sample lift with in-sample raw vs in-sample shrunk; the shrunk one should have lower squared error.
+- **Risks:** rules are correlated (near-copies and mirror pairs like high vol / low vol), which the plain model treats
+  as independent; mirror pairs inflate the spread and so make the shrink too mild, so report a variant without the
+  "low vol"/"near highs"-style mirrors beside it. The estimate of tau is itself noisy with ~45 rules. Strictly reporting
+  only: `_passes`, `fit_production` and any gate keep reading the raw lift and plain t; changing that is Murad's call.
+  Never shown as a forecast of a user's returns.

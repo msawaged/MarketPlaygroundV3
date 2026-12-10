@@ -152,6 +152,8 @@ def make_features(
         "corr": market.get("corr", 0.5),
         # salience theory value: salience-weighted minus plain mean daily return, last ~month vs SPY (research + ranker v2 only; not MODEL_NUMERIC)
         "st": market.get("st", 0.0),
+        # abnormal turnover: log of last month's mean daily volume over the ~11 months before (research + ranker v2 only; not MODEL_NUMERIC)
+        "atv": market.get("atv", 0.0),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),

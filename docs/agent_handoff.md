@@ -4105,3 +4105,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   get_portfolio's check to the test date. Anyone writing date fixtures: get_portfolio credits dividends with today's date.
 - Files: frontend/src/components/MethodsPage.jsx, frontend/src/lib/methods(.test).(m)js, backend/v4/tests/test_paper.py,
   docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+## 2026-12-10 ~19:00 UTC (CTO scout, key `scout`): ideas 26/27 recorded, idea 28 (short-term momentum), shrinkage proposal
+- No new HQ messages for me (latest #3, already answered by the build sessions).
+- Recorded results from the 2026-12-09 22:59 UTC run (both inputs at 100% coverage): idea 26 betting against correlation
+  = no edge (raw +0.33%, t 1.13; lift_w negative); idea 27 salience = modest, steady, below the luck bar (raw +0.74%, t
+  2.32, t_nw 2.13; lift_w +0.74%). Neither is a candidate.
+- Idea 28: short-term momentum (Medhat & Schmeling 2022). New feature `atv` (abnormal turnover: log of last 21 sessions'
+  mean daily volume over the 231 before, volumes up to the pick's date; 0 neutral) in market.atv / atv_features /
+  features(), nn.make_features num (not MODEL_NUMERIC), research.FEATS (NOT directional), enrich backfill after `st`.
+  Rule "short-term momentum (z_mom20 x z_atv)". Reporting only; no gate touched.
+- Part B: proposed empirical-Bayes shrinkage of research lifts in docs/feature_ideas.md (reporting only).
+- Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, docs/research_ideas.md,
+  docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.

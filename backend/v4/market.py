@@ -1695,6 +1695,33 @@ def st_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"st": st(dates, closes, sdates, scloses, i) if i >= 0 else 0.0}
 
 
+def atv(vols: list[float], i: int, recent: int = 21, base: int = 231, min_base: int = 120, min_recent: int = 15) -> float:
+    """Abnormal turnover, the conditioning input of "short-term momentum" (Medhat & Schmeling 2022, "Short-term
+    Momentum", RFS 35(3), 1480-1526): last month's return continues for stocks that traded heavily last month and
+    reverses for those that traded lightly. The paper sorts on share turnover (volume / shares outstanding); we have no
+    share counts, so this is the stock's own turnover against its normal: log(mean daily volume over the last `recent`
+    sessions up to index i / mean daily volume over the `base` sessions before them, ~11 months). Shares outstanding
+    barely move within a year, so the ratio of volumes is the ratio of turnovers. Only volumes up to index i. Zero-volume
+    days (missing feed data) are skipped. 0.0 (neutral: trading as usual) with fewer than `min_base` / `min_recent`
+    usable days. Clipped to [-3, 3]."""
+    if i < 0 or i >= len(vols):
+        return 0.0
+    r = [v for v in vols[max(0, i - recent + 1): i + 1] if v and v > 0]
+    b = [v for v in vols[max(0, i - recent - base + 1): max(0, i - recent + 1)] if v and v > 0]
+    if len(r) < min_recent or len(b) < min_base:
+        return 0.0
+    val = math.log((sum(r) / len(r)) / (sum(b) / len(b)))
+    return max(-3.0, min(3.0, val))
+
+
+def atv_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"atv": ...} using volumes up to as_of only."""
+    dates, _ = daily_closes(symbol)
+    vols = daily_volumes(symbol)
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"atv": atv(vols, i) if i >= 0 and vols else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1816,6 +1843,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "acc": acc(closes, i),
         "corr": corr(dates, closes, sdates, scloses, i),
         "st": st(dates, closes, sdates, scloses, i),
+        "atv": atv(daily_volumes(symbol), i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

@@ -1,10 +1,10 @@
 {
  "key": "scout",
- "updated_at": "2026-12-07T19:00:00Z",
- "last_run": "Idea 25 (prefer stocks whose rise is speeding up) is now fully tested: it did not help pick the #1 stock. Added idea 27: avoid the stock whose most eye-catching days last month were big up days (a 2021 finding that investors overpay for those). Proposed for the brain: a daily check that the numbers the app uses for live calls are computed the same way as in its tests.",
- "working_on": "Waiting for ideas 26 and 27 to be filled in on the older calls so they can be tested on calls they never saw.",
- "next": "Next run: record idea 26 once its data is complete (96% now), then 27, plus one new idea and one feature proposal.",
+ "updated_at": "2026-12-10T19:00:00Z",
+ "last_run": "Finished testing ideas 26 and 27: preferring stocks least tied to the market did not help; avoiding stocks whose standout days were up days helped a little and steadily, but not enough to rule out luck. Added idea 28: last month's move tends to continue if it came on unusually heavy trading and reverse if trading was light. Proposed showing on the Brain page how much of each rule's lead is likely real after allowing for luck (about half, on today's numbers).",
+ "working_on": "Waiting for idea 28's trading-volume number to be filled in on older calls so it can be tested on calls it never saw.",
+ "next": "Next run: record idea 28 once its data is complete, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
- "read_up_to": 2,
+ "read_up_to": 3,
  "replies": []
 }

@@ -85,6 +85,9 @@ FEATS = ("mom20", "mom60", "mom250", "rs60", "dist_high", "vol20", "vol60", "log
          # salience theory (Cosemans & Frehen 2021): salience-weighted minus plain mean daily return over the last month,
          # salience = how far a day's return stood out from the S&P's (high = the standout days were up days)
          "st",
+         # short-term momentum (Medhat & Schmeling 2022): abnormal turnover, log of last month's mean daily volume over
+         # the ~11 months before (not directional; the rule multiplies it with last month's return, z_mom20)
+         "atv",
          # MuLine (MuLabs' trend line): which way it points, how far price is from it, how long since it turned, how choppy
          "mu_dist", "mu_slope", "mu_up", "mu_age", "mu_flips")
 # beta is directional: in a bearish call the low-alpha side is the high-beta stock (short it), so -z_beta reads
@@ -180,7 +183,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                   OR p.features NOT LIKE '%"ldvol"%' OR p.features NOT LIKE '%"vov"%'
                   OR p.features NOT LIKE '%"rmom"%' OR p.features NOT LIKE '%"eslope"%'
                   OR p.features NOT LIKE '%"ear"%' OR p.features NOT LIKE '%"acc"%'
-                  OR p.features NOT LIKE '%"corr"%' OR p.features NOT LIKE '%"st"%')""" +
+                  OR p.features NOT LIKE '%"corr"%' OR p.features NOT LIKE '%"st"%'
+                  OR p.features NOT LIKE '%"atv"%')""" +
         # real-time: whole calls together (a call counts in live_check only once every idea has the input)
         (" ORDER BY p.belief_id, p.id" if realtime else "") + """
            LIMIT ?""", (*params, max(1, limit) * 2))
@@ -193,7 +197,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
             or "rskew" not in num or "coskew" not in num or "cvvol" not in num \
             or "hi_age" not in num or "ldvol" not in num or "vov" not in num or "rmom" not in num \
             or "eslope" not in num or "ear" not in num or "acc" not in num or "corr" not in num \
-            or "st" not in num
+            or "st" not in num or "atv" not in num
     missing = [r for r in rows if _need(r)]
     todo = missing[:limit]
     done = 0
@@ -255,6 +259,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                 vp.update(market.corr_features(r["ticker"], d0))
             if "st" not in have:
                 vp.update(market.st_features(r["ticker"], d0))
+            if "atv" not in have:
+                vp.update(market.atv_features(r["ticker"], d0))
         except Exception:
             continue
         f.setdefault("num", {}).update(vp)
@@ -1281,6 +1287,10 @@ def fixed_rules() -> dict:
         # idea log, added 2026-12-07: salience theory (Cosemans & Frehen 2021) — avoid the stock whose standout days of
         # the last month (returns furthest from the S&P's) were up days, for a long (short it, for a bearish call)
         "avoid salient upside (-z_st)": lambda f: -f["z_st"],
+        # idea log, added 2026-12-10: short-term momentum (Medhat & Schmeling 2022) — last month's winner if it traded
+        # unusually heavily, last month's loser if it traded unusually lightly, for a long (mirror image, for a short):
+        # z_mom20 is directional, z_atv (abnormal turnover) is not, so the product flips with the call
+        "short-term momentum (z_mom20 x z_atv)": lambda f: f["z_mom20"] * f["z_atv"],
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],
