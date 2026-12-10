@@ -30,6 +30,8 @@ assert.match(v.optionsFeed, /indicative/);
 // options practice trades are model prices; only Close Call trades at the mid
 assert.match(v.optionsFeed, /model prices/);
 assert.match(v.optionsFeed, /only Close Call trades at the middle/);
+// ... and only when its quotes are tight (yesno.py falls back to smile / line implied vols otherwise)
+assert.match(v.optionsFeed, /tight enough to use/);
 
 // Nothing loaded (or the request failed): no guessed numbers anywhere.
 const e = methodsView(null);

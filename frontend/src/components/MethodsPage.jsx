@@ -130,7 +130,9 @@ export default function MethodsPage() {
           Its odds come from the market's own call spread around the line, so the skew is included. When that spread
           can't be read, a smile fitted to out-of-the-money prices within {v.skewBand} of the line sets them; a single
           volatility is only a labelled last resort.</p>
-        <p>YES and NO practice trades are those call and put spreads at the middle price. A spread is a slightly blurred
+        <p>YES and NO practice trades are those call and put spreads at the middle of bid and ask when the quotes on
+          their two strikes are tight enough to use; otherwise each strike is priced at an implied volatility read from
+          the smile (or the line's), and the Close Call card says which. A spread is a slightly blurred
           digital: between its two strikes it pays part of the payout. The listed bid/ask of the same spreads is shown
           beside, with the odds you'd need to break even at the ask.</p>
         <p>The brain's lean is shown separately and labelled not proven yet. Its nudge is capped at {v.tilt}. Dates reach
@@ -141,8 +143,9 @@ export default function MethodsPage() {
         <p>{v.cash} of pretend money and no commissions. Shares held into an ex-dividend date are paid the dividend in cash
           (a short is charged). Stock splits are applied the way a broker and the options exchange do, so a split is
           never a gain or a loss.</p>
-        <p>Options trades open at the card's price and are re-priced from the same model as the stock moves: estimates,
-          not quotes. A trade opened with each strike at its own implied volatility is marked at each strike's listed
+        <p>Options trades open at the same model's price, re-read from the latest quotes at the moment you trade (so it
+          can differ from the card if prices moved since it was built; the confirmation says so when it does), and
+          are re-priced from the same model as the stock moves: estimates, not quotes. A trade opened with each strike at its own implied volatility is marked at each strike's listed
           implied volatility today, so a change in volatility shows in the gain; when a strike has no usable quote (or
           it moved more than twofold), the volatilities it opened at. A trade opened at one volatility for every strike
           keeps it, and so do Close Call's spreads. The Portfolio says which, under each trade.</p>

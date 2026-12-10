@@ -664,6 +664,11 @@ def test_dividends_are_paid_on_shares_held_into_the_ex_date_once_each(tmp_path, 
     assert eng._credit_dividends("ud", today=date(2026, 12, 6), force=True) == 0   # once each
     with sqlite3.connect(db) as c:
         assert c.execute("SELECT count(*) FROM transactions WHERE transaction_type = 'DIVIDEND'").fetchone()[0] == 3
+    # get_portfolio's own check reads today's date: pin it to the same Dec 6 (on a real Dec 10 or later the Nov 20
+    # dividend's pay date has passed and it would be paid, as it should be then)
+    _credit = eng._credit_dividends
+    monkeypatch.setattr(eng, "_credit_dividends",
+                        lambda uid, today=None, force=False: _credit(uid, today=today or date(2026, 12, 6), force=force))
     eng._div_state["ud"]["at"] = 0   # let get_portfolio's own (throttled) check run; it adds nothing new
     p = eng.get_portfolio("ud")
     assert abs(p["account"]["cash_balance"] - (cash0 + 5.0 + 6.0 - 7.65)) < 1e-6

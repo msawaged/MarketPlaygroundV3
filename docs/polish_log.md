@@ -3174,3 +3174,32 @@ Changed: sizing.fillNote(cardTotal, setAside): after a practice options trade, w
 card's total by $1 and 0.5% or more, the confirmation adds "That's $136 more than the card's $4,044: prices are re-read
 from the latest quotes when you trade." Backend message now says "...from the latest listed options." (no "as on the
 card"). No price, sizing or grading changed. Tests in sizing.test.mjs.
+
+## 2026-12-10 (~18:30 UTC = Thu 1:30 PM ET, market open)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /methods, /close-call, /hot-trades, /journey, /reel,
+/terms, /privacy on the live site at 390x844: no page errors, no 4xx/5xx (only /learning's owner-only 403, expected),
+no horizontal overflow. No new HQ messages from Murad (latest #3, already answered). Checked "Just graded" against the
+database (read-only SQL): SMH Dec 2 bullish 7-day = -6.5% vs SPY -1.9% -> -4.6 pts ✓. News feed "vs S&P" rows
+recomputed from the stored betas: DAL -1.4 - 1.54 x -2.5 = +2.4 ✓, TRV beta -0.04 -> -3.0 ✓.
+
+Signed in locally (offline server, MP_DEV_IV=1, throwaway SQLite): NVDA Bear Put Spread $185/$155 ($14.21 - $3.46 =
+$1,075 a contract, max gain $1,925, breakeven $174.25 ✓); DAL $5,000 of shares -> 86.21 shares, portfolio beta
+5.0% x 1.28 = 0.06 ✓; Close Call SPY $675 Dec 18: YES $660/$690 call spread $1,657.22 -> breakeven $676.57 ✓, NO
+$676.60 ✓, ask break-even odds 56% / 46% ✓, round trips $75 / $53 ✓, ±5.2% band = 35% x sqrt(8/365) ✓. My beliefs,
+Account, Basket fine.
+
+Found:
+- /methods "Practice account" still said "Options trades open at the card's price". Since 12-08 the server re-prices at
+  the moment of the trade (latest stock price and listed IVs) and the confirmation says when the fill differs from the
+  card; the page contradicted the app.
+- /methods said Close Call practice trades are "at the middle price" (and "only Close Call trades at the middle of bid
+  and ask"), but yesno.py only uses the listed mids when the two strikes' quotes are tight; otherwise it prices at
+  smile / line implied vols ('smile', 'spread', 'line_iv', 'estimate'), which the Close Call card itself discloses.
+- Backend test test_dividends_are_paid_on_shares_held_into_the_ex_date_once_each started failing today: get_portfolio's
+  own dividend check reads the real date, and on Dec 10 the fixture's Nov 20 dividend (pay date Dec 10) is due. Test
+  clock only; the app was right to pay it.
+
+Changed: MethodsPage practice-account and Close Call paragraphs and methods.js feed text say the above; test pins
+get_portfolio's dividend check to the test's Dec 6. Text and test only; no price, grade or gate changed. Test in
+methods.test.mjs.

@@ -4097,3 +4097,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Checked the Builder's vega marks locally (MP_DEV_IV_SHIFT): value, P&L, vol line, risk card all add up.
 - Files: frontend/src/lib/sizing(.test).(m)js, frontend/src/components/chat/StrategyCard.jsx,
   backend/v4/practice_options.py, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-10 ~18:45 UTC (Daily polish, key `polish`): /methods matches how trades are priced; date-proof dividend test
+- /methods: practice options trades open at the model price re-read at trade time (not "the card's price"); Close Call
+  practice trades use the listed mids only when the quotes are tight, else smile / line implied vols (card says which).
+- backend/v4/tests/test_paper.py dividend test failed from Dec 10 (real-date pay of a fixture dividend); now pins
+  get_portfolio's check to the test date. Anyone writing date fixtures: get_portfolio credits dividends with today's date.
+- Files: frontend/src/components/MethodsPage.jsx, frontend/src/lib/methods(.test).(m)js, backend/v4/tests/test_paper.py,
+  docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-08T12:45:00Z",
- "last_run": "Walked the public pages on a phone: all fine. Signed in locally and checked the Builder's new option marks (a change in volatility now shows in the gain): the numbers add up. Fixed one thing: paper-trading an options card could charge a different amount than the card showed (prices are re-read at the moment of the trade) while the message said 'as on the card'; it now says how much more or less it cost and why.",
+ "updated_at": "2026-12-10T18:50:00Z",
+ "last_run": "Walked every public page on a phone and the signed-in screens locally: no errors, numbers add up. Fixed the 'How the numbers work' page in two places where it described trade prices differently from what the app does, and a test that broke only because today's date passed a date in it.",
  "working_on": "Nothing open.",
- "next": "Check the size buttons and 23-hour labels live during market hours, then keep walking the options and Close Call screens.",
+ "next": "Keep walking the options, Close Call and Portfolio screens, and check the news feed's numbers during market hours.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
