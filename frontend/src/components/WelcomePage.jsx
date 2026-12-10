@@ -75,7 +75,7 @@ export default function WelcomePage() {
           <h1 className="text-[3.2rem] leading-[0.95]">{card ? <>What's<br />your call?</> : forCC ? <>Will it close<br /><span className="mp-gradient-text">above?</span></> : <>Got an idea?<br /><span className="mp-gradient-text">Trade it.</span></>}</h1>
           <p className="mt-4 text-slate-400">{forCC ? 'Close Call: pick a stock, a price and a day. See the market\'s odds, answer yes or no, practice free.' : 'Type a hunch about the world. Get the real stocks it moves. Practice free.'}</p>
           <div className="mt-8">
-            {card ? <SharedCall c={card} /> : cc ? <CloseCallPreview t={cc} /> : (
+            {card ? <SharedCall c={card} /> : forCC ? (cc && <CloseCallPreview t={cc} />) : (
             /* An example, so nobody mistakes this for a yes/no betting app */
             <div className="w-full rounded-2xl border border-slate-800 bg-slate-900 text-left" aria-label="Example">
               <div className="px-4 py-3 border-b border-slate-800 text-[15px]">“People will travel more next summer”</div>

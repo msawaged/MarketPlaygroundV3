@@ -4158,7 +4158,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
   generic "Got an idea? Trade it." pitch. WelcomePage now, when `next` is /close-call or /yes-no (and no shared card):
   headline "Will it close above?", one line on what Close Call is, and up to 3 of the brain's open questions from its
   newest asking day (closest to 50% first, one per ticker) with the market's odds, plus the record line from the public
-  scorecard (market's favourite vs brain's side, graded count and closing days). Falls back to the old example while
-  loading or if the scorecard fails. Display only; yesno.py untouched.
+  scorecard (market's favourite vs brain's side, graded count and closing days). While the scorecard is
+  loading or if it fails, the card is left out (headline and line stay). Display only; yesno.py untouched.
 - Files: frontend/src/lib/closeCallTeaser(.test).(m)js (new; added to `npm test`), frontend/src/components/WelcomePage.jsx,
   frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
