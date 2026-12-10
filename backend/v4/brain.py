@@ -198,6 +198,11 @@ def _skill() -> dict:
             out["luck"] = {**rr["luck"], "at": rr.get("at"), "n": (rr.get("results", {}).get("app (current #1)") or {}).get("n"),
                            # rules scored while an input is still being filled in on older calls (reporting only)
                            "provisional": rr.get("provisional") or {}, "low_coverage": rr.get("low_coverage") or {}}
+            if not out["luck"].get("shrink") and rr.get("results"):  # research runs from before shrink_lifts existed
+                try:
+                    out["luck"]["shrink"] = research.shrink_lifts(rr["results"], skip=rr.get("provisional") or {})
+                except Exception:
+                    pass
     except Exception:
         pass
     try:  # "does it hold up in real time?": every research rule on real-time calls (research.realtime_store)

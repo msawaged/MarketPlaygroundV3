@@ -961,7 +961,8 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 
 ## 2026-12-10 — "How much of that lead is likely real?": shrink each research rule's lift toward the pack (empirical Bayes)
 - **Area:** brain (honesty of the research numbers; reporting only).
-- **Status:** proposed.
+- **Status:** built 2026-12-10, see git log "Likely size" (phase 1: one grand mean; skips provisional rules; phase 2
+  themes and the no-mirrors variant not built).
 - **Problem:** the research leaderboard reports each rule's lift as measured, and the best rows are the ones luck helped
   most (the winner's curse). The luck bar, PBO and time blocks say *whether* a rule passes, but no number says *how big*
   its lead probably is. Rough check on the 2026-12-09 22:59 UTC run (41 fixed rules plus the no-look-ahead app row,

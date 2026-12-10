@@ -111,7 +111,10 @@ export default function MethodsPage() {
           raises the bar for every way ever tried (Holm, {v.alpha}); whether the lead survives clipping the top and
           bottom {v.winsor} of results; whether it holds in each of {v.blocks} stretches of time; the chance the winner
           was picked by overfitting ({v.pbo}-block cross-validation); and whether the lead is fading. When the #1 isn't
-          clear of luck, the page says so.</p>
+          clear of luck, the page says so. It also gives a likely size for the #1's lead: the best-looking rule is
+          usually the one luck helped most, so each fixed rule's lead is pulled toward the average rule's by how noisy it
+          is compared with how much rules truly differ (empirical Bayes, Efron and Morris; the same idea Chen and
+          Zimmermann, and Jensen, Kelly and Pedersen apply to published factors). That size is shown, never used to pick.</p>
       </Section>
 
       <Section id="options" title="Option prices on idea cards">

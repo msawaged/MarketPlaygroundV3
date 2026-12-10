@@ -148,10 +148,38 @@ export function luckGlance(sk, forward) {
     : strict && strict.mark === 'pass'
       ? `${cap(S.who)} leads our average idea by ${pts(lift)} pts and clears the luck bar.`
       : `${cap(S.who)} leads our average idea by ${pts(lift)} pts, but that isn't clear of luck yet.`;
-  return { who: S.who, rows, verdict };
+  return { who: S.who, rows, verdict, size: luckSize(sk) };
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * "How much of that lead is likely real?" (research.shrink_lifts, empirical Bayes; reporting only). The glance's #1
+ * keeps `keep` of its distance from the average rule we tested: expect mu + keep x (lift - mu). Only for a #1 that is
+ * in the shrunk set (a fixed research rule, or our #1 rebuilt without the peek); the stored #1 (look-ahead) and trained
+ * models aren't, so null. {measured, likely, keep, mu, nRules, text}.
+ */
+export function luckSize(sk) {
+  const sh = sk?.luck?.shrink;
+  const S = luckSubject(sk);
+  if (!sh?.rules || !S) return null;
+  const r = sk?.ranker || {};
+  let key = null;
+  if (r.active && r.oos?.n > 0) key = rankerWho(r).rule ? r.rule : null;
+  else if (S.who === 'our #1 rebuilt without the peek') key = 'app, no look-ahead';
+  const x = key ? sh.rules[key] : null;
+  const lift = num(S.m?.lift), keep = num(x?.keep), mu = num(sh.mu);
+  if (!x || lift == null || keep == null || mu == null || lift <= 0.002) return null;
+  const likely = mu + keep * (lift - mu);
+  const n = Number(sh.n_rules) || 0;
+  const pct = Math.round(keep * 100);
+  return {
+    measured: lift, likely, keep, mu, nRules: n,
+    text: `Likely size: it measured ${pts(lift)} pts ahead; allowing for luck across the ${n} fixed rules we tested, `
+      + `expect about ${pts(likely)} pts. The best-looking rule is usually the one luck helped most, so a rule this noisy `
+      + `keeps about ${pct}% of its distance from the average rule (${pts(mu)} pts).`,
+  };
+}
 
 /**
  * When a fixed research rule orders today's #1 (ranker active, kind rule), its own score on real-time calls at the

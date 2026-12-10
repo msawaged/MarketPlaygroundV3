@@ -1461,9 +1461,57 @@ def run(folds: int = 5, data: list[dict] | None = None) -> dict:
     out["coverage"] = cov
     out["provisional"] = provisional(fixed, cov)
     out["low_coverage"] = {k: v for k, v in (cov.get("share") or {}).items() if v < COVERAGE_OK}
+    try:  # "how much of that lead is likely real?" (reporting only; see shrink_lifts)
+        out["luck"]["shrink"] = shrink_lifts(out["results"], skip=out["provisional"])
+    except Exception as e:
+        out["luck"]["shrink"] = {"error": str(e)[:200]}
     db.execute("DELETE FROM kv_cache WHERE k = ?", (KEY,))
     db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (KEY, json.dumps(out), out["at"]))
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# "How much of that lead is likely real?" (docs/feature_ideas.md, 2026-12-10). The best rows of the leaderboard are
+# the ones luck helped most (the winner's curse). The luck bar says WHETHER a rule passes; this says how big its lead
+# probably is: a normal-normal empirical Bayes estimate (Efron & Morris 1975; Chen & Zimmermann 2020 and Jensen, Kelly
+# & Pedersen 2023 do the same across published factors) that pulls each fixed rule's lift toward the average rule by
+# how noisy it is compared with how much rules truly differ. Strictly reporting only: _passes, fit_production, the luck
+# bar and every gate keep reading the raw lift and t.
+
+SHRINK_MIN_T = 0.05   # a rule with |t| below this has no usable standard error (lift / t blows up)
+SHRINK_MIN_RULES = 8  # fewer rules than this: the spread across rules can't be estimated
+
+
+def shrink_lifts(results: dict, skip: dict | list | None = None) -> dict:
+    """Empirical Bayes shrinkage of each fixed rule's lift toward the mean rule. Uses the fixed rules plus "app, no
+    look-ahead": not "app (current #1)" (its stored score carries look-ahead), not learned models, mixes or the
+    composite (fitted on the same calls: they'd count the same luck twice), not rules in `skip` (inputs still filling).
+    se_i = |lift_i / lift_t_nw_i| (overlap-honest; plain t when absent), mu = mean lift, tau^2 = max(0, var(lift) -
+    mean(se^2)) (method of moments), keep_i = tau^2 / (tau^2 + se_i^2), lift_eb_i = mu + keep_i (lift_i - mu).
+    Returns {mu, tau, n_rules, rules: {name: {lift, se, keep, lift_eb}}} or {n_rules, error} when too few rules.
+    Caveat: rules are correlated (near-copies, mirror pairs like high vol / low vol), which this treats as independent."""
+    skip = set(skip or ())
+    fixed = {k for k, fn in fixed_rules().items() if fn is not None} | {VS_APP_BASE}
+    rows = {}
+    for name in sorted(fixed - skip):
+        m = results.get(name) or {}
+        lift = m.get("lift")
+        t = m.get("lift_t_nw") if m.get("lift_t_nw") is not None else m.get("lift_t")
+        if lift is None or t is None or not m.get("n") or abs(float(t)) < SHRINK_MIN_T:
+            continue
+        rows[name] = (float(lift), abs(float(lift) / float(t)))
+    if len(rows) < SHRINK_MIN_RULES:
+        return {"n_rules": len(rows), "error": "too few rules"}
+    lifts = np.array([v[0] for v in rows.values()])
+    se2 = np.array([v[1] ** 2 for v in rows.values()])
+    mu = float(lifts.mean())
+    tau2 = max(0.0, float(lifts.var(ddof=1)) - float(se2.mean()))
+    out = {}
+    for name, (lift, se) in rows.items():
+        keep = tau2 / (tau2 + se * se) if tau2 + se * se > 0 else 0.0
+        out[name] = {"lift": round(lift, 4), "se": round(se, 4), "keep": round(keep, 3),
+                     "lift_eb": round(mu + keep * (lift - mu), 4)}
+    return {"mu": round(mu, 4), "tau": round(tau2 ** 0.5, 4), "n_rules": len(rows), "rules": out}
 
 
 # ---------------------------------------------------------------------------------------------------------------

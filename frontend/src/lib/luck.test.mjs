@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/luck.test.mjs
 import assert from 'node:assert/strict';
-import { luckGlance, luckSubject, fadeView, rankerWho, ruleLabel, ruleRealtime, forwardWho } from './luck.js';
+import { luckGlance, luckSize, luckSubject, fadeView, rankerWho, ruleLabel, ruleRealtime, forwardWho } from './luck.js';
 
 // Live numbers from Nov 23: the stored #1 looks better than its no-peek rebuild, so the glance judges the rebuild.
 const sk = {
@@ -379,3 +379,29 @@ console.log('skewView ok');
   assert.match(v.fill, /400 of 800 calls have both grades so far/);
 }
 console.log('yardstickView ok');
+
+// "How much of that lead is likely real?" (research.shrink_lifts): live numbers from Dec 10.
+{
+  const shrink = { mu: 0.001, tau: 0.0045, n_rules: 42, rules: {
+    'avoid right-skewed stocks (-z_rskew)': { lift: 0.0145, se: 0.005, keep: 0.45, lift_eb: 0.007 },
+    'app, no look-ahead': { lift: 0.0053, se: 0.0054, keep: 0.41, lift_eb: 0.0028 } } };
+  const live = { ranker: { active: true, kind: 'rule', model: 'rule:avoid right-skewed stocks (-z_rskew)',
+    rule: 'avoid right-skewed stocks (-z_rskew)', oos: { n: 2703, lift: 0.0145, lift_t: 4.96, lift_t_nw: 2.9 } },
+  luck: { bar_ever: 3.33, tries_ever: 58, clear_nw: [], shrink } };
+  const z = luckSize(live);
+  assert.ok(Math.abs(z.likely - 0.00707) < 1e-4);
+  assert.match(z.text, /measured \+1\.5 pts ahead/);
+  assert.match(z.text, /expect about \+0\.7 pts\./);
+  assert.match(z.text, /42 fixed rules/);
+  assert.match(z.text, /about 45%/);
+  assert.equal(luckGlance(live).size.text, z.text);
+  // the no-peek rebuild uses its own row
+  const old = { ...sk, luck: { ...sk.luck, shrink } };
+  const z2 = luckSize(old);
+  assert.ok(Math.abs(z2.likely - (0.001 + 0.41 * (0.0053 - 0.001))) < 1e-9);
+  // a trained model, the stored #1, or no shrink: nothing shown
+  assert.equal(luckSize({ ...live, ranker: { ...live.ranker, kind: 'model', model: 'gbm', rule: null } }), null);
+  assert.equal(luckSize(sk2), null);
+  assert.equal(luckSize(sk), null);
+}
+console.log('luck size ok');

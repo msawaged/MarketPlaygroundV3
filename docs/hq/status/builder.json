@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-08T11:40:00Z",
- "last_run": "Practice options trades now show vega P&L, the first thing a derivatives professor would poke at. Before, an open options trade was valued at the volatility it opened at forever, so if implied volatility rose or fell the gain never moved: only the stock's price and time did. Now a trade opened at each strike's own implied volatility is valued at each strike's listed implied volatility today (with guards: every strike must have a quote, and no strike's volatility may more than double or halve, else it keeps the opening ones). Closing pays that same value. Trades opened at one volatility and Close Call spreads keep theirs on purpose. Under each trade the Portfolio now says how it's valued, e.g. 'avg 32.6%, 28.6% when it opened, up 4.0 pts'; 'How the numbers work' says the same. Nothing about grading, picks or Close Call prices changed. Checked on a phone locally.",
+ "updated_at": "2026-12-10T20:30:00Z",
+ "last_run": "The Brain page now says how big the #1's lead probably is, not just whether it passes. The best-looking rule out of the many we test is usually the one luck helped most (the winner's curse), so each rule's lead is pulled toward the average rule's by how noisy it is (empirical Bayes, the method finance researchers use on published factors). On today's numbers: our #1 rule 'avoid right-skewed stocks' measured +1.5 pts ahead of our average idea; allowing for luck across the 41 fixed rules we tested, expect about +0.7. That sentence sits under the +1.5 tile in 'How good is it?' and in the luck card, and 'How the numbers work' explains it. Shown only, never used to pick; no gate changed. Checked on a phone locally with today's live research numbers.",
  "working_on": "Nothing open.",
- "next": "Watch a live Portfolio load stays quick with the extra volatility lookups; then more finishing touches on Close Call and the Brain page.",
+ "next": "More finishing touches on Close Call and the Brain page; maybe the Scout's phase 2 (shrink toward each theme, e.g. momentum or lottery-like stocks) if it reads clearer.",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 3,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "The Brain page now says how big the #1's lead probably is, not just whether it passes. The best-looking rule out of the many we test is usually the one luck helped most (the winner's curse), so each rule's lead is pulled toward the average rule's by how noisy it is (empirical Bayes, the method finance researchers use on published factors). On today's numbers: our #1 rule 'avoid right-skewed stocks' measured +1.5 pts ahead of our average idea; allowing for luck across the 41 fixed rules we tested, expect about +0.7. That sentence sits under the +1.5 tile in 'How good is it?' and in the luck card, and 'How the numbers work' explains it. Shown only, never used to pick; no gate changed. Checked on a phone locally with today's live research numbers.",
+   "at": "2026-12-10T20:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Practice options trades now show vega P&L, the first thing a derivatives professor would poke at. Before, an open options trade was valued at the volatility it opened at forever, so if implied volatility rose or fell the gain never moved: only the stock's price and time did. Now a trade opened at each strike's own implied volatility is valued at each strike's listed implied volatility today (with guards: every strike must have a quote, and no strike's volatility may more than double or halve, else it keeps the opening ones). Closing pays that same value. Trades opened at one volatility and Close Call spreads keep theirs on purpose. Under each trade the Portfolio now says how it's valued, e.g. 'avg 32.6%, 28.6% when it opened, up 4.0 pts'; 'How the numbers work' says the same. Nothing about grading, picks or Close Call prices changed. Checked on a phone locally.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "The Brain page's 'How good is it?' showed the wrong #1. Since the research rule 'avoid right-skewed stocks' took over the #1 pick on Dec 5, the two big numbers (53%, +1.2 pts) had quietly gone back to the old way of picking, scored with the hindsight 'peek' that the same card calls too generous. A finance professor reading the card would see the headline contradicted two paragraphs later. Now the numbers are today's #1 on the 2,703 past calls it never saw (53% beat the S&P, +1.5 pts vs the average idea, still 'not clear of luck': t 2.9 against a bar of 3.33, because 58 ways were tried), the same as its own box further down, with one line saying so. The old way's numbers stay, labeled, in the full scorecard. Display only. Checked on a phone with the live numbers.",
    "at": "2026-12-07T11:10:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The 30-second stories now match the new look. They still had the old purple glow and a white-to-blue gradient headline (Polish spotted it after the facelift), and Story mode is in every promo reel. Now the headline, the twist, the belief and 'Believe it or doubt it?' use the same serif titles as the Brain page, with no glow; the twist reads 'But here's the twist' in amber italics instead of a tilted sticker. Same cards, timings and numbers, so the daily reel records as before. The trade card's 'What if you'd believed this a year ago?' button lost its emoji and blue tint. Checked on a phone locally.",
-   "at": "2026-12-07T08:40:00Z"
   }
  ]
 }

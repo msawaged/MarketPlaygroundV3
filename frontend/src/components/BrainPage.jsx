@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, rankerWho, realtimeView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, luckSize, rankerWho, realtimeView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -440,6 +440,12 @@ export default function BrainPage({ viewOnly = false }) {
                 {H.basis === 'ranker' ? `Today's #1, on ${Number(H.n).toLocaleString()} past calls it never saw.`
                   : H.basis === 'nopeek' ? `On ${Number(H.n).toLocaleString()} past test calls, each stock scored only on what was known that day.`
                     : `On ${Number(H.n).toLocaleString()} graded #1 picks, mostly practice calls.`}
+                {(() => {
+                  // likely size after allowing for luck (lib/luck.js luckSize), only when it is about this same lead
+                  const z = luckSize(d.skill);
+                  return z && Math.abs(z.measured - H.edge) < 0.0005
+                    ? ` Allowing for luck across the ${z.nRules} fixed rules we tested, expect about ${pts(z.likely)} pts of that lead.` : '';
+                })()}
                 {' '}How sure we can be is in the full scorecard.
               </p>
             </div>
@@ -561,6 +567,7 @@ export default function BrainPage({ viewOnly = false }) {
                           })}
                         </ul>
                         <div className="mt-2 text-xs font-semibold text-slate-200">{G.verdict}</div>
+                        {G.size && <div className="mt-1 text-xs leading-snug text-slate-400">{G.size.text}</div>}
                         <button type="button" onClick={() => setLuckOpen((o) => !o)} aria-expanded={luckOpen}
                           className="mt-2 text-xs font-semibold text-sky-300 underline underline-offset-2">
                           {luckOpen ? 'Hide how each check works' : 'How each check works ↓'}

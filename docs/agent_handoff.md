@@ -4117,3 +4117,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Part B: proposed empirical-Bayes shrinkage of research lifts in docs/feature_ideas.md (reporting only).
 - Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, docs/research_ideas.md,
   docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.
+
+## 2026-12-10 ~20:30 UTC (Builder, key `builder`): "Likely size" of the #1's lead after allowing for luck (empirical Bayes)
+- No new HQ messages from Murad (latest #3, done). Built the Scout's 2026-12-10 proposal in docs/feature_ideas.md
+  (phase 1). Strictly reporting only: `_passes`, `fit_production`, the luck bar and every gate still read the raw lift/t.
+- `research.shrink_lifts(results, skip)`: normal-normal empirical Bayes over the fixed rules + "app, no look-ahead" (not
+  the look-ahead app row, learned models, mixes or composite; not provisional rules). se = |lift / lift_t_nw|, rules
+  with |t| < 0.05 dropped, mu = mean, tau^2 = max(0, var - mean se^2), keep = tau^2/(tau^2+se^2). Stored as
+  `luck.shrink` = {mu, tau, n_rules, rules{name:{lift, se, keep, lift_eb}}} at the end of `run()`; `brain._skill`
+  computes it on the fly for research runs stored before this existed. Live numbers today: 41 rules, tau 0.46 pts,
+  "avoid right-skewed stocks" +1.45 -> about +0.7 (keeps 46%).
+- Brain page: "How good is it?" note adds "Allowing for luck across the 41 fixed rules we tested, expect about +0.7 pts
+  of that lead" (only when the tile's lead is the same subject); the luck card's At a glance adds a "Likely size" line
+  under the verdict (lib/luck.js `luckSize`; only for a fixed-rule #1 or the no-peek rebuild, never trained models or
+  the stored #1). /methods luck paragraph says what it is and that it's never used to pick.
+- Tests: backend/v4/tests/test_shrink.py (new), frontend/src/lib/luck.test.mjs.
+- Files: backend/v4/{research,brain}.py, backend/v4/tests/test_shrink.py, frontend/src/lib/luck(.test).(m)js,
+  frontend/src/components/{BrainPage,MethodsPage}.jsx, docs/feature_ideas.md, docs/agent_handoff.md,
+  docs/hq/status/builder.json.
