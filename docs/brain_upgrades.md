@@ -1097,3 +1097,35 @@ from late January).
 parameters). The real-time 30-day rule row keeps a positive lift as call dates grow from 8 toward 20+. The first skew
 run shows the live #1 the same on most in-session calls both ways. If the rule's 30-day real-time lift turns negative
 over 15+ dates, or the "Is the lead fading?" alarm fires, the next run should look at that first.
+
+## 2026-12-10 ~21:00 UTC (weekly) — Nothing built: the live rule is holding; the first grades of its own picks land Dec 14-15
+
+**Checked.** Health OK (learning 20:22 UTC, grading Dec 9 22:48 UTC; next grading Dec 11 05:13 UTC). HQ: one new
+message from Murad (#3, the 23/5 trading window), already built by the Builder on Dec 7. Nothing on the brain side
+changes: grades still use the 4 pm close. No brain-side "proposed" items in docs/feature_ideas.md (the shrinkage idea was
+built today by the Builder). Ranker v2 is **on** with the fixed rule "avoid right-skewed stocks (-z_rskew)". Walk-forward:
++1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), beat 53.4%, ahead in 3 of 4 stretches (last stretch
+Feb-Jul 2026 -0.39%, vs the old way's -0.74%), CUSUM no alarm (old way's alarm fired Jul 23), decay not clear
+(t_nw -0.97). Real-time proof: **1,411** filled 30-day calls, rule +2.21% vs the app's #1 +1.10%. Real-time 7-day
+(36 call dates): rule +0.54% (t_nw 5.23) vs the app's #1 +0.23% (t_nw 1.59). Serving check (read-only SQL): all 1,862
+real-time ideas since Dec 8 stored `rskew` and 1,855 carry a ranker score (the 7 without are non-directional calls,
+as designed). The `nn.py` shadow net is unchanged (same 11,408 rows; 90-day labels, real-time calls reach 90 days from
+late January), so its flat numbers are expected, not a stuck job.
+
+**Why nothing was built.** No real-time call that the rule itself ordered has been graded yet (7-day grades for Dec 7
+calls are due about Dec 14-15). Changing what picks the #1 now would mix two rankers into the first live record and
+make the rule impossible to judge. No gate, job or data path is broken.
+
+**Watch item (not acted on).** With the rule live, ETFs are the #1 far more often: **~16%** of real-time #1s since
+Dec 7 (20/120, 17/124, 21/128 a day) vs **~2-4%** under the app's own order (Dec 1-2, Dec 5-6). That is expected: a
+fund's returns are less right-skewed than a single stock's. Practice 90-day grades show bullish ETF ideas as a weak
+group (**-0.72%** vs the S&P, beat **41.3%**, n 3,454) against bullish stock ideas (+0.97%, 48.5%, n 11,282). Bearish
+ETFs are fine (+1.67%, 60.3%). In real time at 30 days, bullish ETFs and stocks are about equal (-1.10% vs -1.27%,
+falling market). The rule's walk-forward lift already includes its ETF choices, so this isn't a known loss. If the
+first graded live #1s show bullish-ETF #1s trailing the rule's stock #1s, a "stocks-only within the lead group" variant
+should be a research rule first (Scout) and compete through the same gates. It should not be applied directly.
+
+**What would count as a win next week.** The rule stays on through nightly refits. Its first ranker-ordered 7-day
+grades (Dec 7-10 calls) show the #1 ahead of the belief's other ideas, at or above the +0.54% preview. The "Is the lead
+fading?" CUSUM stays quiet. A loss: those first live grades come in below the app's old #1 (+0.23% at 7 days) over
+several call dates. Then look at the bullish-ETF share of the misses first.

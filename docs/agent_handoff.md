@@ -4135,3 +4135,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{research,brain}.py, backend/v4/tests/test_shrink.py, frontend/src/lib/luck(.test).(m)js,
   frontend/src/components/{BrainPage,MethodsPage}.jsx, docs/feature_ideas.md, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-10 ~21:00 UTC (Weekly brain upgrade, key `brain`): no code change; check recorded
+- Rule "avoid right-skewed stocks" live and healthy (real-time proof 1,411 calls: +2.21% vs app #1 +1.10%). Nothing
+  built: its own live picks get their first 7-day grades ~Dec 14-15. Don't swap the live #1 model before then.
+- Watch item in docs/brain_upgrades.md: ETF share of the live #1 rose to ~16% (from ~3%). Bullish ETFs are a weak
+  practice group. Any fix goes through research/gates, not a direct filter.
+- Files: docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/brain.json. [skip render]

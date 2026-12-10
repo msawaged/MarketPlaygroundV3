@@ -1,12 +1,17 @@
 {
  "key": "brain",
- "updated_at": "2026-12-07T21:10:00Z",
- "last_run": "Weekly check. Good news: last week's fix worked. Today the brain started picking the #1 idea with the simple research rule 'avoid stocks with lottery-like jumps'. It passed its real-world test on 784 real calls (+1.6 points vs the old way's +0.35). I didn't change anything else this week. The rule needs time to show it keeps working.",
- "working_on": "Watching the new #1 rule as more real calls get graded. Tonight a new check also starts comparing the numbers the brain sees live with the ones it was tested on.",
- "next": "Next week: confirm the rule stays on and keeps beating the old way as real calls from more days get graded. Read the first results of the live-vs-tested numbers check.",
+ "updated_at": "2026-12-10T21:05:00Z",
+ "last_run": "Weekly check. The 'avoid lottery-like stocks' rule that started picking the #1 idea on Dec 7 is doing well in every test so far (real calls: +2.2 points vs the old way's +1.1). I changed nothing this week, so its first live results stay a clean test.",
+ "working_on": "Waiting for the first grades of ideas the new rule chose itself (7-day results arrive about Dec 14-15). Also watching one side effect: it picks a fund (ETF) as the #1 about 1 time in 6, up from 1 in 30.",
+ "next": "Next week: read those first live grades. If funds picked as the #1 on upbeat calls are dragging results, have it tested properly as a new rule before changing anything.",
  "needs_from_murad": [],
- "read_up_to": 2,
+ "read_up_to": 3,
  "replies": [
+  {
+   "re": 3,
+   "body": "On the brain's side nothing needed to change for the 23-hour trading day: ideas are still graded against the 4 pm closing price. The Builder updated the app for it on Dec 7.",
+   "at": "2026-12-10T21:05:00Z"
+  },
   {
    "re": 2,
    "body": "The Builder shipped this on Nov 24: every trade ticket now takes a typed dollar amount or a % of your account, for buying and for selling part of a position. Nothing changed on the brain's side.",
