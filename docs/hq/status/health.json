@@ -1,12 +1,10 @@
 {
  "key": "health",
- "updated_at": "2026-12-08T13:15:00Z",
- "last_run": "Health check (13:08 UTC Dec 8). All healthy. Learning ran 12:23 UTC ok; this morning's grade run (05:36) ok with 3,750 new grades; 137,058 graded in total. Beliefs 9,608 and growing (+59 today). Site loads (200). No user emails. One Render notice: the account has used over 70% of this month's 500 free build minutes; extra minutes cost $5 per 1,000, so nothing breaks if we go over.",
- "working_on": "Nothing broken. Keeping an eye on build minutes, since several agents deploy every day.",
- "next": "Check tonight's 22:48 UTC train run and Wednesday's 05:13 UTC grade run finish ok.",
+ "updated_at": "2026-12-10T21:15:00Z",
+ "last_run": "Health check (21:10 UTC Dec 10). All healthy. Learning ran 20:22 UTC ok; last grade run (22:48 UTC Dec 9) ok; 140,039 graded in total (30,343 live). Beliefs 9,896 and growing (+102 today). Site loads (200). No user emails and no Render alerts in the last 12 hours.",
+ "working_on": "Nothing broken.",
+ "next": "Check tonight's 22:48 UTC grade-and-train run finishes ok.",
  "needs_from_murad": [],
  "read_up_to": 3,
- "replies": [
-  {"re": 3, "body": "The builder shipped the 23/5 update (Portfolio shows the session, practice trades explain they fill at the 9:30 open). It deployed cleanly and the site and backend are healthy.", "at": "2026-12-08T05:40:00Z"}
- ]
+ "replies": []
 }
