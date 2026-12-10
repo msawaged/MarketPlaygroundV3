@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-10T18:50:00Z",
- "last_run": "Walked every public page on a phone and the signed-in screens locally: no errors, numbers add up. Fixed the 'How the numbers work' page in two places where it described trade prices differently from what the app does, and a test that broke only because today's date passed a date in it.",
+ "updated_at": "2026-12-10T21:45:00Z",
+ "last_run": "Second walk today: every public page is clean on a phone. On the Brain page's real-time table, the 30-day scores showed confident-looking t's (7.4) on calls made on only 13 days; they now say plainly that those count every call as independent, which overstates certainty.",
  "working_on": "Nothing open.",
- "next": "Keep walking the options, Close Call and Portfolio screens, and check the news feed's numbers during market hours.",
+ "next": "Re-check the real-time table once 30-day grades reach 20+ call days, and keep walking the options, Close Call and Portfolio screens.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

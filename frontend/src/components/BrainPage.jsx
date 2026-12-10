@@ -766,8 +766,8 @@ export default function BrainPage({ viewOnly = false }) {
                 const YV = yardstickView(sk.realtime, V.rows.map((r) => r.name));
                 const hs = [...V.horizons].reverse();  // longest first, next to the practice column
                 const cell = (x) => (x?.missing ? <span className="text-slate-500">not saved yet</span> : x?.lift == null ? <span className="text-slate-500">–</span> : (
-                  <span className={!x.plain && x.t != null && Math.abs(x.t) >= 2 ? (x.lift > 0 ? 'text-green-400' : 'text-rose-400') : 'text-slate-200'}>
-                    {pts(x.lift)}{x.t != null ? <span className="text-slate-500"> t {x.t.toFixed(1)}</span> : null}
+                  <span className={!x.plain && !x.floored && x.t != null && Math.abs(x.t) >= 2 ? (x.lift > 0 ? 'text-green-400' : 'text-rose-400') : 'text-slate-200'}>
+                    {pts(x.lift)}{x.t != null ? <span className="text-slate-500"> t {x.t.toFixed(1)}{x.floored ? '*' : ''}</span> : null}
                   </span>
                 ));
                 const cols = `grid gap-2 ${hs.length > 1 ? 'grid-cols-3' : 'grid-cols-2'}`;
@@ -804,6 +804,7 @@ export default function BrainPage({ viewOnly = false }) {
                       </ul>
                       <div className="mt-1 text-[10px] text-slate-500">
                         Points ahead of our average idea for the same call (the average of all its ideas, the #1 included). Real-time t is the more cautious of two counts (each call alone, or calls made close together grouped).
+                        {V.floored && ' * Too few call days to measure how much calls made close together overlap, so this t counts every call as independent, which if anything overstates how sure we can be.'}
                         {V.shown && ` ${V.shown}`}
                         {V.missing > 0 && ` ${V.missing} of ${V.total} ways read numbers that real-time calls didn't save yet ("not saved yet"), so they can't be scored there until those are filled in.`}
                       </div>

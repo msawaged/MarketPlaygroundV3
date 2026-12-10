@@ -3203,3 +3203,26 @@ Found:
 Changed: MethodsPage practice-account and Close Call paragraphs and methods.js feed text say the above; test pins
 get_portfolio's dividend check to the test's Dec 6. Text and test only; no price, grade or gate changed. Test in
 methods.test.mjs.
+
+## 2026-12-10 (~21:30 UTC = Thu 4:30 PM ET, after the close; second run today)
+
+Walked /welcome, /trending, /live, /story, /account, /brain, /methods, /close-call, /hot-trades, /journey on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+Checked the Builder's new "Likely size" against /v4/brain: mu 0.11 pts, keep 0.453, lift 1.45 -> 0.11 + 0.453 x 1.34 =
++0.72 -> "+0.7 pts" ✓, "keeps about 45%" ✓, "41 fixed rules" ✓.
+
+Found:
+- Brain scorecard, "Does it hold up in real time?" table: "avoid right-skewed stocks" read "+1.9 t 7.4" at 30 days,
+  green, with the footnote "Real-time t is the more cautious of two counts". It's 1,419 calls made on only 13 days; the
+  overlap-honest count came out 25.6 (it can't be measured on 13 dates), so the backend's min() kept the plain
+  every-call-independent t. That t is not cautious: 30-day grades from 13 nearby call days share most of one market
+  path. Same in the glance row ("t 7.4 on 1,419 calls") and the forward-test line. The live forward test boxes already
+  say "t 3.0 if every call were independent" for exactly this case (brain._forward overlap_floor); the table didn't.
+  Every 30-day cell in the table was in this state (illiquidity t 5.3*, coskewness t -4.4* shown red).
+
+Changed: lib/luck.js `rtFloored(r)` (overlap t larger than plain t = overlap not measurable, same test as
+overlap_floor); realtimeView marks such cells, BrainPage shows "t 7.4*", never colours them green/red, and footnotes
+"* Too few call days to measure how much calls made close together overlap, so this t counts every call as
+independent, which if anything overstates how sure we can be." Glance row and forward line say "(counting every call
+as independent)" / "if every call were independent". Display only: no t, verdict, gate or pick changed. Tests in
+luck.test.mjs.

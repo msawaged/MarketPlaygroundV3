@@ -4142,3 +4142,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Watch item in docs/brain_upgrades.md: ETF share of the live #1 rose to ~16% (from ~3%). Bullish ETFs are a weak
   practice group. Any fix goes through research/gates, not a direct filter.
 - Files: docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/brain.json. [skip render]
+
+## 2026-12-10 ~21:45 UTC (Daily polish, key `polish`): real-time t's on too few call days are labelled, not shown as cautious
+- No new HQ messages (latest #3). Brain page "Does it hold up in real time?" table showed "+1.9 t 7.4" (green) for the
+  live #1 rule at 30 days on 13 call days, under "Real-time t is the more cautious of two counts"; the overlap t was 25.6
+  (unmeasurable), so the min() kept the plain t. Now lib/luck.js `rtFloored` flags |lift_t_nw| > |lift_t| (same test as
+  brain._forward overlap_floor): cell "t 7.4*" uncoloured + footnote; glance row and forwardWho say "counting every call
+  as independent". Display only; research.realtime_store, verdicts and gates untouched.
+- Files: frontend/src/lib/luck(.test).(m)js, frontend/src/components/BrainPage.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

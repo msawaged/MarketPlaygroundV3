@@ -309,13 +309,13 @@ console.log('scorecard headline follows today\'s #1 ok');
     } },
   };
   const fwdR = { by_days: { 7: { beliefs: 3786, lift: 0.003, lift_t_nw: 1.84, ranked: 1150 }, 30: { beliefs: 776, lift: 0.0046, lift_t_nw: 1.32, ranked: 0 } } };
-  assert.deepEqual(ruleRealtime(skR), { d: 30, lift: 0.0166, t: 4.83, n: 784, dates: 8 });
+  assert.deepEqual(ruleRealtime(skR), { d: 30, lift: 0.0166, t: 4.83, n: 784, dates: 8, floored: true });
   const live = luckGlance(skR, fwdR).rows.find((r) => r.key === 'live');
   assert.equal(live.mark, 'early');
-  assert.equal(live.value, 'after 30 days: +1.7 pts, t 4.8 on 784 calls made on 8 days; the 90-day test is what counts');
+  assert.equal(live.value, 'after 30 days: +1.7 pts, t 4.8 (counting every call as independent) on 784 calls made on 8 days; the 90-day test is what counts');
   assert.equal(forwardWho(skR, fwdR),
     "These grade the #1 each call showed when it was made: at 7 days, 1,150 of 3,786 were ordered by a ranker that was on then, the rest the old way; all 776 at 30 days were the old way's."
-    + " Today's #1, the research rule “avoid right-skewed stocks”, scored on the real-time calls: +1.7 pts after 30 days (t 4.8, calls made on 8 days), in the table above.");
+    + " Today's #1, the research rule “avoid right-skewed stocks”, scored on the real-time calls: +1.7 pts after 30 days (t 4.8 if every call were independent, calls made on 8 days), in the table above.");
   // A rule whose inputs are still filling in on real-time calls: back to the forward test, labeled as shown.
   const skM = { ...skR, realtime: { by_days: { 30: { rules: { [RULE]: { verdict: 'inputs_missing', n: 0 } } } } } };
   assert.equal(ruleRealtime(skM), null);
@@ -405,3 +405,25 @@ console.log('yardstickView ok');
   assert.equal(luckSize(sk), null);
 }
 console.log('luck size ok');
+
+// Dec 10 live: on 13 call days the overlap count (t 25.6) came out larger than the plain one (t 7.4), i.e. it couldn't be
+// measured; the table showed "t 7.4" as if it were the cautious count. Now flagged (rtFloored) and footnoted.
+{
+  const { realtimeView, rtFloored } = await import('./luck.js');
+  const RULE = 'avoid right-skewed stocks (-z_rskew)';
+  assert.equal(rtFloored({ lift_t: 7.4, lift_t_nw: 25.62 }), true);
+  assert.equal(rtFloored({ lift_t: 6.98, lift_t_nw: 5.23 }), false);
+  assert.equal(rtFloored({ lift_t: 7.4 }), false);
+  const rt = { practice_clear: [RULE], verdict_dates: 20, by_days: {
+    7: { n: 4453, dates: 36, status: 'too_early', rules: { [RULE]: { n: 4453, dates: 36, lift: 0.0054, lift_t: 6.98, lift_t_nw: 5.23, t: 5.23, practice_lift: 0.0145, practice_t: 4.96 } } },
+    30: { n: 1419, dates: 13, status: 'too_early', rules: { [RULE]: { n: 1419, dates: 13, lift: 0.0186, lift_t: 7.4, lift_t_nw: 25.62, t: 7.4, practice_lift: 0.0145, practice_t: 4.96 } } },
+  } };
+  const v = realtimeView(rt, 4);
+  assert.equal(v.floored, true);
+  assert.equal(v.rows[0].byDays[30].floored, true);
+  assert.equal(v.rows[0].byDays[7].floored, false);
+  rt.by_days[30].rules[RULE].lift_t_nw = 3.1;
+  rt.by_days[30].rules[RULE].t = 3.1;
+  assert.equal(realtimeView(rt, 4).floored, false);
+}
+console.log('luck real-time floored t ok');

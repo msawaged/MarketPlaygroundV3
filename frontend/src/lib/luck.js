@@ -8,6 +8,17 @@
 const pts = (v) => `${v >= 0 ? '+' : ''}${(Number(v) * 100).toFixed(1)}`;
 const num = (v) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v));
 
+/**
+ * True when a real-time score's overlap-honest t came out larger than the plain one (research.realtime_store keeps the
+ * smaller as `t`): with only a handful of call days the overlap can't be measured, so the t shown is the
+ * every-call-independent one, which if anything overstates how sure we can be. Same test as brain._forward's
+ * overlap_floor. On Dec 10 "avoid right-skewed stocks" read t 7.4 at 30 days on 13 call days (overlap count 25.6).
+ */
+export const rtFloored = (r) => {
+  const p = num(r?.lift_t), w = num(r?.lift_t_nw);
+  return p != null && w != null && Math.abs(w) > Math.abs(p);
+};
+
 /** The luck bar as research stores it (3.33, not "3.3"), so a t just under it never reads as equal to it. */
 export function fmtBar(bar) {
   return String(Number(Number(bar).toFixed(2)));
@@ -127,7 +138,7 @@ export function luckGlance(sk, forward) {
     const mark = own.d < 90 ? 'early' : (own.t >= 2 && own.lift > 0 ? 'pass' : 'fail');
     rows.push({
       key: 'live', mark, label: 'Real-time calls (no hindsight)',
-      value: `after ${own.d} days: ${pts(own.lift)} pts, t ${own.t.toFixed(1)} on ${own.n.toLocaleString()} calls`
+      value: `after ${own.d} days: ${pts(own.lift)} pts, t ${own.t.toFixed(1)}${own.floored ? ' (counting every call as independent)' : ''} on ${own.n.toLocaleString()} calls`
         + `${own.dates ? ` made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}${own.d < 90 ? '; the 90-day test is what counts' : ''}`,
     });
   } else if (fd) {
@@ -195,7 +206,7 @@ export function ruleRealtime(sk) {
   const h = by[String(ds[0])], x = h.rules[r.rule];
   const lift = num(x.lift), t = num(x.t ?? x.lift_t), n = num(x.n);
   if (lift == null || t == null || !n || x.verdict === 'inputs_missing') return null;
-  return { d: ds[0], lift, t, n, dates: num(x.dates ?? h.dates) };
+  return { d: ds[0], lift, t, n, dates: num(x.dates ?? h.dates), floored: rtFloored(x) };
 }
 
 /**
@@ -217,7 +228,7 @@ export function forwardWho(sk, forward) {
   });
   let line = `These grade the #1 each call showed when it was made: ${parts.join('; ')}.`;
   if (own) {
-    line += ` Today's #1, ${rankerWho(sk.ranker).name}, scored on the real-time calls: ${pts(own.lift)} pts after ${own.d} days (t ${own.t.toFixed(1)}${own.dates ? `, calls made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}), in the table above.`;
+    line += ` Today's #1, ${rankerWho(sk.ranker).name}, scored on the real-time calls: ${pts(own.lift)} pts after ${own.d} days (t ${own.t.toFixed(1)}${own.floored ? ' if every call were independent' : ''}${own.dates ? `, calls made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}), in the table above.`;
   }
   return line;
 }
@@ -402,7 +413,7 @@ export function realtimeView(rt, max = 5, fwd = null) {
     missing: R[n].verdict === 'inputs_missing',
     byDays: Object.fromEntries(horizons.map((h) => {
       const r = h.rules[n] || {};
-      return [h.d, { lift: num(r.lift), t: num(r.t ?? r.lift_t), n: num(r.n), notDir: num(r.not_dir), verdict: r.verdict || null, missing: r.verdict === 'inputs_missing' }];
+      return [h.d, { lift: num(r.lift), t: num(r.t ?? r.lift_t), n: num(r.n), notDir: num(r.not_dir), verdict: r.verdict || null, missing: r.verdict === 'inputs_missing', floored: rtFloored(r) }];
     })),
   }));
   const withSign = Object.values(R).filter((r) => r.sign_holds != null);
@@ -466,7 +477,8 @@ export function realtimeView(rt, max = 5, fwd = null) {
     notes.push(`This table is rescored once a day, in the evening after the close. The live forward test below is updated every hour and has since graded more calls (${ahead.map((x) => `${x.live.toLocaleString()} at ${x.d} days`).join(', ')}), so its counts run ahead of these until then.`);
   }
   const shown = notes.length ? notes.join(' ') : null;
-  return { main, horizons, rows, sameSign, verdict, survivor, next90, missing, shown, total: Object.keys(R).length };
+  const floored = rows.some((r) => Object.values(r.byDays).some((x) => x.floored && x.lift != null && !x.missing));
+  return { main, horizons, rows, sameSign, verdict, survivor, next90, missing, shown, floored, total: Object.keys(R).length };
 }
 
 export function realtimeLabel(name) {
