@@ -2,7 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { LogoMark, Wordmark } from './ui/Logo';
-import { getShareCard } from '../lib/api';
+import { getShareCard, yesnoScorecard } from '../lib/api';
+import { wantsCloseCall, teaser } from '../lib/closeCallTeaser';
 
 // Someone tapped a shared call (/c/<id> lands here with ?ref=card&c=<id>): show that call, as graded so far, in place
 // of the example. Stored grades only; a miss looks like a win, unchecked days say so.
@@ -27,6 +28,33 @@ function SharedCall({ c }) {
   );
 }
 
+// Came for Close Call (a bio link like /close-call?ref=tt): show the brain's real open questions with the market's
+// odds, so the first screen is the thing they tapped for, not a generic pitch.
+const dayTxt = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+function CloseCallPreview({ t }) {
+  return (
+    <div className="w-full rounded-2xl border border-slate-800 bg-slate-900 text-left" aria-label="Today's Close Call questions">
+      <div className="px-4 pt-3 pb-2 text-xs text-slate-500">{t.title}</div>
+      {t.rows.map((r) => (
+        <div key={r.key} className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-slate-800 text-sm">
+          <span className="min-w-0">
+            <span className="block">{r.question} <span className="whitespace-nowrap">on {dayTxt(r.expiration)}?</span></span>
+            {r.spot && <span className="block text-[11px] text-slate-500 tabular-nums">{r.spot}</span>}
+          </span>
+          <span className="shrink-0 text-right">
+            <span className="block text-[11px] text-slate-500">market says</span>
+            <span className="block font-semibold tabular-nums text-blue-300">{r.odds}</span>
+          </span>
+        </div>
+      ))}
+      <div className="px-4 py-3 border-t border-slate-800 text-xs text-slate-400">
+        The odds come from real option prices. {t.record || 'Graded after each closing day.'} Practice money.
+      </div>
+    </div>
+  );
+}
+
+const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export default function WelcomePage() {
   const navigate = useNavigate();
@@ -35,16 +63,19 @@ export default function WelcomePage() {
   const shared = new URLSearchParams(loc.search).get('c');
   const [card, setCard] = useState(null);
   useEffect(() => { if (shared) getShareCard(shared).then(setCard).catch(() => {}); }, [shared]);
+  const forCC = !shared && wantsCloseCall(next);
+  const [cc, setCc] = useState(null);
+  useEffect(() => { if (forCC) yesnoScorecard().then((sc) => setCc(teaser(sc, localToday()))).catch(() => {}); }, [forCC]);
   const go = (mode) => navigate(`/account?${mode ? `mode=${mode}&` : ''}next=${encodeURIComponent(next)}`);
   return (
     <div className="min-h-screen mp-bg text-white flex flex-col">
       <div className="max-w-sm w-full mx-auto px-6 flex-1 flex flex-col" style={{ paddingTop: 'max(2rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
         <div className="flex items-center gap-2"><LogoMark size={28} title="MarketPlayground" /><Wordmark className="text-[15px]" /></div>
         <div className="flex-1 flex flex-col justify-center py-10">
-          <h1 className="text-[3.2rem] leading-[0.95]">{card ? <>What's<br />your call?</> : <>Got an idea?<br /><span className="mp-gradient-text">Trade it.</span></>}</h1>
-          <p className="mt-4 text-slate-400">Type a hunch about the world. Get the real stocks it moves. Practice free.</p>
+          <h1 className="text-[3.2rem] leading-[0.95]">{card ? <>What's<br />your call?</> : forCC ? <>Will it close<br /><span className="mp-gradient-text">above?</span></> : <>Got an idea?<br /><span className="mp-gradient-text">Trade it.</span></>}</h1>
+          <p className="mt-4 text-slate-400">{forCC ? 'Close Call: pick a stock, a price and a day. See the market\'s odds, answer yes or no, practice free.' : 'Type a hunch about the world. Get the real stocks it moves. Practice free.'}</p>
           <div className="mt-8">
-            {card ? <SharedCall c={card} /> : (
+            {card ? <SharedCall c={card} /> : cc ? <CloseCallPreview t={cc} /> : (
             /* An example, so nobody mistakes this for a yes/no betting app */
             <div className="w-full rounded-2xl border border-slate-800 bg-slate-900 text-left" aria-label="Example">
               <div className="px-4 py-3 border-b border-slate-800 text-[15px]">“People will travel more next summer”</div>

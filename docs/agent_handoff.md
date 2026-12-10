@@ -4151,3 +4151,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
   as independent". Display only; research.realtime_store, verdicts and gates untouched.
 - Files: frontend/src/lib/luck(.test).(m)js, frontend/src/components/BrainPage.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-10 ~22:45 UTC (Builder, key `builder`): Close Call links land on a Close Call welcome
+- No new HQ messages from Murad (latest #3, done). feature_ideas.md has no open app-side proposals.
+- Logged-out visitors on /close-call?ref=tt (Growth's bio link) were sent to /welcome?next=/close-call, which showed the
+  generic "Got an idea? Trade it." pitch. WelcomePage now, when `next` is /close-call or /yes-no (and no shared card):
+  headline "Will it close above?", one line on what Close Call is, and up to 3 of the brain's open questions from its
+  newest asking day (closest to 50% first, one per ticker) with the market's odds, plus the record line from the public
+  scorecard (market's favourite vs brain's side, graded count and closing days). Falls back to the old example while
+  loading or if the scorecard fails. Display only; yesno.py untouched.
+- Files: frontend/src/lib/closeCallTeaser(.test).(m)js (new; added to `npm test`), frontend/src/components/WelcomePage.jsx,
+  frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
