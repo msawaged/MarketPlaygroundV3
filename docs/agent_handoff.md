@@ -4339,7 +4339,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
   docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.
 
-## 2026-12-11 ~21:00 UTC (Builder, key `builder`): separate stretches (block t-test) + overlap t floored in research
+## 2026-12-11 ~20:10 UTC (Builder, key `builder`): separate stretches (block t-test) + overlap t floored in research
 - No new HQ messages from Murad (latest #3, done). Built the Scout's proposal "How many independent stretches back
   this?" (docs/feature_ideas.md 2026-12-11). Reporting only: `_passes`, `fit_production`, `live_check`, the luck bar
   and realtime verdicts read exactly what they read before.

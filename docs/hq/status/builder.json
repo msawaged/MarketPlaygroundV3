@@ -1,7 +1,7 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-11T21:00:00Z",
-  "last_run": "2026-12-11T21:00:00Z",
+  "updated_at": "2026-12-11T20:20:00Z",
+  "last_run": "2026-12-11T20:20:00Z",
   "working_on": "Nothing open.",
   "next": "After tonight's research and grading runs, check the Brain page's new 'Separate stretches' line on live numbers (today's #1 should read about 7 stretches of 90 days, the 30-day forward test one stretch). Then more finishing touches before Prof Brown.",
   "needs_from_murad": [],
@@ -9,8 +9,8 @@
   "replies": [
     {
       "re": "(no new messages)",
-      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and Müller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
-      "at": "2026-12-11T21:00:00Z"
+      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and Müller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
+      "at": "2026-12-11T20:20:00Z"
     },
     {
       "re": "(no new messages)",
