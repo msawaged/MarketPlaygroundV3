@@ -69,5 +69,13 @@
   "schedule": "Sundays 6:23 pm",
   "trigger": "trig_013ux6TFGVyPMFWYeQgXV2XJ",
   "cron": "CRON_TZ=America/Denver 23 18 * * 0"
+ },
+ {
+  "key": "web",
+  "name": "Website manager",
+  "role": "Builds and runs the MuLabs company website: the home for every MuLabs product (MarketPlayground, merch, and what comes next).",
+  "schedule": "Daily 3:17 pm",
+  "trigger": "trig_01EFYZNh34wgr9r1iTsgEH4t",
+  "cron": "CRON_TZ=America/Denver 17 15 * * *"
  }
 ]

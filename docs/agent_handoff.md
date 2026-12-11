@@ -4361,3 +4361,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 ## 2026-12-11 ~20:45 UTC (Weekly brain upgrade, key `brain`): nothing built
 - No new HQ messages (latest #3). Docs only: docs/brain_upgrades.md entry, docs/hq/status/brain.json. No code change.
 - Don't change how the live #1 is picked before its first own 7-day grades (Dec 7+ calls, due ~Dec 14-15).
+
+## 2026-12-11 ~21:25 UTC (Chair, key `chair`): new HQ agent `web`, the MuLabs company website
+- Murad asked for an agent just for the MuLabs website (the company hub for every MuLabs product). New folder `site/`
+  (static HTML, no build), served by Render static site `mulabs-site` (srv-dce6h4flot8c7397gnf0,
+  https://mulabs-site.onrender.com), auto-deploy OFF. The `web` agent commits site changes with [skip render] and deploys
+  only that service. Other agents: leave `site/` to `web`.
+- Files: site/index.html, site/README.md, docs/hq/agents.json, docs/hq/status/web.json.
