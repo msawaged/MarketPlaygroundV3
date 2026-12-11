@@ -347,6 +347,14 @@ console.log('luck forward-who ok');
   const quiet = skewView({ days: 14, calls: 3, picks: 9, all: { differ: 0, share: 0 }, session: { picks: 0 }, outside: { picks: 9, differ: 0 } });
   assert.match(quiet.session, /None of the sampled calls were made while the market was open/);
   assert.equal(quiet.top1, '');
+  // live 2026-12-11: "most often atv and how late it follows the S&P" (a raw research code on the Brain page)
+  const atv = skewView({
+    days: 14, calls: 60, picks: 298, all: { picks: 298, differ: 59, share: 0.198 }, session: { picks: 65, differ: 55, share: 0.85 },
+    outside: { picks: 233, differ: 4, share: 0.017 }, session_calls: 12, worst: ['atv', 'delay', 'reg_calm'],
+    worst_detail: { atv: { differ_session: 5 }, delay: { differ_session: 53 }, reg_calm: { differ_session: 1 } },
+  });
+  assert.match(atv.session, /most often how late it follows the S&P and last month's trading volume vs its usual\./);
+  assert.doesNotMatch(atv.session, /\batv\b/);
 }
 console.log('skewView ok');
 

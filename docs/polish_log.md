@@ -3240,3 +3240,23 @@ price ~9 hours old and "market says" implied live odds.
 Changed: closeCallTeaser shows "$279.59 when asked"; WelcomePage label "market said" and the footer "Odds and prices
 are from when the brain asked, read from real option prices." Text only; no odds, record or question changed. Test in
 closeCallTeaser.test.mjs.
+
+## 2026-12-11 (~03:30 UTC = Thu Dec 10 10:30 PM ET; fourth run for Dec 10)
+
+Walked /welcome, /trending, /live, /story (all 6 slides), /account, /close-call, /welcome?next=/close-call, /methods,
+/brain (scorecard opened) on the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ
+messages from Murad (latest #3). Checked the Builder's Close Call learning status against /v4/yesno/scorecard
+(learning: 160 graded, waiting for 200, min_t 1.5, 5 closing days) ✓; trending "vs S&P" GSUN -20.1 - 0.8 x -3.1 = -17.6 ✓,
+BIDU -4.0 - 1.5 x -3.1 = +0.7 ✓.
+
+Found: Brain scorecard, "Same inputs as in testing?" read "55 of 65 ideas had an input that differed, most often atv and
+how late it follows the S&P". `atv` (abnormal turnover, short-term momentum input) was added to research.FEATS without a
+plain name in luck.js INPUT_LABEL, so the raw code reached the screen. And "most often" was wrong: /v4/brain
+skill.skew.worst_detail has atv differing on 5 of the 5 in-session ideas that have it vs delay and mu_age on 53 of 65
+each (the backend ranks by share). Also the regime labels read "(trend)/(stress)/(calm)" while the page's mood box says
+Steady climb / Turbulent / In between.
+
+Changed: INPUT_LABEL atv = "last month's trading volume vs its usual"; regime labels match the mood box; skewView orders
+the "most often" inputs by how many in-session ideas differed (now "how late it follows the S&P and days since the
+trend line turned"). New backend test test_input_labels.py fails when any research.MARKET_KEYS input lacks a label.
+Display only; no input, pick or gate changed. Tests in luck.test.mjs.

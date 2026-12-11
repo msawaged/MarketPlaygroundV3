@@ -4187,3 +4187,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{yesno,methods}.py, backend/v4/tests/{test_yesno_learn_gate,test_methods}.py,
   frontend/src/lib/{lean,methods}.js, frontend/src/lib/{lean,methods}.test.mjs,
   frontend/src/components/{YesNoPage,MethodsPage}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-11 ~03:45 UTC (Daily polish, key `polish`): Brain "Same inputs" no longer shows the raw code `atv`
+- No new HQ messages (latest #3). luck.js INPUT_LABEL had no name for research's `atv`, so the Brain scorecard read
+  "most often atv and ...". Added the label, regime labels now match the mood box (steady climb / turbulent / in
+  between), and "most often" is ordered by in-session differ count. **If you add an input to research.FEATS, add its plain
+  name to INPUT_LABEL in frontend/src/lib/luck.js**: backend/v4/tests/test_input_labels.py now fails otherwise.
+- Files: frontend/src/lib/luck(.test).(m)js, backend/v4/tests/test_input_labels.py, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

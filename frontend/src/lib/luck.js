@@ -508,8 +508,10 @@ const INPUT_LABEL = {
   rmom: 'risk-adjusted momentum', eslope: 'trend slope', ear: 'the move around its last report', acc: 'return acceleration',
   corr: 'correlation with the S&P', st: 'eye-catching up days', mu_dist: 'distance from the trend line',
   mu_slope: 'the trend line\'s slope', mu_up: 'the trend line\'s direction', mu_age: 'days since the trend line turned',
-  mu_flips: 'how choppy the trend line is', reg_trend: 'the market mood (trend)', reg_crisis: 'the market mood (stress)',
-  reg_calm: 'the market mood (calm)',
+  mu_flips: 'how choppy the trend line is', atv: 'last month\'s trading volume vs its usual',
+  // Same names as the market-mood box on this page (backend "trending" / "crisis" / "calm").
+  reg_trend: 'the market mood (steady climb)', reg_crisis: 'the market mood (turbulent)',
+  reg_calm: 'the market mood (in between)',
 };
 
 /**
@@ -527,7 +529,10 @@ export function skewView(s) {
   const S = s.session || {};
   if (S.picks > 0) {
     const sc = `${s.session_calls} call${s.session_calls === 1 ? '' : 's'}`;
-    const w = (s.worst || []).filter((k) => (s.worst_detail?.[k]?.differ_session || 0) > 0);
+    // "Most often" by how many in-session ideas differed: the backend ranks by share of ideas that have the input, and
+    // live 2026-12-11 listed atv first at 5 of 5 (most ideas lack it) ahead of delay at 53 of 65.
+    const ds = (k) => s.worst_detail?.[k]?.differ_session || 0;
+    const w = (s.worst || []).filter((k) => ds(k) > 0).map((k, i) => [k, i]).sort((a, b) => ds(b[0]) - ds(a[0]) || a[1] - b[1]).map(([k]) => k);
     session = S.differ > 0
       ? ` On the ${sc} made while the market was open, ${S.differ} of ${S.picks} ideas had an input that differed${w.length ? `, most often ${w.slice(0, 2).map(label).join(' and ')}` : ''}.`
       : ` On the ${sc} made while the market was open, every input matched.`;
