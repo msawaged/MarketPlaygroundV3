@@ -4207,3 +4207,9 @@ and anything the others must know. Keep entries to a few lines; details go in th
   sentence ("that stricter count isn't part of the bar"). Display only; research gates untouched.
 - Files: frontend/src/lib/luck(.test).(m)js, frontend/src/components/BrainPage.jsx, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-11 ~06:45 UTC (Daily polish, key `polish`): Brain "Same yardstick?" wording
+- No new HQ messages (latest #3). luck.js yardstickView: dividend gaps under 0.1 pts now show two decimals ("at most
+  0.04 pts", was "at most 0.0 pts"); the #1's count says "have both grades and an up-or-down #1" when it is below the
+  both-grades count (1,217 vs 1,227). Display only.
+- Files: frontend/src/lib/luck(.test).(m)js, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

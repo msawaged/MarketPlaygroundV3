@@ -3260,3 +3260,23 @@ Changed: INPUT_LABEL atv = "last month's trading volume vs its usual"; regime la
 the "most often" inputs by how many in-session ideas differed (now "how late it follows the S&P and days since the
 trend line turned"). New backend test test_input_labels.py fails when any research.MARKET_KEYS input lacks a label.
 Display only; no input, pick or gate changed. Tests in luck.test.mjs.
+
+## 2026-12-11 (~06:30 UTC = Fri 1:30 AM ET, overnight; fifth run for Dec 10)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain (scorecard opened), /methods, /hot-trades,
+/journey, /terms, /privacy, /learning, /reel, /hq on the live site at 390x844: no page errors, no 4xx/5xx (only
+/learning's owner-only 403), no horizontal overflow. No new HQ messages from Murad (latest #3). Checked against
+/v4/brain: confidence split all-calls lift -0.0035 -> "-0.4 pts" ✓ ((186x0.08 + 92x-2.5 + 51x1.96)/329); lead-fading
+line 2.2 -> 0.6 over Dec '24-Jul '26 = -1.0/yr ✓; strategist leader 2.8 - 2.0 = 0.8 and 2.8 - 1.0 = 1.8 ✓; MuLine
+18.4 - 15.4 = 3.0 ✓.
+
+Found (Brain scorecard, "Same yardstick?"):
+- "For the other 4 ways in the table, counting dividends moves the lead by at most 0.0 pts." The largest gap is
+  0.0004 (0.04 pts); one decimal turned it into "at most 0.0", which reads like a bug to an expert.
+- "on the 1,217 real-time calls graded 30 days on that have both" next to "1,227 of 1,419 calls have both grades so
+  far". The #1 row skips the 10 calls whose #1 was a ↕ idea (rules['app (current #1)'].tr.n 1217 vs tr_calls 1227);
+  two different counts for "have both" with no reason given.
+
+Changed: luck.js yardstickView shows two decimals below 0.1 pts ("at most 0.04 pts", "less than 0.01" when ~0), and
+says "that have both grades and an up-or-down #1" when the #1 row's count is below the both-grades count. Display
+only; no grade, t or gate changed. Tests in luck.test.mjs.

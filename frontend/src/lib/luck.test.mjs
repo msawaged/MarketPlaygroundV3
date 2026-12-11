@@ -382,9 +382,24 @@ console.log('skewView ok');
     },
   }, ['app (current #1)', 'low volatility', 'momentum']);
   assert.equal(v.d, 30);
-  assert.match(v.result, /on the 390 real-time calls graded 30 days on that have both: our #1 as shown led our average idea by \+1\.7 pts on price only and \+1\.5 pts with dividends, and beat the S&P 53% vs 55% of the time\./);
+  // 390 < the 400 with both grades: the #1 row skips calls whose #1 was a ↕ idea, and says so
+  assert.match(v.result, /on the 390 real-time calls graded 30 days on that have both grades and an up-or-down #1: our #1 as shown led our average idea by \+1\.7 pts on price only and \+1\.5 pts with dividends, and beat the S&P 53% vs 55% of the time\./);
   assert.equal(v.spread, 'For the one other way in the table, counting dividends moves the lead by at most 0.6 pts.');
   assert.match(v.fill, /400 of 800 calls have both grades so far/);
+  // live shape, Dec 11: gaps of a few hundredths read "at most 0.04 pts", never "at most 0.0 pts"
+  const live = yardstickView({ by_days: { 30: { n: 1419, tr_calls: 1227, rules: {
+    'app (current #1)': { tr: { n: 1217, lift_px: 0.0077, lift_tr: 0.0075, beat_px: 0.5053, beat_tr: 0.5094 } },
+    'avoid right-skewed stocks (-z_rskew)': { tr: { n: 1227, lift_px: 0.0208, lift_tr: 0.0204 } },
+    'illiquidity premium (z_amihud)': { tr: { n: 1227, lift_px: 0.0157, lift_tr: 0.0156 } },
+  } } } }, ['app (current #1)', 'avoid right-skewed stocks (-z_rskew)', 'illiquidity premium (z_amihud)']);
+  assert.match(live.result, /on the 1,217 real-time calls graded 30 days on that have both grades and an up-or-down #1:/);
+  assert.equal(live.spread, 'For the other 2 ways in the table, counting dividends moves the lead by at most 0.04 pts.');
+  const tiny = yardstickView({ by_days: { 30: { n: 100, tr_calls: 100, rules: {
+    'app (current #1)': { tr: { n: 100, lift_px: 0.01, lift_tr: 0.01, beat_px: 0.5, beat_tr: 0.5 } },
+    'x': { tr: { n: 100, lift_px: 0.01, lift_tr: 0.01001 } },
+  } } } }, ['app (current #1)', 'x']);
+  assert.match(tiny.result, /that have both: our #1/);
+  assert.equal(tiny.spread, 'For the one other way in the table, counting dividends moves the lead by less than 0.01 pts.');
 }
 console.log('yardstickView ok');
 

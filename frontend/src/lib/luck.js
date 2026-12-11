@@ -597,12 +597,19 @@ export function yardstickView(rt, names = []) {
     return { intro, result: 'Each real-time grade is now also stored with dividends counted; older grades fill in a few hundred stocks a night, and the comparison shows here once enough calls have both.', spread: null, fill: null };
   }
   const t = h.rules['app (current #1)'].tr;
-  const result = `Re-graded with dividends counted, on the ${Number(t.n).toLocaleString()} real-time calls graded ${h.d} days on that have both: our #1 as shown led our average idea by ${pts(t.lift_px)} pts on price only and ${pts(t.lift_tr)} pts with dividends, and beat the S&P ${pc(t.beat_px)} vs ${pc(t.beat_tr)} of the time.`;
+  // The #1 row counts only calls whose #1 was an up-or-down idea (a ↕ #1 can't be compared), so its count can sit a
+  // little below the "N of M calls have both grades" line; say why rather than show two different counts unexplained.
+  const trCalls = num(h.tr_calls);
+  const which = trCalls != null && num(t.n) < trCalls ? 'have both grades and an up-or-down #1' : 'have both';
+  const result = `Re-graded with dividends counted, on the ${Number(t.n).toLocaleString()} real-time calls graded ${h.d} days on that ${which}: our #1 as shown led our average idea by ${pts(t.lift_px)} pts on price only and ${pts(t.lift_tr)} pts with dividends, and beat the S&P ${pc(t.beat_px)} vs ${pc(t.beat_tr)} of the time.`;
   const gaps = names
     .filter((n) => n !== 'app (current #1)' && ok(h.rules[n]))
     .map((n) => Math.abs(h.rules[n].tr.lift_tr - h.rules[n].tr.lift_px));
+  // Gaps are usually a few hundredths of a point: one decimal would read "at most 0.0 pts".
+  const maxGap = gaps.length ? Math.max(...gaps) * 100 : 0;
+  const gapText = maxGap < 0.005 ? 'less than 0.01' : maxGap < 0.1 ? `at most ${maxGap.toFixed(2)}` : `at most ${maxGap.toFixed(1)}`;
   const spread = gaps.length
-    ? `For ${gaps.length === 1 ? 'the one other way' : `the other ${gaps.length} ways`} in the table, counting dividends moves the lead by at most ${(Math.max(...gaps) * 100).toFixed(1)} pts.`
+    ? `For ${gaps.length === 1 ? 'the one other way' : `the other ${gaps.length} ways`} in the table, counting dividends moves the lead by ${gapText} pts.`
     : null;
   const n = num(h.n), f = num(h.tr_calls);
   const fill = n && f != null && f < n * 0.95
