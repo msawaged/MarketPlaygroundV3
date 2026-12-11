@@ -16,6 +16,7 @@ def test_methods_facts_are_the_live_constants():
     assert f["live_days"] == research.LIVE_DAYS and f["live_min_calls"] == research.LIVE_MIN_CALLS
     assert f["luck_alpha"] == research.LUCK_ALPHA
     assert f["time_blocks"] == research.TIME_BLOCKS and f["pbo_blocks"] == research.PBO_BLOCKS
+    assert f["steady_min"] == research.STEADY_MIN
     assert f["risk_free_pct"] == round(strategy.RISK_FREE * 100, 2)
     assert f["min_days_to_expiry"] == strategy.MIN_DAYS_TO_EXPIRY
     assert f["yesno_max_days"] == yesno.MAX_DAYS and f["yesno_max_tilt"] == yesno.MAX_TILT
@@ -38,3 +39,15 @@ def test_methods_route_serves_the_facts():
     r = TestClient(app).get("/v4/methods")
     assert r.status_code == 200
     assert r.json()["min_t"] == research.MIN_T
+
+
+def test_methods_page_states_the_rule_gate_the_code_runs():
+    """A fixed research rule's gate includes the luck bar and the steady-stretches check (research.rule_candidates),
+    so /methods must not call those reporting-only for every way, and must quote the stretches from the facts."""
+    import inspect
+    src = inspect.getsource(research.rule_candidates)
+    assert '"clear"' in src and '"clear_adj"' in src and '"steady"' in src
+    page = (Path(__file__).resolve().parents[3] / "frontend/src/components/MethodsPage.jsx").read_text()
+    assert "{v.steadyMin} of {v.blocks} stretches" in page
+    assert "fixed rule from our research list" in page
+    assert "a luck bar that raises the bar for every way ever tried" not in page  # the old 'reporting only' wording

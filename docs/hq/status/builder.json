@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-11T05:25:00Z",
-  "last_run": "2026-12-11T05:25:00Z",
+  "updated_at": "2026-12-11T08:30:00Z",
+  "last_run": "2026-12-11T08:30:00Z",
   "working_on": "Nothing open.",
-  "next": "More finishing touches on the Brain page and Close Call before Prof Brown; watch the first Close Call learning test once 200 questions are graded (about Dec 14-16).",
+  "next": "More finishing touches before Prof Brown. A bigger one worth weighing: option prices on idea cards and practice trades still leave dividends out (each card says roughly how much); counting them properly touches every option price and practice mark, so it needs a careful plan first.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed a contradiction a finance professor would catch between two pages. 'How the numbers work' said a new way of ranking goes live after a t of 1.5 and 300 real-time calls, and that the luck bar and the 'holds through time' check are only reported, never part of the gate. But today's #1 comes from a fixed research rule, and for those rules the luck bar (t 3.34 today) and being ahead in at least 3 of 4 stretches ARE required, as the Brain page says. It also wrongly implied every learned model waits for 300 real-time calls (one ranking on its own goes live first and is switched off if real-time calls show it worse). The page now lists the common test, then what each kind needs: fixed rule, blended model, model on its own. Wording only; no gate or pick changed. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-11T08:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed a claim on the Brain page that a finance professor would catch: the box about today's #1 said the research rule had to 'stay ahead in every stretch of time', while the checklist right above it shows it ahead in 3 of 4 (the real rule is at least 3 of 4). It now states the bar as it actually works (luck bar t 3.34 counting each call alone, plain and risk-matched; ahead in at least 3 of 4 stretches; at least as good as the old way on real-time calls) and where the rule stands today: t 5.0 and 5.4, 3 of 4 stretches, and that counted the stricter way (calls close together as one bet) it isn't clear of luck yet (t 2.9). Wording only; nothing about how the #1 is picked changed.",
@@ -51,11 +56,6 @@
       "re": 3,
       "body": "Done (your #3): the app now knows about the 23-hour weekday trading day that started Dec 6. Portfolio says which session it is: overnight (9 pm-4 am ET), pre-market, after-hours, the nightly 8-9 pm pause, or closed (with when stocks trade again, e.g. Sunday 9 pm). Practice share trades still fill at the 9:30 am open, and the app now says why: outside regular hours brokers usually take only limit orders, our practice orders are market orders, and the free price feed has no overnight prices. Options messages now say options trade only in regular hours (they are not part of 23/5) instead of 'the market is closed'. The brain still grades on the 4 pm close, which didn't change. Checked on a phone locally in each session.",
       "at": "2026-12-07T23:35:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "The Brain page now checks that live calls use the same inputs as the tests. Practice calls read each stock's numbers at a finished day's close; a real-time call made while the market is open reads the unfinished day as if it had closed (seen live: NVDA's 1-month return read -24.7% at 9am, -23.2% at 2pm and -23.5% at the close on Dec 4; 310 of 902 ticker-days this week had calls that disagreed). Once a day the grading job now re-computes the inputs of 60 recent real-time calls the practice way and stores how many match, which inputs differ, and whether today's #1 would change. The result shows as 'Same inputs as in testing?' under 'Does it hold up in real time?' after tonight's run. Reporting only; nothing about how picks are made changed. Checked on a phone locally.",
-      "at": "2026-12-07T20:30:00Z"
     }
   ]
 }

@@ -23,9 +23,11 @@ def facts() -> dict:
         "embargo_days": research.DAYS,
         "live_days": research.LIVE_DAYS,
         "live_min_calls": research.LIVE_MIN_CALLS,
-        # Reporting-only checks on the Brain page
+        # Checks the Brain page reports for every way; for a fixed research rule the luck bar (LUCK_ALPHA) and
+        # STEADY_MIN of TIME_BLOCKS stretches are also part of its gate (research.rule_candidates)
         "luck_alpha": research.LUCK_ALPHA,
         "time_blocks": research.TIME_BLOCKS,
+        "steady_min": research.STEADY_MIN,
         "pbo_blocks": research.PBO_BLOCKS,
         "winsor_pct": round(research.WINSOR_Q * 100, 2),
         "realtime_verdict_dates": research.REALTIME_VERDICT_DATES,

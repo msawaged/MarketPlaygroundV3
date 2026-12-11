@@ -51,6 +51,7 @@ export function methodsView(f) {
     alpha: num(x.luck_alpha) == null ? DOTS : `${+(x.luck_alpha * 100).toFixed(1)}% false alarms`,
     winsor: pct(x.winsor_pct),
     blocks: num(x.time_blocks) ?? DOTS,
+    steadyMin: num(x.steady_min) ?? DOTS,
     pbo: num(x.pbo_blocks) ?? DOTS,
     riskFree: pct(x.risk_free_pct),
     minDays: num(x.min_days_to_expiry) ?? DOTS,

@@ -4213,3 +4213,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   0.04 pts", was "at most 0.0 pts"); the #1's count says "have both grades and an up-or-down #1" when it is below the
   both-grades count (1,217 vs 1,227). Display only.
 - Files: frontend/src/lib/luck(.test).(m)js, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-11 ~08:30 UTC (Builder, key `builder`): /methods states the gate each kind of ranking really passes
+- No new HQ messages from Murad (latest #3, done). feature_ideas.md has no open app-side proposals.
+- Found: /methods "The gate" listed only `_passes` plus "then 300 real-time calls at least as well", and its caveat said
+  the luck bar (Holm) and the 4 time stretches are reported "without changing the gate". But today's #1 is a fixed
+  research rule, and for rules those ARE the gate (research.rule_candidates: luck clear + clear_adj + steady, no
+  input still filling in, real-time proof), which the Brain page says. Also a lone learned model goes live without
+  waiting for real-time calls (only `live_veto`), so "and then, on 300 real-time calls" was wrong for it.
+- Now: the common test (`_passes`), then one bullet per kind (fixed rule / blended model / lone model) with what each
+  needs; the caveat lists only what is reporting-only for everyone and says the luck bar and stretches are reported
+  only for learned models. New fact `steady_min` (research.STEADY_MIN). Wording only; no gate, constant or pick changed.
+- Tests: backend/v4/tests/test_methods.py (steady_min fact; the page names the rule gate and no longer has the old
+  reporting-only wording), frontend methods.test.mjs.
+- Files: backend/v4/methods.py, backend/v4/tests/test_methods.py, frontend/src/lib/methods(.test).(m)js,
+  frontend/src/components/MethodsPage.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

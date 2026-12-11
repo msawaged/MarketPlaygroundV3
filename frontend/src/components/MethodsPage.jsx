@@ -96,21 +96,32 @@ export default function MethodsPage() {
       <Section id="gate" title="The gate: when a new way of ranking goes live">
         <p>Research tests ways of ranking walk-forward by market date, with a {v.embargo}-day gap between the calls a
           way learns from and the calls it's tested on, so no outcome it learned from overlaps a test period.</p>
-        <p>A way can set the #1 only if, on test calls it never saw:</p>
+        <p>Every way must first pass this, on test calls it never saw:</p>
         <ul className="space-y-1">
           <Dot>its lead is at least {v.minLift} with a t-statistic of at least {v.minT};</Dot>
           <Dot>its #1 beats the S&amp;P at least as often as the app's own ranking's #1. Once each stock's beta is
             stored, that comparison is risk-matched (the plain beat rate may then trail by up to {v.slack}), and its lead
-            on a risk-matched basis must also be above zero with t at least {v.minTRisk};</Dot>
-          <Dot>and then, on at least {v.liveCalls} calls made in real time and graded at {v.liveDays} days, it does at
-            least as well as the app's own ranking's #1 on the same calls.</Dot>
+            on a risk-matched basis must also be above zero with t at least {v.minTRisk}.</Dot>
         </ul>
-        <p>Honest caveat: the gate's t-statistic is a plain one. Calls made days apart share most of a {v.researchDays}-day
+        <p>What else it needs depends on the kind of way. "Real-time proof" below means: on at least {v.liveCalls} calls
+          made in real time and graded at {v.liveDays} days, its #1 does at least as well as the app's own ranking's #1
+          on the same calls.</p>
+        <ul className="space-y-1">
+          <Dot>A fixed rule from our research list (today's #1 comes from one). A rule fits nothing to past results, but
+            it is picked out of many tried, so it must also: clear the luck bar, which rises with every way ever tried
+            (Holm, {v.alpha}; the Brain page shows today's bar), counting each call alone, both plain and risk-matched;
+            be ahead of our average idea in at least {v.steadyMin} of {v.blocks} stretches of time; read no input that
+            is still filling in; and have real-time proof before it can go live.</Dot>
+          <Dot>A learned model blended into the app's own score needs real-time proof before it can go live.</Dot>
+          <Dot>A learned model ranking on its own can go live on the test above, and is switched off once
+            {` ${v.liveCalls}`} real-time calls show it doing worse than the app's own #1.</Dot>
+        </ul>
+        <p>Honest caveat: the gate's t-statistics are plain ones. Calls made days apart share most of a {v.researchDays}-day
           path, which makes a plain t look stronger than it is. So the Brain page also reports, without changing the
-          gate: a t-statistic that counts overlapping windows once (Newey-West style, by call date); a luck bar that
-          raises the bar for every way ever tried (Holm, {v.alpha}); whether the lead survives clipping the top and
-          bottom {v.winsor} of results; whether it holds in each of {v.blocks} stretches of time; the chance the winner
-          was picked by overfitting ({v.pbo}-block cross-validation); and whether the lead is fading. When the #1 isn't
+          gate: a t-statistic that counts overlapping windows once (Newey-West style, by call date); whether the lead
+          survives clipping the top and bottom {v.winsor} of results; the chance the winner was picked by overfitting
+          ({v.pbo}-block cross-validation); and whether the lead is fading. It shows the luck bar and
+          the {v.blocks} stretches for learned models too, where they are reported only. When the #1 isn't
           clear of luck, the page says so. It also gives a likely size for the #1's lead: the best-looking rule is
           usually the one luck helped most, so each fixed rule's lead is pulled toward the average rule's by how noisy it
           is compared with how much rules truly differ (empirical Bayes, Efron and Morris; the same idea Chen and
