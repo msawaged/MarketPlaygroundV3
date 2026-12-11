@@ -4338,3 +4338,22 @@ and anything the others must know. Keep entries to a few lines; details go in th
   the live rule's real-time proof (14 call days < one 30-day window). Reporting only; no gate touched.
 - Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
   docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.
+
+## 2026-12-11 ~21:00 UTC (Builder, key `builder`): separate stretches (block t-test) + overlap t floored in research
+- No new HQ messages from Murad (latest #3, done). Built the Scout's proposal "How many independent stretches back
+  this?" (docs/feature_ideas.md 2026-12-11). Reporting only: `_passes`, `fit_production`, `live_check`, the luck bar
+  and realtime verdicts read exactly what they read before.
+- `research._block_t(lift, dates, window)`: calls cut into window-long bins from the first call date (bins under
+  IM_MIN_CALLS=10 calls join a neighbour), t-test on the bin means with q-1 df (Ibragimov & Müller 2010). `_metrics`
+  adds im_q / lift_t_im / im_p / im_need / im_lifts / im_from / im_to and lift_adj_t_im; `_rt_row` and `luck()`
+  (app_im_*) pass them on; brain._forward summary adds im_q / lift_t_im / im_need.
+- Floor: `_metrics` lift_t_nw / lift_adj_t_nw / lift_w_t_nw and `vs_app` lift_diff_t_nw now use max(overlap se, plain
+  se), as brain._forward and the realtime block already did; `_metrics` stores `overlap_floor`. So a stored t_nw can no
+  longer exceed the plain t (ranker:v2.live's 30.93 gets fixed at its next refit). Frontend `rtFloored` reads the stored
+  `overlap_floor` first (the old |nw| > |plain| test can't fire once floored).
+- Frontend: `luck.stretchView` (+ tests in luck.test.mjs); Brain page luck card "Separate stretches." paragraph (today's
+  #1: ranker.oos, else the app's), one line under the live forward test, realtime "too early" verdict names the stretch
+  count. New fields appear after the next research/grader run. MethodsPage sentence, What's new.
+- Files: backend/v4/{research,brain}.py, backend/v4/tests/test_block_t.py (new), frontend/src/lib/luck(.test).(m)js,
+  frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, docs/{feature_ideas,agent_handoff}.md,
+  docs/hq/status/builder.json.

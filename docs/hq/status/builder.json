@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-11T17:30:00Z",
-  "last_run": "2026-12-11T17:30:00Z",
+  "updated_at": "2026-12-11T21:00:00Z",
+  "last_run": "2026-12-11T21:00:00Z",
   "working_on": "Nothing open.",
-  "next": "Once live, look at a Close Call question on JPM or XOM whose date crosses an ex-dividend date: the card should name the ex-date and its odds should sit near the call spread's own reading. Then more finishing touches before Prof Brown.",
+  "next": "After tonight's research and grading runs, check the Brain page's new 'Separate stretches' line on live numbers (today's #1 should read about 7 stretches of 90 days, the 30-day forward test one stretch). Then more finishing touches before Prof Brown.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and Müller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
+      "at": "2026-12-11T21:00:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed Close Call odds on stocks that go ex-dividend before the question's date, something a derivatives professor would check. The share price drops by the dividend that day and option prices know it, but Close Call read the quotes at the full price: puts and calls then disagree, and the smile read that as skew. On a 0.4% dividend (JPM-sized) that put the odds 4-6 points too high (e.g. 56% where the quotes themselves say 50%); the fallback could be 10 points off (XOM a week out across its ex-date: 50% vs 40%). Now every reading is made at the price less the dividends due by then (the same model idea cards use), YES and NO are priced and marked the same way, and the card says which ex-date it allowed for. Earlier Close Call trades keep their prices; grading and the brain's lean unchanged. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Practice options trades now show vega P&L, the first thing a derivatives professor would poke at. Before, an open options trade was valued at the volatility it opened at forever, so if implied volatility rose or fell the gain never moved: only the stock's price and time did. Now a trade opened at each strike's own implied volatility is valued at each strike's listed implied volatility today (with guards: every strike must have a quote, and no strike's volatility may more than double or halve, else it keeps the opening ones). Closing pays that same value. Trades opened at one volatility and Close Call spreads keep theirs on purpose. Under each trade the Portfolio now says how it's valued, e.g. 'avg 32.6%, 28.6% when it opened, up 4.0 pts'; 'How the numbers work' says the same. Nothing about grading, picks or Close Call prices changed. Checked on a phone locally.",
       "at": "2026-12-08T11:40:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed a hole in the real-time record before Prof Brown looks: when a company stops trading (bought out or delisted), its ideas used to never get graded, so they silently dropped out. That is survivor bias, and our methods page said real-time calls had none. Example: 8 real-time ROKU calls from early November (Fox bought Roku) were never graded. Now such an idea is graded at the stock's last price, as if sold for cash that day, while the S&P keeps running to the checkpoint (the standard fix researchers use). The Brain page labels those rows 'Stopped trading <date>' and its scorecard counts them, plus any it still can't grade (a ticker that only changed its name). 'How the numbers work' explains the rule. Nothing about picks, gates or the grade formula changed.",
-      "at": "2026-12-08T08:40:00Z"
     }
   ]
 }

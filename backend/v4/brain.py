@@ -341,7 +341,7 @@ def _forward() -> dict:
         `days` the distinct call days and n_eff about how many independent calls the n is worth. The page judges
         "luck" on lift_t_nw. Reporting only: nothing here feeds ranking or a gate."""
         import numpy as np
-        from .research import _se_overlap
+        from .research import _block_t, _se_overlap
         n = len(tops)
         mean = sum(lifts) / n
         sd = math.sqrt(sum((x - mean) ** 2 for x in lifts) / (n - 1)) if n > 1 else 0.0
@@ -362,6 +362,10 @@ def _forward() -> dict:
             se_h = max(se_h, se_p)
             out_["lift_t_nw"] = round(mean / se_h, 2) if se_h > 0 else 0.0
             out_["n_eff"] = int(round(min(n, n * (se_p / se_h) ** 2))) if se_h > 0 else n
+            # how many separate checkpoint-long stretches of market these calls cover (research._block_t)
+            im = _block_t(np.array(lifts, dtype=float), dates, window=max(int(window), 1))
+            if im:
+                out_.update({k: im[k] for k in ("im_q", "lift_t_im", "im_need", "im_from", "im_to") if k in im})
         return out_
 
     for d in sorted({k[0] for k in groups}):

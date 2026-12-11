@@ -15,9 +15,42 @@ const num = (v) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v))
  * overlap_floor. On Dec 10 "avoid right-skewed stocks" read t 7.4 at 30 days on 13 call days (overlap count 25.6).
  */
 export const rtFloored = (r) => {
+  // Since Dec 11 research stores the overlap-honest t already floored at the plain one and says so (overlap_floor);
+  // results stored before that show it by the overlap t coming out larger.
+  if (r?.overlap_floor != null) return Boolean(r.overlap_floor);
   const p = num(r?.lift_t), w = num(r?.lift_t_nw);
   return p != null && w != null && Math.abs(w) > Math.abs(p);
 };
+
+const shortDay = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+/**
+ * "How many independent stretches back this?" (research._block_t, Ibragimov & Mueller 2010; reporting only). The calls
+ * are cut into stretches one grading window apart, each stretch's lead averaged, and a plain t-test run on those few
+ * averages. m: {im_q, lift_t_im, im_need, im_lifts, im_from, im_to, n}; window: the grading days. Returns
+ * {q, t, need, clears, few, text} or null when not stored.
+ */
+export function stretchView(m, window = 90) {
+  const q = num(m?.im_q);
+  if (q == null || q < 1) return null;
+  const n = num(m?.n ?? m?.beliefs);
+  const span = m?.im_from && m?.im_to ? ` (${shortDay(m.im_from)} to ${shortDay(m.im_to)})` : '';
+  if (q < 2 || num(m?.lift_t_im) == null) {
+    return {
+      q, t: null, need: null, clears: false, few: true,
+      text: `All ${n != null ? `${n.toLocaleString()} ` : ''}calls${span} fall within one ${window}-day stretch of market, so they are closer to one bet than to many: too early to tell, whatever the t.`,
+    };
+  }
+  const t = Number(m.lift_t_im), need = num(m.im_need), clears = need != null && t >= need;
+  const few = q < 4;
+  const lifts = Array.isArray(m.im_lifts) && m.im_lifts.length === q ? m.im_lifts.map((v) => pts(v)).join(', ') : null;
+  const text = `These calls${span} span ${q} separate ${window}-day stretches of market.`
+    + (lifts ? ` The lead stretch by stretch, oldest first: ${lifts} pts.` : '')
+    + ` Treating each stretch as one result, t is ${t.toFixed(1)} across them${need != null ? ` (about ${need.toFixed(1)} needed with ${q})` : ''}`
+    + (clears ? ': clear of luck counted this way.' : ': not yet clear of luck counted this way.')
+    + (few && !clears ? ' With so few stretches this test is weak, so read it as "not yet", not as a fail.' : '');
+  return { q, t, need, clears, few, text };
+}
 
 /** The luck bar as research stores it (3.33, not "3.3"), so a t just under it never reads as equal to it. */
 export function fmtBar(bar) {
@@ -451,7 +484,9 @@ export function realtimeView(rt, max = 5, fwd = null) {
     Object.values(R).forEach((r) => { if (c[r.verdict] != null) c[r.verdict] += 1; });
     verdict = `After ${main.d} days, ${c.holds} of ${c.holds + c.unclear + c.reversed} ways held up (t 2 or more), ${c.unclear} are unclear and ${c.reversed} reversed.`;
   } else {
-    verdict = `Too early to judge: these calls were made on ${main.dates} ${main.dates === 1 ? 'day' : 'days'}, mostly in one stretch of market, and we judge a way only once it has ${vd}+ call days graded 30 days or more on.`
+    const q = num(R['app (current #1)']?.im_q);
+    const where = q === 1 ? `all inside one ${main.d}-day stretch of market` : q > 1 ? `in only ${q} separate ${main.d}-day stretches of market` : 'mostly in one stretch of market';
+    verdict = `Too early to judge: these calls were made on ${main.dates} ${main.dates === 1 ? 'day' : 'days'}, ${where}, and we judge a way only once it has ${vd}+ call days graded 30 days or more on.`
       + (next90 ? ` The 90-day grades that match the practice test start around ${next90}.` : '');
   }
   const sv = rt.survivorship || {};

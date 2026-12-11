@@ -1004,7 +1004,11 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 
 ## 2026-12-11 — "How many independent stretches back this?": a block t-test that can't be fooled by a few call days
 - **Area:** brain (honesty of the research and real-time numbers; reporting only).
-- **Status:** proposed.
+- **Status:** built 2026-12-11, commit "Brain page: how many separate stretches back each lead (block t-test)" (Builder).
+  Built as sketched, with these differences: stretches are fixed window-long bins from the first call date (a stretch
+  under 10 calls joins its neighbour), not "at least one window apart"; the forward test (brain._forward) carries the
+  stretch count too; shown for today's #1 in the luck card, under the live forward test, and in the real-time "too
+  early" line; no per-rule column. `lift_diff_t_nw` got the same floor.
 - **Problem:** the overlap-honest t (`_se_overlap`, Newey-West in calendar time) only works when the calls span many
   grading windows. When they span less than one window it doesn't shrink the t, it blows it up: the residuals sum to
   zero and every pair of dates gets a weight near 1, so the variance cancels. Live numbers today:

@@ -466,3 +466,33 @@ console.log('luck real-time floored t ok');
   assert.match(bare.need, /at least 3 of 4 stretches/);
 }
 console.log('luck rule gate text ok');
+
+// "How many independent stretches back this?" (research._block_t). Dec 11 live numbers: 1,548 30-day real-time calls
+// on 14 call days are one stretch; the #1 rule's 90-day test calls span about 7.
+{
+  const { stretchView, rtFloored, realtimeView } = await import('./luck.js');
+  const one = stretchView({ beliefs: 1548, im_q: 1, im_from: '2026-10-28', im_to: '2026-11-10' }, 30);
+  assert.equal(one.q, 1);
+  assert.equal(one.clears, false);
+  assert.match(one.text, /^All 1,548 calls \(Oct 28, 2026 to Nov 10, 2026\) fall within one 30-day stretch/);
+  assert.match(one.text, /too early to tell, whatever the t/);
+  const seven = stretchView({ n: 2703, im_q: 7, lift_t_im: 2.11, im_need: 2.45, im_lifts: [0.025, 0.0118, 0.0248, -0.0039, 0.01, 0.02, 0.005] }, 90);
+  assert.equal(seven.clears, false);
+  assert.match(seven.text, /span 7 separate 90-day stretches/);
+  assert.match(seven.text, /\+2\.5, \+1\.2, \+2\.5, -0\.4, \+1\.0, \+2\.0, \+0\.5 pts/);
+  assert.match(seven.text, /t is 2\.1 across them \(about 2\.5 needed with 7\): not yet clear of luck/);
+  assert.doesNotMatch(seven.text, /weak/);
+  const three = stretchView({ im_q: 3, lift_t_im: 1.2, im_need: 4.3 }, 90);
+  assert.match(three.text, /read it as "not yet", not as a fail/);
+  const ok = stretchView({ im_q: 8, lift_t_im: 5.01, im_need: 2.36 }, 90);
+  assert.equal(ok.clears, true);
+  assert.match(ok.text, /: clear of luck counted this way\.$/);
+  assert.equal(stretchView({ lift_t: 3 }), null);
+  // floored rows: the stored flag wins (the floored t now equals the plain one)
+  assert.equal(rtFloored({ lift_t: 7.38, lift_t_nw: 7.38, overlap_floor: true }), true);
+  assert.equal(rtFloored({ lift_t: 7.38, lift_t_nw: 5.1, overlap_floor: false }), false);
+  // the real-time "too early" verdict names the stretch count when stored
+  const V = realtimeView({ by_days: { 30: { n: 1561, dates: 14, from: '2026-10-28', status: 'too_early', rules: { 'app (current #1)': { n: 1548, lift: 0.0066, lift_t: 2.7, im_q: 1 } } } } });
+  assert.match(V.verdict, /made on 14 days, all inside one 30-day stretch of market, and we judge/);
+}
+console.log('stretch view ok');

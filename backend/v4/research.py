@@ -513,8 +513,11 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window
     beat/lift: against the S&P 500. beat_adj/lift_adj: against the S&P scaled to each stock's beta, so leaning on
     riskier stocks in a rising market doesn't count as skill.
     With dates: lift_t_nw / lift_adj_t_nw are the same lifts' t with overlap-honest errors (_se_overlap), `dates` the
-    distinct call dates and n_eff about how many independent calls the n is worth. Reporting only: _passes and
+    distinct call dates and n_eff about how many independent calls the n is worth; the overlap-honest error is never
+    below the plain one (overlap_floor = it was, so the overlap couldn't be measured). Reporting only: _passes and
     fit_production read the plain t's, exactly as before.
+    Separate stretches (with dates, _block_t): im_q stretches one window apart, lift_t_im / lift_adj_t_im the t across
+    their averages, im_need its 5% bar, im_lifts each stretch's lift. Reporting only.
     Outlier check (always): lift_med = median per-call lift; top10_share = share of the summed lift that the 10 best
     calls contribute (None unless the summed lift is positive). With `cuts` and winsorized belief means (6th item):
     lift_w / lift_w_t (/ lift_w_t_nw) = the same lift with every outcome clipped to the cuts. Reporting only.
@@ -529,7 +532,12 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window
         return round(float(x.mean() / se), 2) if se > 0 else 0.0
     dts = [str(p[4])[:10] for p in picks] if len(picks[0]) >= 5 and all(p[4] for p in picks) else None
     def tnw(x):
-        se = _se_overlap(x, dts, window)
+        # Overlap can only make calls less independent, never more: with call dates inside about one window the date
+        # sums nearly cancel and _se_overlap comes out far too small (ranker:v2.live stored t_nw 30.93 beside a plain
+        # 7.37 on 14 call days). So the overlap-honest error is never smaller than the plain one, as brain._forward
+        # and the real-time block already do.
+        se_p = x.std(ddof=1) / math.sqrt(len(x)) if len(x) > 1 else 0.0
+        se = max(_se_overlap(x, dts, window), se_p)
         return round(float(x.mean() / se), 2) if se > 0 else 0.0
     ex = np.array([p[0] for p in picks]); lift = np.array([p[0] - p[1] for p in picks])
     out = {"n": len(picks), "beat": round(float((ex > 0).mean()), 4), "avg": round(float(ex.mean()), 4),
@@ -544,8 +552,15 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window
     if dts:
         se_p = lift.std(ddof=1) / math.sqrt(len(lift)) if len(lift) > 1 else 0.0
         se_h = _se_overlap(lift, dts, window)
-        out.update({"lift_t_nw": tnw(lift), "dates": len(set(dts)),
+        out.update({"lift_t_nw": tnw(lift), "dates": len(set(dts)), "overlap_floor": bool(se_h < se_p),
                     "n_eff": int(round(min(len(lift), len(lift) * (se_p / se_h) ** 2))) if se_h > 0 else len(lift)})
+        im = _block_t(lift, dts, window)
+        if im:  # "how many independent stretches back this?" (reporting only)
+            out.update(im)
+            if len(picks[0]) >= 4:
+                ima = _block_t(np.array([p[2] - p[3] for p in picks]), dts, window)
+                if ima and ima.get("lift_t_im") is not None:
+                    out["lift_adj_t_im"] = ima["lift_t_im"]
         bl = _time_blocks(lift, ex, dts)
         if bl:  # "does it hold every year?" (reporting only)
             ls = [b["lift"] for b in bl]
@@ -563,6 +578,47 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window
                     "lift_adj": round(float(lifta.mean()), 4), "lift_adj_t": tstat(lifta)})
         if dts:
             out["lift_adj_t_nw"] = tnw(lifta)
+    return out
+
+
+IM_MIN_CALLS = 10  # a separate stretch with fewer calls than this joins its neighbour (its mean would be mostly noise)
+
+
+def _block_t(lift: np.ndarray, dates: list[str], window: int = DAYS) -> dict | None:
+    """"How many independent stretches back this?" (docs/feature_ideas.md 2026-12-11; Ibragimov & Mueller 2010,
+    Cameron & Miller 2015). Calls are cut into consecutive stretches one grading window long in call date (window days
+    from the first call date; a stretch with fewer than IM_MIN_CALLS calls joins the one before it, the first joins the
+    next), so calls in different stretches are graded over market days that are mostly not shared. q = stretches. The
+    lift is averaged inside each stretch and a plain t-test is run on the q averages with q - 1 degrees of freedom:
+    valid however strongly calls inside a stretch move together, and conservative at 5% for q as small as 2. Fixed cut
+    rule (never tuned, outcomes never decide a cut). Reporting only: no gate reads it.
+    Returns im_q, and with q >= 2: lift_t_im, im_p (two-sided), im_need (the 5% two-sided bar for q - 1 df), im_lifts
+    (each stretch's lift, oldest first), im_from / im_to (call-date span)."""
+    if len(lift) < 2 or not dates:
+        return None
+    o = np.array([date.fromisoformat(d).toordinal() for d in dates])
+    raw = (o - o.min()) // max(int(window), 1)
+    cnt = {int(k): int(v) for k, v in zip(*np.unique(raw, return_counts=True))}
+    grp, g, have = {}, 0, 0
+    for k in sorted(cnt):
+        if have >= IM_MIN_CALLS:
+            g, have = g + 1, 0
+        grp[k] = g
+        have += cnt[k]
+    if have < IM_MIN_CALLS and g > 0:  # a thin last stretch joins the one before it
+        grp = {k: (g - 1 if v == g else v) for k, v in grp.items()}
+    idx = np.array([grp[int(k)] for k in raw])
+    q = int(idx.max()) + 1
+    out = {"im_q": q, "im_from": min(dates), "im_to": max(dates)}
+    if q < 2:
+        return out
+    means = np.array([float(lift[idx == j].mean()) for j in range(q)])
+    sd = float(means.std(ddof=1))
+    from scipy import stats
+    t = float(means.mean() / (sd / math.sqrt(q))) if sd > 0 else 0.0
+    out.update({"lift_t_im": round(t, 2), "im_p": round(float(2 * stats.t.sf(abs(t), q - 1)), 4),
+                "im_need": round(float(stats.t.ppf(0.975, q - 1)), 2),
+                "im_lifts": [round(float(v), 4) for v in means]})
     return out
 
 
@@ -803,7 +859,7 @@ def _vs_app(chosen: list[tuple], base: dict) -> dict:
         se = x.std(ddof=1) / math.sqrt(len(x))
         out.update({"lift_diff": round(float(x.mean()), 4), "lift_diff_t": round(float(x.mean() / se), 2) if se > 0 else 0.0})
         if all(d for _, d in diff):
-            se_h = _se_overlap(x, [d for _, d in diff])
+            se_h = max(_se_overlap(x, [d for _, d in diff]), se)  # never below the plain error (see _metrics)
             out["lift_diff_t_nw"] = round(float(x.mean() / se_h), 2) if se_h > 0 else 0.0
     return out
 
@@ -1095,7 +1151,9 @@ def luck(results: dict, tries_ever: int | None = None) -> dict:
         out.update({"clear_nw": sorted(c_nw, key=lambda k: -nw[k]), "clear_adj_nw": sorted(c_nwa, key=lambda k: -nwa[k]),
                     "app_clears_nw": "app (current #1)" in c_nw, "app_clears_adj_nw": "app (current #1)" in c_nwa,
                     "app_t": app.get("lift_t"), "app_t_nw": app.get("lift_t_nw"),
-                    "app_dates": app.get("dates"), "app_n_eff": app.get("n_eff")})
+                    "app_dates": app.get("dates"), "app_n_eff": app.get("n_eff"),
+                    **{f"app_{k}": app[k] for k in ("im_q", "lift_t_im", "im_need", "im_lifts", "im_from", "im_to")
+                       if app.get(k) is not None}})
     # the same bar on outlier-clipped lifts (_metrics lift_w_t): does an edge survive without its few huge calls?
     w = {k: float(results[k]["lift_w_t"]) for k in names if results[k].get("lift_w_t") is not None}
     if w:
@@ -1540,7 +1598,9 @@ GRADE_SLACK = 5             # days past a checkpoint before an ungraded pick cou
 
 
 def _rt_row(m: dict) -> dict:
-    r = {k: m.get(k) for k in ("n", "dates", "lift", "lift_t", "lift_t_nw", "beat", "lift_adj")}
+    r = {k: m.get(k) for k in ("n", "dates", "lift", "lift_t", "lift_t_nw", "beat", "lift_adj", "overlap_floor",
+                               "im_q", "lift_t_im", "im_p", "im_need")}
+    r = {k: v for k, v in r.items() if v is not None or k in ("n", "dates", "lift", "lift_t", "lift_t_nw", "beat", "lift_adj")}
     # the more cautious of the plain and the overlap-honest t: with few call dates the clustered error is itself
     # unreliable (and can come out smaller than the plain one), so neither alone is the one to read
     ts = [float(v) for v in (r.get("lift_t"), r.get("lift_t_nw")) if v is not None]

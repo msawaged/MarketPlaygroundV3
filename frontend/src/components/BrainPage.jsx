@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -610,6 +610,24 @@ export default function BrainPage({ viewOnly = false }) {
                       )}
                     </div>
                   )}
+                  {(() => {
+                    // "How many independent stretches back this?" (research._block_t, reporting only)
+                    const act = sk.ranker?.active && sk.ranker.oos?.im_q != null;
+                    const L = sk.luck;
+                    const src = act ? sk.ranker.oos : (L.app_im_q != null ? {
+                      n: L.n, im_q: L.app_im_q, lift_t_im: L.app_lift_t_im, im_need: L.app_im_need, im_lifts: L.app_im_lifts,
+                      im_from: L.app_im_from, im_to: L.app_im_to } : null);
+                    const SV = stretchView(src, sk.days || 90);
+                    if (!SV) return null;
+                    const who = act ? (RW.rule ? "Today's #1 research rule" : 'The retrained model')
+                      : sk.ranker?.active ? 'The old way of picking the #1' : (peek ? 'Our #1 as stored' : 'Our #1 pick');
+                    return (
+                      <div className="mt-2 text-xs text-slate-300">
+                        <span className="font-semibold text-slate-200">Separate stretches.</span>
+                        {' '}Thousands of test calls can still be only a few separate stretches of market. {who}: {SV.text.charAt(0).toLowerCase() + SV.text.slice(1)}
+                      </div>
+                    );
+                  })()}
                   {sk.luck.app_lift_w != null && sk.luck.winsor && (() => {
                     const L = Number(sk.luck.app_lift || 0), W = Number(sk.luck.app_lift_w), sh = sk.luck.app_top10_share;
                     const who = sk.ranker?.active ? 'the old way of picking the #1' : (peek ? 'the #1 as stored' : 'our #1 pick');
@@ -962,6 +980,7 @@ export default function BrainPage({ viewOnly = false }) {
                 </p>
                 )
               )}
+              {last && (() => { const SV = stretchView(last, lastDays); return SV ? <p className="mt-2 text-[11px] text-slate-400">{SV.text}</p> : null; })()}
               {conf && (
                 <div className="mt-3">
                   <div className="text-[11px] text-slate-400">By the #1 pick's confidence, after {confDays} days (vs our average idea)</div>

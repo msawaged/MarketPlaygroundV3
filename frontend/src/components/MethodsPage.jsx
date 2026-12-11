@@ -118,7 +118,11 @@ export default function MethodsPage() {
         </ul>
         <p>Honest caveat: the gate's t-statistics are plain ones. Calls made days apart share most of a {v.researchDays}-day
           path, which makes a plain t look stronger than it is. So the Brain page also reports, without changing the
-          gate: a t-statistic that counts overlapping windows once (Newey-West style, by call date); whether the lead
+          gate: a t-statistic that counts overlapping windows once (Newey-West style, by call date, never smaller than
+          the plain error); a t across separate stretches (the calls cut into stretches one grading window apart, each
+          stretch's lead taken as one result, and a plain t-test run on those few results with one fewer degree of
+          freedom than stretches: Ibragimov and Müller), which can't be fooled by thousands of calls that all ride the
+          same few market moves; whether the lead
           survives clipping the top and bottom {v.winsor} of results; the chance the winner was picked by overfitting
           ({v.pbo}-block cross-validation); and whether the lead is fading. It shows the luck bar and
           the {v.blocks} stretches for learned models too, where they are reported only. When the #1 isn't
