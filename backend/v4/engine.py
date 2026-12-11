@@ -398,11 +398,12 @@ def process_belief(
                     t_, float(v["price"]), date.fromisoformat(v["entry_date"]),
                     lambda kind, k, exp, tk=v["ticker"]: market.option_iv_row(tk, kind, k, exp))
             if live_card and any(l.get("instrument") == "option" for l in t_.get("trade_legs") or []):
-                try:  # the stock's own dividends in place of the card's generic "prices assume no dividends"
-                    t_ = strategy.with_dividends(t_, v["ticker"], float(v["price"]), date.fromisoformat(v["entry_date"]),
-                                                 market.cash_dividends(v["ticker"]))
+                try:  # priced for the stock's own dividends due before expiry, and a note saying so
+                    t_ = strategy.price_with_dividends(t_, v["ticker"], float(v["price"]),
+                                                       date.fromisoformat(v["entry_date"]),
+                                                       market.cash_dividends(v["ticker"]))
                 except Exception as e:
-                    print(f"[engine] dividend note {v['ticker']}: {e}")
+                    print(f"[engine] dividends {v['ticker']}: {e}")
             if live_card:
                 try:  # risk-neutral chances of a gain / the max gain / the max loss, from the card's own vols
                     odds = strategy.expiry_odds(t_, float(v["price"]), date.fromisoformat(v["entry_date"]))

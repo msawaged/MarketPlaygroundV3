@@ -5,7 +5,7 @@ import { Landmark, Factory, Globe2, Scale, ThumbsUp, ThumbsDown } from 'lucide-r
 import { motion, AnimatePresence } from 'framer-motion';
 import PayoffChart from './PayoffChart';
 import { useNavigate } from 'react-router-dom';
-import { buildModel, sizePosition, scenarios, summarize, money, plainEnglish, niceDate } from '../../lib/payoff';
+import { buildModel, sizePosition, scenarios, summarize, money, plainEnglish, niceDate, divWords } from '../../lib/payoff';
 import { sendFeedback, paperTrade, paperTradeOptions } from '../../lib/api';
 import SizeInput, { useBook } from '../ui/SizeInput';
 import { toDollars, buyPlan, contractsFor, overCash, weightTxt, optionTicket, contractPicks, fillNote } from '../../lib/sizing';
@@ -659,7 +659,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
               <p className="text-[11px] text-slate-500 -mt-2">{isOptions ? `At expiration. ${volNote(pick.trade)} Estimates, before fees and bid/ask.` : 'Shares have no end date, so these hold on whatever day you sell, before fees and bid/ask.'}</p>
               </>)}
               {isOptions && pick.trade?.odds && <OddsPanel odds={pick.trade.odds} trade={pick.trade} />}
-              {isOptions && pick.trade?.greeks && <GreeksPanel g={pick.trade.greeks} n={contracts} ticker={pick.ticker} vols={strikeVols(pick.trade)} />}
+              {isOptions && pick.trade?.greeks && <GreeksPanel g={pick.trade.greeks} n={contracts} ticker={pick.ticker} vols={strikeVols(pick.trade)} divs={divWords(pick.trade.trade_legs)} />}
               {isOptions && pick.trade?.exercise?.length > 0 && (
                 <details className="group rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 -mt-1">
                   <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
@@ -743,15 +743,15 @@ function OddsPanel({ odds, trade }) {
         ))}
       </div>
       <p className="text-[10.5px] leading-snug text-slate-500 mt-2">
-        Risk-neutral: what this card's prices imply, not our forecast. From {src}, {odds.days} days to go, no
-        dividends, held to the end. Real-world odds lean a little more toward rises, since investors pay extra to insure
+        Risk-neutral: what this card's prices imply, not our forecast. From {src}, {odds.days} days to go,{' '}
+        {divWords(trade?.trade_legs) ? `allowing for ${divWords(trade.trade_legs)}` : 'no dividends'}, held to the end. Real-world odds lean a little more toward rises, since investors pay extra to insure
         against falls. A smaller chance of a gain comes with a bigger gain: the prices balance the two.
       </p>
     </div>
   );
 }
 
-function GreeksPanel({ g, n, ticker, vols }) {
+function GreeksPanel({ g, n, ticker, vols, divs }) {
   const sgn = (x, d = 0) => { const r = Number(x.toFixed(d)); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(d)}`; }; // no "−0"
   const usd = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}$${Math.abs(x) >= 100 ? Math.round(Math.abs(x)).toLocaleString() : Math.abs(x).toFixed(2)}`;
   const d = g.delta * n, ga = g.gamma * n, th = g.theta * n, ve = g.vega * n;
@@ -780,7 +780,7 @@ function GreeksPanel({ g, n, ticker, vols }) {
           </div>
         ))}
       </dl>
-      <p className="text-[10.5px] text-slate-500 mt-2">For {n} contract{n === 1 ? '' : 's'}, Black-Scholes at {vols ? (vols[0] === vols[1] ? `each strike's own ${vols[0]}% implied volatility` : `each strike's own implied volatility (${vols[0]}% to ${vols[1]}%)`) : `the card's ${Math.round(g.vol * 100)}% volatility`} with {g.days} days to expiry, a {((g.rate ?? 0.04) * 100).toFixed(1)}% risk-free rate and no dividends. They change as the price moves and time passes; the chart shows the payoff at expiration.</p>
+      <p className="text-[10.5px] text-slate-500 mt-2">For {n} contract{n === 1 ? '' : 's'}, Black-Scholes at {vols ? (vols[0] === vols[1] ? `each strike's own ${vols[0]}% implied volatility` : `each strike's own implied volatility (${vols[0]}% to ${vols[1]}%)`) : `the card's ${Math.round(g.vol * 100)}% volatility`} with {g.days} days to expiry, a {((g.rate ?? 0.04) * 100).toFixed(1)}% risk-free rate and {divs ? `allowing for ${divs}` : 'no dividends'}. They change as the price moves and time passes; the chart shows the payoff at expiration.</p>
     </details>
   );
 }

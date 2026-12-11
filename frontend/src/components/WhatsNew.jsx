@@ -3,8 +3,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 8';
+export const UPDATED = 'Dec 11';
 export const UPDATES = [
+  "Fixed: option prices now count the stock's dividends: calls cost less and puts more when an ex-dividend date falls before expiry. Cards and new practice trades say which dividends they allow for",
   "New: 'How the numbers work' (link at the bottom of the Brain page): where prices come from, how calls are graded, when a new way of ranking may go live, how option and Close Call prices are set, and what they leave out",
   "New: stocks now trade 23 hours on weekdays. Portfolio says which session it is (overnight, pre-market, after-hours) and that practice share trades still fill at the 9:30 open",
   "Fixed: on News, tap a 'pts vs S&P' number to see the stock's β, so you can check it: the move minus β × the S&P's. Story mode shows the β again",

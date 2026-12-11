@@ -2,7 +2,10 @@
 Practice options: buy or sell a multi-leg options trade with practice money, value it as the stock moves, close it.
 
 Prices are estimates (Black-Scholes on the stock's live price and its 60-day volatility, a put never below what
-exercising it pays: strategy.option_value); the app says so. The server
+exercising it pays: strategy.option_value); the app says so. Trades opened from 2026-12-11 on are priced, and marked,
+allowing for the cash dividends expected before each leg's expiry when it opened (each option leg's "divs", the idea
+card's way: strategy.price_with_dividends), and their stock legs are paid the dividends declared while held
+(stock_dividends). Older trades carry no "divs" and keep pricing without dividends, so nothing jumps. The server
 re-prices every leg itself, so the client only chooses which contracts, never what they cost.
 
 Money: opening sets aside the trade's worst case (or its cost, whichever is larger) from practice cash.
@@ -20,7 +23,7 @@ from decimal import Decimal
 from typing import Optional
 
 from . import library, market
-from .strategy import RISK_FREE, bs_price, option_value, put_floored
+from .strategy import RISK_FREE, bs_price, call_floored, dividend_schedule, leg_div, option_value, put_floored
 
 MAX_LEGS = 4
 MAX_CONTRACTS = 1000
@@ -134,9 +137,12 @@ def unit_value(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
         # Listed options are American: a put never marks below what exercising it pays (strategy.option_value).
         # Close Call's spreads (whole_cents) settle at the close on expiry, so they keep plain Black-Scholes and
         # YES + NO still adds up to the discounted payout.
-        price = bs_price if whole else option_value
-        px = price(spot, l["strike_price"], t, l.get("vol") or vol, l["option_type"].lower())
-        total += sign * (px if whole else round(px, 2)) * 100 * l["quantity"]
+        kind = l["option_type"].lower()
+        if whole:
+            px = bs_price(spot, l["strike_price"], t, l.get("vol") or vol, kind)
+        else:  # with the dividends it was priced with that are still to come (none for older trades)
+            px = round(option_value(spot, l["strike_price"], t, l.get("vol") or vol, kind, leg_div(l, on)), 2)
+        total += sign * px * 100 * l["quantity"]
     return round(total, 2) if whole else total
 
 
@@ -155,12 +161,16 @@ def unit_delta(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
         call = l["option_type"].lower() == "call"
         t = max(0, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
         lv = float(l.get("vol") or vol)
+        dv = 0.0 if l.get("whole_cents") else leg_div(l, on)
+        s = spot - dv if 0 < dv < spot else spot  # escrowed dividends, as unit_value prices it
         if t <= 0 or lv <= 0 or spot <= 0 or k <= 0:
             d = (1.0 if spot > k else 0.0) if call else (-1.0 if spot < k else 0.0)
-        elif not call and not l.get("whole_cents") and put_floored(spot, k, t, lv):
+        elif not call and not l.get("whole_cents") and put_floored(spot, k, t, lv, dv):
             d = -1.0  # marked at its exercise value (unit_value), which moves 1:1 with the stock
+        elif call and call_floored(spot, k, t, lv, dv):
+            d = 1.0
         else:
-            d1 = (math.log(spot / k) + (RISK_FREE + 0.5 * lv * lv) * t) / (lv * math.sqrt(t))
+            d1 = (math.log(s / k) + (RISK_FREE + 0.5 * lv * lv) * t) / (lv * math.sqrt(t))
             n = 0.5 * (1.0 + math.erf(d1 / math.sqrt(2.0)))
             d = n if call else n - 1.0
         total += sign * d * 100 * l["quantity"]
@@ -177,7 +187,7 @@ def floored_puts(legs: list[dict], spot: float, vol: float, on: Optional[date] =
             continue
         t = max(0, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
         k = float(l["strike_price"])
-        if t > 0 and put_floored(spot, k, t, float(l.get("vol") or vol)):
+        if t > 0 and put_floored(spot, k, t, float(l.get("vol") or vol), leg_div(l, on)):
             out.append({"action": l["action"], "strike": k, "exercise_value": round(k - spot, 2)})
     return out
 
@@ -188,8 +198,10 @@ def _priced(legs: list[dict], spot: float, vol: float) -> list[dict]:
     for l in legs:
         if l["instrument"] == "option":
             t = max(1, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
-            price = bs_price if l.get("whole_cents") else option_value
-            l = dict(l, est_premium=round(price(spot, l["strike_price"], t, l.get("vol") or vol, l["option_type"].lower()), 2))
+            kind = l["option_type"].lower()
+            px = (bs_price(spot, l["strike_price"], t, l.get("vol") or vol, kind) if l.get("whole_cents") else
+                  option_value(spot, l["strike_price"], t, l.get("vol") or vol, kind, leg_div(l, on)))
+            l = dict(l, est_premium=round(px, 2))
         out.append(l)
     return out
 
@@ -267,6 +279,78 @@ def _marks_out(legs: list[dict], marked: list[dict], source: str) -> dict:
     return {"source": source, "legs": rows}
 
 
+def _divs(ticker: str) -> Optional[list]:
+    """market.cash_dividends, or None (price without dividends) with no market-data key (tests, offline dev)."""
+    import os
+    if not os.getenv("ALPACA_API_KEY"):
+        return None
+    try:
+        return market.cash_dividends(ticker)
+    except Exception:
+        return None
+
+
+def with_divs(legs: list[dict], divs: Optional[list], on: date) -> list[dict]:
+    """Pure: the legs with the dividends a trade opened `on` is priced with. Each option leg gets "divs", the cash
+    dividends expected after `on` and on or before its expiry (strategy.dividend_schedule: declared ex-dates, later
+    ones projected; the idea card reads the same ones), [] when none are due; each stock leg gets "div_from" (the
+    open day), from which it is paid the dividends declared while held (stock_dividends). No data (divs None): the
+    legs come back as they are and the trade prices without dividends, as before."""
+    if divs is None:
+        return legs
+    out = []
+    for l in legs:
+        if l.get("instrument") == "option":
+            exp = date.fromisoformat(l["expiration"])
+            sch = dividend_schedule(divs, on, exp)
+            l = dict(l, divs=[{"ex_date": d["ex_date"].isoformat(), "rate": round(float(d["rate"]), 4)}
+                              for d in sch["before"]] if sch["pays"] else [])
+        elif l.get("instrument") == "stock":
+            l = dict(l, div_from=on.isoformat())
+        out.append(l)
+    return out
+
+
+def stock_dividends(legs: list[dict], divs: Optional[list], on: date) -> float:
+    """Pure: dollars one unit of the trade has been paid (bought shares) or charged (sold shares) in cash dividends on
+    its stock legs: every dividend in `divs` (market.cash_dividends, actual ones) with an ex-date after the leg's
+    "div_from" and on or before `on`, the way practice shares are paid (paper_trading). Legs without "div_from"
+    (trades opened before 2026-12-11) get none, as before. Owed from the ex-date on: counted in the trade's value
+    from then, though a real broker pays on the pay date."""
+    total = 0.0
+    for l in legs:
+        if l.get("instrument") != "stock" or not l.get("div_from") or not divs:
+            continue
+        frm = date.fromisoformat(str(l["div_from"])[:10])
+        paid = sum(float(d["rate"]) for d in divs if frm < d["ex_date"] <= on)
+        total += (1 if l["action"] == "Buy" else -1) * float(l.get("quantity", 100)) * paid
+    return total
+
+
+def _stock_divs(ticker: str, legs: list[dict], on: date) -> float:
+    if not any(l.get("instrument") == "stock" and l.get("div_from") for l in legs):
+        return 0.0
+    return stock_dividends(legs, _divs(ticker), on)
+
+
+def _div_words(legs: list[dict]) -> str:
+    n = len({d["ex_date"] for l in legs if l.get("instrument") == "option" for d in (l.get("divs") or [])})
+    if not n:
+        return ""
+    return (" It allows for the dividend expected before it expires." if n == 1 else
+            f" It allows for the {n} dividends expected before it expires.")
+
+
+def _divs_ahead(legs: list[dict], on: date) -> list[dict]:
+    """The dividends the trade's option prices allow for that are still to come: [{"ex_date", "rate"}] by date."""
+    seen = {}
+    for l in legs:
+        for d in (l.get("divs") or []) if l.get("instrument") == "option" else []:
+            if d.get("ex_date", "") > on.isoformat():
+                seen[d["ex_date"]] = d
+    return [seen[k] for k in sorted(seen)]
+
+
 def quote(ticker: str, legs_in: list, vol_override: Optional[float] = None, keep_leg_vols: bool = False) -> dict:
     ticker = (ticker or "").upper().strip()
     if not ticker or not market.asset_info(ticker):
@@ -294,6 +378,8 @@ def quote(ticker: str, legs_in: list, vol_override: Optional[float] = None, keep
             vol_source = "strike"
     if vol_override:  # one volatility for every leg (Yes / No prices YES and NO alike, so they add up to the payout)
         vol, vol_source = min(1.5, max(0.05, float(vol_override))), "market"
+    if not any(l.get("whole_cents") for l in legs):  # Close Call's spreads keep no dividends (settle on the close)
+        legs = with_divs(legs, _divs(ticker), market.today())
     entry = unit_value(legs, spot, vol)
     worst = float(library.economics(_priced(legs, spot, vol), spot)["max_loss"])
     set_aside = max(entry, worst, 1.0)
@@ -333,6 +419,7 @@ def open_trade(user_id: str, ticker: str, structure: str, legs_in: list, contrac
                        f"with practice money (about ${need:,.0f} set aside). "
                        + ("Each strike priced at its own implied volatility from the latest listed options." if q.get("vol_source") == "strike"
                           else "Priced with the market's implied volatility." if q.get("vol_source") == "market" else "Prices are estimates.")
+                       + _div_words(q["legs"])
                        + (" Options trade only in regular hours (9:30 am–4 pm ET), so it opened now at an estimate from the last prices; it doesn't wait for the open."
                           if closed else "")}
 
@@ -364,6 +451,8 @@ def apply_split(legs: list[dict], contracts: int, entry_value: float, set_aside:
                 l["quantity"] = round(float(l["quantity"]) * ratio, 4)
         else:
             l["strike_price"] = round(float(l["strike_price"]) / ratio, 3)  # OCC rounds adjusted strikes to $0.001
+            if l.get("divs"):  # dividends expected a share, on the new share count
+                l["divs"] = [dict(d, rate=round(float(d["rate"]) / ratio, 6)) for d in l["divs"]]
             if not whole:  # each contract now delivers 100 x ratio shares
                 l["quantity"] = round(float(l.get("quantity") or 1) * ratio, 4)
         out.append(l)
@@ -533,8 +622,8 @@ def positions(user_id: str) -> list[dict]:
                 if done and done < market.today():
                     px = _settle_price(r["ticker"], done)
                     if px is not None:  # settled at what it was worth at the expiration-day close
-                        _settle(conn, r, unit_value(legs, px, r["vol"], on=done), when=_expiry_close(done).isoformat(),
-                                settle_price=px)
+                        _settle(conn, r, unit_value(legs, px, r["vol"], on=done) + _stock_divs(r["ticker"], legs, done),
+                                when=_expiry_close(done).isoformat(), settle_price=px)
                         continue
                 try:
                     spot = float(market.latest_price(r["ticker"]))
@@ -546,12 +635,17 @@ def positions(user_id: str) -> list[dict]:
                 mlegs, msrc = mark_legs(r["ticker"], legs, spot, on=exp,
                                         lookup=not done and _t.monotonic() - t0 <= MARK_BUDGET)
                 v = unit_value(mlegs, spot, r["vol"], on=exp) if exp else unit_value(mlegs, spot, r["vol"])
+                sdiv = _stock_divs(r["ticker"], legs, exp or market.today())  # dividends paid on its shares
+                v += sdiv
                 pnl = (v - r["entry_value"]) * r["contracts"]
                 out.append({
                     "position_id": r["position_id"], "ticker": r["ticker"], "structure": r["structure"],
                     "contracts": r["contracts"], "legs": mlegs, "spot": spot, "belief": r["belief"],
                     # the legs as opened (their opening vols), for the S&P comparison sized at the open (benchmark.py)
                     "open_legs": legs, "marks": _marks_out(legs, mlegs, msrc),
+                    "stock_dividends": round(sdiv * r["contracts"], 2),
+                    # the dividends its option prices allow for, still to come (none for trades opened before Dec 11)
+                    "divs_ahead": _divs_ahead(legs, exp or market.today()),
                     "set_aside": round(r["set_aside"] * r["contracts"], 2),
                     "value": round(r["set_aside"] * r["contracts"] + pnl, 2),
                     "pnl": round(pnl, 2), "pnl_pct": round(pnl / max(1.0, r["set_aside"] * r["contracts"]) * 100, 2),
@@ -582,7 +676,7 @@ def close(user_id: str, position_id: str) -> dict:
                                     "and the cash comes back once that price is in.")
             spot = float(market.latest_price(r["ticker"]))
             mlegs, _src = mark_legs(r["ticker"], json.loads(r["legs"]), spot)  # the Portfolio's marks (cached vols)
-            v = unit_value(mlegs, spot, r["vol"])
+            v = unit_value(mlegs, spot, r["vol"]) + _stock_divs(r["ticker"], mlegs, market.today())
             back = _settle(conn, r, v)
             pnl = (v - r["entry_value"]) * r["contracts"]
     return {"status": "success", "cash_back": round(back, 2), "pnl": round(pnl, 2),

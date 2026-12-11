@@ -132,10 +132,15 @@ export default function MethodsPage() {
         <p>Black-Scholes with a risk-free rate of {v.riskFree} a year. The volatility is the best we have, and the card
           says which: each strike's own implied volatility from listed options (so the skew is in the price); otherwise
           the at-the-money implied volatility for every strike; otherwise the stock's past volatility.</p>
-        <p>Listed US options can be exercised early, so a put is never priced below what exercising it pays
-          (the larger of Black-Scholes and strike minus price). That is a floor, not a full American price.</p>
-        <p>Prices leave dividends out. Each card sizes what the dividends before expiration would change. Greeks and the
-          chances on the card come from the same volatilities as its prices. Those chances are risk-neutral: what option
+        <p>Listed US options can be exercised early, so an option is never priced below what exercising it pays
+          (the larger of Black-Scholes and, for a put, strike minus price; for a call, price minus strike, which matters
+          only just before a large dividend). That is a floor, not a full American price.</p>
+        <p>Dividends are counted. The share price usually drops by the dividend on its ex-date, so each option is priced on
+          the stock price less the dividends due before it expires, valued today (the escrowed-dividend model): calls
+          cost less and puts more. Declared ex-dates count as announced; later ones are projected from the stock's usual
+          schedule and latest amount. Each card names the dividends and what leaving
+          them out would change. Greeks and the
+          chances on the card come from the same volatilities and dividends as its prices. Those chances are risk-neutral: what option
           prices imply, not our forecast. "Price check" shows the listed mid and bid/ask beside the card's price.</p>
       </Section>
 
@@ -168,12 +173,16 @@ export default function MethodsPage() {
           implied volatility today, so a change in volatility shows in the gain; when a strike has no usable quote (or
           it moved more than twofold), the volatilities it opened at. A trade opened at one volatility for every strike
           keeps it, and so do Close Call's spreads. The Portfolio says which, under each trade.</p>
+        <p>Options trades opened from Dec 11, 2026 on allow for the dividends expected before expiry when they opened,
+          as the card does, and shares inside an options trade (a covered call, say) are paid the dividends declared
+          while it's open. Trades opened earlier keep pricing without dividends, so nothing jumps.</p>
       </Section>
 
       <Section id="limits" title="What this leaves out">
         <ul className="space-y-1">
           <Dot>Bid/ask costs and slippage: never charged on practice trades (Close Call and Price check show the listed bid/ask).</Dot>
-          <Dot>Dividends in option prices, and the early-exercise value above a put's floor.</Dot>
+          <Dot>The early-exercise value above an option's floor, and dividends in practice option trades opened before
+            Dec 11, 2026 (they keep the prices they opened with), in Close Call's prices and in the option-trade returns the app learns which structure to use from.</Dot>
           <Dot>Hindsight and survivorship in practice calls (real-time calls have neither).</Dot>
           <Dot>A plain t-statistic in the gate (the stricter ones are reported beside it).</Dot>
           <Dot>Overnight and pre-market prices: practice share orders fill at the regular open.</Dot>

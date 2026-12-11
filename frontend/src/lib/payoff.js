@@ -13,27 +13,49 @@ function ncdf(x) {
   return x >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
 }
 
-export function bsPrice(spot, strike, years, vol, kind) {
+// div: present value of the cash dividends due before expiry (escrowed-dividend model, backend strategy.bs_price):
+// priced on the stock price less them. 0 = no dividends.
+export function bsPrice(spot, strike, years, vol, kind, div = 0) {
   if (years <= 0 || vol <= 0 || spot <= 0) {
     return kind === 'call' ? Math.max(0, spot - strike) : Math.max(0, strike - spot);
   }
+  const s = div > 0 && div < spot ? spot - div : spot;
   const sq = vol * Math.sqrt(years);
-  const d1 = (Math.log(spot / strike) + (RISK_FREE + 0.5 * vol * vol) * years) / sq;
+  const d1 = (Math.log(s / strike) + (RISK_FREE + 0.5 * vol * vol) * years) / sq;
   const d2 = d1 - sq;
   const disc = Math.exp(-RISK_FREE * years);
   return kind === 'call'
-    ? spot * ncdf(d1) - strike * disc * ncdf(d2)
-    : strike * disc * ncdf(-d2) - spot * ncdf(-d1);
+    ? s * ncdf(d1) - strike * disc * ncdf(d2)
+    : strike * disc * ncdf(-d2) - s * ncdf(-d1);
 }
 
 // What a listed (American) option is worth by the app's estimate, the backend's strategy.option_value: Black-Scholes,
-// but a put never below what exercising it today pays (strike - stock price).
-export function optionValue(spot, strike, years, vol, kind) {
-  const p = bsPrice(spot, strike, years, vol, kind);
-  return kind === 'put' ? Math.max(p, strike - spot) : p;
+// but never below what exercising it today pays (a put: strike - stock price; a call before a dividend: the reverse).
+export function optionValue(spot, strike, years, vol, kind, div = 0) {
+  const p = bsPrice(spot, strike, years, vol, kind, div);
+  return kind === 'put' ? Math.max(p, strike - spot) : Math.max(p, spot - strike);
 }
 
 const DAY_MS = 86400000;
+
+// Plain words for the dividends an option trade's prices allow for (each leg's "divs", backend
+// strategy.price_with_dividends / practice_options.with_divs): "the $0.27 dividend due Feb 9" or "the 2 dividends due
+// before expiration ($0.54 a share)". '' when none (the price then has no dividends in it).
+export function divWords(legs) {
+  const seen = new Map();
+  for (const l of legs || []) {
+    if (l?.instrument !== 'option' && l?.instrument != null) continue;
+    for (const d of l?.divs || []) if (d?.ex_date && Number(d.rate) > 0) seen.set(d.ex_date, Number(d.rate));
+  }
+  if (!seen.size) return '';
+  const total = [...seen.values()].reduce((a, b) => a + b, 0);
+  const cents = (x) => `$${x.toFixed(2)}`;
+  if (seen.size === 1) {
+    const [day] = seen.keys();
+    return `the ${cents(total)} dividend due ${new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
+  }
+  return `the ${seen.size} dividends due before expiration (${cents(total)} a share)`;
+}
 
 // Share counts: two decimals under 100 shares (17.24, not 17, so it matches the dollar amount), no trailing zeros.
 export function shareCount(n) {
@@ -73,7 +95,12 @@ export function buildModel(trade, entryPrice, today = new Date()) {
     strike: Number(l.strike_price),
     premium: Number(l.est_premium) || 0,
     qty: Number(l.quantity) || 1,
+    // the leg's own vol when the card priced each strike at its own implied vol, and the dividends it allowed for
+    vol: Number(l.vol) > 0 ? Number(l.vol) : vol,
+    divs: Array.isArray(l.divs) ? l.divs : [],
+    divDays: [],
   }));
+  for (const l of parsed) l.divDays = l.divs.map((d) => ({ day: daysToExpiry(d.ex_date, today), rate: Number(d.rate) || 0 }));
   const netPremium = parsed.reduce((s, l) => s + l.sign * l.premium * l.qty, 0); // >0 debit, <0 credit
   const model = {
     kind: 'options', type, legs: parsed, vol, entry: Number(entryPrice), stockShares,
@@ -99,7 +126,14 @@ export function unitPnl(model, S, daysFromNow = null) {
   const left = daysFromNow == null ? 0 : Math.max(0, model.daysToExp - daysFromNow);
   const years = left / 365;
   let value = 0;
-  for (const l of model.legs) value += l.sign * l.qty * optionValue(S, l.strike, years, model.vol, l.kind);
+  const at = model.daysToExp - left; // days from today
+  for (const l of model.legs) {
+    let div = 0; // the dividends still to come at that day, valued then
+    for (const d of l.divDays || []) {
+      if (d.day > at && d.day <= model.daysToExp) div += d.rate * Math.exp(-RISK_FREE * (d.day - at) / 365);
+    }
+    value += l.sign * l.qty * optionValue(S, l.strike, years, l.vol || model.vol, l.kind, years > 0 ? div : 0);
+  }
   return (value - model.netPremium) * CONTRACT + (model.stockShares || 0) * (S - model.entry);
 }
 

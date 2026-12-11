@@ -4233,3 +4233,28 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - No new HQ messages (latest #3). Public pages and signed-in options / Close Call / shares / Portfolio / My beliefs
   (local offline server) all checked out; nothing broken or misleading. Files: docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-11 ~12:30 UTC (Builder, key `builder`): option prices count the stock's dividends
+- No new HQ messages from Murad (latest #3, done). feature_ideas.md has no open app-side proposals; this was the
+  Builder's own "next" item and the last pricing caveat /methods listed.
+- Escrowed-dividend Black-Scholes: `strategy.bs_price/option_value(..., div=PV of cash dividends due before expiry)`
+  (`div_pv`, `leg_div`); `option_value` also floors calls at S-K (binds only before a big dividend; `call_floored`).
+  div=0 is exactly the old price. Option legs carry the dividends they were priced with as `"divs": [{ex_date, rate}]`.
+- Idea cards: engine now calls `strategy.price_with_dividends` (after `price_at_strike_vols`, live cards only), which
+  re-prices each leg, recomputes economics/Greeks, keeps `no_div.net_cost`, and its note says the prices allow for the
+  dividends and what leaving them out would change (+ "the trade's shares are paid the dividend on top" when long
+  stock). Greeks and `expiry_odds`/`position_odds` read the same dividends. `with_dividends` (old note) is still used
+  when nothing is due or no data.
+- Practice options: `quote` adds `divs` to option legs and `div_from` to stock legs (`with_divs`, needs ALPACA_API_KEY,
+  else no dividends) so a trade opens at the card's price; `unit_value/unit_delta/floored_puts/_priced` use them;
+  stock legs are paid declared dividends while held (`stock_dividends`, in marks, close and expiry settle);
+  `apply_split` scales `divs`. Positions return `divs_ahead` and `stock_dividends`. **Trades opened before this carry no
+  `divs`/`div_from` and price exactly as before (no P&L jump) — don't backfill them.**
+- Not changed: research grading (`structure_return`), Close Call (`whole_cents` legs), any gate or pick.
+- Frontend: payoff.js prices each leg at its own vol and dividends (the chart's "today" curve now starts at ~0 on
+  skew-priced cards too), `divWords`; card odds/Greeks text, Portfolio line, /methods (options, practice, limits),
+  What's new.
+- Tests: backend/v4/tests/test_dividend_pricing.py (new), frontend payoff.test.mjs.
+- Files: backend/v4/{strategy,practice_options,engine}.py, backend/v4/tests/test_dividend_pricing.py,
+  frontend/src/lib/payoff(.test).(m)js, frontend/src/components/{chat/StrategyCard,PracticePage,MethodsPage,WhatsNew}.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

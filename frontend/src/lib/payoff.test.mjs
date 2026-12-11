@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/payoff.test.mjs
 import assert from 'node:assert/strict';
-import { bsPrice, optionValue, buildModel, unitPnl, summarize, sizePosition, scenarios, money } from './payoff.js';
+import { bsPrice, divWords, optionValue, buildModel, unitPnl, summarize, sizePosition, scenarios, money } from './payoff.js';
 
 const today = new Date('2026-10-27T15:00:00Z');
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} !~ ${b} (±${tol})`);
@@ -204,3 +204,29 @@ assert.equal(optionValue(140, 100, 1, 0.4, 'call'), bsPrice(140, 100, 1, 0.4, 'c
   assert.equal(sizePosition(m, 3 * m.capitalPerUnit).units, 3);
   console.log('float-safe contract count ok');
 }
+
+// Dividends (2026-12-11): a card priced with its dividends ("divs" on each leg) and each strike's own vol starts the
+// "today" curve at zero at the entry price, and parity holds on the stock price less the dividends.
+{
+  const D = 2 * Math.exp(-0.04 * 30 / 365);
+  near(bsPrice(100, 100, 0.5, 0.3, 'call', D) - bsPrice(100, 100, 0.5, 0.3, 'put', D), 100 - D - 100 * Math.exp(-0.02), 1e-3);
+  assert.equal(optionValue(150, 80, 0.25, 0.2, 'call', 20), 70); // American call: exercise before a big dividend
+  const d0 = new Date('2026-12-04T15:00:00Z');
+  const divs = [{ ex_date: '2027-01-03', rate: 2 }];
+  const t = 196 / 365; // Dec 4 -> Jun 18
+  const pd = (k, vol) => Math.round(bsPrice(100, k, t, vol, 'call', D) * 100) / 100;
+  const m = buildModel({ type: 'Bull Call Spread', vol: 0.3, trade_legs: [
+    { action: 'Buy', option_type: 'Call', strike_price: 100, est_premium: pd(100, 0.32), vol: 0.32, divs, quantity: 1, expiration: '2027-06-18', instrument: 'option' },
+    { action: 'Sell', option_type: 'Call', strike_price: 120, est_premium: pd(120, 0.27), vol: 0.27, divs, quantity: 1, expiration: '2027-06-18', instrument: 'option' },
+  ] }, 100, d0);
+  near(unitPnl(m, 100, 0), 0, 1); // within cent rounding of the two premiums
+  // without the dividends the same premiums would read as an instant gain
+  const noDiv = buildModel({ type: 'Bull Call Spread', vol: 0.3, trade_legs: m.legs.map((l) => ({
+    action: l.sign > 0 ? 'Buy' : 'Sell', option_type: 'Call', strike_price: l.strike, est_premium: l.premium, vol: l.vol,
+    quantity: 1, expiration: '2027-06-18', instrument: 'option' })) }, 100, d0);
+  assert.ok(unitPnl(noDiv, 100, 0) > 20);
+}
+assert.equal(divWords([{ instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }] }, { instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }] }]), 'the $0.27 dividend due Feb 9');
+assert.equal(divWords([{ instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }, { ex_date: '2027-05-10', rate: 0.27 }] }]), 'the 2 dividends due before expiration ($0.54 a share)');
+assert.equal(divWords([{ instrument: 'option' }, { instrument: 'stock', quantity: 100 }]), '');
+console.log('payoff dividends ok');

@@ -115,41 +115,77 @@ def _ncdf(x: float) -> float:
     return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
 
 
-def bs_price(spot: float, strike: float, t_years: float, vol: float, kind: str) -> float:
+def div_pv(divs, as_of: date, expiration: date) -> float:
+    """Present value today ($ a share, at RISK_FREE) of the cash dividends in `divs` whose ex-date falls after `as_of`
+    and on or before `expiration`: what the share price is expected to drop by, in all, before the option expires.
+    divs: [{"ex_date": date or "YYYY-MM-DD", "rate": $ a share}] (an option leg's "divs", or dividend_schedule's
+    "before"). 0.0 when there are none."""
+    tot = 0.0
+    for d in divs or []:
+        try:
+            ex = d["ex_date"] if isinstance(d["ex_date"], date) else date.fromisoformat(str(d["ex_date"])[:10])
+            rate = float(d["rate"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if as_of < ex <= expiration and rate > 0:
+            tot += rate * math.exp(-RISK_FREE * (ex - as_of).days / 365.0)
+    return tot
+
+
+def bs_price(spot: float, strike: float, t_years: float, vol: float, kind: str, div: float = 0.0) -> float:
+    """Black-Scholes. `div` = present value of the cash dividends due before expiry (div_pv): the escrowed-dividend
+    model, the textbook way to price an option on a stock with known cash dividends, prices it on the stock price
+    less those dividends (the part of today's price that will be paid out, not kept, by expiry). 0 = no dividends."""
     if t_years <= 0 or vol <= 0 or strike <= 0 or spot <= 0:
         return max(0.0, spot - strike) if kind == "call" else max(0.0, strike - spot)
+    s = spot - div if 0 < div < spot else spot
     sq = vol * math.sqrt(t_years)
-    d1 = (math.log(spot / strike) + (RISK_FREE + 0.5 * vol * vol) * t_years) / sq
+    d1 = (math.log(s / strike) + (RISK_FREE + 0.5 * vol * vol) * t_years) / sq
     d2 = d1 - sq
     disc = math.exp(-RISK_FREE * t_years)
     if kind == "call":
-        return spot * _ncdf(d1) - strike * disc * _ncdf(d2)
-    return strike * disc * _ncdf(-d2) - spot * _ncdf(-d1)
+        return s * _ncdf(d1) - strike * disc * _ncdf(d2)
+    return strike * disc * _ncdf(-d2) - s * _ncdf(-d1)
 
 
-def option_value(spot: float, strike: float, t_years: float, vol: float, kind: str) -> float:
-    """What a listed (American-style) option is worth by our estimate: Black-Scholes, except that a put is never
-    worth less than exercising it right now pays (strike - stock price). A deep in-the-money European put can sit
-    below that (Black-Scholes: $60 stock, $100 put, a year out at 40% vol = $37.84), but an American put can be
-    exercised today for $40, so pricing it at $37.84 would be an arbitrage. Calls need no floor: with no dividends
-    a call is worth at least S - K e^(-rT) > S - K, and early exercise never pays. Bounded below, not a full
-    American price: the small extra an American put is worth before the floor is reached is left out (said in the
-    app). Used for idea cards and practice marks; research grading (structure_return) and Close Call (a contract
-    that settles at the close on expiry) keep plain bs_price."""
-    p = bs_price(spot, strike, t_years, vol, kind)
-    return max(p, strike - spot) if kind == "put" else p
+def option_value(spot: float, strike: float, t_years: float, vol: float, kind: str, div: float = 0.0) -> float:
+    """What a listed (American-style) option is worth by our estimate: Black-Scholes (on the stock price less the
+    dividends due before expiry, `div`, see bs_price), except that an option is never worth less than exercising it
+    right now pays. A deep in-the-money European put can sit below strike - stock price (Black-Scholes: $60 stock,
+    $100 put, a year out at 40% vol = $37.84), but an American put can be exercised today for $40, so pricing it at
+    $37.84 would be an arbitrage. Likewise a call on a stock about to pay a big dividend can be worth less as a
+    European than stock price - strike; an American call is exercised before the ex-date instead. With no dividends a
+    call is worth at least S - K e^(-rT) > S - K, so that floor never binds. Bounded below, not a full American
+    price: the small extra early exercise adds above the floor is left out (said in the app). Used for idea cards and
+    practice marks; research grading (structure_return) and Close Call (a contract that settles at the close on
+    expiry) keep plain bs_price with no dividends."""
+    p = bs_price(spot, strike, t_years, vol, kind, div)
+    return max(p, strike - spot) if kind == "put" else max(p, spot - strike)
 
 
-def put_floored(spot: float, strike: float, t_years: float, vol: float) -> bool:
+def put_floored(spot: float, strike: float, t_years: float, vol: float, div: float = 0.0) -> bool:
     """True when option_value prices this put at its exercise value (the floor), so it acts like -100 shares."""
-    return strike > spot and bs_price(spot, strike, t_years, vol, "put") < strike - spot
+    return strike > spot and bs_price(spot, strike, t_years, vol, "put", div) < strike - spot
+
+
+def call_floored(spot: float, strike: float, t_years: float, vol: float, div: float = 0.0) -> bool:
+    """True when option_value prices this call at its exercise value (only possible with dividends due): +100 shares."""
+    return div > 0 and strike < spot and bs_price(spot, strike, t_years, vol, "call", div) < spot - strike
+
+
+def leg_div(leg: dict, as_of: date) -> float:
+    """div_pv of an option leg's own "divs" (the dividends it was priced with) up to its expiration."""
+    if not leg.get("divs") or not leg.get("expiration"):
+        return 0.0
+    return div_pv(leg["divs"], as_of, date.fromisoformat(str(leg["expiration"])[:10]))
 
 
 def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date) -> Optional[dict]:
     """
     Black-Scholes Greeks of one unit of the position (options x100, stock legs in shares), at the same spot,
-    vol and time to expiry the card's prices use. A put priced at its exercise value (option_value's floor) counts
-    as -100 shares with no gamma, theta or vega, the slope of the price the card shows. delta: share-equivalents; gamma: change in delta per $1 move;
+    vol, dividends (each leg's "divs", see leg_div) and time to expiry the card's prices use. An option priced at its
+    exercise value (option_value's floor) counts as -100 shares (put) or +100 (call) with no gamma, theta or vega, the
+    slope of the price the card shows. delta: share-equivalents; gamma: change in delta per $1 move;
     theta: $ per calendar day; vega: $ per 1 vol point. None if there are no option legs.
     """
     opts = [l for l in legs if l.get("instrument") == "option"]
@@ -169,22 +205,28 @@ def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date) -> O
         kind = l["option_type"].lower()
         m = sign * l.get("quantity", 1) * 100
         lv = float(l.get("vol") or vol)  # a leg priced at its own strike's implied vol keeps it here too
+        dv = leg_div(l, as_of)
+        s = spot - dv if 0 < dv < spot else spot  # escrowed dividends (bs_price): d(price)/d(spot) is unchanged
         sq = lv * math.sqrt(t)
-        d1 = (math.log(spot / k) + (RISK_FREE + 0.5 * lv * lv) * t) / sq
+        d1 = (math.log(s / k) + (RISK_FREE + 0.5 * lv * lv) * t) / sq
         d2 = d1 - sq
         pdf = math.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi)
-        decay = -spot * pdf * lv / (2 * math.sqrt(t))
-        if kind == "put" and put_floored(spot, k, t, lv):
+        decay = -s * pdf * lv / (2 * math.sqrt(t))
+        if kind == "put" and put_floored(spot, k, t, lv, dv):
             delta += m * -1.0  # priced at its exercise value (option_value): moves 1:1 with the stock, no time value
+            continue
+        if kind == "call" and call_floored(spot, k, t, lv, dv):
+            delta += m * 1.0
             continue
         if kind == "call":
             dl, th = _ncdf(d1), decay - RISK_FREE * k * disc * _ncdf(d2)
         else:
             dl, th = _ncdf(d1) - 1.0, decay + RISK_FREE * k * disc * _ncdf(-d2)
+        th -= dl * RISK_FREE * (spot - s)  # the dividends' present value grows as their dates near
         delta += m * dl
-        gamma += m * pdf / (spot * sq)
+        gamma += m * pdf / (s * sq)
         theta += m * th / 365.0
-        vega += m * spot * pdf * math.sqrt(t) / 100.0
+        vega += m * s * pdf * math.sqrt(t) / 100.0
     return {"delta": round(delta, 1), "gamma": round(gamma, 2), "theta": round(theta, 2), "vega": round(vega, 2),
             "vol": round(vol, 4), "days": days, "rate": RISK_FREE}
 
@@ -274,6 +316,20 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
     dates = ", ".join(("" if d["declared"] else "about ") + _day(d["ex_date"]) for d in s["before"])
     likely = "is set" if all(d["declared"] for d in s["before"]) else "is likely"
     count = "One ex-dividend date " + likely if n == 1 else f"{n} ex-dividend dates {'are set' if likely == 'is set' else 'are likely'}"
+    it = "them" if n > 1 else "it"
+    lead = (f"{head} {count} before this expires on {exp_s}: {dates}"
+            + (f" (${total:,.2f} a share in all)" if n > 1 else "") + ".")
+    if trade.get("no_div") is not None:  # priced with them (price_with_dividends): say what leaving them out would do
+        diff = (float(trade["no_div"]["net_cost"]) - float(trade.get("net_cost") or 0)) * 100
+        why = (f" The prices here allow for {it}: the share price usually drops by the dividend on the ex-date, which "
+               f"makes calls cost less and puts more.")
+        if any(l.get("instrument") == "stock" and l.get("action") == "Buy" for l in trade.get("trade_legs") or []):
+            why += f" The trade's shares are paid {'the dividends' if n > 1 else 'the dividend'} on top."
+        if abs(diff) < 1:
+            return f"{lead}{why} For this trade that's under $1 a contract either way."
+        diff = math.copysign(math.floor(abs(diff) + 0.5), diff)
+        return (f"{lead}{why} Leaving {it} out would make each contract worth about ${abs(diff):,.0f} "
+                f"{'more' if diff > 0 else 'less'}.")
     g = position_greeks(opts, price, float(trade.get("vol") or 0.3), as_of)
     # The whole-share delta the sentence prints, so "+81 shares x $0.65" reads as $53 (it said $52 from delta 80.6).
     raw = (g or {}).get("delta") or 0.0
@@ -281,13 +337,12 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
     effect = -delta * total
     if abs(effect) >= 1:
         effect = math.copysign(math.floor(abs(effect) + 0.5), effect)  # halves up, as people round
-    lead = (f"{head} {count} before this expires on {exp_s}: {dates}"
-            + (f" (${total:,.2f} a share in all)" if n > 1 else "") + ". The prices here leave dividends out")
+    lead = lead[:-1] + ". The prices here leave dividends out"
     if abs(effect) < 1:
         return (f"{lead}; that's worth under $1 a contract either way (each contract's delta of {delta:+,.0f} shares x "
                 f"${total:,.2f}).")
     side = "less" if effect < 0 else "more"
-    return (f"{lead}; allowing for {'them' if n > 1 else 'it'} would make each contract worth roughly ${abs(effect):,.0f} {side} "
+    return (f"{lead}; allowing for {it} would make each contract worth roughly ${abs(effect):,.0f} {side} "
             f"(its delta of {delta:+,.0f} shares x ${total:,.2f}), so the card's numbers look a little "
             f"{'better' if effect < 0 else 'worse'} than they should.")
 
@@ -302,6 +357,43 @@ def with_dividends(trade: dict, ticker: str, price: float, as_of: date, divs: Op
     ex[0] = ex[0][:ex[0].index(GENERIC_DIVIDEND)].rstrip()
     ex.insert(1, note)
     return dict(trade, exercise=ex, dividends=True)
+
+
+def price_with_dividends(trade: dict, ticker: str, price: float, as_of: date, divs: Optional[list[dict]]) -> dict:
+    """An option card re-priced for the stock's own cash dividends (2026-12-11): every option leg at its own vol on
+    the stock price less the dividends due before its expiry (bs_price's escrowed-dividend model; declared ex-dates as
+    they are, later ones projected by dividend_schedule), with each leg carrying the dividends it was priced with as
+    "divs" [{"ex_date", "rate"}] so the Greeks, the odds, the payoff chart and a practice trade opened from the card
+    all use the same ones. Premiums, max loss / gain, breakevens, capital and Greeks are recomputed; "no_div" keeps the
+    old net cost so the note can say what leaving them out would change. No dividend due before expiry (or no data):
+    prices are unchanged and the note says why (with_dividends). Run after price_at_strike_vols. Display pricing
+    only: grading (structure_return) and Close Call keep no dividends."""
+    legs = trade.get("trade_legs") or []
+    opts = [l for l in legs if l.get("instrument") == "option"]
+    base = float(trade.get("vol") or 0)
+    if divs is None or not opts or price <= 0 or base <= 0 or not trade.get("expiration"):
+        return with_dividends(trade, ticker, price, as_of, divs)
+    sched = dividend_schedule(divs, as_of, max(date.fromisoformat(l["expiration"]) for l in opts))
+    due = [{"ex_date": d["ex_date"].isoformat(), "rate": round(float(d["rate"]), 4)}
+           for d in sched["before"]] if sched["pays"] else []
+    if not due:
+        return with_dividends(trade, ticker, price, as_of, divs)
+    new_legs = []
+    for l in legs:
+        if l.get("instrument") == "option":
+            exp = date.fromisoformat(l["expiration"])
+            mine = [d for d in due if d["ex_date"] <= exp.isoformat()]
+            t = max((exp - as_of).days, 1) / 365.0
+            v = float(l.get("vol") or base)
+            l = dict(l, divs=mine, est_premium=round(option_value(price, float(l["strike_price"]), t, v,
+                                                                  l["option_type"].lower(), div_pv(mine, as_of, exp)), 2))
+        new_legs.append(l)
+    econ = library.economics(new_legs, price)
+    out = dict(trade, trade_legs=new_legs, net_cost=econ["net_cost"], capital=econ["capital"],
+               max_loss=econ["max_loss"], max_profit=econ["max_profit"], break_even=econ["break_even"],
+               greeks=position_greeks(new_legs, price, base, as_of), no_div={"net_cost": trade.get("net_cost")},
+               div_priced=True)
+    return with_dividends(out, ticker, price, as_of, divs)
 
 
 def price_at_strike_vols(trade: dict, price: float, as_of: date, iv_row) -> dict:
@@ -454,7 +546,8 @@ def expiry_odds(trade: dict, price: float, as_of: date) -> Optional[dict]:
     The payoff at expiry is piecewise linear with kinks at strikes, so the price line splits at every strike and
     breakeven into stretches that are wholly a gain, a loss, the max gain or the max loss; each stretch's chance is
     the risk-neutral chance of ending in it (chance_above). Risk-neutral, not a forecast: it's what option prices
-    imply, before bid/ask, with no dividends and no early exercise (the same assumptions as the prices). Display only:
+    imply, before bid/ask, with the dividends the prices allow for (none when the card leaves them out) and no early
+    exercise (the same assumptions as the prices). Display only:
     grading never reads it. None when there are no option legs or the legs expire on different days."""
     legs = trade.get("trade_legs") or []
     opts = [l for l in legs if l.get("instrument") == "option"]
@@ -466,6 +559,8 @@ def expiry_odds(trade: dict, price: float, as_of: date) -> Optional[dict]:
     per_strike = trade.get("vol_source") == "implied_strike" and all(l.get("vol") for l in opts)
     pts = sorted({(float(l["strike_price"]), float(l["vol"])) for l in opts}) if per_strike else [(price, base)]
     vol_at = _smile(pts)
+    dv = leg_div(opts[0], as_of)  # the dividends the card's prices allow for: the stock ends lower by them
+    fwd_spot = price - dv if 0 < dv < price else price
     econ = library.economics(legs, price)
     bes = [float(b) for b in str(econ["break_even"]).split(" / ")] if econ.get("break_even") else []
     ks = sorted({float(l["strike_price"]) for l in opts})
@@ -473,7 +568,7 @@ def expiry_odds(trade: dict, price: float, as_of: date) -> Optional[dict]:
     # chance of ending above each edge, kept non-increasing (a steep smile can nudge one past its neighbour)
     above, run = [], 1.0
     for x in edges:
-        run = min(run, chance_above(price, x, t, vol_at))
+        run = min(run, chance_above(fwd_spot, x, t, vol_at))
         above.append(run)
     above.append(0.0)
     unlimited = econ["max_profit"] == "Unlimited"
@@ -521,6 +616,7 @@ def position_odds(legs: list[dict], entry_value: float, spot: float, vol: float,
     per_leg = all(l.get("vol") for l in opts)
     pts = sorted({(float(l["strike_price"]), float(l["vol"])) for l in opts}) if per_leg else [(spot, vol)]
     vol_at = _smile(pts)
+    dv = leg_div(opts[0], as_of)  # dividends the trade was priced with, still to come (none for older trades)
 
     def pnl(s: float) -> float:  # one unit's gain at expiration if the stock ends at s
         v = 0.0
@@ -549,7 +645,7 @@ def position_odds(legs: list[dict], entry_value: float, spot: float, vol: float,
     edges = sorted({0.0, *ks, *[b for b in bes if b > 0]})
     above, run = [], 1.0
     for x in edges:
-        run = min(run, chance_above(spot, x, t, vol_at))
+        run = min(run, chance_above(spot - dv if 0 < dv < spot else spot, x, t, vol_at))
         above.append(run)
     above.append(0.0)
     tol = 0.5  # dollars a unit: cent rounding in the stored prices
