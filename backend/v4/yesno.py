@@ -1991,7 +1991,9 @@ def scorecard() -> dict:
     disagree = {"n": len(split), "right": sum(1 for r in split if (float(r["brain_p"]) >= 0.5) == bool(r["above"])),
                 "days": len({str(r.get("expiration") or "") for r in split})}
     st = model_status() or {}
-    learning = {k: st.get(k) for k in ("active", "graded", "test_n", "brier_gain", "t", "note", "at")}
+    learning = {k: st.get(k) for k in ("active", "graded", "test_n", "train_n", "test_days", "brier_gain", "t", "t_iid",
+                                       "t_days", "brier_market", "brier_model", "note", "at")}
+    learning.update(min_graded=MIN_LEARN, min_t=MIN_T, test_share=TEST_SHARE, min_days=MIN_VERDICT_DAYS)
     try:
         swings = swing_check(db.query("SELECT ticker, level, expiration, created_at, spot, close_price, features, splits "
                                       "FROM yesno_calls WHERE graded_at IS NOT NULL AND features IS NOT NULL"))
@@ -2051,8 +2053,9 @@ def daily() -> dict:
 #
 # Every question is stored with the features the brain saw at the moment of asking (point in time). Once enough are
 # graded, a small logistic model learns how much each signal should move the market's odds. It goes live only if,
-# on the newest questions it never trained on, it beats the market's own odds (lower Brier score, paired t >= 1.5),
-# the same "prove it on unseen data" rule as the rest of the brain. Until then the starting rules (small, capped) run.
+# on the newest questions it never trained on, it beats the market's own odds (lower Brier score, t >= 1.5 with each
+# closing day counted once, on at least MIN_VERDICT_DAYS closing days), the same "prove it on unseen data" rule as the
+# rest of the brain. Until then the starting rules (small, capped) run.
 
 FEATS = ("m_logit", "trend", "ideas", "crowd", "dist_sd")
 MIN_LEARN = 200
@@ -2120,8 +2123,33 @@ def _graded_rows() -> list[dict]:
     return out
 
 
+def test_gain(d: list[float], days: list) -> dict:
+    """How sure is a mean Brier gain on the test questions? Questions that close on the same day share one market move
+    (one broad fall settles most of that day's 15 questions together), so counting each question as independent
+    overstates the evidence. The error is clustered by closing day, as in record_verdict, and the gate reads the more
+    cautious of that t and the plain one (t_iid). With one closing day there is no clustered error: t is None."""
+    n = len(d)
+    mean = sum(d) / n if n else 0.0
+    sd = (sum((x - mean) ** 2 for x in d) / max(1, n - 1)) ** 0.5
+    t_iid = mean / (sd / math.sqrt(n)) if n and sd > 0 else 0.0
+    by_day: dict = {}
+    for x, k in zip(d, days):
+        by_day.setdefault(str(k or ""), []).append(x)
+    nd = len(by_day)
+    t_days = None
+    if nd >= 2 and n:
+        resid = sum((sum(v) - len(v) * mean) ** 2 for v in by_day.values())
+        se = math.sqrt(resid * nd / (nd - 1)) / n
+        t_days = mean / se if se > 0 else 0.0
+    t = None if t_days is None else min(t_iid, t_days, key=abs) if mean > 0 else t_days
+    return {"mean": mean, "days": nd, "t_iid": round(t_iid, 2),
+            "t_days": round(t_days, 2) if t_days is not None else None, "t": round(t, 2) if t is not None else None}
+
+
 def learn() -> dict:
-    """Nightly: walk-forward test, then (only if it beats the market's odds) refit on everything and go live."""
+    """Nightly: walk-forward test, then (only if it beats the market's odds) refit on everything and go live.
+    'Beats' means a lower Brier score on the newest questions it never trained on, closing on at least
+    MIN_VERDICT_DAYS days, with t >= MIN_T where t counts each closing day once (test_gain)."""
     rows = _graded_rows()
     res = {"at": datetime.now(timezone.utc).isoformat(), "graded": len(rows), "active": False}
     if len(rows) < MIN_LEARN:
@@ -2139,12 +2167,15 @@ def learn() -> dict:
     w = fit([(r["f"], r["above"]) for r in train])
     m = {"w": w}
     d = [brier(r["market_p"], r["above"]) - brier(predict(m, r["f"]), r["above"]) for r in test]
-    mean = sum(d) / len(d)
-    sd = (sum((x - mean) ** 2 for x in d) / max(1, len(d) - 1)) ** 0.5
-    t = mean / (sd / math.sqrt(len(d))) if sd > 0 else 0.0
-    res.update(test_n=len(test), train_n=len(train), brier_gain=round(mean, 5), t=round(t, 2),
-               brier_market=round(sum(brier(r["market_p"], r["above"]) for r in test) / len(test), 4))
-    if mean > 0 and t >= MIN_T:
+    g = test_gain(d, [r["expiration"] for r in test])
+    res.update(test_n=len(test), train_n=len(train), brier_gain=round(g["mean"], 5), t=g["t"], t_iid=g["t_iid"],
+               t_days=g["t_days"], test_days=g["days"],
+               brier_market=round(sum(brier(r["market_p"], r["above"]) for r in test) / len(test), 4),
+               brier_model=round(sum(brier(predict(m, r["f"]), r["above"]) for r in test) / len(test), 4))
+    if g["days"] < MIN_VERDICT_DAYS:
+        res["note"] = (f"the unseen questions close on only {g['days']} day{'' if g['days'] == 1 else 's'}; "
+                       f"waiting for {MIN_VERDICT_DAYS}")
+    elif g["mean"] > 0 and g["t"] >= MIN_T:
         res.update(active=True, w=fit([(r["f"], r["above"]) for r in rows]), n=len(rows), feats=list(FEATS))
     else:
         res["note"] = "didn't beat the market's odds on unseen questions; starting rules stay"

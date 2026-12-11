@@ -36,6 +36,10 @@ def facts() -> dict:
         "yesno_max_days": yesno.MAX_DAYS,
         "yesno_max_tilt": yesno.MAX_TILT,
         "yesno_skew_band_pct": round(yesno.SKEW_BAND * 100, 2),
+        "yesno_learn_min": yesno.MIN_LEARN,
+        "yesno_learn_test_pct": round(yesno.TEST_SHARE * 100),
+        "yesno_learn_min_t": yesno.MIN_T,
+        "yesno_learn_min_days": yesno.MIN_VERDICT_DAYS,
         # Practice account and data
         "starting_cash": 100000,
         "stock_feed": os.getenv("ALPACA_DATA_FEED", "iex"),

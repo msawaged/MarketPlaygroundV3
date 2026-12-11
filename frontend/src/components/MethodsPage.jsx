@@ -138,8 +138,13 @@ export default function MethodsPage() {
           the smile (or the line's), and the Close Call card says which. A spread is a slightly blurred
           digital: between its two strikes it pays part of the payout. The listed bid/ask of the same spreads is shown
           beside, with the odds you'd need to break even at the ask.</p>
-        <p>The brain's lean is shown separately and labelled not proven yet. Its nudge is capped at {v.tilt}. Dates reach
+        <p>The brain's lean is shown separately and labelled by its own graded record. Its nudge is capped at {v.tilt}. Dates reach
           up to {v.maxDays} days out.</p>
+        <p>Once {v.learnMin} of its questions are graded, it fits how much each signal should move the market's odds on
+          the older ones and tests that on the newest {v.learnTestPct}, which it never saw (none of the older ones still
+          open when the test starts). The learned lean replaces the starting rules only if its Brier score there beats
+          the market's with t of at least {v.learnMinT}, counting each closing day once (one market move settles most of a
+          day's questions), on at least {v.learnMinDays} closing days. It's re-tested every night.</p>
       </Section>
 
       <Section id="practice" title="Practice account">

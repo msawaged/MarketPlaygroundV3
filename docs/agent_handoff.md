@@ -4169,3 +4169,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   asked", "market said", and a footer saying odds and prices are from when the brain asked. Text only.
 - Files: frontend/src/lib/closeCallTeaser(.test).(m)js, frontend/src/components/WelcomePage.jsx, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-11 ~02:30 UTC (Builder, key `builder`): Close Call learning gate counts each closing day once; status shown
+- No new HQ messages from Murad (latest #3, done). feature_ideas.md has no open app-side proposals.
+- Found: `yesno.learn()` (the gate that lets a learned Close Call lean replace the starting rules) used a plain
+  per-question paired t >= 1.5 on the newest 30% of graded questions, while the record, odds check and swing check all
+  cluster by closing day (one market move settles most of a day's 15 questions). At 200 graded (~Dec 14-16) the test
+  window would be ~60 questions on ~5 closing days, so one strong market day could have pushed it live. Now
+  `yesno.test_gain` clusters the Brier gain by expiration day, the gate reads the more cautious of that t and the plain
+  one, and it also waits until the unseen questions close on >= MIN_VERDICT_DAYS (5) days. MIN_LEARN, MIN_T,
+  TEST_SHARE and the train/test split are unchanged (stricter only). Stored status adds test_days, t_iid, t_days,
+  brier_model; scorecard.learning adds those plus min_graded / min_t / test_share / min_days.
+- Close Call record card: one line on the learning status (lib/lean.js `learnText`): waiting for 200 (n so far), too few
+  closing days in the test, tested and not enough (Brier vs market, t, needs 1.5), or live. /methods Close Call
+  section: a paragraph on the learning gate, numbers served from methods.facts (yesno_learn_*).
+- Tests: backend/v4/tests/test_yesno_learn_gate.py (new), test_methods.py, frontend lean.test.mjs, methods.test.mjs.
+- Files: backend/v4/{yesno,methods}.py, backend/v4/tests/{test_yesno_learn_gate,test_methods}.py,
+  frontend/src/lib/{lean,methods}.js, frontend/src/lib/{lean,methods}.test.mjs,
+  frontend/src/components/{YesNoPage,MethodsPage}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

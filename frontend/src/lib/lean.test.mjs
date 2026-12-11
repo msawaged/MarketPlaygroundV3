@@ -38,3 +38,27 @@ t = leanText('learned', worse);
 assert.equal(t.label, "Brain's lean (learned)");
 assert.ok(!t.trailing);
 console.log('lean ok');
+
+// ---- learnText: the Close Call learning status (scorecard.learning)
+import { learnText } from './lean.js';
+const base = { min_graded: 200, min_t: 1.5, min_days: 5, test_share: 0.3 };
+assert.equal(learnText(null, 10), null);
+// live Dec 10: 160 graded, waiting for 200
+let s = learnText({ ...base, active: false, graded: 160, note: 'waiting for 200 graded questions', at: '2026-12-11T00:13:34+00:00' }, 160);
+assert.match(s, /^Learning comes next: once 200 questions are graded \(160 so far\)/);
+assert.match(s, /newest 30%, which it never saw/);
+assert.match(s, /t of 1\.5 or more, each closing day counted once, on at least 5 closing days/);
+// status not written yet: falls back to the record's count
+assert.match(learnText({ ...base, active: null, graded: null }, 42), /\(42 so far\)/);
+// tested, too few closing days
+s = learnText({ ...base, active: false, graded: 210, test_n: 63, test_days: 3, t: 2.4, t_iid: 2.4, t_days: 2.9, at: '2026-12-16T01:00:00+00:00' }, 210);
+assert.match(s, /^Last learning test \(Dec 15\): the 63 questions it never trained on close on only 3 days/);
+assert.match(s, /waits for 5 closing days before judging\. Starting rules stay\./);
+// tested, failed
+s = learnText({ ...base, active: false, graded: 300, test_n: 90, test_days: 7, t: 0.83, t_iid: 1.9, t_days: 0.83, brier_model: 0.2401, brier_market: 0.2433, at: '2026-12-22T01:00:00+00:00' }, 300);
+assert.match(s, /on 90 questions it never trained on, closing on 7 days, its odds scored Brier 0\.2401 vs the market's 0\.2433 \(t 0\.8, needs 1\.5 with each closing day counted once\)/);
+assert.match(s, /Not enough to replace the starting rules/);
+// live
+s = learnText({ ...base, active: true, graded: 400, test_n: 120, test_days: 11, t: 2.1, t_days: 2.1, brier_model: 0.22, brier_market: 0.23, at: '2026-12-30T01:00:00+00:00' }, 400);
+assert.match(s, /^Learned lean: live \(tested Dec 29\)\. On 120 questions it never trained on, closing on 11 days, its odds beat the market's \(Brier 0\.22 vs the market's 0\.23; t 2\.1, each closing day counted once\)/);
+assert.match(s, /goes back to the starting rules if it stops passing/);

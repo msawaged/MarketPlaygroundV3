@@ -57,6 +57,10 @@ export function methodsView(f) {
     skewBand: pct(x.yesno_skew_band_pct),
     tilt: tiltText(num(x.yesno_max_tilt)),
     maxDays: num(x.yesno_max_days) ?? DOTS,
+    learnMin: num(x.yesno_learn_min) ?? DOTS,
+    learnTestPct: pct(x.yesno_learn_test_pct),
+    learnMinT: num(x.yesno_learn_min_t) ?? DOTS,
+    learnMinDays: num(x.yesno_learn_min_days) ?? DOTS,
     cash: num(x.starting_cash) == null ? DOTS : `$${x.starting_cash.toLocaleString('en-US')}`,
   };
 }

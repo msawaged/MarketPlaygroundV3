@@ -19,6 +19,8 @@ def test_methods_facts_are_the_live_constants():
     assert f["risk_free_pct"] == round(strategy.RISK_FREE * 100, 2)
     assert f["min_days_to_expiry"] == strategy.MIN_DAYS_TO_EXPIRY
     assert f["yesno_max_days"] == yesno.MAX_DAYS and f["yesno_max_tilt"] == yesno.MAX_TILT
+    assert f["yesno_learn_min"] == yesno.MIN_LEARN and f["yesno_learn_min_t"] == yesno.MIN_T
+    assert f["yesno_learn_min_days"] == yesno.MIN_VERDICT_DAYS and f["yesno_learn_test_pct"] == round(yesno.TEST_SHARE * 100)
     # Every value is plain JSON (numbers, strings, lists of numbers): the page renders them as text.
     for k, v in f.items():
         assert isinstance(v, (int, float, str, list)), k

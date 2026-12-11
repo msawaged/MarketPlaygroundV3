@@ -7,7 +7,8 @@ const f = {
   checkpoints: [7, 30, 90, 180, 365], research_days: 90, stopped_days: 21, min_lift_pts: 0.5, min_t: 1.5, min_t_risk: 1.0,
   raw_beat_slack_pts: 1.0, embargo_days: 90, live_days: 30, live_min_calls: 300, luck_alpha: 0.05, time_blocks: 4,
   pbo_blocks: 8, winsor_pct: 1.0, realtime_verdict_dates: 20, risk_free_pct: 4.0, min_days_to_expiry: 30,
-  yesno_max_days: 70, yesno_max_tilt: 0.3, yesno_skew_band_pct: 2.0, starting_cash: 100000, stock_feed: 'iex',
+  yesno_max_days: 70, yesno_max_tilt: 0.3, yesno_skew_band_pct: 2.0,
+  yesno_learn_min: 200, yesno_learn_test_pct: 30, yesno_learn_min_t: 1.5, yesno_learn_min_days: 5, starting_cash: 100000, stock_feed: 'iex',
   options_feed: 'indicative',
 };
 const v = methodsView(f);
@@ -25,6 +26,10 @@ assert.equal(v.riskFree, '4%');
 assert.equal(v.skewBand, '2%');
 assert.equal(v.cash, '$100,000');
 assert.equal(v.tilt, '0.3 in log-odds (about ±7 points near 50%)');
+assert.equal(v.learnMin, 200);
+assert.equal(v.learnTestPct, '30%');
+assert.equal(v.learnMinT, 1.5);
+assert.equal(v.learnMinDays, 5);
 assert.match(v.stockFeed, /IEX/);
 assert.match(v.optionsFeed, /indicative/);
 // options practice trades are model prices; only Close Call trades at the mid

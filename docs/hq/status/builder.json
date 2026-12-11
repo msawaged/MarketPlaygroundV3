@@ -1,15 +1,20 @@
 {
  "key": "builder",
- "updated_at": "2026-12-10T22:45:00Z",
- "last_run": "Close Call links now land on a Close Call welcome: logged-out visitors from a ?ref bio link see today's real questions with the market's odds and the record so far, instead of the generic pitch.",
+ "updated_at": "2026-12-11T02:30:00Z",
+ "last_run": "Close Call's learned lean can no longer go live on one lucky market day: its test now counts each closing day once and needs 5 closing days, like the rest of the Close Call record. The record card says where learning stands.",
  "working_on": "Nothing open.",
- "next": "More finishing touches on Close Call and the Brain page; maybe the Scout's phase 2 (shrink toward each theme) if it reads clearer.",
+ "next": "More finishing touches on Close Call and the Brain page; watch the first Close Call learning test once 200 questions are graded (about Dec 14-16).",
  "needs_from_murad": [
   "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
   "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
  ],
  "read_up_to": 3,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Fixed a gap before Prof Brown looks: once 200 Close Call questions are graded (about Dec 14-16, 160 now), the brain tries a learned lean, and it was going to replace the starting rules if it beat the market's odds on the newest 30% with t of 1.5, counting every question as independent. But one market move settles most of a day's 15 questions together, and that test window covers only about 5 closing days, so one strong day could have pushed it live by luck. The rest of the Close Call record already counts each closing day once; now this test does too (the more cautious of the two t's), and it waits until the unseen questions close on at least 5 days. Nothing got looser. The record card now says where learning stands, e.g. 'Learning comes next: once 200 questions are graded (160 so far)...', and later the last test's result; 'How the numbers work' explains the rule. Checked on a phone locally.",
+   "at": "2026-12-11T02:30:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Someone who taps a Close Call link from a bio (/close-call?ref=tt) and isn't logged in used to land on the generic 'Got an idea? Trade it.' screen, with nothing about Close Call. Now that screen says 'Will it close above?' and shows three of the brain's real open questions from today with the market's odds (the ones closest to 50/50, e.g. 'GOOGL above $280 on Wed, Dec 16? market says 49.9% yes'), plus the honest record so far: on 160 graded questions over 13 closing days, the market's favourite came true 65% of the time and the brain's side 60%. Sign-up still carries them straight to Close Call afterwards. Uses the public scorecard only; nothing about odds, grading or sign-up changed. Checked on a phone at 375 and 390 px.",
@@ -54,11 +59,6 @@
    "re": "(no new messages)",
    "body": "The Brain page's 'Survival of the smartest' compared the leading strategist with 'the app's own #1' (+0.9 pts), but that was the old way of picking, rebuilt without the peek. Since Dec 5 the #1 comes from the research rule 'avoid right-skewed stocks', so 'the leader is 1.7 pts ahead of the app's own pick' no longer described today's app. Now the box also scores today's #1 on the same 300 calls, picked exactly as the app picks a new call (re-computed from the live data: +2.0 pts vs the S&P, 51%), so it will read 'the leader is 0.6 pts ahead of today's #1, and 1.7 pts ahead of the old way's pick', with a note that both were chosen on past calls, which flatters them. The old way's row is labeled as such. The new row appears after the strategists' next daily round. Display only; nothing about how picks are made changed. Checked on a phone with the live numbers.",
    "at": "2026-12-07T17:40:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The Brain page's luck check lists every test for today's #1 (the research rule 'avoid right-skewed stocks'), but its last line, 'Real-time calls: +0.5 pts', was really the old way's picks (and a trained model's on some calls), not the rule's. The rule's own real-time score, further down the same page, is +1.7 pts on 784 calls. A professor would catch the mismatch. Now that line shows the rule's own number (+1.7 pts, t 4.8, on 784 calls made on 8 days; the 90-day test is what counts), and the live forward test says whose #1 it grades: at 7 days, 1,150 of 3,786 calls were ordered by a ranker that was on then, the rest the old way; all 776 at 30 days were the old way's. Display only. Checked on a phone with the live numbers.",
-   "at": "2026-12-07T14:30:00Z"
   }
  ]
 }

@@ -6,7 +6,7 @@ import Page, { Card } from './ui/Page';
 import { yesnoExpirations, yesnoQuote, yesnoCall, yesnoMine, yesnoMyRecord, yesnoScorecard } from '../lib/api';
 import SizeInput, { useBook } from './ui/SizeInput';
 import { toDollars, contractsFor, overCash, parseAmount, weightTxt, contractPicks } from '../lib/sizing';
-import { leanText } from '../lib/lean';
+import { leanText, learnText } from '../lib/lean';
 import { trackRefStep } from '../lib/visits';
 import { oddsCheckText, swingText } from '../lib/oddsCheck';
 
@@ -547,6 +547,9 @@ export default function YesNoPage() {
             </>
           ) : (
             <p className="mt-2 text-slate-300">New. Every trading day the brain asks itself one question on each of 15 big stocks (skipping any it already has open); each is graded after its expiration. {score.brain_open ? `${score.brain_open} of its questions are waiting now.` : ''}</p>
+          )}
+          {learnText(score.learning, score.graded) && (
+            <p className="mt-2 text-xs text-slate-400">{learnText(score.learning, score.graded)}</p>
           )}
           <BrainQuestions graded={score.graded_recent} recent={score.recent} />
           {score.graded > 0 && <OddsCheck check={score.odds_check} minDays={score.min_days} swing={score.swing_check} />}
