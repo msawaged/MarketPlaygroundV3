@@ -4162,3 +4162,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   loading or if it fails, the card is left out (headline and line stay). Display only; yesno.py untouched.
 - Files: frontend/src/lib/closeCallTeaser(.test).(m)js (new; added to `npm test`), frontend/src/components/WelcomePage.jsx,
   frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-11 ~00:45 UTC (Daily polish, key `polish`): Close Call welcome no longer calls asking-time prices "now"
+- No new HQ messages (latest #3). The Close Call welcome teaser showed the brain's asking-time spot as "now $X" and
+  asking-time odds as "market says"; questions are asked once (~10 AM ET), so after hours both were stale. Now "$X when
+  asked", "market said", and a footer saying odds and prices are from when the brain asked. Text only.
+- Files: frontend/src/lib/closeCallTeaser(.test).(m)js, frontend/src/components/WelcomePage.jsx, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

@@ -24,7 +24,7 @@ const rows = pickQuestions(recent, '2026-12-10');
 assert.deepEqual(rows.map((r) => r.question), ['SPY above $680', 'NVDA above $182.50', 'AVGO above $330']);
 assert.equal(rows[0].odds, '49.8% yes');            // near 50 keeps a decimal
 assert.equal(rows[1].odds, '51% yes');
-assert.equal(rows[2].spot, 'now $333.30');
+assert.equal(rows[2].spot, '$333.30 when asked'); // asking-time price, not live
 assert.deepEqual(pickQuestions([], '2026-12-10'), []);
 assert.deepEqual(pickQuestions(null, '2026-12-10'), []);
 

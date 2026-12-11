@@ -42,13 +42,13 @@ function CloseCallPreview({ t }) {
             {r.spot && <span className="block text-[11px] text-slate-500 tabular-nums">{r.spot}</span>}
           </span>
           <span className="shrink-0 text-right">
-            <span className="block text-[11px] text-slate-500">market says</span>
+            <span className="block text-[11px] text-slate-500">market said</span>
             <span className="block font-semibold tabular-nums text-blue-300">{r.odds}</span>
           </span>
         </div>
       ))}
       <div className="px-4 py-3 border-t border-slate-800 text-xs text-slate-400">
-        The odds come from real option prices. {t.record || 'Graded after each closing day.'} Practice money.
+        Odds and prices are from when the brain asked, read from real option prices. {t.record || 'Graded after each closing day.'} Practice money.
       </div>
     </div>
   );

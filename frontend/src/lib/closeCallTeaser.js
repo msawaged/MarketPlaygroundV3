@@ -29,7 +29,8 @@ export function pickQuestions(recent, today, n = 3) {
       question: `${r.ticker} above ${usd(r.level)}`,
       expiration: r.expiration,
       odds: `${pcSide(r.market_p)} yes`,
-      spot: r.spot != null ? `now ${usd(Math.round(r.spot * 100) / 100)}` : null,
+      // The price and the odds are both from the moment the brain asked (once, in the morning), not live.
+      spot: r.spot != null ? `${usd(Math.round(r.spot * 100) / 100)} when asked` : null,
     }));
 }
 

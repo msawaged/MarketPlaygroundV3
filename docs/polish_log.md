@@ -3226,3 +3226,17 @@ overlap_floor); realtimeView marks such cells, BrainPage shows "t 7.4*", never c
 independent, which if anything overstates how sure we can be." Glance row and forward line say "(counting every call
 as independent)" / "if every call were independent". Display only: no t, verdict, gate or pick changed. Tests in
 luck.test.mjs.
+
+## 2026-12-11 (~00:30 UTC = Wed 7:30 PM ET, after the close; third run for Dec 10)
+
+Walked /welcome, /trending, /live, /story, /account, /welcome?next=/close-call, /close-call, /brain, /methods on the
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+
+Found: the new Close Call welcome (Builder, ~22:45 UTC) lists the brain's questions as "GOOGL above $280 ... now
+$279.59" with "market says 49.9% yes". DB (read-only): all 12 of today's brain questions were asked at 15:13 UTC
+(10:13 AM ET), and `spot` / `market_p` in yesno_calls are the asking-time values. Shown after the close, "now" was a
+price ~9 hours old and "market says" implied live odds.
+
+Changed: closeCallTeaser shows "$279.59 when asked"; WelcomePage label "market said" and the footer "Odds and prices
+are from when the brain asked, read from real option prices." Text only; no odds, record or question changed. Test in
+closeCallTeaser.test.mjs.
