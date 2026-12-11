@@ -3298,3 +3298,26 @@ Signed in locally (scripts/dev_offline_server.py, throwaway SQLite, local-only s
 - My beliefs: the repeated idea is counted once and says so ✓.
 
 Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
+
+## 2026-12-11 (~12:30 UTC = Fri 7:30 AM ET, pre-market; seventh run for Dec 10-11)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /methods, /brain, /hot-trades on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+Checked the Builder's new dividend pricing (5232a0a) on a local offline server (DRI $185, synthetic $1.50 quarterly
+dividend, projected ex-date Feb 10): Long Call $180 Apr 16 at 30.67% = $16.17 with the dividend vs $17.08 without ✓
+(escrowed PV $1.490, by hand); Cash-Secured Put $167.50 $5.43 vs $5.06 ✓; practice Bull Put Spread $177.50/$162.50
+x4: credit $1,904, max loss $4,096, breakeven $172.74 ✓, odds 64% / 58% / 23% re-done on the dividend-lowered
+forward ✓.
+
+Found:
+- Credit trades' dividend note read backwards. A sold DRI put said "makes calls cost less and puts more. Leaving it
+  out would make each contract worth about $37 more." Without the dividend the put is worth $37 LESS, so they'd
+  collect $37 less; "worth more" was the position's value (-premium), which no reader would take it as. Same for
+  covered calls ("worth $68 less" when the call would bring in $68 more), spreads and condors sold for a credit.
+- The card, Greeks, odds and Portfolio said "the $1.50 dividend due Feb 10" for a projected ex-date the note itself
+  calls "about Feb 10".
+
+Changed: strategy.dividend_note says it as what they pay or collect ("this trade would cost about $91 more a
+contract" / "would bring in about $37 less a contract"; a debit-credit flip says "move its price by about $X");
+payoff.divWords says "expected" instead of "due". Wording only; no price, odds or gate changed. Tests in
+test_dividend_pricing.py (new credit-trade test) and payoff.test.mjs.

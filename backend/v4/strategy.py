@@ -327,9 +327,17 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
             why += f" The trade's shares are paid {'the dividends' if n > 1 else 'the dividend'} on top."
         if abs(diff) < 1:
             return f"{lead}{why} For this trade that's under $1 a contract either way."
-        diff = math.copysign(math.floor(abs(diff) + 0.5), diff)
-        return (f"{lead}{why} Leaving {it} out would make each contract worth about ${abs(diff):,.0f} "
-                f"{'more' if diff > 0 else 'less'}.")
+        amt = f"${math.floor(abs(diff) + 0.5):,.0f}"
+        nd, nc = float(trade["no_div"]["net_cost"]), float(trade.get("net_cost") or 0)
+        # Said as what they pay or collect, not "worth more": for a sold put "worth $37 more" read backwards (the put
+        # alone is worth $37 LESS without the dividend, so they'd collect $37 less), right after "puts cost more".
+        if nc >= 0 and nd >= 0:
+            change = f"cost about {amt} {'more' if nd > nc else 'less'} a contract"
+        elif nc < 0 and nd < 0:
+            change = f"bring in about {amt} {'less' if nd > nc else 'more'} a contract"
+        else:
+            change = f"move its price by about {amt} a contract"
+        return f"{lead}{why} Leaving {it} out, this trade would {change}."
     g = position_greeks(opts, price, float(trade.get("vol") or 0.3), as_of)
     # The whole-share delta the sentence prints, so "+81 shares x $0.65" reads as $53 (it said $52 from delta 80.6).
     raw = (g or {}).get("delta") or 0.0

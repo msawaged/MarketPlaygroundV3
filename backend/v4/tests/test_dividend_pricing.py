@@ -59,12 +59,12 @@ def test_card_is_priced_with_its_dividends_and_says_what_leaving_them_out_change
     assert c["max_loss"] == round(c["net_cost"] * 100, 2) and c["no_div"]["net_cost"] == call["net_cost"]
     note = c["exercise"][1]
     diff = round((call["net_cost"] - c["net_cost"]) * 100)
-    assert "allow for it" in note and f"worth about ${diff:,} more" in note and "about Feb 9" in note
-    assert "worth about $" in p["exercise"][1] and "less." in p["exercise"][1]
+    assert "allow for it" in note and f"would cost about ${diff:,} more a contract" in note and "about Feb 9" in note
+    assert "would cost about $" in p["exercise"][1] and "less a contract." in p["exercise"][1]
     assert strategy.GENERIC_DIVIDEND not in c["exercise"][0] and "shares are paid" not in note
     cc = strategy.price_with_dividends(strategy.build_trade("Covered Call", "XYZ", 100.0, 0.3, AS_OF, 120),
                                        "XYZ", 100.0, AS_OF, BIG)
-    assert "The trade's shares are paid the dividend on top." in cc["exercise"][1] and "less." in cc["exercise"][1]
+    assert "The trade's shares are paid the dividend on top." in cc["exercise"][1] and "bring in about $" in cc["exercise"][1] and "more a contract." in cc["exercise"][1]
     # Greeks and odds read the same dividends
     assert c["greeks"]["delta"] < call["greeks"]["delta"]
     sp = strategy.build_trade("Bull Call Spread", "XYZ", 100.0, 0.3, AS_OF, 180)
@@ -122,3 +122,14 @@ def test_split_scales_the_dividends_a_leg_expects():
              "expiration": "2027-06-18", "divs": [{"ex_date": "2027-02-01", "rate": 1.0}]}]
     out = po.apply_split(legs, 1, 500.0, 500.0, 2.0)
     assert out["legs"][0]["divs"][0]["rate"] == 0.5 and out["legs"][0]["strike_price"] == 50.0
+
+
+def test_credit_trade_note_says_what_they_collect_not_worth_more():
+    # Polish 2026-12-11: a sold put said "Leaving it out would make each contract worth about $37 more" right after
+    # "puts cost more" (without the dividend the put is worth less, so they'd collect less).
+    csp = strategy.build_trade("Cash-Secured Put", "XYZ", 100.0, 0.3, AS_OF, 120)
+    t = strategy.price_with_dividends(csp, "XYZ", 100.0, AS_OF, BIG)
+    assert t["net_cost"] < 0 and t["no_div"]["net_cost"] > t["net_cost"]  # a credit, smaller without the dividend
+    diff = round((t["no_div"]["net_cost"] - t["net_cost"]) * 100)
+    note = next(e for e in t["exercise"] if "allow for" in e)
+    assert f"this trade would bring in about ${diff:,} less a contract." in note and "worth about" not in note

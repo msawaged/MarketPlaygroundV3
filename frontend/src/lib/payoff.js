@@ -39,8 +39,9 @@ export function optionValue(spot, strike, years, vol, kind, div = 0) {
 const DAY_MS = 86400000;
 
 // Plain words for the dividends an option trade's prices allow for (each leg's "divs", backend
-// strategy.price_with_dividends / practice_options.with_divs): "the $0.27 dividend due Feb 9" or "the 2 dividends due
-// before expiration ($0.54 a share)". '' when none (the price then has no dividends in it).
+// strategy.price_with_dividends / practice_options.with_divs): "the $0.27 dividend expected Feb 9" or "the 2 dividends
+// expected before expiration ($0.54 a share)". '' when none (the price then has no dividends in it). "expected", not
+// "due": the legs don't say which ex-dates are declared and which projected (the card's note says "about Feb 9").
 export function divWords(legs) {
   const seen = new Map();
   for (const l of legs || []) {
@@ -52,9 +53,9 @@ export function divWords(legs) {
   const cents = (x) => `$${x.toFixed(2)}`;
   if (seen.size === 1) {
     const [day] = seen.keys();
-    return `the ${cents(total)} dividend due ${new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
+    return `the ${cents(total)} dividend expected ${new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
   }
-  return `the ${seen.size} dividends due before expiration (${cents(total)} a share)`;
+  return `the ${seen.size} dividends expected before expiration (${cents(total)} a share)`;
 }
 
 // Share counts: two decimals under 100 shares (17.24, not 17, so it matches the dollar amount), no trailing zeros.

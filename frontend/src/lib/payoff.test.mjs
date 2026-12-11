@@ -226,7 +226,7 @@ assert.equal(optionValue(140, 100, 1, 0.4, 'call'), bsPrice(140, 100, 1, 0.4, 'c
     quantity: 1, expiration: '2027-06-18', instrument: 'option' })) }, 100, d0);
   assert.ok(unitPnl(noDiv, 100, 0) > 20);
 }
-assert.equal(divWords([{ instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }] }, { instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }] }]), 'the $0.27 dividend due Feb 9');
-assert.equal(divWords([{ instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }, { ex_date: '2027-05-10', rate: 0.27 }] }]), 'the 2 dividends due before expiration ($0.54 a share)');
+assert.equal(divWords([{ instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }] }, { instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }] }]), 'the $0.27 dividend expected Feb 9');
+assert.equal(divWords([{ instrument: 'option', divs: [{ ex_date: '2027-02-09', rate: 0.27 }, { ex_date: '2027-05-10', rate: 0.27 }] }]), 'the 2 dividends expected before expiration ($0.54 a share)');
 assert.equal(divWords([{ instrument: 'option' }, { instrument: 'stock', quantity: 100 }]), '');
 console.log('payoff dividends ok');

@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-11T09:45:00Z",
- "last_run": "Walked the public pages on a phone and, signed in on a local copy, an options trade, a Close Call trade, a shares order, Portfolio and My beliefs. Every number I re-did by hand added up; nothing broken or misleading turned up, so no code changed.",
+ "updated_at": "2026-12-11T12:45:00Z",
+ "last_run": "Checked this morning's new dividend pricing by hand (prices, breakevens, odds all add up). Fixed its note on trades that collect money: a sold put said leaving the dividend out would make it 'worth $37 more' when you'd actually collect $37 less. It now says what you'd pay or collect. Also 'dividend due Feb 10' now says 'expected', since that date is projected.",
  "working_on": "Nothing open.",
  "next": "Re-check the real-time table once 30-day grades reach 20+ call days, and walk Close Call's learning line when 200 questions are graded (~Dec 14-16).",
  "needs_from_murad": [],

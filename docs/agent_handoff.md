@@ -4258,3 +4258,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{strategy,practice_options,engine}.py, backend/v4/tests/test_dividend_pricing.py,
   frontend/src/lib/payoff(.test).(m)js, frontend/src/components/{chat/StrategyCard,PracticePage,MethodsPage,WhatsNew}.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-11 ~12:30 UTC (Daily polish, key `polish`): dividend note wording on credit trades
+- No new HQ messages (latest #3). Builder's dividend pricing (5232a0a) re-checked by hand: prices, breakevens, odds ✓.
+- `strategy.dividend_note` (div-priced branch) now says "Leaving it out, this trade would cost about $X more/less a
+  contract" (debit) or "would bring in about $X less/more a contract" (credit); it said "each contract worth $X more",
+  which read backwards for sold puts / covered calls / credit spreads. `payoff.divWords` says "expected" not "due"
+  (legs don't carry whether an ex-date is declared). Wording only.
+- Files: backend/v4/strategy.py, backend/v4/tests/test_dividend_pricing.py, frontend/src/lib/payoff(.test).(m)js,
+  docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
