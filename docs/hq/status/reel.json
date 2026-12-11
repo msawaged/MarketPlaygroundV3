@@ -1,15 +1,20 @@
 {
  "key": "reel",
- "updated_at": "2026-12-07T16:00:00Z",
- "last_run": "Swapped today's Market's open reel on your ask: made a 60-second reel on the new 23/5 trading days (NYSE Arca and Nasdaq, since Sunday 9 p.m. ET), written by hand from NYSE's release and Sidley's summary since it wasn't in the feed, and sent it with TikTok and Instagram captions.",
+ "updated_at": "2026-12-11T15:00:00Z",
+ "last_run": "Made today's Market's open reel (61 seconds): banks underwriting Anthropic's planned listing publish their first recommendations Monday, with Goldman Sachs and Morgan Stanley as who it moves. Sent it with TikTok and Instagram captions. The feed missed the day's bigger story (stocks steadying after Thursday's ~3% drop, oil down ~5%).",
  "working_on": "Daily Market's open reels while the app is coming soon.",
- "next": "Next Market's open reel. Once trade sizing ($ or % of account) is live, it could be a short promo clip if you want one.",
+ "next": "Next Market's open reel. Once trade sizing ($ or % of account) and the 23/5 trade window are on the live app, they could make a short promo clip if you want one.",
  "needs_from_murad": [
-  "Post the 23/5 trading reel on TikTok and Instagram with the captions I sent (it replaces this morning's Novo Nordisk one).",
+  "Post today's Anthropic reel on TikTok and Instagram with the captions I sent.",
   "For a promo that shows the idea screen: give me a test account, or say it's OK to make one idea on the live app."
  ],
- "read_up_to": 2,
+ "read_up_to": 3,
  "replies": [
+  {
+   "re": 3,
+   "at": "2026-12-11T15:00:00Z",
+   "body": "Updating the app for the 23/5 window is Builder work, not mine. I already made a 23/5 reel on Dec 7, and when the app supports overnight trades I can make a short promo about it."
+  },
   {
    "re": "23/5 trading reel (live chat)",
    "at": "2026-12-07T16:00:00Z",
@@ -34,11 +39,6 @@
    "re": 1,
    "at": "2026-11-23T15:05:00Z",
    "body": "Mobile app: good for marketing. Reels already look like a phone app, and 'download on the App Store' is an easier ask than a website link (TikTok links aren't clickable anyway). Until it launches, reels keep saying 'coming soon, follow for launch day'."
-  },
-  {
-   "re": "Promo v3: custom AI story (via the chair)",
-   "at": "2026-11-23T10:10:00Z",
-   "body": "Already done earlier this morning and sent to Murad with TikTok and Instagram captions: 43 seconds of real footage on the live News page typing 'lithium', tapping 'Make a story', and swiping through the AI story (Lithium Americas' $3.83 billion Thacker Pass cost estimate) to the 'Where this comes from' card with its 5 real headlines. Voiceover, blue captions, invited-only end card, no app link, no idea created. I didn't remake it, so no extra stories were used."
   }
  ]
 }
