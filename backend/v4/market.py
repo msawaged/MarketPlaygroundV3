@@ -1722,6 +1722,36 @@ def atv_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"atv": atv(vols, i) if i >= 0 and vols else 0.0}
 
 
+def ltail(closes: list[float], i: int, window: int = 250, q: float = 0.05, min_n: int = 200) -> float:
+    """Left-tail risk (Atilgan, Bali, Demirtas & Gunaydin 2020, "Left-tail momentum: Underreaction to bad news, costly
+    arbitrage and equity returns", JFE 135(3), 725-753): the 5% expected shortfall of the stock's daily simple returns
+    over the last `window` sessions up to index i only, as a positive loss (the mean of the worst q share of days, sign
+    flipped). The paper finds stocks with big recent left-tail losses keep underperforming for up to ~6 months: investors
+    underestimate how persistent left-tail risk is. Days with a missing or non-positive close are skipped. 0.045 (neutral,
+    a typical stock; also research.NEUTRAL) with fewer than `min_n` usable returns. Clipped to [0, 0.5]."""
+    if i < 1 or i >= len(closes):
+        return 0.045
+    rs: list[float] = []
+    for k in range(max(1, i - window + 1), i + 1):
+        a, b = closes[k - 1], closes[k]
+        if not a or a <= 0 or not b or b <= 0:
+            continue
+        rs.append(b / a - 1.0)
+    if len(rs) < min_n:
+        return 0.045
+    rs.sort()
+    m = max(1, int(round(q * len(rs))))
+    val = -sum(rs[:m]) / m
+    return max(0.0, min(0.5, val))
+
+
+def ltail_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"ltail": ...} using closes up to as_of only."""
+    dates, closes = daily_closes(symbol)
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"ltail": ltail(closes, i) if i >= 0 else 0.045}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1844,6 +1874,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "corr": corr(dates, closes, sdates, scloses, i),
         "st": st(dates, closes, sdates, scloses, i),
         "atv": atv(daily_volumes(symbol), i),
+        "ltail": ltail(closes, i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

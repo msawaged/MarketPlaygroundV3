@@ -534,6 +534,7 @@ const INPUT_LABEL = {
   corr: 'correlation with the S&P', st: 'eye-catching up days', mu_dist: 'distance from the trend line',
   mu_slope: 'the trend line\'s slope', mu_up: 'the trend line\'s direction', mu_age: 'days since the trend line turned',
   mu_flips: 'how choppy the trend line is', atv: 'last month\'s trading volume vs its usual',
+  ltail: 'its worst days over the past year',
   // Same names as the market-mood box on this page (backend "trending" / "crisis" / "calm").
   reg_trend: 'the market mood (steady climb)', reg_crisis: 'the market mood (turbulent)',
   reg_calm: 'the market mood (in between)',

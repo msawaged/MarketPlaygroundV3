@@ -1001,3 +1001,54 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   "low vol"/"near highs"-style mirrors beside it. The estimate of tau is itself noisy with ~45 rules. Strictly reporting
   only: `_passes`, `fit_production` and any gate keep reading the raw lift and plain t; changing that is Murad's call.
   Never shown as a forecast of a user's returns.
+
+## 2026-12-11 — "How many independent stretches back this?": a block t-test that can't be fooled by a few call days
+- **Area:** brain (honesty of the research and real-time numbers; reporting only).
+- **Status:** proposed.
+- **Problem:** the overlap-honest t (`_se_overlap`, Newey-West in calendar time) only works when the calls span many
+  grading windows. When they span less than one window it doesn't shrink the t, it blows it up: the residuals sum to
+  zero and every pair of dates gets a weight near 1, so the variance cancels. Live numbers today:
+  - `ranker:v2.live` (the real-time proof the live rule passed): 1,553 calls on 14 call days (Oct 28 - Nov 10), graded
+    at 30 days, so every call shares most of one 30-day market path. Stored: the rule `lift_t` 7.37, `lift_t_nw`
+    **30.93**; the app `lift_t` 2.68, `lift_t_nw` 8.04. `research._metrics` has no floor (brain.py's scorecard and
+    `realtime_store` do, after the Nov 17 "t -3.5 vs -0.1" case).
+  - `/v4/brain` `skill.realtime.by_days.30`: same 14 days, 1,561 calls; `lift_t_nw` 40.98 for low dollar volume, 17.88
+    for avoid right-skewed stocks, -24.55 for exponential-regression momentum. The page shows the floored plain t
+    (9.42, 7.38, -6.69) under "too early", but even the plain t treats 1,561 calls as independent when they are about
+    one market stretch.
+  - On the 90-day research, the floor isn't the issue but the stretch count is: test calls run 2024-12-03 to 2026-07-24,
+    about 6-7 non-overlapping 90-day windows. A t-test across the 4 time blocks already stored (Ibragimov-Müller, below)
+    gives the live rule "avoid right-skewed stocks" block lifts +2.50 / +1.18 / +2.48 / -0.39% -> t **2.11** on 3 df
+    (5% bar 3.18: not significant), against its t_nw 2.90 and plain t 4.96; "illiquidity premium" +0.96 / +1.49 /
+    +0.67 / +1.73% -> t **5.01** (clears). Different story from the ranking by plain t.
+- **Sources:** Ibragimov & Müller (2010), "t-Statistic Based Correlation and Heterogeneity Robust Inference", Journal
+  of Business & Economic Statistics 28(4), 453-468: https://collaborate.princeton.edu/en/publications/t-statistic-based-correlation-and-heterogeneity-robust-inference/
+  (slides: https://www.princeton.edu/~umueller/tstat_slides.pdf). Split the data into q roughly independent groups,
+  estimate in each, and run a plain t-test on the q estimates with q-1 degrees of freedom; valid (conservative at 5%)
+  even with heavy dependence inside groups and different variances across them, for q as small as 2. Cameron & Miller
+  (2015), "A Practitioner's Guide to Cluster-Robust Inference", Journal of Human Resources 50(2), 317-372:
+  https://econpapers.repec.org/RePEc:uwp:jhriss:v:50:y:2015:i:2:p:317-372 (with few clusters, cluster-robust errors are
+  biased down and over-reject; use small-sample corrections and t(G-1) critical values).
+- **Build sketch (S):**
+  - `backend/v4/research.py`: `_block_t(lift, dts, window)` = cut the calls into consecutive stretches at least one
+    grading window apart in call date (each stretch's calls are graded over market days mostly not shared with the next),
+    q = number of stretches; if q >= 2: block means, t = mean / (sd / sqrt(q)), df = q - 1, two-sided p from Student t
+    (scipy is already installed; else a small table). `_metrics` adds `lift_t_im`, `im_q`, `im_p` (and the same for
+    lift_adj) beside lift_t_nw. With q < 4, add `im_note: "too few independent stretches"`.
+  - Same floor `_metrics` lacks: `se_h = max(se_h, se_p)` and `overlap_floor`, exactly as brain.py and realtime_store,
+    so stored `lift_t_nw` can never exceed the plain t (fixes `ranker:v2.live`'s 30.93).
+  - Brain page (`frontend/src/lib/luck.js`, `BrainPage.jsx`): one line in the luck card and the real-time card, e.g.
+    "Backed by 6 separate 90-day stretches: t 2.1 across them (needs about 2.6 with 6)." and for 30-day real-time
+    calls "All 1,561 calls fall in one 30-day stretch: too early to tell, whatever the t." Tests in luck.test.mjs.
+  - `methods.py` / MethodsPage: one sentence on what a "separate stretch" is.
+  - Tests: planted data with 1,500 calls on 14 days sharing one random market shock per call (true lift 0): plain and
+    NW t must not reach 3 in most seeds, IM must report q = 1 / too few; and planted data with a real lift over 8
+    stretches: IM t clears.
+- **How we'd know it worked:** no stored t_nw above the plain t; a Monte Carlo in the tests (shared shock per date,
+  zero true lift) rejects about 5% of the time with IM vs far more with plain t on few dates; and as real-time 90-day
+  grades arrive (~Jan 26), rules flagged "few stretches" are the ones whose leads move most.
+- **Risks:** with q = 4-7 the test has low power, so a true edge may read "not yet" for a long time; that is the honest
+  answer, but say it in words, not as a failure. Stretch cut points are a choice; fix the rule (window-length gaps) and
+  don't tune it. Strictly reporting only: `_passes`, `fit_production`, `live_check` and the luck bar keep reading what
+  they read today. Whether the rule-activation proof should require q >= some number of stretches is Murad's call via
+  docs/brain_upgrades.md, and only in the stricter direction.

@@ -1055,4 +1055,49 @@ the app's (52.9%).
   it only mirrors -z_mom20 (or rvol on its own), it doesn't.
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `atv` is
   out of `provisional` (coverage share >= 99%). Backfilled after `st` in the same loop (volumes only, cheap).
+- **Interim (run 2026-12-11 17:36 UTC, n=2,703, `atv` coverage 98.8%, still provisional; not final):** nothing there.
+  Raw lift +0.06% (beat 50.6%, t 0.18, t_nw 0.22); risk-matched +0.09% (beat 51.2%, t 0.28, t_nw 0.32); lift_w +0.09%
+  (t 0.38), median call +0.16%, top10_share 7.1 (the sum is near zero, so a few calls dominate it). Ahead in 2 of 4
+  stretches (-0.36%, +0.15%, -0.06%, latest +0.49%); decay slope +0.86% (t_nw 1.83), no CUSUM alarm. Same #1 as the app
+  22% of the time and -0.61% behind it where they differ (n_diff 2,097, t -1.09). The last 1.2% of calls can't move
+  this much; record as final once `atv` is out of `provisional`.
+- **Result:** pending (final read once `atv` coverage >= 99%).
+
+### 29. Left-tail momentum: avoid the stock with the biggest recent crash days (Atilgan, Bali, Demirtas & Gunaydin)
+- **Added:** 2026-12-11
+- **Source:** Atilgan, Bali, Demirtas & Gunaydin (2020), "Left-tail momentum: Underreaction to bad news, costly
+  arbitrage and equity returns", Journal of Financial Economics 135(3), 725-753:
+  https://econpapers.repec.org/RePEc:eee:jfinec:v:135:y:2020:i:3:p:725-753 ; practitioner summaries:
+  https://alphaarchitect.com/left-tail-risk-and-left-tail-momentum/ ,
+  https://www.cxoadvisory.com/equity-premium/underestimating-left-tail-persistence-among-individual-stocks/ . US stocks
+  1962-2014 (price >= $5) plus international 1988-2014: each month-end, left-tail risk from the past 250 daily returns
+  (1% / 5% VaR, 1% / 5% expected shortfall); the highest-minus-lowest decile earns about -0.94% a month in alpha
+  (t -4.42), driven by the high-risk decile lagging; the negative relation lasts up to ~6 months. It survives controls
+  for idiosyncratic volatility, betting against beta and lottery demand (MAX), and is strongest in retail-held,
+  low-attention, hard-to-arbitrage stocks. The authors' reading: investors underestimate how persistent left-tail risk
+  is, so stocks with big recent losses stay overpriced (underreaction to bad news). Caveat: gross of costs; the effect
+  sits mostly in the top one or two deciles.
+- **Why:** our risk rows read total volatility (vol60), stock-specific volatility (ivol, idea 13), systematic downside
+  (dbeta, idea 11; coskew, idea 17), the right tail (max5, idea 5) and the shape of the whole distribution (rskew, idea
+  16, the live rule; it rewards *left*-skew). None reads the size of a stock's own worst days. The paper says big left
+  tails predict *low* returns, while rskew's live result says left-skewed stocks did *well*; a stock can have a fat left
+  tail and still be left- or right-skewed, so this row asks whether crash-prone stocks lag once the shape is set aside.
+  The ~6-month persistence fits our ~90-day hold.
+- **Computed as:** `ltail` = the 5% expected shortfall of the last 250 daily simple returns up to the pick's own date
+  (closes up to that date only), as a positive loss: minus the mean of the worst round(5% x n) returns (12-13 days);
+  days with a missing or non-positive close skipped; clipped to [0, 0.5]; 0.045 (neutral, a typical stock; also the
+  `research.NEUTRAL` fill) with under 200 usable returns. ES5 rather than VaR1 because it uses more days (less noise)
+  and the paper reports all four measures give the same picture. Differences from the paper: decile sorts across all
+  stocks, monthly rebalancing; we rank a belief's few ideas. `market.ltail` / `market.ltail_features`; stored for new
+  picks via `market.features` and `nn.make_features` (not MODEL_NUMERIC); backfilled for older picks by
+  `research.enrich` (other features untouched). Directional (bearish calls flip it, so the rule shorts the stock with
+  the biggest left tail). Research rule: `avoid left-tail risk (-z_ltail)`; `z_ltail` is also available to the learned
+  ridge/gbm/net once its coverage passes (learn_keys). Brain page label: "its worst days over the past year".
+- **What to look at:** raw and risk-matched lift, t, t_nw, lift_w, same_as_app / lift_diff, pos_blocks /
+  last_block_lift and the luck bar (now 61 tries). Read it next to "low vol (-z_vol60)" / "high vol (z_vol60)" (ES5
+  tracks volatility closely; if -z_ltail only mirrors low vol it adds nothing, and high vol has led low vol in our
+  calls), "low idiosyncratic vol (-z_ivol)" and the live rule "avoid right-skewed stocks (-z_rskew)": if -z_ltail and
+  -z_rskew are both positive they lean opposite ways on the left tail, and the risk-matched numbers say which holds.
+- **Note:** until enrich finishes backfilling older picks they read the neutral 0.045; trust the result once `ltail` is
+  out of `provisional` (coverage share >= 99%). Backfilled after `atv` in the same loop (closes only, cheap).
 - **Result:** pending.

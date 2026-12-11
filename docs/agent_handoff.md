@@ -4326,3 +4326,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   graded on" instead of "before this settles". quote() passes `exp`. No odds/pricing change.
 - Files: backend/v4/yesno.py, backend/v4/tests/test_closecall_dividends.py, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-11 ~19:30 UTC (CTO scout, key `scout`): research idea 29 (left-tail risk) + feature proposal (block t-test)
+- No new HQ messages from Murad (latest #3). Idea 28 (`atv`) still provisional (98.8%): interim read logged, near zero.
+- Part A: new feature `ltail` (5% expected shortfall of ~250 daily returns, positive loss; Atilgan, Bali, Demirtas &
+  Gunaydin 2020). `market.ltail` / `ltail_features`, in `market.features`, `nn.make_features` num (not MODEL_NUMERIC),
+  `research.FEATS` + `DIRECTIONAL`, `NEUTRAL["ltail"] = 0.045`, `enrich` backfills it (closes only, as of each pick's
+  date). Fixed rule `avoid left-tail risk (-z_ltail)`. Plain label in frontend/src/lib/luck.js INPUT_LABEL.
+- Part B (proposal only): docs/feature_ideas.md "How many independent stretches back this?". Heads-up for whoever
+  picks it up: `research._metrics` has no overlap floor, so `ranker:v2.live` stores `lift_t_nw` 30.93 (plain 7.37) for
+  the live rule's real-time proof (14 call days < one 30-day window). Reporting only; no gate touched.
+- Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
+  docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.

@@ -88,13 +88,16 @@ FEATS = ("mom20", "mom60", "mom250", "rs60", "dist_high", "vol20", "vol60", "log
          # short-term momentum (Medhat & Schmeling 2022): abnormal turnover, log of last month's mean daily volume over
          # the ~11 months before (not directional; the rule multiplies it with last month's return, z_mom20)
          "atv",
+         # left-tail momentum (Atilgan, Bali, Demirtas & Gunaydin 2020): 5% expected shortfall of daily returns over ~a
+         # year, as a positive loss (high = big recent left-tail losses, which the paper finds keep underperforming)
+         "ltail",
          # MuLine (MuLabs' trend line): which way it points, how far price is from it, how long since it turned, how choppy
          "mu_dist", "mu_slope", "mu_up", "mu_age", "mu_flips")
 # beta is directional: in a bearish call the low-alpha side is the high-beta stock (short it), so -z_beta reads
 # "low beta for longs, high beta for shorts", the betting-against-beta trade in either direction. max5 likewise:
 # lottery stocks tend to lag, so -z_max5 avoids them for longs and shorts them for bearish calls
 DIRECTIONAL = {"mom20", "mom60", "mom250", "rs60", "dist_high", "mom_12_1", "resid_mom", "beta", "max5", "mom_12_7", "mad",
-               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
+               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
                "mu_dist", "mu_slope", "mu_up"}
 VP_KEYS = ("vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value", "rvol")
 # market regime (same for every idea of a belief, so it only matters through interactions with the styles)
@@ -103,7 +106,7 @@ INTERACTIONS = (("mom60", "reg_trend"), ("mom250", "reg_trend"), ("vol60", "reg_
                 ("mom60", "reg_calm"), ("vp_above_value", "reg_trend"))
 XKEYS = tuple(f"zx_{a}_{b}" for a, b in INTERACTIONS)
 KEY = "research:ranker"
-NEUTRAL = {"rvol": 1.0, "beta": 1.0, "ivol": 0.30, "delay": 0.20, "hi_age": 0.5, "ldvol": 15.0, "vov": 0.35, "corr": 0.5}  # value for a feature a pick never stored (anything else: 0)
+NEUTRAL = {"rvol": 1.0, "beta": 1.0, "ivol": 0.30, "delay": 0.20, "hi_age": 0.5, "ldvol": 15.0, "vov": 0.35, "corr": 0.5, "ltail": 0.045}  # value for a feature a pick never stored (anything else: 0)
 # Feature coverage (docs/feature_ideas.md 2026-11-14 extra run): every input a rule can read, with one bit per key
 # on each candidate saying whether the pick stored it. A rule scored while one of its inputs is under COVERAGE_OK
 # is reported "provisional": part of its score comes from placeholder values, not data. Reporting only.
@@ -184,7 +187,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                   OR p.features NOT LIKE '%"rmom"%' OR p.features NOT LIKE '%"eslope"%'
                   OR p.features NOT LIKE '%"ear"%' OR p.features NOT LIKE '%"acc"%'
                   OR p.features NOT LIKE '%"corr"%' OR p.features NOT LIKE '%"st"%'
-                  OR p.features NOT LIKE '%"atv"%')""" +
+                  OR p.features NOT LIKE '%"atv"%' OR p.features NOT LIKE '%"ltail"%')""" +
         # real-time: whole calls together (a call counts in live_check only once every idea has the input)
         (" ORDER BY p.belief_id, p.id" if realtime else "") + """
            LIMIT ?""", (*params, max(1, limit) * 2))
@@ -197,7 +200,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
             or "rskew" not in num or "coskew" not in num or "cvvol" not in num \
             or "hi_age" not in num or "ldvol" not in num or "vov" not in num or "rmom" not in num \
             or "eslope" not in num or "ear" not in num or "acc" not in num or "corr" not in num \
-            or "st" not in num or "atv" not in num
+            or "st" not in num or "atv" not in num or "ltail" not in num
     missing = [r for r in rows if _need(r)]
     todo = missing[:limit]
     done = 0
@@ -261,6 +264,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                 vp.update(market.st_features(r["ticker"], d0))
             if "atv" not in have:
                 vp.update(market.atv_features(r["ticker"], d0))
+            if "ltail" not in have:
+                vp.update(market.ltail_features(r["ticker"], d0))
         except Exception:
             continue
         f.setdefault("num", {}).update(vp)
@@ -1291,6 +1296,9 @@ def fixed_rules() -> dict:
         # unusually heavily, last month's loser if it traded unusually lightly, for a long (mirror image, for a short):
         # z_mom20 is directional, z_atv (abnormal turnover) is not, so the product flips with the call
         "short-term momentum (z_mom20 x z_atv)": lambda f: f["z_mom20"] * f["z_atv"],
+        # idea log, added 2026-12-11: left-tail momentum (Atilgan, Bali, Demirtas & Gunaydin 2020) — avoid the stock with the
+        # biggest left-tail losses over the past year (5% expected shortfall of daily returns), for a long (short it, for a short)
+        "avoid left-tail risk (-z_ltail)": lambda f: -f["z_ltail"],
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],
