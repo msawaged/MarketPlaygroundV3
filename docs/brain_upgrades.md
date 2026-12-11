@@ -1129,3 +1129,22 @@ should be a research rule first (Scout) and compete through the same gates. It s
 grades (Dec 7-10 calls) show the #1 ahead of the belief's other ideas, at or above the +0.54% preview. The "Is the lead
 fading?" CUSUM stays quiet. A loss: those first live grades come in below the app's old #1 (+0.23% at 7 days) over
 several call dates. Then look at the bullish-ETF share of the misses first.
+
+## 2026-12-11 ~20:45 UTC (weekly) — Nothing built: still waiting for the live rule's first own grades (Dec 14-15)
+
+**Checked.** Health OK (learning 20:22 UTC, grading Dec 10 22:48 UTC). HQ: no new messages from Murad (latest #3).
+No brain-side "proposed" items in docs/feature_ideas.md (today's block t-test was built by the Builder at 20:10).
+Ranker v2 stays **on** with "avoid right-skewed stocks (-z_rskew)" after tonight's refit. Walk-forward: +1.45%
+(t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), beat 53.4%, ahead in 3 of 4 stretches (last Feb-Jul 2026 -0.39%
+vs the old way's -0.74%). New block t-test (7 independent stretches): t_im 2.24 vs the 2.45 needed (p 0.067), old
+way 1.27; it's reporting only and does not touch the gate. CUSUM quiet (the old way's fired Jul 23). Decay is not
+clear (t_nw -0.97). The NN shadow is unchanged at 11,408 rows (expected: 90-day labels, real-time calls reach 90 days
+from late January). The latest 7-day grades (Dec 11 05:29) are for Dec 3 calls, which were still ordered the app's way.
+
+**Why nothing was built.** Same reason as Dec 10, one day on: the first 7-day grades of #1s the rule chose itself
+(calls from Dec 7, a Monday) land about Dec 14-15. Any change to how the #1 is chosen before then would mix two
+rankers into the first live record. No job, gate or data path is broken.
+
+**What would count as a win next week.** Same as Dec 10: the rule's first live 7-day grades put the #1 ahead of the
+belief's other ideas over several call dates (preview +0.54%), and the CUSUM stays quiet. If they trail the app's old
+#1 (+0.23%), look first at the bullish-ETF #1s (watch item from Dec 10).

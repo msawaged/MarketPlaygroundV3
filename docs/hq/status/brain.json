@@ -1,9 +1,9 @@
 {
  "key": "brain",
- "updated_at": "2026-12-10T21:05:00Z",
- "last_run": "Weekly check. The 'avoid lottery-like stocks' rule that started picking the #1 idea on Dec 7 is doing well in every test so far (real calls: +2.2 points vs the old way's +1.1). I changed nothing this week, so its first live results stay a clean test.",
- "working_on": "Waiting for the first grades of ideas the new rule chose itself (7-day results arrive about Dec 14-15). Also watching one side effect: it picks a fund (ETF) as the #1 about 1 time in 6, up from 1 in 30.",
- "next": "Next week: read those first live grades. If funds picked as the #1 on upbeat calls are dragging results, have it tested properly as a new rule before changing anything.",
+ "updated_at": "2026-12-11T20:45:00Z",
+ "last_run": "Weekly check. Everything is running and the 'avoid lottery-like stocks' rule is still on and holding up in every test. I changed nothing, so its first live results stay a clean test.",
+ "working_on": "Waiting for the first grades of ideas the new rule picked itself (7-day results arrive about Dec 14-15).",
+ "next": "Next week: read those first live grades. If funds picked as the #1 on upbeat calls are dragging results, have that tested properly as a new rule before changing anything.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": [

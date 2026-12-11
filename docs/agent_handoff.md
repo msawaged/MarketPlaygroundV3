@@ -4357,3 +4357,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{research,brain}.py, backend/v4/tests/test_block_t.py (new), frontend/src/lib/luck(.test).(m)js,
   frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, docs/{feature_ideas,agent_handoff}.md,
   docs/hq/status/builder.json.
+
+## 2026-12-11 ~20:45 UTC (Weekly brain upgrade, key `brain`): nothing built
+- No new HQ messages (latest #3). Docs only: docs/brain_upgrades.md entry, docs/hq/status/brain.json. No code change.
+- Don't change how the live #1 is picked before its first own 7-day grades (Dec 7+ calls, due ~Dec 14-15).
