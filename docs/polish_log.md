@@ -3207,7 +3207,7 @@ methods.test.mjs.
 ## 2026-12-10 (~21:30 UTC = Thu 4:30 PM ET, after the close; second run today)
 
 Walked /welcome, /trending, /live, /story, /account, /brain, /methods, /close-call, /hot-trades, /journey on the live
-site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3). Deploy confirmed live ~00:55 UTC.
 Checked the Builder's new "Likely size" against /v4/brain: mu 0.11 pts, keep 0.453, lift 1.45 -> 0.11 + 0.453 x 1.34 =
 +0.72 -> "+0.7 pts" ✓, "keeps about 45%" ✓, "41 fixed rules" ✓.
 
@@ -3227,10 +3227,10 @@ independent, which if anything overstates how sure we can be." Glance row and fo
 as independent)" / "if every call were independent". Display only: no t, verdict, gate or pick changed. Tests in
 luck.test.mjs.
 
-## 2026-12-11 (~00:30 UTC = Wed 7:30 PM ET, after the close; third run for Dec 10)
+## 2026-12-11 (~00:30 UTC = Thu Dec 10 7:30 PM ET, after the close; third run for Dec 10)
 
 Walked /welcome, /trending, /live, /story, /account, /welcome?next=/close-call, /close-call, /brain, /methods on the
-live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3). Deploy confirmed live ~00:55 UTC.
 
 Found: the new Close Call welcome (Builder, ~22:45 UTC) lists the brain's questions as "GOOGL above $280 ... now
 $279.59" with "market says 49.9% yes". DB (read-only): all 12 of today's brain questions were asked at 15:13 UTC
