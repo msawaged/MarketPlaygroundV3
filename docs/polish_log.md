@@ -3207,7 +3207,7 @@ methods.test.mjs.
 ## 2026-12-10 (~21:30 UTC = Thu 4:30 PM ET, after the close; second run today)
 
 Walked /welcome, /trending, /live, /story, /account, /brain, /methods, /close-call, /hot-trades, /journey on the live
-site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3). Deploy confirmed live ~00:55 UTC.
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
 Checked the Builder's new "Likely size" against /v4/brain: mu 0.11 pts, keep 0.453, lift 1.45 -> 0.11 + 0.453 x 1.34 =
 +0.72 -> "+0.7 pts" ✓, "keeps about 45%" ✓, "41 fixed rules" ✓.
 
