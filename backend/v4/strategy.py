@@ -148,6 +148,34 @@ def bs_price(spot: float, strike: float, t_years: float, vol: float, kind: str, 
     return strike * disc * _ncdf(-d2) - s * _ncdf(-d1)
 
 
+def vol_with_dividends(listed_iv: float, kind: str, spot: float, strike: float, t_years: float, div: float) -> float:
+    """The volatility that, with the dividends counted (bs_price's `div`), gives the same price as the listed implied
+    volatility gives without them (2026-12-11 later).
+
+    Our quote feed's implied volatilities are backed out of each option's mid by Black-Scholes with NO dividends
+    (checked on live quotes: XOM Jun-17-2027 $125 call, feed IV 27.04% -> $39.554 vs a $39.555 mid at our 4% rate; at
+    the $160 strike the call reads 26.1% and the put 29.8%, the gap dividends leave when a model ignores them). So the
+    dividend is already inside those numbers: pricing at them AND taking the dividends off the stock counts it twice
+    (that XOM call came out ~$1.86 below its listed price). Converting each vol this way keeps the option it was read
+    from at its listed price, and by put-call parity lets the other kind at that strike use the same vol. `kind` is the
+    contract the vol was read from. Unchanged when there's nothing to convert or no vol in 1%-500% matches (or the
+    answer is outside half to twice the listed one)."""
+    if div <= 0 or listed_iv <= 0 or t_years <= 0 or spot <= 0 or strike <= 0 or div >= spot:
+        return listed_iv
+    target = bs_price(spot, strike, t_years, listed_iv, kind)
+    lo, hi = 0.01, 5.0
+    if bs_price(spot, strike, t_years, lo, kind, div) > target or bs_price(spot, strike, t_years, hi, kind, div) < target:
+        return listed_iv
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        if bs_price(spot, strike, t_years, mid, kind, div) < target:
+            lo = mid
+        else:
+            hi = mid
+    v = 0.5 * (lo + hi)
+    return round(v, 4) if 0.5 * listed_iv <= v <= 2.0 * listed_iv else listed_iv
+
+
 def option_value(spot: float, strike: float, t_years: float, vol: float, kind: str, div: float = 0.0) -> float:
     """What a listed (American-style) option is worth by our estimate: Black-Scholes (on the stock price less the
     dividends due before expiry, `div`, see bs_price), except that an option is never worth less than exercising it
@@ -325,6 +353,13 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
                f"makes calls cost less and puts more.")
         if any(l.get("instrument") == "stock" and l.get("action") == "Buy" for l in trade.get("trade_legs") or []):
             why += f" The trade's shares are paid {'the dividends' if n > 1 else 'the dividend'} on top."
+        same = ""
+        if trade.get("vol_for_divs"):  # vols read from listed prices: say the dividend is counted once
+            each = any(l.get("listed_vol") for l in trade.get("trade_legs") or [])
+            why += (f" The {'volatilities are' if each and len(opts) > 1 else 'volatility is'} read from the listed prices allowing for "
+                    f"{it} too (the quotes' own figures leave dividends out), so the dividend isn't counted twice"
+                    + (" and each strike matches the quotes its volatility was read from." if each else "."))
+            same = " at the same volatilit" + ("ies" if len(opts) > 1 else "y")
         if abs(diff) < 1:
             return f"{lead}{why} For this trade that's under $1 a contract either way."
         amt = f"${math.floor(abs(diff) + 0.5):,.0f}"
@@ -337,7 +372,7 @@ def dividend_note(trade: dict, ticker: str, price: float, as_of: date, divs: Opt
             change = f"bring in about {amt} {'less' if nd > nc else 'more'} a contract"
         else:
             change = f"move its price by about {amt} a contract"
-        return f"{lead}{why} Leaving {it} out, this trade would {change}."
+        return f"{lead}{why} Leaving {it} out{same}, this trade would {change}."
     g = position_greeks(opts, price, float(trade.get("vol") or 0.3), as_of)
     # The whole-share delta the sentence prints, so "+81 shares x $0.65" reads as $53 (it said $52 from delta 80.6).
     raw = (g or {}).get("delta") or 0.0
@@ -372,8 +407,11 @@ def price_with_dividends(trade: dict, ticker: str, price: float, as_of: date, di
     the stock price less the dividends due before its expiry (bs_price's escrowed-dividend model; declared ex-dates as
     they are, later ones projected by dividend_schedule), with each leg carrying the dividends it was priced with as
     "divs" [{"ex_date", "rate"}] so the Greeks, the odds, the payoff chart and a practice trade opened from the card
-    all use the same ones. Premiums, max loss / gain, breakevens, capital and Greeks are recomputed; "no_div" keeps the
-    old net cost so the note can say what leaving them out would change. No dividend due before expiry (or no data):
+    all use the same ones. Premiums, max loss / gain, breakevens, capital and Greeks are recomputed; "no_div" is the
+    net cost of the same legs at the same vols without dividends, so the note can say what leaving them out would
+    change. Vols read from listed quotes (vol_source "implied" / "implied_strike") are first converted with
+    vol_with_dividends (the feed's IVs leave dividends out); each converted leg keeps the quote's own as "listed_vol"
+    (one-vol cards: the trade's), and "vol_for_divs" marks the card. No dividend due before expiry (or no data):
     prices are unchanged and the note says why (with_dividends). Run after price_at_strike_vols. Display pricing
     only: grading (structure_return) and Close Call keep no dividends."""
     legs = trade.get("trade_legs") or []
@@ -386,21 +424,41 @@ def price_with_dividends(trade: dict, ticker: str, price: float, as_of: date, di
            for d in sched["before"]] if sched["pays"] else []
     if not due:
         return with_dividends(trade, ticker, price, as_of, divs)
-    new_legs = []
+    # Vols read from listed quotes leave the dividends out (vol_with_dividends): convert them, so the dividend isn't
+    # counted twice and each option stays at the price it's listed at. The stock's past volatility needs no change.
+    src = trade.get("vol_source")
+    vol = base
+    if src == "implied":  # one vol for every strike, read from the at-the-money call nearest the card's expiry
+        exp0 = date.fromisoformat(trade["expiration"])
+        vol = vol_with_dividends(base, "call", price, price, max((exp0 - as_of).days, 1) / 365.0,
+                                 div_pv([d for d in due if d["ex_date"] <= exp0.isoformat()], as_of, exp0))
+    new_legs, nd_legs = [], []
     for l in legs:
+        nd = l
         if l.get("instrument") == "option":
             exp = date.fromisoformat(l["expiration"])
             mine = [d for d in due if d["ex_date"] <= exp.isoformat()]
             t = max((exp - as_of).days, 1) / 365.0
-            v = float(l.get("vol") or base)
-            l = dict(l, divs=mine, est_premium=round(option_value(price, float(l["strike_price"]), t, v,
-                                                                  l["option_type"].lower(), div_pv(mine, as_of, exp)), 2))
+            k, kind, d = float(l["strike_price"]), l["option_type"].lower(), div_pv(mine, as_of, exp)
+            if src == "implied_strike" and l.get("vol"):  # read from the out-of-the-money side (price_at_strike_vols)
+                lv = float(l["vol"])
+                v = vol_with_dividends(lv, "put" if k < price else "call", price, k, t, d)
+                if v != lv:
+                    l = dict(l, vol=v, listed_vol=lv)
+            v = float(l.get("vol") or vol)
+            nd = dict(l, est_premium=round(option_value(price, k, t, v, kind), 2))
+            l = dict(l, divs=mine, est_premium=round(option_value(price, k, t, v, kind, d), 2))
         new_legs.append(l)
+        nd_legs.append(nd)
     econ = library.economics(new_legs, price)
     out = dict(trade, trade_legs=new_legs, net_cost=econ["net_cost"], capital=econ["capital"],
                max_loss=econ["max_loss"], max_profit=econ["max_profit"], break_even=econ["break_even"],
-               greeks=position_greeks(new_legs, price, base, as_of), no_div={"net_cost": trade.get("net_cost")},
-               div_priced=True)
+               greeks=position_greeks(new_legs, price, vol, as_of),
+               no_div={"net_cost": library.economics(nd_legs, price)["net_cost"]}, div_priced=True)
+    if vol != base:
+        out.update(vol=vol, listed_vol=base)
+    if src in ("implied", "implied_strike") and (vol != base or any(l.get("listed_vol") for l in new_legs)):
+        out["vol_for_divs"] = True  # the card's vols were read from listed prices allowing for the dividends
     return with_dividends(out, ticker, price, as_of, divs)
 
 

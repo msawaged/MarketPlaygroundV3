@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-11T11:15:00Z",
-  "last_run": "2026-12-11T11:15:00Z",
+  "updated_at": "2026-12-11T14:30:00Z",
+  "last_run": "2026-12-11T14:30:00Z",
   "working_on": "Nothing open.",
-  "next": "More finishing touches before Prof Brown. Worth a look once live: compare card prices with dividends against the listed mids on Price check for a few dividend payers (they should now sit closer).",
+  "next": "More finishing touches before Prof Brown. Once live, spot-check Price check on a few dividend payers (XOM, KO, JNJ): each card's option should now sit inside or near the listed bid-ask.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed a pricing error a derivatives professor would find with Price check: this morning's dividend change counted each dividend twice on stocks that pay one. Our quote feed's implied volatilities are worked out from listed prices ignoring dividends, so the dividend is already inside them (checked on live XOM quotes: the feed's 27.04% gives the listed $39.555 to the cent with no dividends). Pricing at those AND taking the dividends off the stock put an XOM call about $1.86 a share ($186 a contract) under its listed price. Now each volatility is converted to the one that gives the same listed price with the dividends counted, on idea cards, new practice options trades and their daily marks. Trades opened earlier keep their pricing, so nothing jumps. The card, Portfolio and 'How the numbers work' say so. Close Call, grading and picks unchanged. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-11T14:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Option prices now count the stock's dividends, the gap a derivatives professor would spot first (our own 'what this leaves out' list named it). Each option on an idea card is priced on the stock price less the dividends due before it expires (the textbook escrowed-dividend model), so calls cost less and puts more: e.g. a 6-month XOM call spread (3.5% yield, 2 ex-dates) is $60 a contract cheaper, an AAPL 3-month call $18. A call is also never priced below exercising it now (matters just before a big dividend). The card names the dividends and what leaving them out would change; its Greeks, odds and payoff chart use the same ones. New practice options trades open at that same price and are marked the same way, and shares inside an options trade (covered calls) are now paid their dividends. Trades opened before today keep pricing as before, so no one's P&L jumps. Grading, picks, gates and Close Call are unchanged. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "New page for anyone who wants to check our work, Prof Brown first: 'How the numbers work' (link at the bottom of the Brain page, and on the User Agreement). In plain words, one card each: where prices come from, how a belief becomes ideas, how calls are graded, why practice calls have hindsight and survivor bias and real-time calls don't, exactly when a new way of ranking may set the #1 (and that the gate's t-statistic is the lenient plain one, with the stricter checks reported beside it), how option and Close Call prices are set, the practice account, and a list of what the numbers leave out (no dividends in option prices, bid/ask shown but never charged, risk-neutral odds). Every threshold on the page is read live from the code, so it can't drift. Display only; nothing about picks, grades or prices changed. Checked on a phone locally.",
       "at": "2026-12-08T05:45:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "The Brain page now checks whether real-time and practice calls are graded the same way. Practice calls are graded with dividends counted (total return, for the stock and the S&P); calls made in real time start from a live price, so their grades are price change only. Over 90 days a 3%-yield stock reads about 0.7 pts worse that way, the size of the edges we compare. Every grade now also stores a total-return version (older ones fill in about 250 stocks a night), and a new 'Same yardstick?' box under 'Does it hold up in real time?' shows our #1's lead and hit rate both ways on the same calls. The official grade and the late-January real-time check still use price only; whether to switch them is your call, and the box shows whether it matters. Nothing about how picks are made changed. Checked on a phone locally.",
-      "at": "2026-12-08T02:40:00Z"
     }
   ]
 }

@@ -22,3 +22,7 @@ assert.match(marksText({ source: 'close_call', legs: [] }), /settles on the clos
 assert.equal(marksText(null), null);
 assert.equal(marksText({ source: 'today', legs: [] }), null);
 console.log('marks ok');
+
+// vols converted for dividends (2026-12-11): not called the quote's own figure
+const dv = marksText({ source: 'today', legs: [{ strike: 180, type: 'Call', vol: 0.2067, open_vol: 0.2067, div: true }] });
+assert.match(dv, /the \$180 call's implied volatility today \(20\.7%, the same as when it opened, read from listed prices allowing for dividends\)/);

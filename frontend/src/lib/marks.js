@@ -32,5 +32,7 @@ export function marksText(marks, pricingVol) {
     const d = (now - was) * 100;
     then = Math.abs(d) < 0.05 ? ', the same as when it opened' : `, ${pct(was)} when it opened, ${d > 0 ? 'up' : 'down'} ${Math.abs(d).toFixed(1)} pts`;
   }
-  return `Marked at ${name} listed implied volatility today (${v}${then}), so a change in volatility shows in the gain, as well as the stock's move and time.`;
+  // vols read allowing for dividends (backend vol_with_dividends, legs with "div"): not the quote's own figure
+  const divs = legs.some((l) => l.div) ? ', read from listed prices allowing for dividends' : '';
+  return `Marked at ${name} ${divs ? '' : 'listed '}implied volatility today (${v}${then}${divs}), so a change in volatility shows in the gain, as well as the stock's move and time.`;
 }

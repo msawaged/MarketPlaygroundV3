@@ -138,8 +138,11 @@ export default function MethodsPage() {
         <p>Dividends are counted. The share price usually drops by the dividend on its ex-date, so each option is priced on
           the stock price less the dividends due before it expires, valued today (the escrowed-dividend model): calls
           cost less and puts more. Declared ex-dates count as announced; later ones are projected from the stock's usual
-          schedule and latest amount. Each card names the dividends and what leaving
-          them out would change. Greeks and the
+          schedule and latest amount. Our quote feed's implied volatilities are backed out of listed prices with no
+          dividends, so the dividend is already inside them; each is converted to the volatility that gives the same
+          listed price with the dividends counted (otherwise they'd be counted twice, and a call on a dividend payer
+          would read below its listed price). Each card names the dividends and what leaving
+          them out at the same volatilities would change. Greeks and the
           chances on the card come from the same volatilities and dividends as its prices. Those chances are risk-neutral: what option
           prices imply, not our forecast. "Price check" shows the listed mid and bid/ask beside the card's price.</p>
       </Section>
@@ -174,7 +177,8 @@ export default function MethodsPage() {
           it moved more than twofold), the volatilities it opened at. A trade opened at one volatility for every strike
           keeps it, and so do Close Call's spreads. The Portfolio says which, under each trade.</p>
         <p>Options trades opened from Dec 11, 2026 on allow for the dividends expected before expiry when they opened,
-          as the card does, and shares inside an options trade (a covered call, say) are paid the dividends declared
+          as the card does (volatilities read from quotes are converted the card's way, at the open and when marked), and
+          shares inside an options trade (a covered call, say) are paid the dividends declared
           while it's open. Trades opened earlier keep pricing without dividends, so nothing jumps.</p>
       </Section>
 

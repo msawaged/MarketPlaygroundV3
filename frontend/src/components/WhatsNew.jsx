@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 11';
 export const UPDATES = [
+  "Fixed: on stocks that pay dividends, option cards now sit at the listed price. The quotes' own volatilities already include the dividend, so it was being counted twice (an XOM call read about $1.86 a share too low)",
   "Fixed: option prices now count the stock's dividends: calls cost less and puts more when an ex-dividend date falls before expiry. Cards and new practice trades say which dividends they allow for",
   "New: 'How the numbers work' (link at the bottom of the Brain page): where prices come from, how calls are graded, when a new way of ranking may go live, how option and Close Call prices are set, and what they leave out",
   "New: stocks now trade 23 hours on weekdays. Portfolio says which session it is (overnight, pre-market, after-hours) and that practice share trades still fill at the 9:30 open",

@@ -4267,3 +4267,28 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (legs don't carry whether an ex-date is declared). Wording only.
 - Files: backend/v4/strategy.py, backend/v4/tests/test_dividend_pricing.py, frontend/src/lib/payoff(.test).(m)js,
   docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-11 ~14:30 UTC (Builder, key `builder`): feed implied vols converted for dividends (no double count)
+- No new HQ messages from Murad (latest #3, done). feature_ideas.md has no open app-side proposals. Found while
+  checking the previous run's "next" item (card prices vs listed mids on dividend payers) on live Price check.
+- Found: Alpaca's `impliedVolatility` is a no-dividend Black-Scholes inversion of the mid (XOM Jun-17-27 $125 call:
+  27.04% -> $39.554 vs mid $39.555 at r=4%; $160 call 26.1% vs put 29.8%). This morning's escrowed-dividend pricing
+  priced at those vols AND took the dividends off the stock: dividend counted twice, so dividend payers' cards drifted
+  AWAY from the listed price (that XOM call ~$1.86/share low).
+- Fix: `strategy.vol_with_dividends(listed_iv, kind, spot, strike, t, div)` = the vol that gives the same price with the
+  dividends counted (bisection, kind = the contract the vol was read from; unchanged if no div / no solution / outside
+  0.5-2x). `price_with_dividends` converts per-strike legs ("implied_strike": OTM side, as price_at_strike_vols) and
+  one-vol "implied" cards (ATM call), keeps the quote's own as `listed_vol` (leg or trade), sets `vol_for_divs`;
+  `no_div` is now the same legs at the same (converted) vols without dividends. Historical-vol cards: unchanged.
+  Practice `quote` converts the averaged per-leg IVs and per-strike vols the same way; per-strike legs get
+  `listed_vol` + `vol_div`, and `mark_legs` converts today's vols only for `vol_div` legs (trades opened 11:10 UTC-now
+  without it mark as before; no jumps). Close Call and research grading untouched; no gate or pick changed.
+- Frontend: StrategyCard vol note adds "Read allowing for the stock's dividends...", PriceCheck sends the quote's own
+  vol (`listed_vol`) so its "gap is volatility" line compares like with like, marks.js says "read from listed prices
+  allowing for dividends" (rows carry `div`), dividend note says the dividend isn't counted twice, /methods explains,
+  What's new.
+- Tests: backend/v4/tests/test_dividend_vols.py (new: live-quote facts, parity gap closes, card stays at listed price,
+  one-vol / historical cards, practice open = card price with 0 P&L, old legs mark as before), marks.test.mjs.
+- Files: backend/v4/{strategy,practice_options}.py, backend/v4/tests/test_dividend_vols.py,
+  frontend/src/components/{MethodsPage,WhatsNew}.jsx, frontend/src/components/chat/{StrategyCard,PriceCheck}.jsx,
+  frontend/src/lib/marks(.test).(m)js, docs/agent_handoff.md, docs/hq/status/builder.json.

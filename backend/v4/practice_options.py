@@ -5,7 +5,9 @@ Prices are estimates (Black-Scholes on the stock's live price and its 60-day vol
 exercising it pays: strategy.option_value); the app says so. Trades opened from 2026-12-11 on are priced, and marked,
 allowing for the cash dividends expected before each leg's expiry when it opened (each option leg's "divs", the idea
 card's way: strategy.price_with_dividends), and their stock legs are paid the dividends declared while held
-(stock_dividends). Older trades carry no "divs" and keep pricing without dividends, so nothing jumps. The server
+(stock_dividends). Older trades carry no "divs" and keep pricing without dividends, so nothing jumps. Implied vols
+read from the quote feed leave dividends out, so they are converted (strategy.vol_with_dividends) before pricing with
+them; per-strike legs opened that way carry "vol_div" and are re-marked the same way (mark_legs). The server
 re-prices every leg itself, so the client only chooses which contracts, never what they cost.
 
 Money: opening sets aside the trade's worst case (or its cost, whichever is larger) from practice cash.
@@ -23,7 +25,8 @@ from decimal import Decimal
 from typing import Optional
 
 from . import library, market
-from .strategy import RISK_FREE, bs_price, call_floored, dividend_schedule, leg_div, option_value, put_floored
+from .strategy import (RISK_FREE, bs_price, call_floored, dividend_schedule, leg_div, option_value, put_floored,
+                       vol_with_dividends)
 
 MAX_LEGS = 4
 MAX_CONTRACTS = 1000
@@ -266,6 +269,10 @@ def mark_legs(ticker: str, legs: list[dict], spot: float, on: Optional[date] = N
             out.append(l)
             continue
         iv = _listed_iv(ticker, l, spot)
+        if iv is not None and l.get("vol_div"):  # opened allowing for dividends: read today's vol the same way
+            k = float(l["strike_price"])
+            t = max(1, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
+            iv = vol_with_dividends(iv, "put" if k < spot else "call", spot, k, t, leg_div(l, on))
         if iv is None or not (0.5 * float(l["vol"]) <= iv <= 2.0 * float(l["vol"])):
             return legs, "opened"
         out.append(dict(l, vol=iv))
@@ -274,7 +281,8 @@ def mark_legs(ticker: str, legs: list[dict], spot: float, on: Optional[date] = N
 
 def _marks_out(legs: list[dict], marked: list[dict], source: str) -> dict:
     """What the Portfolio says about a trade's marks: the source and, per option leg, the vol now and when opened."""
-    rows = [{"strike": l["strike_price"], "type": l["option_type"], "vol": m.get("vol"), "open_vol": l.get("vol")}
+    rows = [{"strike": l["strike_price"], "type": l["option_type"], "vol": m.get("vol"), "open_vol": l.get("vol"),
+             **({"div": True} if l.get("vol_div") and l.get("listed_vol") != l.get("vol") else {})}
             for l, m in zip(legs, marked) if l.get("instrument") == "option"]
     return {"source": source, "legs": rows}
 
@@ -358,15 +366,26 @@ def quote(ticker: str, legs_in: list, vol_override: Optional[float] = None, keep
     legs = _clean_legs(legs_in, ticker, keep_leg_vols)
     spot = float(market.latest_price(ticker))
     vol, vol_source = _vol(ticker), "estimate"
+    on = market.today()
+    # Close Call's spreads keep no dividends (they settle on the close); other trades allow for them (with_divs)
+    divs = None if any(l.get("whole_cents") for l in legs) else _divs(ticker)
+    dl = with_divs(legs, divs, on)
+
+    def div_vol(iv: float, kind: str, i: int) -> float:
+        # the feed's implied vols leave dividends out: convert, so the dividend isn't counted twice (the card's way)
+        l = legs[i]
+        t = max(1, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
+        return vol_with_dividends(iv, kind, spot, float(l["strike_price"]), t, leg_div(dl[i], on))
+
     ivs = []
-    for l in legs:  # price with the market's implied volatility when available (captures smile and skew)
+    for i, l in enumerate(legs):  # price with the market's implied volatility when available (captures smile and skew)
         if l["instrument"] == "option":
             try:
                 iv = market.option_iv(ticker, l["option_type"], l["strike_price"], date.fromisoformat(l["expiration"]))
             except Exception:
                 iv = None
             if iv:
-                ivs.append(iv)
+                ivs.append(div_vol(float(iv), l["option_type"].lower(), i))
     if ivs:
         vol, vol_source = min(1.5, max(0.05, sum(ivs) / len(ivs))), "market"
     if not keep_leg_vols and not vol_override and not any(l.get("vol") for l in legs):
@@ -374,12 +393,19 @@ def quote(ticker: str, legs_in: list, vol_override: Optional[float] = None, keep
         # the trade opens at the debit the card showed, not at one average vol (which drops the skew).
         sv = _strike_vols(ticker, legs, spot, vol)
         if sv:
-            legs = [dict(l, vol=sv[i]) if i in sv else l for i, l in enumerate(legs)]
+            new = []
+            for i, l in enumerate(legs):
+                if i in sv:
+                    side = "put" if float(l["strike_price"]) < spot else "call"
+                    l = dict(l, vol=div_vol(sv[i], side, i))
+                    if divs is not None:  # marked the same way later (mark_legs); trades without it keep the old way
+                        l.update(listed_vol=sv[i], vol_div=True)
+                new.append(l)
+            legs = new
             vol_source = "strike"
     if vol_override:  # one volatility for every leg (Yes / No prices YES and NO alike, so they add up to the payout)
         vol, vol_source = min(1.5, max(0.05, float(vol_override))), "market"
-    if not any(l.get("whole_cents") for l in legs):  # Close Call's spreads keep no dividends (settle on the close)
-        legs = with_divs(legs, _divs(ticker), market.today())
+    legs = with_divs(legs, divs, on)
     entry = unit_value(legs, spot, vol)
     worst = float(library.economics(_priced(legs, spot, vol), spot)["max_loss"])
     set_aside = max(entry, worst, 1.0)

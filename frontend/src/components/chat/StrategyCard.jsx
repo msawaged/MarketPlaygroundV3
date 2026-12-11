@@ -708,13 +708,19 @@ function strikeVols(trade) {
   return vs.length ? [Math.min(...vs), Math.max(...vs)] : null;
 }
 
+// Vols read from listed quotes are converted to allow for the dividends (backend strategy.vol_with_dividends): the
+// quote feed's own implied vols leave them out, so pricing at those and also taking the dividends off would count
+// them twice.
+const DIV_VOL = ' Read allowing for the stock\'s dividends, which the quotes\' own figures leave out.';
+
 function volNote(trade) {
   const r = strikeVols(trade);
+  const dv = trade?.vol_for_divs ? DIV_VOL : '';
   if (r) {
     const span = r[0] === r[1] ? `${r[0]}%` : `${r[0]}% to ${r[1]}%`;
-    return `Each strike priced at its own implied volatility from listed options (${span} a year), so the skew is in the price.`;
+    return `Each strike priced at its own implied volatility from listed options (${span} a year), so the skew is in the price.${dv}`;
   }
-  if (trade?.vol_source === 'implied') return `Priced at the market's at-the-money implied volatility${trade?.vol ? ` (${Math.round(trade.vol * 100)}% a year)` : ''}, one number for every strike.`;
+  if (trade?.vol_source === 'implied') return `Priced at the market's at-the-money implied volatility${trade?.vol ? ` (${Math.round(trade.vol * 100)}% a year)` : ''}, one number for every strike.${dv}`;
   return `Priced at the stock's past volatility${trade?.vol ? ` (${Math.round(trade.vol * 100)}% a year)` : ''}, since there were no live option quotes.`;
 }
 
