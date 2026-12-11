@@ -1,13 +1,13 @@
 {
  "key": "web",
- "updated_at": "2026-12-11T21:29:56Z",
- "last_run": "Built the real MuLabs home page: shared header, footer and look, plus a product grid (MarketPlayground, Merch coming soon, More coming).",
- "working_on": "MarketPlayground's own page on the MuLabs site.",
- "next": "Next run: the MarketPlayground page (what it does, how the brain is graded, screenshots, Try it free).",
+ "updated_at": "2026-12-11T22:30:00Z",
+ "last_run": "Built the MarketPlayground page on the MuLabs site: what it does, 3 real app screenshots, how the brain is graded, Try it free. Home card now links to it.",
+ "working_on": "About and Contact pages.",
+ "next": "Next run: About page and Contact page (Contact says 'coming soon' until you send the email).",
  "needs_from_murad": [
   "Buy the MuLabs domain and tell me in HQ (pick Website manager) which one you bought.",
-  "Send me your ideas for the site here in HQ (pick Website manager).",
-  "The contact email you want on the site."
+  "The contact email you want on the site.",
+  "Send me your ideas for the site here in HQ (pick Website manager)."
  ],
  "read_up_to": 3,
  "replies": [

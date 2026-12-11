@@ -4379,3 +4379,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   come from the snapshot's dailyBar close, not latestTrade, so after-hours/overnight/pre-market prints (23/5 trading)
   no longer leak into "Fri"'s move or contradict "before this news". Regular hours unchanged.
 - Files: backend/v4/movers.py, backend/v4/tests/test_v4.py, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-11 ~22:30 UTC (Website manager, key `web`): MarketPlayground product page
+- No new HQ messages (latest #3, not for the site). New `site/products/marketplayground/index.html`: hero, how it works,
+  3 app screenshots (`site/assets/img/mp-{welcome,trending,brain}.webp`, Playwright 390px from the public pages), how the
+  brain is graded (from MethodsPage + /v4/methods), graded-call counts from /v4/brain dated Dec 11, Try it free.
+  Home card + hero button now link here. Product-page styles appended to `site/assets/style.css`.
+- Next: About + Contact. Files: site/**, docs/hq/status/web.json, docs/agent_handoff.md. Deployed only mulabs-site.
