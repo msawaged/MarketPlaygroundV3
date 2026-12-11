@@ -3343,3 +3343,22 @@ Builder's 14:30 change (feed IVs converted for dividends):
   (production needs every leg listed within 1% of its strike, else falls back).
 
 Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
+
+## 2026-12-11 (~18:30 UTC = Fri 1:30 PM ET, market open; ninth run for Dec 10-11)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+Checked the Builder's 17:30 Close Call dividend change on the live API (read-only GETs): JPM $305 Jan 15 reads at
+$302.41 = $304.06 - $1.65 (declared Jan 6) ✓, smile 53% vs flat 46% (put skew lifts the above-the-money digital) with
+the listed YES mid 53.6% ✓; XOM Feb 19 across an expected Feb 16 ex-date ✓; QQQ Dec 24 across Dec 21 ✓; KO Dec 18
+(no ex-date inside) has no note ✓. Locally signed in (offline server): Close Call SPY $675 Dec 18 YES $1,668.95 +
+NO $1,328.75 = $3,000 discounted ✓, DRI Feb 12 note reads at $183.51 = $185 - $1.49 PV ✓.
+
+Found: live SPY "above $680 on Fri Dec 18?" said "SPY goes ex-dividend on Dec 18 (expected...), before this settles".
+Dec 18 is the settle day itself (SPY goes ex on the third Friday); "before this settles" reads like a contradiction.
+The odds were right (an ex-date on the settle day is counted: the stock opens without the dividend, before the
+graded close).
+
+Changed: yesno.dividend_note takes the expiration; an ex-date on the settle day reads "..., the day this settles: the
+share price opens lower by the $1.89 dividend that morning, before the close it's graded on". Wording only; no odds,
+price or gate changed. Test in test_closecall_dividends.py.

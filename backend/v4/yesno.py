@@ -1015,8 +1015,10 @@ def dividends_before(u: str, exp: date, divs: Optional[list] = None, on: Optiona
             "dates": [(d["ex_date"], float(d["rate"]), bool(d["declared"])) for d in sch["before"]]}
 
 
-def dividend_note(u: str, divs: dict, spot: float) -> Optional[str]:
-    """One line for the Close Call card when the odds allow for dividends."""
+def dividend_note(u: str, divs: dict, spot: float, exp: Optional[date] = None) -> Optional[str]:
+    """One line for the Close Call card when the odds allow for dividends. An ex-date on the settle day itself (SPY's
+    usual third-Friday ex-date under a Friday question, live Dec 11) is named as that day, not "before this settles":
+    the stock opens without the dividend that morning, so the close the question is graded on is after the drop."""
     if not divs or divs.get("pv", 0) <= 0 or not divs.get("dates"):
         return None
     ds = divs["dates"]
@@ -1027,6 +1029,10 @@ def dividend_note(u: str, divs: dict, spot: float) -> Optional[str]:
     tail = (f"So the odds are read at ${spot - divs['pv']:,.2f}, the price less {'those dividends' if len(ds) > 1 else 'that dividend'} "
             f"(in today's money); read at the full ${spot:,.2f} they'd sit too high.")
     if len(ds) == 1:
+        if exp is not None and ds[0][0] == exp:
+            return (f"{u} goes ex-dividend on {day(ds[0][0])} ({status}), the day this settles: the share price opens "
+                    f"lower by the ${ds[0][1]:,.2f} dividend that morning, before the close it's graded on, and option "
+                    f"prices know it. " + tail)
         return (f"{u} goes ex-dividend on {day(ds[0][0])} ({status}), before this settles: the share price drops by the "
                 f"${ds[0][1]:,.2f} dividend that day, and option prices know it. " + tail)
     total = sum(r for _, r, _ in ds)
@@ -1433,7 +1439,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
             # ET, AMD Dec 18: "usual outside market hours" with the market open)
             "market_closed": closed,
             "spread_note": spread_note(u, k1, k2, width, level),
-            "dividend_pv": round(pv, 4), "dividend_note": dividend_note(u, dv, spot) if pv else None,
+            "dividend_pv": round(pv, 4), "dividend_note": dividend_note(u, dv, spot, exp) if pv else None,
             "move": dict(move, lines=move_text(u, move, exp, isinstance(info, dict) and market.is_fund_info(info))) if move else None}
 
 

@@ -4318,3 +4318,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   `test_yesno_odds_and_trade_allow_for_a_dividend_before_the_date` (two snapshot mocks take **k now).
 - Files: backend/v4/{yesno,practice_options}.py, backend/v4/tests/{test_closecall_dividends,test_v4}.py,
   frontend/src/components/{YesNoPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-11 ~18:40 UTC (Daily polish, key `polish`): Close Call dividend note on a settle-day ex-date
+- No new HQ messages from Murad (latest #3). Checked the Builder's 17:30 Close Call dividend change live: numbers add up.
+- Fixed wording only: `yesno.dividend_note(u, divs, spot, exp=None)`; when the single ex-date IS the expiration (SPY's
+  third-Friday ex under a Friday question) it says "the day this settles ... opens lower ... before the close it's
+  graded on" instead of "before this settles". quote() passes `exp`. No odds/pricing change.
+- Files: backend/v4/yesno.py, backend/v4/tests/test_closecall_dividends.py, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

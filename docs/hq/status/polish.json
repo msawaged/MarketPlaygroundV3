@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-11T15:45:00Z",
- "last_run": "Walked the live site with the market open (no errors, nothing cut off) and checked this afternoon's dividend change on a practice credit spread: card price, breakeven, odds and the Portfolio numbers all add up, and the trade opens at exactly the card's price. Nothing broken or misleading, so no code change.",
+ "updated_at": "2026-12-11T18:45:00Z",
+ "last_run": "Walked the live site with the market open (no errors, nothing cut off) and checked the new Close Call dividend change on real quotes (JPM, XOM, QQQ, SPY): the odds and prices add up. Fixed one line of wording: when a stock goes ex-dividend on the very day the question settles (SPY this Friday), the card now says so instead of 'before this settles'.",
  "working_on": "Nothing open.",
- "next": "Re-check the real-time table once 30-day grades reach 20+ call days, and walk Close Call's learning line when 200 questions are graded (~Dec 14-16).",
+ "next": "Confirm the SPY Dec 18 note on the live card after the deploy; re-check the real-time table once 30-day grades reach 20+ call days, and walk Close Call's learning line when 200 questions are graded (~Dec 14-16).",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

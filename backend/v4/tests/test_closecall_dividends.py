@@ -68,6 +68,17 @@ def test_dividends_before_counts_declared_and_projected_ex_dates_in_the_window()
     note = yesno.dividend_note("JPM", d, 300.0)
     assert "on Jan 6 (expected from its usual schedule)" in note and "$1.50 dividend" in note and "$298.50" in note and "less that dividend (in" in note
     assert yesno.dividend_note("JPM", {"pv": 0.0, "legs": [], "dates": []}, 300.0) is None
+    assert yesno.dividend_note("JPM", d, 300.0, date(2027, 1, 15)) == note   # ex-date before the settle day: unchanged
+
+
+def test_dividend_note_names_an_ex_date_on_the_settle_day():
+    # SPY goes ex on the third Friday, the same day a Friday question settles (live Dec 11: "goes ex-dividend on
+    # Dec 18 ..., before this settles" under "on Fri Dec 18?"). The note says it's that day, before the graded close.
+    d = {"pv": 1.887, "legs": [{"ex_date": "2026-12-18", "rate": 1.8888}], "dates": [(date(2026, 12, 18), 1.8888, False)]}
+    note = yesno.dividend_note("SPY", d, 709.65, date(2026, 12, 18))
+    assert "on Dec 18 (expected from its usual schedule), the day this settles" in note
+    assert "opens lower by the $1.89 dividend that morning, before the close it's graded on" in note
+    assert "before this settles" not in note and "$707.76" in note
 
 
 def test_close_call_legs_price_and_mark_with_their_dividends():
