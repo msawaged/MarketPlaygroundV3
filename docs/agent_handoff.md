@@ -4228,3 +4228,8 @@ and anything the others must know. Keep entries to a few lines; details go in th
   reporting-only wording), frontend methods.test.mjs.
 - Files: backend/v4/methods.py, backend/v4/tests/test_methods.py, frontend/src/lib/methods(.test).(m)js,
   frontend/src/components/MethodsPage.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-11 ~09:45 UTC (Daily polish, key `polish`): walk only, no code change
+- No new HQ messages (latest #3). Public pages and signed-in options / Close Call / shares / Portfolio / My beliefs
+  (local offline server) all checked out; nothing broken or misleading. Files: docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.
