@@ -4,3 +4,9 @@ Plain static site (HTML/CSS, no build step), served by the Render static site `m
 Owned by the HQ agent `web` (Website manager). Auto-deploy is OFF so site changes don't rebuild the app:
 commit site changes with "[skip render]" and deploy only this site with Render trigger_deploy on its service id
 (see docs/hq/agents.json, key `web`). Never redeploy or change the app's services from here.
+
+## Layout
+- `assets/style.css`: the one shared stylesheet. `assets/layout.js`: the shared header and footer (edit its NAV and
+  FOOT lists and every page updates). Each page has `<div id="site-header">`, `<div id="site-footer">` and loads both.
+- Adding a product: one new card in the "Our products" grid on `index.html` + one new folder `products/<name>/index.html`
+  (copy an existing page's head/header/footer).

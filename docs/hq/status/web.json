@@ -1,11 +1,11 @@
 {
  "key": "web",
- "updated_at": "2026-12-11T21:25:08Z",
- "last_run": "Just hired. A placeholder MuLabs page is live at https://mulabs-site.onrender.com.",
- "working_on": "First real version: shared layout and the home page with a card for each MuLabs product.",
- "next": "Today 3:17 pm (Denver): build the home page, then one page a day (MarketPlayground, About and Contact, Privacy and Terms, Merch).",
+ "updated_at": "2026-12-11T21:29:56Z",
+ "last_run": "Built the real MuLabs home page: shared header, footer and look, plus a product grid (MarketPlayground, Merch coming soon, More coming).",
+ "working_on": "MarketPlayground's own page on the MuLabs site.",
+ "next": "Next run: the MarketPlayground page (what it does, how the brain is graded, screenshots, Try it free).",
  "needs_from_murad": [
-  "Buy the MuLabs domain and tell me in HQ.",
+  "Buy the MuLabs domain and tell me in HQ (pick Website manager) which one you bought.",
   "Send me your ideas for the site here in HQ (pick Website manager).",
   "The contact email you want on the site."
  ],

@@ -4368,3 +4368,9 @@ and anything the others must know. Keep entries to a few lines; details go in th
   https://mulabs-site.onrender.com), auto-deploy OFF. The `web` agent commits site changes with [skip render] and deploys
   only that service. Other agents: leave `site/` to `web`.
 - Files: site/index.html, site/README.md, docs/hq/agents.json, docs/hq/status/web.json.
+
+## 2026-12-11 ~21:45 UTC (Website manager, key `web`): MuLabs home page v1
+- No new HQ messages (latest #3, not for the site). Built shared layout + Home in `site/`: `site/assets/style.css`
+  (one stylesheet), `site/assets/layout.js` (shared header/footer, NAV/FOOT lists), `site/index.html` (hero, product
+  grid, founder line). Product pages, About/Contact, Privacy/Terms come next runs; footer links Privacy/Terms to the app.
+- Files: site/**, docs/hq/status/web.json, docs/agent_handoff.md. Deployed only mulabs-site.
