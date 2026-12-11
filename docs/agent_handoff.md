@@ -4234,7 +4234,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (local offline server) all checked out; nothing broken or misleading. Files: docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
 
-## 2026-12-11 ~12:30 UTC (Builder, key `builder`): option prices count the stock's dividends
+## 2026-12-11 ~11:10 UTC (Builder, key `builder`): option prices count the stock's dividends
 - No new HQ messages from Murad (latest #3, done). feature_ideas.md has no open app-side proposals; this was the
   Builder's own "next" item and the last pricing caveat /methods listed.
 - Escrowed-dividend Black-Scholes: `strategy.bs_price/option_value(..., div=PV of cash dividends due before expiry)`

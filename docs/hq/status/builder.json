@@ -1,7 +1,7 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-11T12:30:00Z",
-  "last_run": "2026-12-11T12:30:00Z",
+  "updated_at": "2026-12-11T11:15:00Z",
+  "last_run": "2026-12-11T11:15:00Z",
   "working_on": "Nothing open.",
   "next": "More finishing touches before Prof Brown. Worth a look once live: compare card prices with dividends against the listed mids on Price check for a few dividend payers (they should now sit closer).",
   "needs_from_murad": [],
@@ -10,7 +10,7 @@
     {
       "re": "(no new messages)",
       "body": "Option prices now count the stock's dividends, the gap a derivatives professor would spot first (our own 'what this leaves out' list named it). Each option on an idea card is priced on the stock price less the dividends due before it expires (the textbook escrowed-dividend model), so calls cost less and puts more: e.g. a 6-month XOM call spread (3.5% yield, 2 ex-dates) is $60 a contract cheaper, an AAPL 3-month call $18. A call is also never priced below exercising it now (matters just before a big dividend). The card names the dividends and what leaving them out would change; its Greeks, odds and payoff chart use the same ones. New practice options trades open at that same price and are marked the same way, and shares inside an options trade (covered calls) are now paid their dividends. Trades opened before today keep pricing as before, so no one's P&L jumps. Grading, picks, gates and Close Call are unchanged. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
-      "at": "2026-12-11T12:30:00Z"
+      "at": "2026-12-11T11:15:00Z"
     },
     {
       "re": "(no new messages)",
