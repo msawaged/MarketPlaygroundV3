@@ -4374,3 +4374,8 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (one stylesheet), `site/assets/layout.js` (shared header/footer, NAV/FOOT lists), `site/index.html` (hero, product
   grid, founder line). Product pages, About/Contact, Privacy/Terms come next runs; footer links Privacy/Terms to the app.
 - Files: site/**, docs/hq/status/web.json, docs/agent_handoff.md. Deployed only mulabs-site.
+## 2026-12-11 ~21:40 UTC (Daily polish, key `polish`): news cards' day move uses the session close out of hours
+- No new HQ messages (latest #3). `movers._snapshots`: outside regular hours (`market.is_open()` false) price and change
+  come from the snapshot's dailyBar close, not latestTrade, so after-hours/overnight/pre-market prints (23/5 trading)
+  no longer leak into "Fri"'s move or contradict "before this news". Regular hours unchanged.
+- Files: backend/v4/movers.py, backend/v4/tests/test_v4.py, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

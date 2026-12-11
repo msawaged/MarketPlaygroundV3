@@ -567,6 +567,22 @@ def test_movers_snapshot_says_which_session_the_move_is_from(monkeypatch):
     assert out["OLD"]["change"] is None and out["OLD"]["change_day"] is None
 
 
+def test_movers_snapshot_uses_the_session_close_outside_regular_hours(monkeypatch):
+    from backend.v4 import movers
+    # 23-hour trading: after 4 pm the latest trade is an after-hours print. The day's move (and price) is the 4 pm close,
+    # so a later session never leaks into "Fri" and an after-close story's "before this news" holds.
+    class R:
+        def raise_for_status(self): pass
+        def json(self):
+            return {"AMZN": {"latestTrade": {"p": 253.0}, "dailyBar": {"t": "2026-12-11T05:00:00Z", "c": 252.5},
+                             "prevDailyBar": {"t": "2026-12-10T05:00:00Z", "c": 250.0}}}
+    monkeypatch.setattr(movers.market._session, "get", lambda *a, **k: R())
+    monkeypatch.setattr(movers.market, "is_open", lambda: False)
+    assert movers._snapshots(["AMZN"])["AMZN"] == {"price": 252.5, "change": 0.01, "change_day": "2026-12-11"}
+    monkeypatch.setattr(movers.market, "is_open", lambda: True)   # regular hours: the latest trade, as before
+    assert movers._snapshots(["AMZN"])["AMZN"] == {"price": 253.0, "change": 0.012, "change_day": "2026-12-11"}
+
+
 def test_movers_today_change_only_trusts_the_previous_session():
     from backend.v4 import movers
     snap = lambda a, b: {"dailyBar": {"t": a + "T04:00:00Z"}, "prevDailyBar": {"t": b + "T04:00:00Z"}}

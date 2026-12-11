@@ -113,9 +113,19 @@ def _today_change(price: float, prev: float, snap: dict) -> Optional[float]:
 
 def _snapshots(symbols: list[str]) -> dict[str, dict]:
     """{sym: {"price", "change", "change_day"}}: change is the latest session's move vs the close before it
-    (fraction); change_day is that session's date (YYYY-MM-DD)."""
+    (fraction); change_day is that session's date (YYYY-MM-DD).
+
+    Outside regular hours, price and change come from that session's 4 pm close (dailyBar), not the latest trade: with
+    23-hour trading the latest trade can be an after-hours, overnight or next-morning pre-market print (live Fri
+    2026-12-11 4:20 PM ET: AMZN read +1.0% then +1.2% "today" minutes after the close), which would mix a later
+    session into the day's move, and a story that came out after the close would sit next to "before this news" while
+    part of the move came after it. In regular hours (or when the clock can't be read) the latest trade, as before."""
     if not symbols:
         return {}
+    try:
+        regular = market.is_open()
+    except Exception:
+        regular = True
     try:
         r = market._session.get(f"{market._data_base()}/v2/stocks/snapshots", headers=market._headers(),
                                 params={"symbols": ",".join(symbols), "feed": os.getenv("ALPACA_DATA_FEED", "iex")},
@@ -127,7 +137,9 @@ def _snapshots(symbols: list[str]) -> dict[str, dict]:
     out = {}
     for sym, s in raw.items():
         try:
-            price = float((s.get("latestTrade") or {}).get("p") or (s.get("dailyBar") or {}).get("c") or 0)
+            bar_c = (s.get("dailyBar") or {}).get("c")
+            last = (s.get("latestTrade") or {}).get("p")
+            price = float((last if regular else bar_c) or last or bar_c or 0)
             prev = float((s.get("prevDailyBar") or {}).get("c") or 0)
             if price > 0:
                 ch = _today_change(price, prev, s)

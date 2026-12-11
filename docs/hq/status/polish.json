@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-11T18:45:00Z",
- "last_run": "Walked the live site with the market open (no errors, nothing cut off) and checked the new Close Call dividend change on real quotes (JPM, XOM, QQQ, SPY): the odds and prices add up. Fixed one line of wording: when a stock goes ex-dividend on the very day the question settles (SPY this Friday), the card now says so instead of 'before this settles'.",
+ "updated_at": "2026-12-11T21:45:00Z",
+ "last_run": "Walked the live site after Friday's close (no errors, nothing cut off). Found the news cards' 'today' moves kept changing after 4 pm because they read after-hours trades (AMZN +1.0% then +1.2% minutes apart), which also clashed with the 'before this news' tag on a 4:01 pm story. Fixed: out of regular hours the cards use the day's 4 pm close.",
  "working_on": "Nothing open.",
- "next": "Confirm the SPY Dec 18 note on the live card after the deploy; re-check the real-time table once 30-day grades reach 20+ call days, and walk Close Call's learning line when 200 questions are graded (~Dec 14-16).",
+ "next": "Confirm on Monday's pre-market that the cards show Friday's close-to-close move labelled Fri; walk the Brain page's new 'separate stretches' lines once the next research run fills them.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

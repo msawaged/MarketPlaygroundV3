@@ -3362,3 +3362,19 @@ graded close).
 Changed: yesno.dividend_note takes the expiration; an ex-date on the settle day reads "..., the day this settles: the
 share price opens lower by the $1.89 dividend that morning, before the close it's graded on". Wording only; no odds,
 price or gate changed. Test in test_closecall_dividends.py.
+
+## 2026-12-11 (~21:30 UTC = Fri 4:30 PM ET, after-hours; tenth run for Dec 10-11)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+
+Found: after the 4 pm close the news cards' "today" moves kept drifting with after-hours trades. Two loads of /trending
+minutes apart, both after the close, showed AMZN "+1.0% today, +0.6 pts vs S&P" then "+1.2%, +0.8 pts". movers._snapshots
+priced the day's move off Alpaca's latestTrade, which with 23-hour trading (Murad's HQ #3) can be an after-hours,
+overnight or Monday pre-market print, set against the previous close and labelled as Friday's session. It also undercut
+the timing tag: the KaarTech/SAP story came out 4:01 PM ET and ACN/SAP read "before this news" ("none of the move can be
+a reaction"), while the price included trades after the story.
+
+Changed: outside regular hours (Alpaca clock), movers._snapshots takes price and change from that session's close
+(dailyBar.c); in regular hours, or if the clock can't be read, the latest trade as before. Feeds /trending, news search
+and custom stories. Test test_movers_snapshot_uses_the_session_close_outside_regular_hours. No research gate touched.
