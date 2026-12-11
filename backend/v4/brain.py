@@ -130,8 +130,12 @@ def _activity(limit: int = 20) -> list[dict]:
     for r in db.query("""SELECT substr(graded_at, 1, 13) AS h, COUNT(*) AS n, SUM(CASE WHEN dir_excess > 0 THEN 1 ELSE 0 END) AS right_n,
                          MAX(graded_at) AS at FROM outcomes GROUP BY substr(graded_at, 1, 13) ORDER BY h DESC LIMIT 6"""):
         ev.append({"kind": "graded", "at": r["at"], "n": int(r["n"]), "right": int(r["right_n"] or 0)})
-    for v in nn.history(4):
-        ev.append({"kind": "trained", "at": v["created_at"], "status": v["status"], "n": v["n_train"]})
+    runs = nn.history(5)   # newest first; the 5th only tells whether the 4th had new data
+    for i, v in enumerate(runs[:4]):
+        prev = runs[i + 1] if i + 1 < len(runs) else None
+        # A retrain on exactly the graded calls the run before had learns nothing new: the page says "re-checked".
+        same = bool(prev) and prev.get("n_train") == v.get("n_train") and prev.get("n_test") == v.get("n_test")
+        ev.append({"kind": "trained", "at": v["created_at"], "status": v["status"], "n": v["n_train"], "same_data": same})
     ev.sort(key=lambda e: e["at"] or "", reverse=True)
     return ev[:limit]
 

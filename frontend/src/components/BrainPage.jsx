@@ -16,6 +16,14 @@ const STATUS = {
   retired: { label: 'Replaced', color: '#78756c', note: 'Was trusted until a better version passed the test.' },
 };
 
+// How many of the newest training runs (versions oldest -> newest) used exactly the newest run's graded calls.
+function sameDataRuns(versions) {
+  const newest = versions[versions.length - 1];
+  let same = 0;
+  for (let j = versions.length - 1; newest && j >= 0 && versions[j].n_train === newest.n_train && versions[j].n_test === newest.n_test; j -= 1) same += 1;
+  return same;
+}
+
 function ago(iso, now) {
   const t = Date.parse(iso || ''); if (!t) return '';
   const s = Math.max(0, Math.round((now - t) / 1000));
@@ -216,7 +224,12 @@ function eventText(e) {
     if (e.n === 1) return { title: 'The market graded 1 pick', sub: e.right ? 'Called right vs the S&P 500' : 'Called wrong vs the S&P 500' };
     return { title: `The market graded ${e.n.toLocaleString()} picks`, sub: `${e.right.toLocaleString()} called right vs the S&P 500` };
   }
-  if (e.kind === 'trained') return { title: 'Retrained the brain', sub: (STATUS[e.status] || STATUS.retired).label };
+  if (e.kind === 'trained') {
+    const label = (STATUS[e.status] || STATUS.retired).label;
+    // Same graded calls as the run before: nothing new to learn from, so it's a re-check, not a new brain.
+    if (e.same_data) return { title: 'Re-checked the brain', sub: `Same ${Number(e.n || 0).toLocaleString()} graded calls as the run before, no new ones to learn from · ${label}` };
+    return { title: 'Retrained the brain', sub: `On ${Number(e.n || 0).toLocaleString()} graded calls · ${label}` };
+  }
   return { title: '', sub: '' };
 }
 
@@ -247,6 +260,7 @@ export default function BrainPage({ viewOnly = false }) {
   const c = d?.counts || {};
   const versions = d?.versions || [];
   const latest = versions[versions.length - 1];
+  const sameRuns = sameDataRuns(versions);
 
   // Until the first answer arrives (or while the server restarts), say so instead of showing zeros.
   if (!d) {
@@ -356,7 +370,7 @@ export default function BrainPage({ viewOnly = false }) {
           {[['Beliefs learned', c.beliefs, `${(c.beliefs_today || 0).toLocaleString()} today`],
             ['Companies it knows', c.companies, `${(c.picks || 0).toLocaleString()} ideas built`],
             ['Graded by the market', c.graded, c.graded_live != null ? `${c.graded_live.toLocaleString()} in real time, the rest practice` : `vs the S&P 500`],
-            ['Training runs', c.versions, latest ? `last ${ago(latest.at, now)}` : 'first one soon']].map(([k, v, sub]) => (
+            ['Training runs', c.versions, latest ? `last ${ago(latest.at, now)}${sameRuns >= 2 ? `; the last ${sameRuns} on the same graded calls` : ''}` : 'first one soon']].map(([k, v, sub]) => (
             <div key={k} className="rounded-2xl border border-slate-700/70 bg-slate-900/70 p-3.5">
               <div className="text-[11px] text-slate-400 font-semibold">{k}</div>
               <div className="mt-1 text-3xl font-extrabold tabular-nums"><CountUp value={v || 0} /></div>
@@ -1079,8 +1093,7 @@ export default function BrainPage({ viewOnly = false }) {
             const total = Math.max(versions.length, d?.counts?.versions || 0);
             // Retrains on unchanged data are not new brains; say so instead of showing "new" brains that aren't.
             const newest = versions[versions.length - 1];
-            let same = 0;
-            for (let j = versions.length - 1; j >= 0 && versions[j].n_train === newest.n_train && versions[j].n_test === newest.n_test; j -= 1) same += 1;
+            const same = sameRuns;
             const fs = d?.forward?.since;
             const first90 = fs && !d?.forward?.by_days?.['90'] ? (() => { const t = new Date(`${String(fs).slice(0, 10)}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 91); return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); })() : null;
             return (

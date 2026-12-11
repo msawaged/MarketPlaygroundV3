@@ -2021,6 +2021,24 @@ def test_brain_activity_never_shows_peoples_words_and_schedule():
     assert nr["grading"].startswith("2026-10-31T04:13")
 
 
+def test_brain_activity_marks_a_retrain_on_unchanged_data(monkeypatch):
+    """A nightly retrain on exactly the graded calls the run before used learns nothing new: flagged same_data."""
+    from backend.v4 import brain
+    runs = [  # newest first, as nn.history returns them
+        {"created_at": "2026-12-11T22:48:00+00:00", "status": "shadow", "n_train": 11408, "n_test": 3299},
+        {"created_at": "2026-12-10T22:48:00+00:00", "status": "shadow", "n_train": 11408, "n_test": 3299},
+        {"created_at": "2026-12-09T22:48:00+00:00", "status": "shadow", "n_train": 11408, "n_test": 3299},
+        {"created_at": "2026-12-08T22:48:00+00:00", "status": "rejected", "n_train": 11200, "n_test": 3250},
+        {"created_at": "2026-12-07T22:48:00+00:00", "status": "shadow", "n_train": 11200, "n_test": 3250},
+    ]
+    monkeypatch.setattr(brain.nn, "history", lambda limit=20: runs[:limit])
+    trained = [e for e in brain._activity(50) if e["kind"] == "trained"]
+    assert [e["same_data"] for e in trained] == [True, True, False, True]   # 4 shown; the 5th only gives context
+    assert trained[2]["n"] == 11408 and trained[2]["status"] == "shadow"
+    monkeypatch.setattr(brain.nn, "history", lambda limit=20: runs[:1])
+    assert [e["same_data"] for e in brain._activity(50) if e["kind"] == "trained"] == [False]   # first run ever
+
+
 def test_next_market_grading_is_the_first_run_after_midnight_et_following_a_trading_day():
     from datetime import datetime, timezone
     from backend.v4 import brain

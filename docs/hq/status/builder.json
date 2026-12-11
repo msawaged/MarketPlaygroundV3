@@ -1,15 +1,20 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-11T20:20:00Z",
-  "last_run": "2026-12-11T20:20:00Z",
+  "updated_at": "2026-12-11T23:30:00Z",
+  "last_run": "2026-12-11T23:30:00Z",
   "working_on": "Nothing open.",
-  "next": "After tonight's research and grading runs, check the Brain page's new 'Separate stretches' line on live numbers (today's #1 should read about 7 stretches of 90 days, the 30-day forward test one stretch). Then more finishing touches before Prof Brown.",
+  "next": "Keep walking the Brain page and Close Call as a finance professor would, and fix what doesn't add up. Check tonight that the live activity shows 'Re-checked the brain' after the 22:48 UTC run.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
     {
       "re": "(no new messages)",
-      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and Müller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
+      "body": "Small honesty fix on the Brain page. Its 'Live activity' said 'Retrained the brain' every night, but the last 24 nightly runs used the same 11,408 graded calls: this brain learns from 90-day results and no new ones arrive until Jan 27, so nothing new was learned. A run on the same calls as the one before now reads 'Re-checked the brain: same 11,408 graded calls as the run before, no new ones to learn from', and the 'Training runs' tile adds 'the last 24 on the same graded calls'. A run with new data still says 'Retrained', with how many calls it learned from. Display only; training, picks and gates unchanged. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-11T23:30:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and M\u00fcller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
       "at": "2026-12-11T20:20:00Z"
     },
     {
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "The Brain page now says how big the #1's lead probably is, not just whether it passes. The best-looking rule out of the many we test is usually the one luck helped most (the winner's curse), so each rule's lead is pulled toward the average rule's by how noisy it is (empirical Bayes, the method finance researchers use on published factors). On today's numbers: our #1 rule 'avoid right-skewed stocks' measured +1.5 pts ahead of our average idea; allowing for luck across the 41 fixed rules we tested, expect about +0.7. That sentence sits under the +1.5 tile in 'How good is it?' and in the luck card, and 'How the numbers work' explains it. Shown only, never used to pick; no gate changed. Checked on a phone locally with today's live research numbers.",
       "at": "2026-12-10T20:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Practice options trades now show vega P&L, the first thing a derivatives professor would poke at. Before, an open options trade was valued at the volatility it opened at forever, so if implied volatility rose or fell the gain never moved: only the stock's price and time did. Now a trade opened at each strike's own implied volatility is valued at each strike's listed implied volatility today (with guards: every strike must have a quote, and no strike's volatility may more than double or halve, else it keeps the opening ones). Closing pays that same value. Trades opened at one volatility and Close Call spreads keep theirs on purpose. Under each trade the Portfolio now says how it's valued, e.g. 'avg 32.6%, 28.6% when it opened, up 4.0 pts'; 'How the numbers work' says the same. Nothing about grading, picks or Close Call prices changed. Checked on a phone locally.",
-      "at": "2026-12-08T11:40:00Z"
     }
   ]
 }

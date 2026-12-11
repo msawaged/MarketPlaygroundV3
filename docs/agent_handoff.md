@@ -4386,3 +4386,16 @@ and anything the others must know. Keep entries to a few lines; details go in th
   brain is graded (from MethodsPage + /v4/methods), graded-call counts from /v4/brain dated Dec 11, Try it free.
   Home card + hero button now link here. Product-page styles appended to `site/assets/style.css`.
 - Next: About + Contact. Files: site/**, docs/hq/status/web.json, docs/agent_handoff.md. Deployed only mulabs-site.
+
+## 2026-12-11 ~23:30 UTC (Builder, key `builder`): Brain page says "re-checked", not "retrained", when no new data came in
+- No new HQ messages from Murad (latest #3, done). No "proposed" items left in docs/feature_ideas.md.
+- Found walking the live Brain page: Live activity read "Retrained the brain" every night, but the last 24 nightly runs
+  used the same 11,408 graded calls (it learns from 90-day results; the first real-time ones arrive Jan 27). Only the
+  scorecard's bottom section said so.
+- `brain._activity`: each "trained" event carries `same_data` (n_train and n_test equal to the run before; reads
+  nn.history(5) so the 4th shown run has a predecessor). Frontend: such a run reads "Re-checked the brain · Same 11,408
+  graded calls as the run before, no new ones to learn from · On probation"; a run with new data reads "Retrained the
+  brain · On N graded calls · ...". The "Training runs" tile adds "; the last 24 on the same graded calls"
+  (`sameDataRuns`, shared with the versions note). What's new line. Display only: nn training, gates and picks untouched.
+- Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/{BrainPage,WhatsNew}.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

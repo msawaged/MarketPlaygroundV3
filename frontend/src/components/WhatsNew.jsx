@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 11';
 export const UPDATES = [
+  "Fixed: the Brain page's activity no longer says 'Retrained the brain' every night when nothing new came in. A run on the same graded calls as the one before now reads 'Re-checked the brain'",
   "New: the Brain page counts how many separate stretches of market back each lead, and tests the lead across those few stretches, so thousands of calls riding the same few moves can't look surer than they are",
   "Fixed: Close Call odds on stocks going ex-dividend before the date. The price drops by the dividend that day, so the odds are now read at the price less it; they sat a few points too high",
   "Fixed: on stocks that pay dividends, option cards now sit at the listed price. The quotes' own volatilities already include the dividend, so it was being counted twice (an XOM call read about $1.86 a share too low)",
