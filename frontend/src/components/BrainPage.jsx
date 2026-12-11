@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, luckSize, rankerWho, realtimeView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -844,6 +844,7 @@ export default function BrainPage({ viewOnly = false }) {
                 // A fixed research rule (research.rule_candidates): nothing trained, but chosen after many tries, so it
                 // went live only after the stricter bar and real-time calls (r.live, research.live_check with need=).
                 const lv = r.live && r.live.candidate === r.model && r.live.n > 0 ? r.live : null;
+                const gate = ruleGateText(o, sk.luck); // the rule's bar as research.rule_candidates applies it, and today's standing
                 const head = RW.rule ? 'New: a research rule picks the #1' : (ahead ? 'New: a smarter #1 pick' : 'Updated #1 pick');
                 return (
                 <div className="mt-3 rounded-xl border border-green-500/30 bg-green-500/10 p-3">
@@ -863,7 +864,8 @@ export default function BrainPage({ viewOnly = false }) {
                     <div className="mt-2 text-xs text-slate-300">
                       <span className="font-semibold text-slate-200">Not a trained model.</span>
                       {' '}Today's #1 is ordered by one fixed rule from our research list{RW.label ? <>, “{RW.label}”</> : ''}, with nothing fitted to past results.
-                      {' '}But it was chosen after testing many rules, so it had to pass more than a trained model does: clear the luck bar both plain and matched for each stock's risk, stay ahead in every stretch of time, and do at least as well as the old way on calls made in real time.
+                      {' '}{gate.need}
+                      {gate.now && <> {gate.now}</>}
                       {lv && lv.ours != null && lv.app != null && (
                         <> On {Number(lv.n).toLocaleString()} real-time calls{lv.days ? `, ${lv.days} days after each` : ''} (it needs {Number(lv.needed || 0).toLocaleString()}), its #1 did {pts(lv.ours)} pts vs the S&P 500 on average; the old way's #1 did {pts(lv.app)} pts on the same calls.</>
                       )}

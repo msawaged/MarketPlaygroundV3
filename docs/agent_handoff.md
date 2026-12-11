@@ -4195,3 +4195,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   name to INPUT_LABEL in frontend/src/lib/luck.js**: backend/v4/tests/test_input_labels.py now fails otherwise.
 - Files: frontend/src/lib/luck(.test).(m)js, backend/v4/tests/test_input_labels.py, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-11 ~05:25 UTC (Builder, key `builder`): Brain page states the research rule's real bar, not "every stretch"
+- No new HQ messages from Murad (latest #3, done). feature_ideas.md has no open app-side proposals.
+- Found: the "New: a research rule picks the #1" box said the rule "had to ... stay ahead in every stretch of time",
+  but research.rule_candidates needs luck `steady` = ahead in >= STEADY_MIN (3) of TIME_BLOCKS (4), and the glance
+  above it showed "ahead in 3 of 4 stretches, latest -0.4 pts". It also didn't say the luck bar is the plain
+  (each-call-alone) t, while the glance shows the overlap t failing (2.9 < 3.34). New `luck.ruleGateText(oos, luck)`:
+  the bar as applied (t bar_ever, plain and risk-matched; steady_min of n_blocks; real-time proof) plus "On today's
+  re-check: t 5.0 plain and 5.4 risk-matched, ahead in 3 of 4 stretches (latest -0.4 pts)" and the overlap t as its own
+  sentence ("that stricter count isn't part of the bar"). Display only; research gates untouched.
+- Files: frontend/src/lib/luck(.test).(m)js, frontend/src/components/BrainPage.jsx, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

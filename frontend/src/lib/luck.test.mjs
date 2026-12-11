@@ -435,3 +435,19 @@ console.log('luck size ok');
   assert.equal(realtimeView(rt, 4).floored, false);
 }
 console.log('luck real-time floored t ok');
+
+// The research rule's bar: ahead in at least 3 of 4 stretches (research STEADY_MIN), not "every stretch". Live Dec 11.
+{
+  const { ruleGateText } = await import('./luck.js');
+  const o = { lift_t: 4.96, lift_adj_t: 5.43, lift_t_nw: 2.9, pos_blocks: 3, n_blocks: 4, last_block_lift: -0.0039 };
+  const g = ruleGateText(o, { bar_ever: 3.34, steady_min: 3 });
+  assert.doesNotMatch(g.need, /every stretch/);
+  assert.match(g.need, /at least 3 of 4 stretches/);
+  assert.match(g.need, /t 3\.34 or more/);
+  assert.equal(g.now, "On today's re-check: t 5.0 plain and 5.4 risk-matched, ahead in 3 of 4 stretches (latest -0.4 pts). Counted with calls made close together as one bet, it isn't clear of luck yet (t 2.9); that stricter count isn't part of the bar.");
+  assert.match(ruleGateText({ ...o, lift_t_nw: 3.5 }, { bar_ever: 3.34 }).now, /clears the bar too \(t 3\.5\)/);
+  const bare = ruleGateText({}, {});
+  assert.equal(bare.now, '');
+  assert.match(bare.need, /at least 3 of 4 stretches/);
+}
+console.log('luck rule gate text ok');

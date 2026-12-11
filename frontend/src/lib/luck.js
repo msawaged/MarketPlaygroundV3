@@ -58,6 +58,31 @@ export function rankerWho(r) {
   return { rule: true, name: nm ? `the research rule \u201c${nm}\u201d` : 'a fixed research rule', short: 'the research rule', dated: 'last re-checked', label: nm };
 }
 
+/**
+ * What a fixed research rule had to pass to order the live #1 (research.rule_candidates: luck `clear` AND `clear_adj`
+ * AND `steady`, plus the real-time proof in fit_production), and where it stands on today's re-check. The bar is the
+ * plain t (each call alone) and "steady" is ahead in at least steady_min of n_blocks stretches, NOT every stretch: until
+ * Dec 11 the Brain page said "stay ahead in every stretch of time" while the glance above it showed 3 of 4. The
+ * overlap-honest t is not part of that gate, so it is reported as its own sentence. Returns {need, now}; `now` may be ''.
+ */
+export function ruleGateText(o, L) {
+  const bar = num(L?.bar_ever), need = Number(L?.steady_min || 3);
+  const nb = num(o?.n_blocks) || 4;
+  const barTxt = bar != null ? ` (t ${fmtBar(bar)} or more)` : '';
+  const needTxt = `But it was chosen after testing many rules, so it had to pass more than a trained model does: clear the luck bar${barTxt} counting each call alone, both plain and matched for each stock's risk; be ahead of our average idea in at least ${need} of ${nb} stretches of time; and do at least as well as the old way on calls made in real time.`;
+  const t = num(o?.lift_t), ta = num(o?.lift_adj_t), tn = num(o?.lift_t_nw), pb = num(o?.pos_blocks), lb = num(o?.last_block_lift);
+  const parts = [];
+  if (t != null) parts.push(`t ${bar != null ? fmtT(t, bar) : t.toFixed(1)}${ta != null ? ` plain and ${bar != null ? fmtT(ta, bar) : ta.toFixed(1)} risk-matched` : ''}`);
+  if (pb != null) parts.push(`ahead in ${pb} of ${nb} stretches${lb != null ? ` (latest ${pts(lb)} pts)` : ''}`);
+  let now = parts.length ? `On today's re-check: ${parts.join(', ')}.` : '';
+  if (tn != null && bar != null) {
+    now += tn >= bar
+      ? ` Counted with calls made close together as one bet, it clears the bar too (t ${fmtT(tn, bar)}).`
+      : ` Counted with calls made close together as one bet, it isn't clear of luck yet (t ${fmtT(tn, bar)}); that stricter count isn't part of the bar.`;
+  }
+  return { need: needTxt, now: now.trim() };
+}
+
 export function luckSubject(sk) {
   const r = sk?.ranker || {};
   if (r.active && r.oos?.n > 0) return { who: rankerWho(r).rule ? rankerWho(r).name : 'the retrained ranker', m: r.oos };

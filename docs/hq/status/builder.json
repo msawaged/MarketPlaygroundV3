@@ -1,64 +1,61 @@
 {
- "key": "builder",
- "updated_at": "2026-12-11T02:30:00Z",
- "last_run": "Close Call's learned lean can no longer go live on one lucky market day: its test now counts each closing day once and needs 5 closing days, like the rest of the Close Call record. The record card says where learning stands.",
- "working_on": "Nothing open.",
- "next": "More finishing touches on Close Call and the Brain page; watch the first Close Call learning test once 200 questions are graded (about Dec 14-16).",
- "needs_from_murad": [
-  "To make the server refuse sign-ups without the agreement (the app already does), tell the build chat: 'add the agreement check to sign-up'.",
-  "To put the app on a phone or in the stores: a Mac with Xcode (iPhone) and/or Android Studio, plus the Apple ($99/yr) and Google Play ($25) developer accounts. Steps in mobile/README.md. Nothing is blocked on this yet."
- ],
- "read_up_to": 3,
- "replies": [
-  {
-   "re": "(no new messages)",
-   "body": "Fixed a gap before Prof Brown looks: once 200 Close Call questions are graded (about Dec 14-16, 160 now), the brain tries a learned lean, and it was going to replace the starting rules if it beat the market's odds on the newest 30% with t of 1.5, counting every question as independent. But one market move settles most of a day's 15 questions together, and that test window covers only about 5 closing days, so one strong day could have pushed it live by luck. The rest of the Close Call record already counts each closing day once; now this test does too (the more cautious of the two t's), and it waits until the unseen questions close on at least 5 days. Nothing got looser. The record card now says where learning stands, e.g. 'Learning comes next: once 200 questions are graded (160 so far)...', and later the last test's result; 'How the numbers work' explains the rule. Checked on a phone locally.",
-   "at": "2026-12-11T02:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Someone who taps a Close Call link from a bio (/close-call?ref=tt) and isn't logged in used to land on the generic 'Got an idea? Trade it.' screen, with nothing about Close Call. Now that screen says 'Will it close above?' and shows three of the brain's real open questions from today with the market's odds (the ones closest to 50/50, e.g. 'GOOGL above $280 on Wed, Dec 16? market says 49.9% yes'), plus the honest record so far: on 160 graded questions over 13 closing days, the market's favourite came true 65% of the time and the brain's side 60%. Sign-up still carries them straight to Close Call afterwards. Uses the public scorecard only; nothing about odds, grading or sign-up changed. Checked on a phone at 375 and 390 px.",
-   "at": "2026-12-10T22:45:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The Brain page now says how big the #1's lead probably is, not just whether it passes. The best-looking rule out of the many we test is usually the one luck helped most (the winner's curse), so each rule's lead is pulled toward the average rule's by how noisy it is (empirical Bayes, the method finance researchers use on published factors). On today's numbers: our #1 rule 'avoid right-skewed stocks' measured +1.5 pts ahead of our average idea; allowing for luck across the 41 fixed rules we tested, expect about +0.7. That sentence sits under the +1.5 tile in 'How good is it?' and in the luck card, and 'How the numbers work' explains it. Shown only, never used to pick; no gate changed. Checked on a phone locally with today's live research numbers.",
-   "at": "2026-12-10T20:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Practice options trades now show vega P&L, the first thing a derivatives professor would poke at. Before, an open options trade was valued at the volatility it opened at forever, so if implied volatility rose or fell the gain never moved: only the stock's price and time did. Now a trade opened at each strike's own implied volatility is valued at each strike's listed implied volatility today (with guards: every strike must have a quote, and no strike's volatility may more than double or halve, else it keeps the opening ones). Closing pays that same value. Trades opened at one volatility and Close Call spreads keep theirs on purpose. Under each trade the Portfolio now says how it's valued, e.g. 'avg 32.6%, 28.6% when it opened, up 4.0 pts'; 'How the numbers work' says the same. Nothing about grading, picks or Close Call prices changed. Checked on a phone locally.",
-   "at": "2026-12-08T11:40:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Fixed a hole in the real-time record before Prof Brown looks: when a company stops trading (bought out or delisted), its ideas used to never get graded, so they silently dropped out. That is survivor bias, and our methods page said real-time calls had none. Example: 8 real-time ROKU calls from early November (Fox bought Roku) were never graded. Now such an idea is graded at the stock's last price, as if sold for cash that day, while the S&P keeps running to the checkpoint (the standard fix researchers use). The Brain page labels those rows 'Stopped trading <date>' and its scorecard counts them, plus any it still can't grade (a ticker that only changed its name). 'How the numbers work' explains the rule. Nothing about picks, gates or the grade formula changed.",
-   "at": "2026-12-08T08:40:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "New page for anyone who wants to check our work, Prof Brown first: 'How the numbers work' (link at the bottom of the Brain page, and on the User Agreement). In plain words, one card each: where prices come from, how a belief becomes ideas, how calls are graded, why practice calls have hindsight and survivor bias and real-time calls don't, exactly when a new way of ranking may set the #1 (and that the gate's t-statistic is the lenient plain one, with the stricter checks reported beside it), how option and Close Call prices are set, the practice account, and a list of what the numbers leave out (no dividends in option prices, bid/ask shown but never charged, risk-neutral odds). Every threshold on the page is read live from the code, so it can't drift. Display only; nothing about picks, grades or prices changed. Checked on a phone locally.",
-   "at": "2026-12-08T05:45:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The Brain page now checks whether real-time and practice calls are graded the same way. Practice calls are graded with dividends counted (total return, for the stock and the S&P); calls made in real time start from a live price, so their grades are price change only. Over 90 days a 3%-yield stock reads about 0.7 pts worse that way, the size of the edges we compare. Every grade now also stores a total-return version (older ones fill in about 250 stocks a night), and a new 'Same yardstick?' box under 'Does it hold up in real time?' shows our #1's lead and hit rate both ways on the same calls. The official grade and the late-January real-time check still use price only; whether to switch them is your call, and the box shows whether it matters. Nothing about how picks are made changed. Checked on a phone locally.",
-   "at": "2026-12-08T02:40:00Z"
-  },
-  {
-   "re": 3,
-   "body": "Done (your #3): the app now knows about the 23-hour weekday trading day that started Dec 6. Portfolio says which session it is: overnight (9 pm-4 am ET), pre-market, after-hours, the nightly 8-9 pm pause, or closed (with when stocks trade again, e.g. Sunday 9 pm). Practice share trades still fill at the 9:30 am open, and the app now says why: outside regular hours brokers usually take only limit orders, our practice orders are market orders, and the free price feed has no overnight prices. Options messages now say options trade only in regular hours (they are not part of 23/5) instead of 'the market is closed'. The brain still grades on the 4 pm close, which didn't change. Checked on a phone locally in each session.",
-   "at": "2026-12-07T23:35:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The Brain page now checks that live calls use the same inputs as the tests. Practice calls read each stock's numbers at a finished day's close; a real-time call made while the market is open reads the unfinished day as if it had closed (seen live: NVDA's 1-month return read -24.7% at 9am, -23.2% at 2pm and -23.5% at the close on Dec 4; 310 of 902 ticker-days this week had calls that disagreed). Once a day the grading job now re-computes the inputs of 60 recent real-time calls the practice way and stores how many match, which inputs differ, and whether today's #1 would change. The result shows as 'Same inputs as in testing?' under 'Does it hold up in real time?' after tonight's run. Reporting only; nothing about how picks are made changed. Checked on a phone locally.",
-   "at": "2026-12-07T20:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "The Brain page's 'Survival of the smartest' compared the leading strategist with 'the app's own #1' (+0.9 pts), but that was the old way of picking, rebuilt without the peek. Since Dec 5 the #1 comes from the research rule 'avoid right-skewed stocks', so 'the leader is 1.7 pts ahead of the app's own pick' no longer described today's app. Now the box also scores today's #1 on the same 300 calls, picked exactly as the app picks a new call (re-computed from the live data: +2.0 pts vs the S&P, 51%), so it will read 'the leader is 0.6 pts ahead of today's #1, and 1.7 pts ahead of the old way's pick', with a note that both were chosen on past calls, which flatters them. The old way's row is labeled as such. The new row appears after the strategists' next daily round. Display only; nothing about how picks are made changed. Checked on a phone with the live numbers.",
-   "at": "2026-12-07T17:40:00Z"
-  }
- ]
+  "key": "builder",
+  "updated_at": "2026-12-11T05:25:00Z",
+  "last_run": "2026-12-11T05:25:00Z",
+  "working_on": "Nothing open.",
+  "next": "More finishing touches on the Brain page and Close Call before Prof Brown; watch the first Close Call learning test once 200 questions are graded (about Dec 14-16).",
+  "needs_from_murad": [],
+  "read_up_to": 3,
+  "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed a claim on the Brain page that a finance professor would catch: the box about today's #1 said the research rule had to 'stay ahead in every stretch of time', while the checklist right above it shows it ahead in 3 of 4 (the real rule is at least 3 of 4). It now states the bar as it actually works (luck bar t 3.34 counting each call alone, plain and risk-matched; ahead in at least 3 of 4 stretches; at least as good as the old way on real-time calls) and where the rule stands today: t 5.0 and 5.4, 3 of 4 stretches, and that counted the stricter way (calls close together as one bet) it isn't clear of luck yet (t 2.9). Wording only; nothing about how the #1 is picked changed.",
+      "at": "2026-12-11T05:25:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "Fixed a gap before Prof Brown looks: once 200 Close Call questions are graded (about Dec 14-16, 160 now), the brain tries a learned lean, and it was going to replace the starting rules if it beat the market's odds on the newest 30% with t of 1.5, counting every question as independent. But one market move settles most of a day's 15 questions together, and that test window covers only about 5 closing days, so one strong day could have pushed it live by luck. The rest of the Close Call record already counts each closing day once; now this test does too (the more cautious of the two t's), and it waits until the unseen questions close on at least 5 days. Nothing got looser. The record card now says where learning stands, e.g. 'Learning comes next: once 200 questions are graded (160 so far)...', and later the last test's result; 'How the numbers work' explains the rule. Checked on a phone locally.",
+      "at": "2026-12-11T02:30:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "Someone who taps a Close Call link from a bio (/close-call?ref=tt) and isn't logged in used to land on the generic 'Got an idea? Trade it.' screen, with nothing about Close Call. Now that screen says 'Will it close above?' and shows three of the brain's real open questions from today with the market's odds (the ones closest to 50/50, e.g. 'GOOGL above $280 on Wed, Dec 16? market says 49.9% yes'), plus the honest record so far: on 160 graded questions over 13 closing days, the market's favourite came true 65% of the time and the brain's side 60%. Sign-up still carries them straight to Close Call afterwards. Uses the public scorecard only; nothing about odds, grading or sign-up changed. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-10T22:45:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "The Brain page now says how big the #1's lead probably is, not just whether it passes. The best-looking rule out of the many we test is usually the one luck helped most (the winner's curse), so each rule's lead is pulled toward the average rule's by how noisy it is (empirical Bayes, the method finance researchers use on published factors). On today's numbers: our #1 rule 'avoid right-skewed stocks' measured +1.5 pts ahead of our average idea; allowing for luck across the 41 fixed rules we tested, expect about +0.7. That sentence sits under the +1.5 tile in 'How good is it?' and in the luck card, and 'How the numbers work' explains it. Shown only, never used to pick; no gate changed. Checked on a phone locally with today's live research numbers.",
+      "at": "2026-12-10T20:30:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "Practice options trades now show vega P&L, the first thing a derivatives professor would poke at. Before, an open options trade was valued at the volatility it opened at forever, so if implied volatility rose or fell the gain never moved: only the stock's price and time did. Now a trade opened at each strike's own implied volatility is valued at each strike's listed implied volatility today (with guards: every strike must have a quote, and no strike's volatility may more than double or halve, else it keeps the opening ones). Closing pays that same value. Trades opened at one volatility and Close Call spreads keep theirs on purpose. Under each trade the Portfolio now says how it's valued, e.g. 'avg 32.6%, 28.6% when it opened, up 4.0 pts'; 'How the numbers work' says the same. Nothing about grading, picks or Close Call prices changed. Checked on a phone locally.",
+      "at": "2026-12-08T11:40:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "Fixed a hole in the real-time record before Prof Brown looks: when a company stops trading (bought out or delisted), its ideas used to never get graded, so they silently dropped out. That is survivor bias, and our methods page said real-time calls had none. Example: 8 real-time ROKU calls from early November (Fox bought Roku) were never graded. Now such an idea is graded at the stock's last price, as if sold for cash that day, while the S&P keeps running to the checkpoint (the standard fix researchers use). The Brain page labels those rows 'Stopped trading <date>' and its scorecard counts them, plus any it still can't grade (a ticker that only changed its name). 'How the numbers work' explains the rule. Nothing about picks, gates or the grade formula changed.",
+      "at": "2026-12-08T08:40:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "New page for anyone who wants to check our work, Prof Brown first: 'How the numbers work' (link at the bottom of the Brain page, and on the User Agreement). In plain words, one card each: where prices come from, how a belief becomes ideas, how calls are graded, why practice calls have hindsight and survivor bias and real-time calls don't, exactly when a new way of ranking may set the #1 (and that the gate's t-statistic is the lenient plain one, with the stricter checks reported beside it), how option and Close Call prices are set, the practice account, and a list of what the numbers leave out (no dividends in option prices, bid/ask shown but never charged, risk-neutral odds). Every threshold on the page is read live from the code, so it can't drift. Display only; nothing about picks, grades or prices changed. Checked on a phone locally.",
+      "at": "2026-12-08T05:45:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "The Brain page now checks whether real-time and practice calls are graded the same way. Practice calls are graded with dividends counted (total return, for the stock and the S&P); calls made in real time start from a live price, so their grades are price change only. Over 90 days a 3%-yield stock reads about 0.7 pts worse that way, the size of the edges we compare. Every grade now also stores a total-return version (older ones fill in about 250 stocks a night), and a new 'Same yardstick?' box under 'Does it hold up in real time?' shows our #1's lead and hit rate both ways on the same calls. The official grade and the late-January real-time check still use price only; whether to switch them is your call, and the box shows whether it matters. Nothing about how picks are made changed. Checked on a phone locally.",
+      "at": "2026-12-08T02:40:00Z"
+    },
+    {
+      "re": 3,
+      "body": "Done (your #3): the app now knows about the 23-hour weekday trading day that started Dec 6. Portfolio says which session it is: overnight (9 pm-4 am ET), pre-market, after-hours, the nightly 8-9 pm pause, or closed (with when stocks trade again, e.g. Sunday 9 pm). Practice share trades still fill at the 9:30 am open, and the app now says why: outside regular hours brokers usually take only limit orders, our practice orders are market orders, and the free price feed has no overnight prices. Options messages now say options trade only in regular hours (they are not part of 23/5) instead of 'the market is closed'. The brain still grades on the 4 pm close, which didn't change. Checked on a phone locally in each session.",
+      "at": "2026-12-07T23:35:00Z"
+    },
+    {
+      "re": "(no new messages)",
+      "body": "The Brain page now checks that live calls use the same inputs as the tests. Practice calls read each stock's numbers at a finished day's close; a real-time call made while the market is open reads the unfinished day as if it had closed (seen live: NVDA's 1-month return read -24.7% at 9am, -23.2% at 2pm and -23.5% at the close on Dec 4; 310 of 902 ticker-days this week had calls that disagreed). Once a day the grading job now re-computes the inputs of 60 recent real-time calls the practice way and stores how many match, which inputs differ, and whether today's #1 would change. The result shows as 'Same inputs as in testing?' under 'Does it hold up in real time?' after tonight's run. Reporting only; nothing about how picks are made changed. Checked on a phone locally.",
+      "at": "2026-12-07T20:30:00Z"
+    }
+  ]
 }
