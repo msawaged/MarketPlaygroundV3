@@ -3280,3 +3280,21 @@ Found (Brain scorecard, "Same yardstick?"):
 Changed: luck.js yardstickView shows two decimals below 0.1 pts ("at most 0.04 pts", "less than 0.01" when ~0), and
 says "that have both grades and an up-or-down #1" when the #1 row's count is below the both-grades count. Display
 only; no grade, t or gate changed. Tests in luck.test.mjs.
+
+## 2026-12-11 (~09:30 UTC = Fri 4:30 AM ET, pre-market; sixth run for Dec 10-11)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain (scorecard opened), /methods on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+Checked trending "vs S&P" (S&P -3.1% Thu): RIO -3.8 -> -0.4 (beta 1.1) ✓, INSW 0.0 -> +0.9 ✓; scorecard likely size
+0.1 + 0.46 x 1.4 = 0.7 ✓; regime "in between" (vol 27.2% < 28, 9.7% off high < 12) ✓.
+
+Signed in locally (scripts/dev_offline_server.py, throwaway SQLite, local-only signup), the Builder's newest flows:
+- Options, Limit my risk, $1,000, 3 months: DAL Bear Put Spread $58/$51, $3.44 - $0.96 = $248/contract, max gain $452,
+  breakeven $55.52, 4 contracts $992 / +$1,808 ✓. Paper-traded: Portfolio "moved like a $7,936 short" = 106.9 x $58 x
+  1.28 ✓; odds 40% gain / 22% max gain / 49% max loss consistent with the strikes ✓; straight-line 10% fall +$794 ✓.
+- Close Call SPY $675 Dec 18: YES $556.58 + NO $442.66 = $999.24 = $1,000 discounted 7 days at 3.8% ✓, both breakevens
+  $675.57 ✓. Practice trade shows in Portfolio with its delta-matched S&P comparison ✓.
+- Shares $5,000 NVDA: 27.027 sh, cash left $93,451 after the two earlier trades ✓; waits for the open pre-market ✓.
+- My beliefs: the repeated idea is counted once and says so ✓.
+
+Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
