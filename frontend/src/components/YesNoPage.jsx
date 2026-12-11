@@ -450,6 +450,7 @@ export default function YesNoPage() {
             <OddsBar label="Market's odds (risk-neutral)" p={q.market_p} tone="bg-slate-400" />
             <OddsBar label={lean.label} p={q.brain_p} tone={lean.trailing ? 'bg-blue-500/40' : 'bg-blue-500'} />
           </div>
+          {q.dividend_note && <div className="mt-2 text-[11px] leading-snug text-slate-400">{q.dividend_note}</div>}
 
           <div className="mt-5">
             <SizeInput title="Size" modes={['n', 'usd', 'pct']} mode={sizeMode}

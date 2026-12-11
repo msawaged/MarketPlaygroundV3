@@ -152,6 +152,13 @@ export default function MethodsPage() {
           Its odds come from the market's own call spread around the line, so the skew is included. When that spread
           can't be read, a smile fitted to out-of-the-money prices within {v.skewBand} of the line sets them; a single
           volatility is only a labelled last resort.</p>
+        <p>When the stock goes ex-dividend before the date, its price drops by the dividend that day and option prices
+          already know it. So every reading (the smile, the one volatility, the trade's two strikes) is made at the stock
+          price less the dividends due by then, valued today (the escrowed-dividend model, as on idea cards), and YES and
+          NO are priced and marked the same way; the card names the ex-dates. Read at the full price, puts and calls
+          disagree and the smile shows a false step at the money: on a 0.4% dividend that put the odds about 4-6 points
+          too high. A call spread's own price never needed it (it is read straight off listed prices). Close Call
+          trades opened before Dec 11, 2026 keep pricing without dividends.</p>
         <p>YES and NO practice trades are those call and put spreads at the middle of bid and ask when the quotes on
           their two strikes are tight enough to use; otherwise each strike is priced at an implied volatility read from
           the smile (or the line's), and the Close Call card says which. A spread is a slightly blurred
@@ -185,8 +192,8 @@ export default function MethodsPage() {
       <Section id="limits" title="What this leaves out">
         <ul className="space-y-1">
           <Dot>Bid/ask costs and slippage: never charged on practice trades (Close Call and Price check show the listed bid/ask).</Dot>
-          <Dot>The early-exercise value above an option's floor, and dividends in practice option trades opened before
-            Dec 11, 2026 (they keep the prices they opened with), in Close Call's prices and in the option-trade returns the app learns which structure to use from.</Dot>
+          <Dot>The early-exercise value above an option's floor, and dividends in practice option and Close Call trades
+            opened before Dec 11, 2026 (they keep the prices they opened with) and in the option-trade returns the app learns which structure to use from.</Dot>
           <Dot>Hindsight and survivorship in practice calls (real-time calls have neither).</Dot>
           <Dot>A plain t-statistic in the gate (the stricter ones are reported beside it).</Dot>
           <Dot>Overnight and pre-market prices: practice share orders fill at the regular open.</Dot>

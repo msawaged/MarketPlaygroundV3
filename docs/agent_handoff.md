@@ -4292,3 +4292,29 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{strategy,practice_options}.py, backend/v4/tests/test_dividend_vols.py,
   frontend/src/components/{MethodsPage,WhatsNew}.jsx, frontend/src/components/chat/{StrategyCard,PriceCheck}.jsx,
   frontend/src/lib/marks(.test).(m)js, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-11 ~17:30 UTC (Builder, key `builder`): Close Call odds allow for dividends due before the date
+- No new HQ messages from Murad (latest #3, done). feature_ideas.md has no open app-side proposals. Found checking
+  Close Call against this morning's dividend work (Close Call was left out of it).
+- Found: Close Call read every put and call at the full share price with no dividends. On a payer going ex before the
+  question settles, the puts' no-dividend IVs sit above the calls' at the same strike, so the smile (puts below the
+  price, calls above, blended across ±4%) got a false downward step at the money that `_smile_digital` read as skew:
+  odds 4-6 pts too high on a 0.3-0.5% dividend (synthetic JPM-like 30-day: 56.3% vs the quotes' own 50.0%). The one-vol
+  fallback missed the drop outright (XOM-like a week across a $1.03 ex-date: 50% vs 40%). The call spread's own reading
+  (`digital_from_spread`) is model-free and was right; bigger dividends were already rejected by the smile's parity
+  check and fell to it.
+- Fix (`yesno.quote`): `dividends_before(u, exp)` (strategy.dividend_schedule: declared + projected ex-dates, PV) ->
+  every model reading is made at `s = spot - pv` (escrowed-dividend model): quotes_own_price, prob_above, skew_odds,
+  saved smile, quotes_out_of_step, leg_vols / smile_leg_vols / spread_vol. The feed's line IV is converted
+  (`vol_with_dividends`); the brain's features keep the feed's vol. YES/NO legs carry `"divs"`;
+  `practice_options` keeps them on whole_cents legs (`_clean_legs`, server code only) and prices/marks whole_cents legs
+  with `leg_div` (unit_value, unit_delta, _priced; still no early-exercise floor). Close Call trades opened before carry
+  no divs: no jumps. Saved smiles now have `ex_div` + `shown`; an old save (no `ex_div`) isn't used for a payer.
+  snapshot_smiles reads cash dividends once per stock. Returns `dividend_pv` and `dividend_note`.
+- Not changed: grading (close vs line), the learned-lean gate, picks, idea cards. pv capped at 20% of the price.
+- Frontend: YesNoPage shows `dividend_note` under the odds bars; /methods Close Call paragraph + "Left out" line;
+  What's new.
+- Tests: backend/v4/tests/test_closecall_dividends.py (new), test_v4.py
+  `test_yesno_odds_and_trade_allow_for_a_dividend_before_the_date` (two snapshot mocks take **k now).
+- Files: backend/v4/{yesno,practice_options}.py, backend/v4/tests/{test_closecall_dividends,test_v4}.py,
+  frontend/src/components/{YesNoPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -4615,6 +4615,69 @@ def test_yesno_uneven_strikes_still_centre_the_spread_on_the_line(monkeypatch):
     assert abs(q["yes"]["cost"] / q["yes"]["payout"] - q["market_p"]) < 0.005
 
 
+def test_yesno_odds_and_trade_allow_for_a_dividend_before_the_date(monkeypatch):
+    """2026-12-11: a payer going ex-dividend before the question settles. Quotes set by a market that knows the
+    dividend: the odds shown are the quotes' own (not ~6-10 points high), YES costs about them, the legs carry the
+    dividend so the trade is marked the same way, and the card says so. No dividend data: as before."""
+    from backend.v4 import yesno, practice_options
+    from backend.v4.strategy import bs_price, RISK_FREE
+    _fake_chain(monkeypatch, iv=0.3)
+    e = yesno.expirations("WINR")["expirations"][0]
+    exp = date.fromisoformat(e)
+    spot = market.latest_price("WINR")
+    lvl = float(int(spot))
+    yrs = max(1, (exp - yesno._today()).days) / 365.0
+    ex = yesno._today() + timedelta(days=3)
+    rate = round(0.004 * spot, 2)          # a 0.4% quarterly dividend (JPM-like)
+    pv = rate * math.exp(-RISK_FREE * 3 / 365)
+    vol = lambda k: 0.30 - 0.3 * (k - spot) / spot
+
+    def chain(u, strike, x, days=21, band=0.15):
+        out = []
+        for k in range(int(spot * 0.8), int(spot * 1.2) + 1):
+            for t in ("call", "put"):
+                mid = bs_price(spot, k, yrs, vol(k), t, pv)
+                # the feed's IV is the no-dividend reading of that mid (as Alpaca's is)
+                iv = yesno.strike_vol(mid, spot, k, yrs, t) if mid > 0.05 else None
+                out.append({"symbol": f"WINR{k}{t}", "type": t, "strike": float(k), "expiration": exp,
+                            "bid": round(max(0.01, mid - 0.02), 2), "ask": round(mid + 0.02, 2), "iv": iv})
+        return out
+    monkeypatch.setattr(market, "option_chain_near", chain)
+    monkeypatch.setattr(market, "is_open", lambda *a, **k: True)
+    c = lambda k: bs_price(spot, k, yrs, vol(k), "call", pv)
+    truth = -(c(lvl + 0.01) - c(lvl - 0.01)) / 0.02 * math.exp(RISK_FREE * yrs)
+
+    monkeypatch.setattr(practice_options, "_divs", lambda u: None)   # no dividend data: the old reading
+    before = yesno.quote("WINR", lvl, e)
+    assert before["dividend_pv"] == 0 and before["dividend_note"] is None
+    assert all("divs" not in l for l in before["yes"]["legs"])
+
+    divs = [{"ex_date": ex - timedelta(days=91 * i), "rate": rate, "special": False} for i in range(4)][::-1]
+    monkeypatch.setattr(practice_options, "_divs", lambda u: divs)
+    q = yesno.quote("WINR", lvl, e)
+    assert before["market_p"] - truth > 0.03                       # the old reading sat well above the quotes' odds
+    assert abs(q["market_p"] - truth) < 0.015                      # now it is the quotes' own
+    assert abs(q["yes"]["cost"] / q["yes"]["payout"] - q["market_p"]) < 0.02
+    assert q["yes"]["cost"] + q["no"]["cost"] <= q["yes"]["payout"]
+    assert q["dividend_pv"] == pytest.approx(pv, abs=1e-3) and "ex-dividend" in q["dividend_note"]
+    assert all(l["divs"] == [{"ex_date": ex.isoformat(), "rate": rate}] for l in q["yes"]["legs"] + q["no"]["legs"])
+    # the practice trade opens at the price shown
+    pq = practice_options.quote("WINR", q["yes"]["legs"], q["price_vol"], keep_leg_vols=True)
+    assert pq["legs"][0]["divs"] and abs(pq["unit_value"] - q["yes"]["cost"]) < 1.0
+    # After the close: the smile that quote saved (read at the price less the dividend) gives the same odds
+    saved = yesno.saved_smile("WINR", exp)
+    assert saved and saved["ex_div"] and saved["shown"] == spot and saved["spot"] == pytest.approx(spot - pv, abs=1e-6)
+    monkeypatch.setattr(market, "is_open", lambda *a, **k: False)
+    night = yesno.quote("WINR", lvl, e)
+    assert "saved in the last session" in night["odds_source"] and f"WINR at ${spot:,.2f}" in night["odds_source"]
+    assert abs(night["market_p"] - truth) < 0.015
+    # a smile saved before this change (read at the full price, no "ex_div") isn't used for a payer
+    import json as _json
+    db.execute("UPDATE kv_cache SET v = ? WHERE k = ?",
+               (_json.dumps({k: v for k, v in saved.items() if k not in ("ex_div", "shown")}), yesno._smile_key("WINR", exp)))
+    assert "saved in the last session" not in yesno.quote("WINR", lvl, e)["odds_source"]
+
+
 def test_yesno_expected_move_and_big_move_warning(monkeypatch):
     from backend.v4 import yesno
     e = date(2026, 11, 20)
@@ -7611,7 +7674,7 @@ def test_yesno_snapshot_saves_every_expiration_the_page_offers(monkeypatch):
     monkeypatch.setattr(yesno, "expirations", lambda u: {"spot": 100.0, "expirations": exps[:yesno.EXPIRATIONS_SHOWN]})
     monkeypatch.setattr(yesno, "_chain", lambda u, lvl, exp, spot=None: [{"expiration": exp}])
     seen = []
-    monkeypatch.setattr(yesno, "save_smile", lambda u, exp, chain, spot, years: seen.append((u, exp)) or True)
+    monkeypatch.setattr(yesno, "save_smile", lambda u, exp, chain, spot, years, **k: seen.append((u, exp)) or True)
     out = yesno.snapshot_smiles(["SPY"])
     assert yesno.EXPIRATIONS_SHOWN == 8
     assert out["saved"] == 8 and len(seen) == 8
@@ -7929,7 +7992,7 @@ def test_yesno_smile_snapshot_covers_stocks_people_asked_about_and_an_older_smil
     monkeypatch.setattr(yesno, "expirations", lambda u: {"spot": 100.0, "expirations": exps})
     monkeypatch.setattr(yesno, "_chain", lambda u, lvl, exp, spot=None: [{"expiration": exp}])
     seen = []
-    monkeypatch.setattr(yesno, "save_smile", lambda u, exp, chain, spot, years: seen.append(u) or True)
+    monkeypatch.setattr(yesno, "save_smile", lambda u, exp, chain, spot, years, **k: seen.append(u) or True)
     out = yesno.snapshot_smiles()
     assert "HOOD" in seen and seen[-1] == "HOOD" and set(yesno.BRAIN_TICKERS) <= set(seen)
     assert out["saved"] == 2 * (len(yesno.BRAIN_TICKERS) + 1)

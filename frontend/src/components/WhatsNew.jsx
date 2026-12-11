@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 11';
 export const UPDATES = [
+  "Fixed: Close Call odds on stocks going ex-dividend before the date. The price drops by the dividend that day, so the odds are now read at the price less it; they sat a few points too high",
   "Fixed: on stocks that pay dividends, option cards now sit at the listed price. The quotes' own volatilities already include the dividend, so it was being counted twice (an XOM call read about $1.86 a share too low)",
   "Fixed: option prices now count the stock's dividends: calls cost less and puts more when an ex-dividend date falls before expiry. Cards and new practice trades say which dividends they allow for",
   "New: 'How the numbers work' (link at the bottom of the Brain page): where prices come from, how calls are graded, when a new way of ranking may go live, how option and Close Call prices are set, and what they leave out",

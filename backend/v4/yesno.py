@@ -538,10 +538,12 @@ def _smile_key(u: str, exp: date) -> str:
     return f"yesno:smile:{u}:{exp.isoformat()}"
 
 
-def save_smile(u: str, exp: date, chain: list[dict], spot: float, years: float) -> bool:
+def save_smile(u: str, exp: date, chain: list[dict], spot: float, years: float, shown: Optional[float] = None) -> bool:
     """Keep this expiration's smile from tight quotes, as (strike / price, vol) with the years it was priced for.
     Only when the quotes agree with the stock price (put-call parity near the money) and at least SMILE_MIN_POINTS
-    strikes are tight. True if saved."""
+    strikes are tight. True if saved. `spot` is the price the smile is read at: the share price less the dividends due
+    before `exp` (quote passes it, "ex_div" marks such saves); `shown` is the share price itself, for the card's
+    words."""
     import json
     if spot <= 0 or years <= 0:
         return False
@@ -552,7 +554,8 @@ def save_smile(u: str, exp: date, chain: list[dict], spot: float, years: float) 
     own = quotes_own_price(rows, spot, spot, years)
     if not own or own["out"] or not own["vol"]:
         return False
-    v = {"at": datetime.now(timezone.utc).isoformat(), "spot": spot, "years": years,
+    v = {"at": datetime.now(timezone.utc).isoformat(), "spot": spot, "years": years, "ex_div": True,
+         "shown": shown if shown else spot,
          "pts": [[round(k / spot, 6), round(iv, 5)] for k, iv in pts]}
     try:
         db.execute("DELETE FROM kv_cache WHERE k = ?", (_smile_key(u, exp),))
@@ -591,7 +594,7 @@ def smile_from_saved(saved: dict, spot: float, level: float, years: float) -> Op
         return None
     sk = ordered_digital(allv, spot, level, years) if allv else None
     if sk:
-        sk.update(saved_at=saved.get("at"), saved_spot=saved.get("spot"))
+        sk.update(saved_at=saved.get("at"), saved_spot=saved.get("spot"), saved_shown=saved.get("shown"))
     return sk
 
 
@@ -663,11 +666,14 @@ def snapshot_smiles(tickers=None, max_exps: Optional[int] = None) -> dict:
         try:
             e = expirations(u)
             spot = e["spot"]
+            divs = _cash_divs(u) or []   # once per stock: each date's smile is read at the price less its dividends
             for x in e["expirations"][:max_exps]:
                 exp = date.fromisoformat(x)
                 chain = [r for r in _chain(u, spot, exp, spot) if r["expiration"] == exp]
                 years = max(1, (exp - _today()).days) / 365.0
-                if save_smile(u, exp, chain, spot, years):
+                pv = dividends_before(u, exp, divs=divs)["pv"] if spot > 0 else 0.0
+                pv = pv if 0 < pv < 0.2 * spot else 0.0
+                if save_smile(u, exp, chain, spot - pv, years, shown=spot):
                     saved += 1
                 else:
                     skipped += 1
@@ -973,6 +979,61 @@ def _today() -> date:
     return market.today()
 
 
+def _cash_divs(u: str) -> Optional[list]:
+    """market.cash_dividends via practice_options._divs (None without a market-data key: tests, offline dev)."""
+    from . import practice_options
+    return practice_options._divs(u)
+
+
+def dividends_before(u: str, exp: date, divs: Optional[list] = None, on: Optional[date] = None) -> dict:
+    """The cash dividends the stock is expected to go ex before the question settles (2026-12-11, Builder):
+    {"pv": present value $ a share, "legs": [{"ex_date", "rate"}] for the trade's legs, "dates": [(date, rate, declared)]}.
+    Declared ex-dates count as announced, later ones are projected (strategy.dividend_schedule, the idea card's rule).
+
+    Why Close Call needs them: the share price drops by the dividend on the ex-date, and listed option prices know it.
+    Our odds model read every put and call at the full share price, so on a payer the puts' implied vols come out
+    higher than the calls' at the same strike (the gap the dividend leaves) and the smile, puts below the price and
+    calls above, gets a false downward step right at the money, read as skew: a JPM-like 30-day question with a $1.50
+    dividend read ~56% above the price where the quotes themselves imply ~50%. One vol at the full price (the
+    fallback) misses the dividend's drop outright: XOM a week out across a $1.03 ex-date read 50% where the quotes say
+    40%. Reading the quotes at the price less the dividends (the escrowed-dividend model, as on idea cards) gives the
+    quotes' own odds. {"pv": 0} with no data or none due."""
+    from .strategy import dividend_schedule, div_pv
+    on = on or _today()
+    if divs is None:
+        divs = _cash_divs(u)
+    if not divs:
+        return {"pv": 0.0, "legs": [], "dates": []}
+    try:
+        sch = dividend_schedule(divs, on, exp)
+    except Exception:
+        return {"pv": 0.0, "legs": [], "dates": []}
+    if not sch["pays"] or not sch["before"]:
+        return {"pv": 0.0, "legs": [], "dates": []}
+    legs = [{"ex_date": d["ex_date"].isoformat(), "rate": round(float(d["rate"]), 4)} for d in sch["before"]]
+    return {"pv": div_pv(legs, on, exp), "legs": legs,
+            "dates": [(d["ex_date"], float(d["rate"]), bool(d["declared"])) for d in sch["before"]]}
+
+
+def dividend_note(u: str, divs: dict, spot: float) -> Optional[str]:
+    """One line for the Close Call card when the odds allow for dividends."""
+    if not divs or divs.get("pv", 0) <= 0 or not divs.get("dates"):
+        return None
+    ds = divs["dates"]
+    day = lambda d: f"{d:%b} {d.day}"
+    flags = {dec for _, _, dec in ds}
+    status = ("declared" if flags == {True} else "expected from its usual schedule" if flags == {False}
+              else "the first declared, the rest expected")
+    tail = (f"So the odds are read at ${spot - divs['pv']:,.2f}, the price less {'those dividends' if len(ds) > 1 else 'that dividend'} "
+            f"(in today's money); read at the full ${spot:,.2f} they'd sit too high.")
+    if len(ds) == 1:
+        return (f"{u} goes ex-dividend on {day(ds[0][0])} ({status}), before this settles: the share price drops by the "
+                f"${ds[0][1]:,.2f} dividend that day, and option prices know it. " + tail)
+    total = sum(r for _, r, _ in ds)
+    return (f"{u} goes ex-dividend {'twice' if len(ds) == 2 else f'{len(ds)} times'} before this settles ({', '.join(day(d) for d, _, _ in ds)}; {status}): "
+            f"the share price drops by each dividend (${total:,.2f} a share in all), and option prices know it. " + tail)
+
+
 CHAIN_BAND = 0.20          # strikes fetched around the stock price, the same set for every line near it
 
 
@@ -1145,25 +1206,35 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     if not pair:
         raise YesNoError("That price is outside the strikes listed for that date. Try one closer to today's price.")
     k1, k2 = pair
+    years = max(1, (exp - t).days) / 365.0
+    # Dividends due before the question settles: every model reading below is made at the price less them (`s`, the
+    # escrowed-dividend model), so puts and calls read one smile and the odds match the quotes (dividends_before).
+    dv = dividends_before(u, exp, on=t)
+    pv = dv["pv"] if 0 < dv["pv"] < 0.2 * spot else 0.0
+    s = spot - pv
     near = [r for r in chain if r["iv"]]
     if near:
         iv_row = min(near, key=lambda r: (abs(r["strike"] - level), r["type"] != ("call" if level >= spot else "put")))
         vol, vol_source = iv_row["iv"], "market"
+        feed_vol = vol
+        if pv:  # the feed's IVs leave dividends out (strategy.vol_with_dividends): read at s they need converting
+            from .strategy import vol_with_dividends
+            vol = vol_with_dividends(vol, iv_row["type"], spot, float(iv_row["strike"]), years, pv)
     else:
         try:
             vol = float(market.features(u)["vol60"])
         except Exception:
             vol = 0.4
         vol_source = "estimate"
-    years = max(1, (exp - t).days) / 365.0
+        feed_vol = vol
     # Quotes near the line set at another stock price (stale weekend quotes on the free feed): read their volatility
     # at that price, where calls and puts agree, not the feed's number (a put's IV read at the last price carries the
     # gap: live NVDA Dec 4 $125, feed 1.22 vs ~1.03). The one-vol answer below is then at the last price.
-    at_own = quotes_own_price(chain, spot, level, years) if vol_source == "market" else None
+    at_own = quotes_own_price(chain, s, level, years) if vol_source == "market" else None
     moved = bool(at_own and at_own["out"])
     if moved:
         vol = at_own["vol"]
-    m_p_flat = prob_above(spot, level, years, vol)
+    m_p_flat = prob_above(s, level, years, vol)
     # The yardstick a spread's reading is checked against: the smile's own odds near the line (skew included) when
     # the quotes give a usable fit, else the one-vol answer.
     try:
@@ -1175,11 +1246,13 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     sk = None
     if closed:
         sv = saved_smile(u, exp)
-        sk = smile_from_saved(sv, spot, level, years) if sv else None
+        # a smile saved before dividends were allowed for (no "ex_div") was read at the full price: not on a payer
+        sv = sv if sv and (sv.get("ex_div") or not pv) else None
+        sk = smile_from_saved(sv, s, level, years) if sv else None
     elif vol_source == "market":
-        save_smile(u, exp, chain, spot, years)
+        save_smile(u, exp, chain, s, years, shown=spot)
     from_saved = bool(sk)
-    sk = sk or skew_odds(chain, spot, level, years)
+    sk = sk or skew_odds(chain, s, level, years)
     ref = sk["p"] if sk else m_p_flat
     why: list = []
     dig = digital_from_spread([r for r in chain if r["type"] == "call"], level, years, why=why)
@@ -1207,7 +1280,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     # a close relative to that other price. Then use the one-vol answer at the last price, and say what the quotes
     # imply. (A guard: on consistent quotes, e.g. live SPY Sat Nov 21, it stays quiet.)
     fwd = parity_forward(chain, sorted({k1, k2, *(dig[3] if dig else [])}), years) if dig else None
-    off_step = bool(dig) and quotes_out_of_step(spot, fwd, vol, years)
+    off_step = bool(dig) and quotes_out_of_step(s, fwd, vol, years)
     stale = stale or off_step
     # The trade's own call and put spreads must add up to the payout (parity, dividend-free): when they don't, the
     # calls and puts were quoted at different stock prices, so neither the call spread's odds nor a smile mixing
@@ -1251,7 +1324,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     if spread_ok and not smile:
         m_p, odds_source = dig[0], odds_label(dig[3], level)
     elif smile and from_saved:
-        at, was = _when(sk.get("saved_at")), f"{u} at ${float(sk.get('saved_spot') or spot):,.2f}"
+        at, was = _when(sk.get("saved_at")), f"{u} at ${float(sk.get('saved_shown') or sk.get('saved_spot') or spot):,.2f}"
         if saved_this_session(sk.get("saved_at")):
             when = f"saved in the last session ({at}, {was})"
         else:   # an older one (nobody asked about this stock in the last session): say which day, not "the last"
@@ -1270,6 +1343,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     else:
         from .strategy import RISK_FREE
         implied = fwd[0] * math.exp(-RISK_FREE * years) if off_step else at_own["price"] if moved and not split else None
+        implied = implied + pv if implied is not None else None   # back to a share price with the dividend in it
         named = implied is not None and abs(implied / spot - 1) <= 0.05   # a wilder number is just broken quotes
         m_p, odds_source = m_p_flat, (f"one implied volatility (the option quotes were set as if {u} were near "
                                       f"${implied:,.2f}, not its last price ${spot:,.2f}, so their spreads would "
@@ -1283,12 +1357,12 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     calls = [r for r in chain if r["type"] == "call"]
     # Price YES / NO at the listed mids of their own two strikes, each at its own IV (skew included), so the cost
     # agrees with the market's odds above it. Not when the odds already look stale (same snapshot of quotes).
-    lv = leg_vols(calls, k1, k2, spot, years, vol) if vol_source == "market" and not stale and not wide else None
+    lv = leg_vols(calls, k1, k2, s, years, vol) if vol_source == "market" and not stale and not wide else None
     if smile:
-        lv = smile_leg_vols(sk, level, k1, k2, spot, years)
+        lv = smile_leg_vols(sk, level, k1, k2, s, years)
     sv = None
     if not lv and not wide and not stale:
-        sv = spread_vol(calls, k1, k2, spot, years, vol)
+        sv = spread_vol(calls, k1, k2, s, years, vol)
         # Skew moves IV only a little across one strike gap, so a fit far from the line IV means stale or noisy
         # quotes (e.g. thin $1 strikes after hours): trust the line IV instead.
         sv = round(sv, 4) if sv and vol_source == "market" and abs(sv / vol - 1) <= 0.2 else None
@@ -1308,7 +1382,8 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
     if move and move["big"] and u != "SPY":
         move["market_iv_rv"] = market_iv_rv(exp, years)
     sig = _signals(u)
-    feats = make_features(m_p, sig, spot, level, vol, years)
+    # the brain's inputs keep the feed's own vol (as every graded question so far stored it)
+    feats = make_features(m_p, sig, spot, level, feed_vol if pv and vol_source == "market" and not moved else vol, years)
     model = active_model()
     if model:
         b_p = predict(model, feats)
@@ -1323,6 +1398,8 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
                {"action": "Sell", "instrument": "option", "option_type": "put", "strike_price": k1, "expiration": exp.isoformat(), "quantity": 1}]
     for l in yes_legs + no_legs:  # priced as one spread, rounded once, so YES + NO never tops the payout
         l["whole_cents"] = True
+        if pv:  # priced (and marked) on the price less these dividends, the way the odds were read
+            l["divs"] = [dict(d) for d in dv["legs"]]
     if lv:
         kv = {k1: lv[0], k2: lv[1]}
         for l in yes_legs + no_legs:
@@ -1356,6 +1433,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
             # ET, AMD Dec 18: "usual outside market hours" with the market open)
             "market_closed": closed,
             "spread_note": spread_note(u, k1, k2, width, level),
+            "dividend_pv": round(pv, 4), "dividend_note": dividend_note(u, dv, spot) if pv else None,
             "move": dict(move, lines=move_text(u, move, exp, isinstance(info, dict) and market.is_fund_info(info))) if move else None}
 
 

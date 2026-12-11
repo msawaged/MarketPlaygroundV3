@@ -107,6 +107,11 @@ def _clean_legs(raw: list, ticker: str, keep_leg_vols: bool = False) -> list[dic
             leg["vol"] = round(float(lv), 4)
         if keep_leg_vols and l.get("whole_cents") is True:  # Close Call: round the spread, not each leg (unit_value)
             leg["whole_cents"] = True
+            # ... and the dividends its odds were read with (yesno.dividends_before), server code only
+            if isinstance(l.get("divs"), list):
+                leg["divs"] = [{"ex_date": str(d["ex_date"])[:10], "rate": float(d["rate"])} for d in l["divs"][:8]
+                               if isinstance(d, dict) and d.get("ex_date") and isinstance(d.get("rate"), (int, float))
+                               and 0 < float(d["rate"]) < 1e4]
         legs.append(leg)
     if not any(l["instrument"] == "option" for l in legs):
         raise PracticeError("Use the regular trade button for shares.")
@@ -138,11 +143,12 @@ def unit_value(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
         # Option prices are quoted in whole cents, the same way the idea card shows them, so a spread the card
         # prices at $3.44 - $0.99 = $245 costs $245 here too (not $246 from unrounded model prices).
         # Listed options are American: a put never marks below what exercising it pays (strategy.option_value).
-        # Close Call's spreads (whole_cents) settle at the close on expiry, so they keep plain Black-Scholes and
-        # YES + NO still adds up to the discounted payout.
+        # Close Call's spreads (whole_cents) settle at the close on expiry, so they keep plain Black-Scholes (no
+        # early-exercise floor) and YES + NO still adds up to the discounted payout; since 2026-12-11 on the price
+        # less the dividends due before expiry when the leg carries them (yesno.dividends_before), none before.
         kind = l["option_type"].lower()
         if whole:
-            px = bs_price(spot, l["strike_price"], t, l.get("vol") or vol, kind)
+            px = bs_price(spot, l["strike_price"], t, l.get("vol") or vol, kind, leg_div(l, on))
         else:  # with the dividends it was priced with that are still to come (none for older trades)
             px = round(option_value(spot, l["strike_price"], t, l.get("vol") or vol, kind, leg_div(l, on)), 2)
         total += sign * px * 100 * l["quantity"]
@@ -164,13 +170,13 @@ def unit_delta(legs: list[dict], spot: float, vol: float, on: Optional[date] = N
         call = l["option_type"].lower() == "call"
         t = max(0, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
         lv = float(l.get("vol") or vol)
-        dv = 0.0 if l.get("whole_cents") else leg_div(l, on)
+        dv = leg_div(l, on)
         s = spot - dv if 0 < dv < spot else spot  # escrowed dividends, as unit_value prices it
         if t <= 0 or lv <= 0 or spot <= 0 or k <= 0:
             d = (1.0 if spot > k else 0.0) if call else (-1.0 if spot < k else 0.0)
         elif not call and not l.get("whole_cents") and put_floored(spot, k, t, lv, dv):
             d = -1.0  # marked at its exercise value (unit_value), which moves 1:1 with the stock
-        elif call and call_floored(spot, k, t, lv, dv):
+        elif call and not l.get("whole_cents") and call_floored(spot, k, t, lv, dv):
             d = 1.0
         else:
             d1 = (math.log(s / k) + (RISK_FREE + 0.5 * lv * lv) * t) / (lv * math.sqrt(t))
@@ -202,7 +208,7 @@ def _priced(legs: list[dict], spot: float, vol: float) -> list[dict]:
         if l["instrument"] == "option":
             t = max(1, (date.fromisoformat(l["expiration"]) - on).days) / 365.0
             kind = l["option_type"].lower()
-            px = (bs_price(spot, l["strike_price"], t, l.get("vol") or vol, kind) if l.get("whole_cents") else
+            px = (bs_price(spot, l["strike_price"], t, l.get("vol") or vol, kind, leg_div(l, on)) if l.get("whole_cents") else
                   option_value(spot, l["strike_price"], t, l.get("vol") or vol, kind, leg_div(l, on)))
             l = dict(l, est_premium=round(px, 2))
         out.append(l)

@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-11T14:30:00Z",
-  "last_run": "2026-12-11T14:30:00Z",
+  "updated_at": "2026-12-11T17:30:00Z",
+  "last_run": "2026-12-11T17:30:00Z",
   "working_on": "Nothing open.",
-  "next": "More finishing touches before Prof Brown. Once live, spot-check Price check on a few dividend payers (XOM, KO, JNJ): each card's option should now sit inside or near the listed bid-ask.",
+  "next": "Once live, look at a Close Call question on JPM or XOM whose date crosses an ex-dividend date: the card should name the ex-date and its odds should sit near the call spread's own reading. Then more finishing touches before Prof Brown.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed Close Call odds on stocks that go ex-dividend before the question's date, something a derivatives professor would check. The share price drops by the dividend that day and option prices know it, but Close Call read the quotes at the full price: puts and calls then disagree, and the smile read that as skew. On a 0.4% dividend (JPM-sized) that put the odds 4-6 points too high (e.g. 56% where the quotes themselves say 50%); the fallback could be 10 points off (XOM a week out across its ex-date: 50% vs 40%). Now every reading is made at the price less the dividends due by then (the same model idea cards use), YES and NO are priced and marked the same way, and the card says which ex-date it allowed for. Earlier Close Call trades keep their prices; grading and the brain's lean unchanged. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
+      "at": "2026-12-11T17:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed a pricing error a derivatives professor would find with Price check: this morning's dividend change counted each dividend twice on stocks that pay one. Our quote feed's implied volatilities are worked out from listed prices ignoring dividends, so the dividend is already inside them (checked on live XOM quotes: the feed's 27.04% gives the listed $39.555 to the cent with no dividends). Pricing at those AND taking the dividends off the stock put an XOM call about $1.86 a share ($186 a contract) under its listed price. Now each volatility is converted to the one that gives the same listed price with the dividends counted, on idea cards, new practice options trades and their daily marks. Trades opened earlier keep their pricing, so nothing jumps. The card, Portfolio and 'How the numbers work' say so. Close Call, grading and picks unchanged. Checked on a phone at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed a hole in the real-time record before Prof Brown looks: when a company stops trading (bought out or delisted), its ideas used to never get graded, so they silently dropped out. That is survivor bias, and our methods page said real-time calls had none. Example: 8 real-time ROKU calls from early November (Fox bought Roku) were never graded. Now such an idea is graded at the stock's last price, as if sold for cash that day, while the S&P keeps running to the checkpoint (the standard fix researchers use). The Brain page labels those rows 'Stopped trading <date>' and its scorecard counts them, plus any it still can't grade (a ticker that only changed its name). 'How the numbers work' explains the rule. Nothing about picks, gates or the grade formula changed.",
       "at": "2026-12-08T08:40:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "New page for anyone who wants to check our work, Prof Brown first: 'How the numbers work' (link at the bottom of the Brain page, and on the User Agreement). In plain words, one card each: where prices come from, how a belief becomes ideas, how calls are graded, why practice calls have hindsight and survivor bias and real-time calls don't, exactly when a new way of ranking may set the #1 (and that the gate's t-statistic is the lenient plain one, with the stricter checks reported beside it), how option and Close Call prices are set, the practice account, and a list of what the numbers leave out (no dividends in option prices, bid/ask shown but never charged, risk-neutral odds). Every threshold on the page is read live from the code, so it can't drift. Display only; nothing about picks, grades or prices changed. Checked on a phone locally.",
-      "at": "2026-12-08T05:45:00Z"
     }
   ]
 }
