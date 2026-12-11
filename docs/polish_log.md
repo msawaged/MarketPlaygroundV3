@@ -3321,3 +3321,25 @@ Changed: strategy.dividend_note says it as what they pay or collect ("this trade
 contract" / "would bring in about $37 less a contract"; a debit-credit flip says "move its price by about $X");
 payoff.divWords says "expected" instead of "due". Wording only; no price, odds or gate changed. Tests in
 test_dividend_pricing.py (new credit-trade test) and payoff.test.mjs.
+
+## 2026-12-11 (~15:30 UTC = Fri 10:30 AM ET, market open; eighth run for Dec 10-11)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+Live checks: trending DELL -7.5% -> -9.0 pts at β 2.9 with S&P +0.5% ✓ (betas from a year of daily bars; high-beta AI
+names cluster at 2.5-3.5 this year: AMD 3.38, SMCI 3.44, NVDA 2.46); /live next grading "13h 48m, Sat 12:13 AM ET" ✓.
+
+Signed in locally (offline server, MP_DEV_IV=1 plus a dummy ALPACA_API_KEY so cards take the implied-vol path), the
+Builder's 14:30 change (feed IVs converted for dividends):
+- DAL Bear Call Spread $60/$64 Mar 19: $2.39 - $0.99 = $1.40 credit, max loss $2.60, breakeven $61.40, 3 contracts
+  +$420 / -$780 (+54% of the $780 at risk) ✓; vol note "Read allowing for the stock's dividends" ✓; odds 62/60/26 with
+  the $0.15 Feb 10 dividend ✓.
+- Paper-traded: opens at +$0.00 (card price = open price) ✓; "moved like a $4,447 short" = 59.9 x $58 x 1.28 ✓;
+  account beta -0.04 (-3.5% x 1.28) ✓; S&P -10% repriced +$330 vs straight-line +$445 ✓; marks "avg 24.6%, the same as
+  when it opened, read from listed prices allowing for dividends" ✓.
+- Close Call SPY $675 Dec 18: YES $1,668.95 + NO $1,328.75 = $2,997.70 = $3,000 discounted 7 days ✓; breakevens
+  $676.69 / $676.71 ✓.
+- Offline-only artefacts, not bugs: the card used an unlisted $64 strike and a 25% vol vs the fake chain's 35%
+  (production needs every leg listed within 1% of its strike, else falls back).
+
+Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.

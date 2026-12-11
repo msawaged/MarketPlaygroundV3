@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-11T12:45:00Z",
- "last_run": "Checked this morning's new dividend pricing by hand (prices, breakevens, odds all add up). Fixed its note on trades that collect money: a sold put said leaving the dividend out would make it 'worth $37 more' when you'd actually collect $37 less. It now says what you'd pay or collect. Also 'dividend due Feb 10' now says 'expected', since that date is projected.",
+ "updated_at": "2026-12-11T15:45:00Z",
+ "last_run": "Walked the live site with the market open (no errors, nothing cut off) and checked this afternoon's dividend change on a practice credit spread: card price, breakeven, odds and the Portfolio numbers all add up, and the trade opens at exactly the card's price. Nothing broken or misleading, so no code change.",
  "working_on": "Nothing open.",
  "next": "Re-check the real-time table once 30-day grades reach 20+ call days, and walk Close Call's learning line when 200 questions are graded (~Dec 14-16).",
  "needs_from_murad": [],
