@@ -4473,3 +4473,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   indicative); `lib/exitQuote.js` drops "now" and adds a source line when it's indicative. Nothing else changed.
 - Files: backend/v4/practice_options.py, frontend/src/lib/{exitQuote.js,exitQuote.test.mjs},
   frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-12 ~14:30 UTC (Builder, key `builder`): Close Call odds-check bands held to a 3-look (Bonferroni) bar
+- No new HQ messages from Murad (latest #3, done). No "proposed" items left in docs/feature_ideas.md.
+- Found on the live Close Call scorecard: the odds check's 55-65% band read "past luck" in amber (+11.6 pts, se 5.1 =
+  2.27 errors vs the single bar 2.16 over 14 closing days), while the overall line read "within luck". The three bands
+  are three looks at the same questions, so one clears a 5% bar by chance far more often than 1 in 20.
+- `yesno.luck_bar(days, looks=1)`: Student's t at 1 - 0.025/looks (Bonferroni), never below 2; looks=1 is the old bar
+  exactly, so record_verdict / swing_check / my_record are unchanged. `odds_check` bands use looks = number of bands
+  shown (3 live: 2.75 at 14 days, 2.87 at 11) and return `looks`; the overall line keeps the single bar. Stricter only;
+  reporting only (the lean's learning gate, picks and grading untouched).
+- Frontend: `lib/oddsCheck.js` `bandsNote` under the band table names both bars; Methods page Close Call paragraph;
+  What's new. Expected live after deploy: all three bands "within luck". Checked locally at 375 and 390 px with the
+  live scorecard numbers.
+- Files: backend/v4/yesno.py, backend/v4/tests/test_odds_bands_looks.py (new), frontend/src/lib/oddsCheck{.js,.test.mjs},
+  frontend/src/components/{YesNoPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

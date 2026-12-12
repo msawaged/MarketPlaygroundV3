@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-12T11:30:00Z",
-  "last_run": "2026-12-12T11:30:00Z",
+  "updated_at": "2026-12-12T14:30:00Z",
+  "last_run": "2026-12-12T14:30:00Z",
   "working_on": "Nothing open.",
   "next": "After the next weekday open, check on the live site that a real options trade's 'If you closed this for real' reads sensible listed quotes; keep walking Close Call, the Portfolio and the Brain page as a finance professor would.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed a statistics slip a finance professor would catch on the Close Call scorecard. 'Do the market's odds mean what they say?' splits the same graded questions into three bands of odds and gave each its own verdict at the usual bar, so the 55-65% band showed 'past luck' in amber (+12 pts, 2.27 times its error vs a bar of 2.16) while the overall line said 'within luck'. Three looks at the same questions find something by chance far more often than 1 time in 20, so each band now has to clear a stricter bar (the Bonferroni rule: 2.75 at 14 closing days). All three bands now read 'within luck', and a line under the table names both bars. The overall line and every other verdict are unchanged; reporting only, nothing got looser. 'How the numbers work' explains it; checked on a phone at 375 and 390 px.",
+      "at": "2026-12-12T14:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Practice options trades closed at our own estimate with no bid/ask cost, and nothing showed what the same contracts would fetch in a real market, the first thing a finance professor would ask. Now tapping Close on an options trade in the Portfolio shows 'If you closed this for real': on the listed quotes, what selling what you own at the bid and buying back what you're short at the ask would get, the gain that would book beside the practice estimate's, and why they differ (how far the middle of bid and ask is from our estimate, plus what crossing the bid/ask costs), with each strike's bid and ask. Outside 9:30 am-4 pm ET it says the quotes are from the last session, and it warns when quotes are too wide to trust. Information only: the practice close still pays the estimate. 'How the numbers work' says so. Checked on a phone at 375 and 390 px.",
@@ -34,7 +39,7 @@
     },
     {
       "re": "(no new messages)",
-      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and M\u00fcller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
+      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and Müller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
       "at": "2026-12-11T20:20:00Z"
     },
     {
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Option prices now count the stock's dividends, the gap a derivatives professor would spot first (our own 'what this leaves out' list named it). Each option on an idea card is priced on the stock price less the dividends due before it expires (the textbook escrowed-dividend model), so calls cost less and puts more: e.g. a 6-month XOM call spread (3.5% yield, 2 ex-dates) is $60 a contract cheaper, an AAPL 3-month call $18. A call is also never priced below exercising it now (matters just before a big dividend). The card names the dividends and what leaving them out would change; its Greeks, odds and payoff chart use the same ones. New practice options trades open at that same price and are marked the same way, and shares inside an options trade (covered calls) are now paid their dividends. Trades opened before today keep pricing as before, so no one's P&L jumps. Grading, picks, gates and Close Call are unchanged. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
       "at": "2026-12-11T11:15:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed a contradiction a finance professor would catch between two pages. 'How the numbers work' said a new way of ranking goes live after a t of 1.5 and 300 real-time calls, and that the luck bar and the 'holds through time' check are only reported, never part of the gate. But today's #1 comes from a fixed research rule, and for those rules the luck bar (t 3.34 today) and being ahead in at least 3 of 4 stretches ARE required, as the Brain page says. It also wrongly implied every learned model waits for 300 real-time calls (one ranking on its own goes live first and is switched off if real-time calls show it worse). The page now lists the common test, then what each kind needs: fixed rule, blended model, model on its own. Wording only; no gate or pick changed. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-11T08:30:00Z"
     }
   ]
 }

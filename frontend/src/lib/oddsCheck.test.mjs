@@ -68,3 +68,21 @@ assert.equal(barNote({ bar: null, days: 3 }), '');
 t = oddsCheckText({ overall: { n: 300, days: 30, odds: 0.58, won: 0.7, gap: 0.12, se: 0.03, verdict: 'favourites_won_more', bar: 2.045 }, bands: [] });
 assert.match(t.verdict, /even counting each closing day once\. So the odds/);  // 2.045 rounds to 2.0: no note
 console.log('oddsCheck bar tests passed');
+
+// Live Dec 12: 14 closing days; the bands are 3 looks, so each is held to 2.7 errors, not the overall 2.2.
+{
+  const dec12 = {
+    overall: { n: 170, days: 14, odds: 0.576, won: 0.641, gap: 0.066, se: 0.034, verdict: 'fits', bar: 2.16, looks: 1 },
+    bands: [
+      { band: '50–55%', n: 71, days: 11, odds: 0.523, won: 0.577, gap: 0.055, se: 0.052, verdict: 'fits', bar: 2.87, looks: 3 },
+      { band: '55–65%', n: 79, days: 14, odds: 0.593, won: 0.709, gap: 0.116, se: 0.051, verdict: 'fits', bar: 2.741, looks: 3 },
+      { band: '65% or more', n: 20, days: 11, odds: 0.696, won: 0.6, gap: -0.096, se: 0.102, verdict: 'fits', bar: 2.87, looks: 3 },
+    ],
+  };
+  const d = oddsCheckText(dec12);
+  assert.deepEqual(d.rows.map((r) => r.luck), ['within luck', 'within luck', 'within luck']);
+  assert.equal(d.bandsNote, "Each band is one of 3 looks at the same questions, and with 3 looks some gap clears the usual bar by luck far more often than 1 time in 20, so a band's gap has to be 2.7 to 2.9 times its error to count, not the 2.2 the overall line uses (the Bonferroni rule).");
+  // Stored checks from before this change carry no looks: no note.
+  assert.equal(oddsCheckText(live).bandsNote, '');
+}
+console.log('oddsCheck bands ok');

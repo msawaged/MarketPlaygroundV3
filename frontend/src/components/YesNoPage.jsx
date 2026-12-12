@@ -138,6 +138,7 @@ function OddsCheck({ check, minDays, swing }) {
           </tbody>
         </table>
       )}
+      {t.rows.length > 1 && t.bandsNote && <p className="mt-1 text-[11px] text-slate-500">{t.bandsNote}</p>}
       <p className={`mt-2 ${t.tone === 'notable' ? 'text-amber-200/90' : 'text-slate-300'}`}>{t.verdict}</p>
       <p className="mt-2 text-[11px] text-slate-500">Every graded question, the brain's and people's, each asked once. A 40% YES counts as a 60% NO. "Gap" is how often the favourite won minus the odds it was given.</p>
       {sw && (

@@ -1846,15 +1846,19 @@ def trades_total(views: list[dict]) -> Optional[dict]:
 MIN_VERDICT_DAYS = 5   # expiration days before the record says better / worse at all
 
 
-def luck_bar(days: int) -> float:
+def luck_bar(days: int, looks: int = 1) -> float:
     """How many errors a clustered gap must clear before a verdict says 'more than luck'. The error is clustered by
     closing day, so it rests on only `days` independent pieces; with that few, the usual 2 is too lax (Cameron,
     Gelbach & Miller 2008: compare to Student's t with days - 1 degrees of freedom). 2-sided 5%, never below 2:
-    2.78 at 5 days, 2.18 at 13, 2.09 at 20, about 2.0 from 60 on."""
+    2.78 at 5 days, 2.18 at 13, 2.09 at 20, about 2.0 from 60 on.
+    `looks`: when the same questions are cut into several groups and each group gets its own verdict (the odds
+    check's bands), one of them clears a 5% bar by luck far more often than 5% of the time. Bonferroni: each look is
+    held to 5% / looks (2.75 at 14 days and 3 looks, vs 2.16 for one), so the whole set stays at 5%. Stricter only."""
     if days < 2:
         return float("inf")
     from scipy import stats
-    return max(2.0, round(float(stats.t.ppf(0.975, days - 1)), 3))
+    looks = max(1, int(looks or 1))
+    return max(2.0, round(float(stats.t.ppf(1 - 0.025 / looks, days - 1)), 3))
 
 
 def record_verdict(rows: list[dict]) -> dict:
@@ -1895,13 +1899,16 @@ def odds_check(rows: list[dict]) -> dict:
     (odds max(p, 1-p)), so a 40% YES is a 60% NO. Bands of favourite odds: the average odds given vs how often the
     favourite won. As with record_verdict, questions closing on the same day share one market move, so each band's
     gap (won minus odds) has its error clustered by expiration day; 'fits' / 'favourites_won_more' /
-    'favourites_won_less' only past luck_bar(days) errors and with MIN_VERDICT_DAYS days, else 'too_early'."""
+    'favourites_won_less' only past luck_bar(days) errors and with MIN_VERDICT_DAYS days, else 'too_early'.
+    The bands are several looks at the same questions, so each band's bar counts the looks (luck_bar(days, looks),
+    Bonferroni): otherwise one band in three reads 'past luck' by chance far more often than 1 time in 20. The overall
+    line is the one main test and keeps the single bar. Reporting only."""
     def fav(r):
         p = float(r["market_p"])
         up = p >= 0.5
         return (p if up else 1 - p), (1.0 if bool(r["above"]) == up else 0.0), str(r.get("expiration") or "")
 
-    def check(items):
+    def check(items, looks=1):
         n = len(items)
         if not n:
             return None
@@ -1916,7 +1923,7 @@ def odds_check(rows: list[dict]) -> dict:
         if days >= 2:
             resid = sum((sum(v) - len(v) * gap) ** 2 for v in by_day.values())
             se = math.sqrt(resid * days / (days - 1)) / n
-        bar = luck_bar(days)
+        bar = luck_bar(days, looks)
         if days < MIN_VERDICT_DAYS or se is None:
             verdict = "too_early"
         elif gap > bar * se:
@@ -1926,14 +1933,13 @@ def odds_check(rows: list[dict]) -> dict:
         else:
             verdict = "fits"
         return {"n": n, "days": days, "odds": round(odds, 3), "won": round(won, 3), "gap": round(gap, 3),
-                "se": round(se, 3) if se is not None else None, "verdict": verdict, "bar": bar if days >= 2 else None}
+                "se": round(se, 3) if se is not None else None, "verdict": verdict, "bar": bar if days >= 2 else None,
+                "looks": looks}
 
     items = [fav(r) for r in rows if r.get("market_p") is not None and r.get("above") is not None]
-    bands = []
-    for lo, hi, label in ODDS_BANDS:
-        c = check([x for x in items if lo <= x[0] < hi])
-        if c:
-            bands.append(dict(c, band=label))
+    groups = [([x for x in items if lo <= x[0] < hi], label) for lo, hi, label in ODDS_BANDS]
+    groups = [(g, label) for g, label in groups if g]
+    bands = [dict(check(g, len(groups)), band=label) for g, label in groups]
     return {"overall": check(items), "bands": bands}
 
 

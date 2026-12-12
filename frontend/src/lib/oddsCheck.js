@@ -53,7 +53,23 @@ export function oddsCheckText(check, minDays = 5, swing = null) {
     gap: gapPts(b),
     luck: b.verdict === 'too_early' ? 'too few days' : b.verdict === 'fits' ? 'within luck' : 'past luck',
   }));
-  return { head, verdict, tone, rows };
+  return { head, verdict, tone, rows, bandsNote: bandsNote(check) };
+}
+
+// The bands are several looks at the same questions: with 3 of them, one reads "past luck" by chance far more often
+// than 1 time in 20, so the backend holds each band to a stricter bar (Bonferroni, luck_bar(days, looks)). Says so,
+// with both bars, so a reader can see why a band's gap can be bigger than the overall one and still be within luck.
+export function bandsNote(check) {
+  const bands = (check && check.bands) || [];
+  const o = check && check.overall;
+  const looks = Math.max(0, ...bands.map((b) => Number(b.looks) || 0));
+  const bars = bands.map((b) => Number(b.bar)).filter((b) => Number.isFinite(b));
+  if (looks < 2 || !bars.length) return '';
+  const lo = Math.min(...bars).toFixed(1);
+  const hi = Math.max(...bars).toFixed(1);
+  const bar = lo === hi ? lo : `${lo} to ${hi}`;
+  const ob = o && Number.isFinite(Number(o.bar)) ? Number(o.bar).toFixed(1) : null;
+  return `Each band is one of ${looks} looks at the same questions, and with ${looks} looks some gap clears the usual bar by luck far more often than 1 time in 20, so a band's gap has to be ${bar} times its error to count${ob ? `, not the ${ob} the overall line uses` : ''} (the Bonferroni rule).`;
 }
 
 // "Did the stocks swing as far as the options priced in?" Words for the scorecard's swing_check (backend

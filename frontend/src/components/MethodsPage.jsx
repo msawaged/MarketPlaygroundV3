@@ -185,7 +185,10 @@ export default function MethodsPage() {
           odds mean what they say, whether stocks swung as far as priced in) also count each closing day once, and wait
           for 5 closing days. With that few independent days the usual bar of 2 errors is too lax, so a gap must clear
           Student's t with one fewer degree of freedom than closing days: 2.78 errors at 5 days, 2.18 at 13, never below
-          2 (Cameron, Gelbach and Miller, 2008).</p>
+          2 (Cameron, Gelbach and Miller, 2008). The odds check's bands (50-55%, 55-65%, 65% or more) are three looks at
+          the same questions, and with three looks one of them clears a 5% bar by luck far more often than 1 time in 20,
+          so each band is held to 5% split three ways (Bonferroni): 2.75 errors at 14 closing days instead of 2.16. The
+          overall line is the one main test and keeps the single bar.</p>
       </Section>
 
       <Section id="practice" title="Practice account">
