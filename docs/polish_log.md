@@ -3399,3 +3399,22 @@ Signed in locally (offline server, throwaway SQLite), less-walked option goals:
   worst case -$3,538 = $2,750 + $788 ✓, breakeven $192.88 ✓, chart at $259 +$6,612 ✓, "already own: $788" ✓.
 
 Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
+
+## 2026-12-12 (~03:30 UTC = Fri Dec 11 10:30 PM ET, after the close; twelfth run for Dec 10-11)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades on the live site at
+390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad (latest #3).
+Live checks:
+- The Builder's 02:30 Close Call change is live: /v4/yesno/scorecard luck_bar 2.179 (= t 97.5%, 12 df ✓); brain vs
+  market gap -0.00984 / se 0.00408 = 2.41 errors > 2.18 -> "worse" ✓; odds check +7.4 pts / 3.5 = 2.1 < 2.18 -> "fits" ✓;
+  the 50-55% band uses its own 10 days (bar 2.262 = t 9 df ✓). Methods page: 2.78 at 5 days, 2.18 at 13 ✓; lean cap
+  0.3 log-odds = +7.4 pts at 50% ✓.
+- /trending after the close: all 15 cards' "vs S&P" = change - β x SPY's +0.27% within rounding (e.g. FDX -0.83% at
+  β 0.8 -> -1.0 ✓, ASTS -4.01% at β 3.5 -> -5.0/-5.1 ✓); the UPS "5.9% price increase" story headline is in the source
+  summary ✓. Brain page: 141,561 graded = 31,819 real time + 109,742 practice ✓.
+Signed in locally (scripts/dev_offline_server.py, throwaway SQLite) at 375: Home, My beliefs (empty state), Portfolio
+(weekend banner), Basket builder, Close Call SPY $675 Fri Dec 18: YES risk $556.58 / make $443.42 and NO $442.66 /
+$557.34 (each pays $1,000; YES + NO = $999.24 vs $999.34 discounted) ✓, both break even at $675.57 on a $675/$676
+spread ✓, 0.6% / 0.4% of account ✓.
+
+Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
