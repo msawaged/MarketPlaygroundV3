@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import uuid
 from datetime import date, datetime, time, timezone
 from decimal import Decimal
@@ -874,4 +875,7 @@ def exit_quote(user_id: str, position_id: str) -> dict:
         regular = market.is_open()
     except Exception:
         regular = None
-    return {"available": True, "ticker": r["ticker"], "spot": spot, "market_open": regular, **got}
+    # Which option feed the quotes came from: the free "indicative" one can lag and differ a little from the real
+    # exchanges' best bid/ask, and the Portfolio says so (polish 2026-12-12).
+    feed = os.getenv("ALPACA_OPTIONS_FEED", "indicative")
+    return {"available": True, "ticker": r["ticker"], "spot": spot, "market_open": regular, "feed": feed, **got}

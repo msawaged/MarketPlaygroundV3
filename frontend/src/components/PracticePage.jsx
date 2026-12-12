@@ -435,6 +435,7 @@ function ExitQuote({ id }) {
       <p className="mt-1">{t.main}</p>
       {t.why && <p className="mt-1">{t.why}</p>}
       {t.legs && <p className="mt-1 text-slate-500">{t.legs} (per share)</p>}
+      {t.source && <p className="mt-1 text-slate-500">{t.source}</p>}
       {t.wide && <p className="mt-1 text-amber-200/90">{t.wide}</p>}
     </div>
   );

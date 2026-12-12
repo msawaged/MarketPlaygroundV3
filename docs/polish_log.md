@@ -3463,3 +3463,19 @@ risk table $15,329 / 15.3% / beta -0.20 ✓, delta estimate $1,962 = $15,329 x 1
 run twice once and says so ✓; Account reads right.
 
 Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
+
+## 2026-12-12 (~12:30 UTC = Sat 7:30 AM ET, market closed; fifteenth run for Dec 10-12)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /journey on the live
+site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow. No new HQ messages from Murad
+(latest #3).
+Found: the Builder's new Portfolio box "If you closed this for real" (11:30 UTC) said "On the listed quotes now, a real
+close would get about $X", but the live server reads option quotes from Alpaca's free "indicative" feed
+(/v4/methods options_feed = "indicative"), which is not the exchanges' own best bid/ask and can lag. An expert would
+object to "now" and "real" with no source named.
+Changed: exit_quote returns `feed`; when it's indicative the box says "On the latest listed quotes" (no "now") and adds
+"Quotes from Alpaca's free "indicative" option feed, which can lag and differ a little from the real market's best bid
+and ask." Other feeds keep the old wording. Test added in lib/exitQuote.test.mjs.
+Checked locally (offline server, throwaway SQLite) at 375: NVDA $185/$195 call spread Jan 15, 2027: natural $8.12 -
+$4.31 = $381 ✓, mid $394 ✓, mark $401 -> loss $20 / "$7 worse" / "crossing costs $13" ✓; chances card max gain $599 =
+$1,000 - $401 ✓, breakeven $189.01 ✓; no overflow.

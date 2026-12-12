@@ -4465,3 +4465,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{practice_options,router}.py, backend/v4/tests/test_exit_quote.py (new),
   frontend/src/lib/{api.js,exitQuote.js,exitQuote.test.mjs}, frontend/package.json,
   frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-12 ~12:40 UTC (Polish, key `polish`): exit-quote box names the indicative feed
+- No new HQ messages from Murad (latest #3).
+- The Portfolio "If you closed this for real" box said "On the listed quotes now"; live option quotes come from
+  Alpaca's free indicative feed. `practice_options.exit_quote` now returns `feed` (ALPACA_OPTIONS_FEED, default
+  indicative); `lib/exitQuote.js` drops "now" and adds a source line when it's indicative. Nothing else changed.
+- Files: backend/v4/practice_options.py, frontend/src/lib/{exitQuote.js,exitQuote.test.mjs},
+  frontend/src/components/PracticePage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

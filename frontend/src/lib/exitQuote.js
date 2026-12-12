@@ -11,8 +11,10 @@ const flow = (v) => (Number(v) >= 0 ? `get about ${money(v)}` : `cost about ${mo
 
 export function exitQuoteLines(q) {
   if (!q) return null;
-  if (!q.available) return { main: q.why || "The listed quotes couldn't be read for this trade just now.", why: '', legs: '', wide: '' };
-  const when = q.market_open === false ? 'On the last listed quotes (options trade 9:30 am–4 pm ET, so these are from the last session)' : 'On the listed quotes now';
+  if (!q.available) return { main: q.why || "The listed quotes couldn't be read for this trade just now.", why: '', legs: '', wide: '', source: '' };
+  const indicative = q.feed === 'indicative';
+  const when = q.market_open === false ? 'On the last listed quotes (options trade 9:30 am–4 pm ET, so these are from the last session)'
+    : indicative ? 'On the latest listed quotes' : 'On the listed quotes now';
   const acts = new Set((q.legs || []).map((l) => l.action));
   const how = !acts.has('Sell') ? 'selling at the bid' : !acts.has('Buy') ? 'buying back at the ask'
     : "selling what you own at the bid and buying back what you're short at the ask";
@@ -31,5 +33,7 @@ export function exitQuoteLines(q) {
   }
   const legs = (q.legs || []).map((l) => `${strike(l.strike)} ${l.type}${l.quantity > 1 ? ` ×${l.quantity}` : ''} ${l.bid > 0 ? `$${l.bid.toFixed(2)}` : 'no'} bid / $${l.ask.toFixed(2)} ask`).join(' · ');
   const wide = q.wide ? 'Some of these quotes are wide (no bid, or a gap of more than half the price), so a real order could fill far from either number.' : '';
-  return { main, why, legs, wide };
+  // The free feed isn't the exchanges' own best bid/ask, so the numbers are a guide, not a fill.
+  const source = indicative ? "Quotes from Alpaca's free \"indicative\" option feed, which can lag and differ a little from the real market's best bid and ask." : '';
+  return { main, why, legs, wide, source };
 }

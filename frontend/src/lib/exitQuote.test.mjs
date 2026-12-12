@@ -23,5 +23,11 @@ assert.match(t.wide, /wide/);
 assert.equal(exitQuoteLines({ ...q, mid: 820.4, natural: 820, cost: 0 }).why, '');
 assert.equal(exitQuoteLines({ ...q, mid: 820.4, natural: 800, cost: 20 }).why, 'The estimate is about the listed mid; crossing the bid/ask costs $20.');
 assert.equal(exitQuoteLines({ available: false, why: 'Nope.' }).main, 'Nope.');
+// the free indicative feed: no "now", and a line naming the source
+t = exitQuoteLines({ ...q, feed: 'indicative' });
+assert.match(t.main, /^On the latest listed quotes, a real close would get about \$780/);
+assert.match(t.source, /Alpaca's free "indicative" option feed, which can lag and differ a little/);
+assert.equal(exitQuoteLines({ ...q, feed: 'opra' }).source, '');
+assert.match(exitQuoteLines({ ...q, feed: 'indicative', market_open: false }).main, /from the last session\)/);
 assert.equal(exitQuoteLines(null), null);
 console.log('exitQuote ok');
