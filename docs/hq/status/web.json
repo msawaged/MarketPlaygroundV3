@@ -1,9 +1,9 @@
 {
  "key": "web",
- "updated_at": "2026-12-11T22:30:00Z",
- "last_run": "Built the MarketPlayground page on the MuLabs site: what it does, 3 real app screenshots, how the brain is graded, Try it free. Home card now links to it.",
- "working_on": "About and Contact pages.",
- "next": "Next run: About page and Contact page (Contact says 'coming soon' until you send the email).",
+ "updated_at": "2026-12-12T23:20:00Z",
+ "last_run": "Added the About and Contact pages to the MuLabs site, linked from the top menu and footer on every page.",
+ "working_on": "Privacy and Terms pages.",
+ "next": "Next run: Privacy and Terms pages (they point to the app's own pages until MuLabs has its own).",
  "needs_from_murad": [
   "Buy the MuLabs domain and tell me in HQ (pick Website manager) which one you bought.",
   "The contact email you want on the site.",

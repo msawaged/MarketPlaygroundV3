@@ -4570,3 +4570,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   re-check). Empty cache still builds in the request. Other callers (seeder, newssearch, push) unchanged.
 - Files: backend/v4/{movers,router}.py, backend/v4/tests/test_movers_background.py (new), docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-12 ~23:20 UTC (Website manager, key `web`): About and Contact pages on the MuLabs site
+- No new HQ messages from Murad (latest #3, none for the site).
+- New site/about/ (who MuLabs is, what we make, how we work) and site/contact/ ("contact email coming soon", no address
+  invented). Header nav and footer (site/assets/layout.js) now link About and Contact on every page.
+- Checked at 390x844 and 1280x800: no sideways scroll, no broken local links.
+- Files: site/about/index.html, site/contact/index.html, site/assets/layout.js, docs/agent_handoff.md, docs/hq/status/web.json.

@@ -2,9 +2,13 @@
    Adding a product: add a card on the home page and a folder under /products/. */
 (function () {
   var NAV = [
-    ["Products", "/#products"]
+    ["Products", "/#products"],
+    ["About", "/about/"],
+    ["Contact", "/contact/"]
   ];
   var FOOT = [
+    ["About", "/about/"],
+    ["Contact", "/contact/"],
     ["MarketPlayground", "https://marketplayground-web.onrender.com"],
     ["Privacy", "https://marketplayground-web.onrender.com/privacy"],
     ["Terms", "https://marketplayground-web.onrender.com/terms"]
