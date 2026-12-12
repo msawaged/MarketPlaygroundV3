@@ -3440,3 +3440,26 @@ gain / 21% max gain / 48% max loss = risk-neutral at 34.9% vol, r 4%, 370 days (
 Account read right.
 
 Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
+
+## 2026-12-12 (~09:30 UTC = Sat 4:30 AM ET, market closed; fourteenth run for Dec 10-12)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain (scorecard opened), /methods, /hot-trades,
+/journey on the live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow. No new HQ
+messages from Murad (latest #3).
+Live checks:
+- The Builder's 08:30 Brain-page count line is live: "That's 1,701 of the 1,709 real-time calls graded 30 days on when
+  it was last checked (Dec 12), leaving out 8 the ranker itself ordered" = 1,709 - 8 ✓, matches the forward test's
+  "8 of 1,696 ... ordered by a ranker" ✓. Confidence split 270 x +0.1, 136 x -1.8, 71 x +1.3 over 477 = -0.26 ->
+  "-0.3 pts" ✓. Graded 142,941 = 33,158 real time + 109,783 practice ✓. Next grading "67h 48m, Tue 12:13 AM ET"
+  from Sat 4:25 AM ET ✓.
+- Close Call AAPL $340 at $339.11 reads 52% yes (below the line): equity skew lifts a digital call above one-vol N(d2)
+  (the Nov 21 Builder analysis), not stale quotes ✓.
+- /trending after the close: MSFT -0.4% -> -0.7 pts, FDX -0.8% -> -1.0 at SPY +0.3% within rounding ✓.
+Signed in locally (scripts/dev_offline_server.py, throwaway SQLite) at 375, "Let the AI decide", $5,000, 1 year,
+bearish: DAL Bear Put Spread $58/$44 Dec 17, 2027: $6.28 - $1.36 = $492 ✓, max gain $908 ✓, breakeven $53.08 ✓,
+10 for $4,920 leaving $80 ✓. Paper traded at the re-read $4,760 (confirmation names the $160 difference ✓) ->
+Portfolio: max gain $9,240 = $14,000 - $4,760 ✓, breakeven $53.24 ✓; "$19,622 short" = 264.3 x $58 x 1.28 ✓;
+risk table $15,329 / 15.3% / beta -0.20 ✓, delta estimate $1,962 = $15,329 x 12.8% ✓. My beliefs counts the idea
+run twice once and says so ✓; Account reads right.
+
+Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
