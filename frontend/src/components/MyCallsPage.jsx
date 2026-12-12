@@ -11,8 +11,19 @@ import { shareCard } from '../lib/shareCard';
 import { callShareCard, canShareImage } from '../lib/callShare';
 import { callSummary } from '../lib/callSummary';
 import WrongIf from './chat/WrongIf';
-import HowSure, { YourSpot, checkpointFor } from './chat/HowSure';
+import HowSure, { YourSpot, checkpointFor, useEarlyRead } from './chat/HowSure';
+import { earlyCheckFor } from '../lib/earlyRead';
 import { publicHost } from '../lib/native';
+
+// Under the live chip, before the call's first graded check: how often early reads like this ended the other way.
+function ChipEarlyRead({ b }) {
+  const own = b.sure?.checkpoint_days || checkpointFor(b.horizon_days);
+  const age = (Date.now() - new Date(b.created_at).getTime()) / 86400000;
+  const early = b.graded || age >= own ? null : earlyCheckFor(age, own, null);
+  const line = useEarlyRead(b.direction, early, own, b.call ? !!b.call.playing_out : null);
+  if (!line) return null;
+  return <div className="mt-1 text-[11px] leading-snug text-slate-500">{line} Mostly the app's practice calls.</div>;
+}
 
 function ago(iso) {
   const d = (Date.now() - new Date(iso).getTime()) / 86400000;
@@ -302,6 +313,7 @@ export default function MyCallsPage() {
                       <span className="text-slate-400 font-normal whitespace-nowrap">{pct(b.call.vs_spy)} vs S&amp;P</span>
                     </div>
                   )}
+                  {b.call && <ChipEarlyRead b={b} />}
                 </div>
                 <div className="shrink-0 flex flex-col items-end gap-1.5">
                   <button onClick={() => navigate(`/chat?b=${encodeURIComponent(b.text)}&go=1`)} className="text-xs font-semibold text-blue-300 hover:text-blue-200">Run again</button>

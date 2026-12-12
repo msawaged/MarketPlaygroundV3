@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-12T17:30:00Z",
-  "last_run": "2026-12-12T17:30:00Z",
+  "updated_at": "2026-12-12T21:30:00Z",
+  "last_run": "2026-12-12T21:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Keep walking signed-in flows with an amount set (Careful/Balanced/Bold, bearish and sideways calls) as a finance professor would; after Monday's open, check a narrowed spread's strikes are listed and read at their own implied vols on the live site.",
+  "next": "After the nightly grading job recomputes the base rates, check the early-read line shows on live My beliefs; then maybe add the same line to share positions in the Portfolio (the part of 'Early reads flip' not built yet).",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Built the Scout's 'Early reads flip'. My beliefs shows 'playing out / not playing out yet' from day one, but nothing said how little an early read predicts. Now, until a call reaches its own check, a grey line under it says how often calls like it ended the other way, both directions every time. For example, for a bullish 90-day call after a week: of 1,380 going the wrong way vs the S&P, 36% ended the right way; of 1,271 going the right way, 52% ended the wrong way. It counts every call graded at both checks, one result per call (mostly the app's practice calls), and hides any cell with under 100 calls on either side. A graded 7- or 30-day check shows the same line. Information only: no advice, nothing feeds picks, gates or grading. 'How the numbers work' says so; checked on a phone at 375 and 390 px. It shows on the live site after tonight's grading run.",
+      "at": "2026-12-12T21:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed an idea card that told people nothing fits when something did. With $1,000, 3 months, Options and 'Limit my risk', NVDA's Bull Call Spread ($185/$215) cost $1,007 a contract, and the card said 'No version of this idea fits that amount', leaving nothing to trade. Any trader would just move the strikes closer. Now a spread (or iron condor) that costs more than the amount you set has its strikes moved in one step at a time until one contract fits, keeping the widest that fits: here $185/$212.50 at $951, max gain $1,799. The card says what changed and that a narrower spread caps the gain lower and pays relatively more in bid/ask. Only if even the narrowest doesn't fit does it switch structure or say nothing fits. Picks, grading and gates unchanged. 'How the numbers work' says so; checked on a phone at 375 and 390 px and paper-traded the narrowed card.",
@@ -44,18 +49,13 @@
     },
     {
       "re": "(no new messages)",
-      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and Müller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
+      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and M\u00fcller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
       "at": "2026-12-11T20:20:00Z"
     },
     {
       "re": "(no new messages)",
       "body": "Fixed Close Call odds on stocks that go ex-dividend before the question's date, something a derivatives professor would check. The share price drops by the dividend that day and option prices know it, but Close Call read the quotes at the full price: puts and calls then disagree, and the smile read that as skew. On a 0.4% dividend (JPM-sized) that put the odds 4-6 points too high (e.g. 56% where the quotes themselves say 50%); the fallback could be 10 points off (XOM a week out across its ex-date: 50% vs 40%). Now every reading is made at the price less the dividends due by then (the same model idea cards use), YES and NO are priced and marked the same way, and the card says which ex-date it allowed for. Earlier Close Call trades keep their prices; grading and the brain's lean unchanged. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
       "at": "2026-12-11T17:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed a pricing error a derivatives professor would find with Price check: this morning's dividend change counted each dividend twice on stocks that pay one. Our quote feed's implied volatilities are worked out from listed prices ignoring dividends, so the dividend is already inside them (checked on live XOM quotes: the feed's 27.04% gives the listed $39.555 to the cent with no dividends). Pricing at those AND taking the dividends off the stock put an XOM call about $1.86 a share ($186 a contract) under its listed price. Now each volatility is converted to the one that gives the same listed price with the dividends counted, on idea cards, new practice options trades and their daily marks. Trades opened earlier keep their pricing, so nothing jumps. The card, Portfolio and 'How the numbers work' say so. Close Call, grading and picks unchanged. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-11T14:30:00Z"
     }
   ]
 }

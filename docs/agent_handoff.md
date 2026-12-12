@@ -4537,3 +4537,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   unchanged. Frontend only.
 - Files: frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-12 ~21:30 UTC (Builder, key `builder`): "Early reads flip" built on My beliefs
+- No new HQ messages from Murad (latest #3, done). Built the Scout's proposal "Early reads flip" (docs/feature_ideas.md).
+- `baserate._flips()` (run inside `baserate.compute`, same nightly kv row `baserate:v1`, key `flips`): per direction x
+  early check (7, 30) x later check, among calls graded at both (one result per call, belief_right), how many were
+  going the wrong way early and ended the right way, and the reverse, plus the correlation of the two checks' results.
+  Only stored grades, so no look-ahead. `public()` shows a cell only when both sides have MIN_N (100) calls, so every
+  line states both directions. Served by the existing GET /v4/base_rates.
+- Live numbers today (bullish, 7 -> 90 days): of 1,380 going the wrong way after a week, 36% ended the right way; of
+  1,271 going the right way, 52% ended the wrong way. Volatile cells are too small and stay hidden.
+- Frontend: `lib/earlyRead.js` (tested) words the line; `HowSure.useEarlyRead`; My beliefs shows it under the live
+  chip until the call's first graded check (by age: after a week / after a month) and inside `YourSpot`'s "An early
+  read" line for a graded early check. Methods page "How calls are graded"; What's new. Not built: the Portfolio line on
+  share positions (left for later). Information only: nothing feeds ranking, gates, grading or real money.
+- Checked locally at 375 and 390 px (mocked my_beliefs / base_rates with the live counts).
+- Files: backend/v4/baserate.py, backend/v4/tests/test_early_reads_flip.py (new), frontend/src/lib/earlyRead{.js,.test.mjs},
+  frontend/package.json, frontend/src/components/{MyCallsPage,MethodsPage,WhatsNew}.jsx, frontend/src/components/chat/HowSure.jsx,
+  docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -23,7 +23,7 @@ import time
 from datetime import datetime, timezone
 from typing import Optional
 
-from . import calibration, db
+from . import calibration, db, grader
 
 KEY = "baserate:v1"
 MIN_N = 100            # a cell with fewer graded calls is not shown (too noisy to be a base rate)
@@ -57,7 +57,7 @@ def compute() -> dict:
         c = cells.get(d, {}).get(str(cp))
         if c is not None and len(xs) == c["n"]:  # same calls as the beat rate, or no spread at all
             c.update(p10=round(_pct(xs, 0.1), 4), p50=round(_pct(xs, 0.5), 4), p90=round(_pct(xs, 0.9), 4))
-    out = {"at": datetime.now(timezone.utc).isoformat(), "min_n": MIN_N, "cells": cells}
+    out = {"at": datetime.now(timezone.utc).isoformat(), "min_n": MIN_N, "cells": cells, "flips": _flips()}
     db.execute("DELETE FROM kv_cache WHERE k = ?", (KEY,))
     db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (KEY, json.dumps(out), out["at"]))
     _cache.update(at=time.time(), v=out)
@@ -103,6 +103,70 @@ def _spreads() -> dict:
     return out
 
 
+EARLY = (7, 30)   # the early checks a call shows before its own
+
+
+def _flips() -> dict:
+    """"Early reads flip": per direction x early check (7 or 30 days) x later check, among calls graded at both, how
+    many were behind the S&P (belief_right 0) at the early check and how many of those ended ahead at the later one,
+    and the same for calls ahead early that ended behind. Both directions always, so it can't read as "hold your
+    losers". Also the correlation of the two checks' results (the same per-call measure as the spread). Uses only
+    grades already stored (both checks are past), so no look-ahead. Benartzi & Thaler (1995), Gneezy & Potters
+    (1997): people who check often react to noise; this says how much of an early read is noise.
+    One grouped query (one row per call x check), the same size as _spreads; fine for the 512Mi jobs."""
+    rows = db.query(
+        """SELECT p.belief_id AS belief_id, b.direction AS direction, o.checkpoint_days AS cp,
+                  MAX(o.belief_right) AS r,
+                  MAX(CASE WHEN p.direction = b.direction THEN o.bench_ret END) AS br, MAX(o.spy_ret) AS sr
+           FROM outcomes o JOIN picks p ON p.id = o.pick_id JOIN beliefs b ON b.id = p.belief_id
+           WHERE o.belief_right IS NOT NULL
+           GROUP BY p.belief_id, b.direction, o.checkpoint_days""")
+    calls: dict = {}
+    for r in rows:
+        if r["direction"] not in DIRECTIONS:
+            continue
+        x = _call_excess(r["direction"], r["br"], r["sr"])
+        calls.setdefault((r["direction"], r["belief_id"]), {})[int(r["cp"])] = (int(r["r"] or 0), x)
+    acc: dict = {}
+    for (d, _), by in calls.items():
+        for e in EARLY:
+            if e not in by:
+                continue
+            for f in grader.CHECKPOINTS:
+                if f <= e or f not in by:
+                    continue
+                a = acc.setdefault((d, e, f), {"n": 0, "behind": 0, "behind_ahead": 0, "ahead": 0, "ahead_behind": 0, "xy": []})
+                (re_, xe), (rf, xf) = by[e], by[f]
+                a["n"] += 1
+                if re_:
+                    a["ahead"] += 1
+                    a["ahead_behind"] += 0 if rf else 1
+                else:
+                    a["behind"] += 1
+                    a["behind_ahead"] += 1 if rf else 0
+                if xe is not None and xf is not None:
+                    a["xy"].append((xe, xf))
+    out: dict = {}
+    for (d, e, f), a in acc.items():
+        xy = a.pop("xy")
+        a["corr"], a["corr_n"] = _corr(xy), len(xy)
+        out.setdefault(d, {})[f"{e}>{f}"] = a
+    return out
+
+
+def _corr(xy: list) -> Optional[float]:
+    n = len(xy)
+    if n < 3:
+        return None
+    mx = sum(x for x, _ in xy) / n
+    my = sum(y for _, y in xy) / n
+    sxx = sum((x - mx) ** 2 for x, _ in xy)
+    syy = sum((y - my) ** 2 for _, y in xy)
+    if sxx <= 0 or syy <= 0:
+        return None
+    return round(sum((x - mx) * (y - my) for x, y in xy) / (sxx * syy) ** 0.5, 3)
+
+
 def latest() -> Optional[dict]:
     """The stored table (cached in-process for 10 minutes)."""
     if _cache["v"] is not None and time.time() - _cache["at"] < 600:
@@ -131,7 +195,12 @@ def public() -> dict:
     v = latest() or {}
     cells = {d: {cp: c for cp, c in by.items() if int(c.get("n") or 0) >= MIN_N}
              for d, by in (v.get("cells") or {}).items()}
-    return {"at": v.get("at"), "min_n": MIN_N, "cells": {d: by for d, by in cells.items() if by}}
+    # an early-read cell is shown only when both sides (behind early, ahead early) have MIN_N calls, so every line can
+    # state both directions
+    flips = {d: {k: c for k, c in by.items() if min(int(c.get("behind") or 0), int(c.get("ahead") or 0)) >= MIN_N}
+             for d, by in (v.get("flips") or {}).items()}
+    return {"at": v.get("at"), "min_n": MIN_N, "cells": {d: by for d, by in cells.items() if by},
+            "flips": {d: by for d, by in flips.items() if by}}
 
 
 def for_call(direction: str, horizon_days) -> Optional[dict]:

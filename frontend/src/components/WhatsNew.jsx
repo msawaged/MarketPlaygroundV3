@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 12';
 export const UPDATES = [
+  "New: before a call reaches its own check, My beliefs says how often calls going the wrong (or right) way after a week or a month ended the other way, so an early read isn't taken for the result",
   "Fixed: an option spread that costs more than the amount you set no longer says nothing fits. Its strikes move closer together until one contract fits ($185/$215 at $1,007 becomes $185/$212.50 at $951 for $1,000), and the card says so",
   "Fixed: Close Call's odds check no longer marks one band of odds 'past luck' by chance. The three bands are three looks at the same questions, so each now has to clear a stricter bar",
   "New: tap Close on a practice options trade to see what closing it for real would get on the listed quotes (sell at the bid, buy back at the ask), beside the practice estimate, and why they differ",

@@ -1059,7 +1059,7 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 
 ## 2026-12-12 — "Early reads flip": show how often a call that's behind (or ahead) after a week ends the other way
 - **Area:** app (learning loop; My beliefs and the practice Portfolio). Information only.
-- **Status:** proposed.
+- **Status:** built 2026-12-12, commit "My beliefs: say how often early reads ended the other way". Built on My beliefs (under the live chip, and in the graded-check box); the Portfolio line on share positions is not built yet.
 - **Problem:** every call shows a live chip from day one ("✓ Your call is playing out" / "Not playing out yet", with
   "x% vs S&P"), and early graded checks add only "An early read: your call is judged at the 90-day check." Nothing
   says how little an early read predicts. The app's own grades show it predicts little (read-only query on `outcomes`,

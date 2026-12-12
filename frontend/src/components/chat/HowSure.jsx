@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { getBaseRates, saveUserProb } from '../../lib/api';
 import Term from '../ui/Term';
+import { earlyReadLine } from '../../lib/earlyRead';
 
 export const SURE_CHOICES = [0.55, 0.65, 0.75, 0.9];
 const CHECKPOINTS = [7, 30, 90, 180, 365];
@@ -42,6 +43,18 @@ export function useBaseRate(direction, cp) {
     return () => { live = false; };
   }, [direction, cp]);
   return cell;
+}
+
+// "Early reads flip" (backend baserate._flips): one grey line saying how often early reads ended the other way.
+export function useEarlyRead(direction, early, own, rightNow) {
+  const [line, setLine] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (!early || !own) { setLine(null); return undefined; }
+    getBaseRates().then((t) => { if (live) setLine(earlyReadLine(t?.flips, direction, early, own, rightNow)); }).catch(() => {});
+    return () => { live = false; };
+  }, [direction, early, own, rightNow]);
+  return line;
 }
 
 function pastGoal(direction) {
@@ -203,6 +216,8 @@ export default function HowSure({ beliefId, direction, horizonDays, checkpointDa
 // the professor's one: a single call inside the usual range says little about skill either way.
 export function YourSpot({ graded, direction, ownCp }) {
   const cell = useBaseRate(direction, graded?.checkpoint_days);
+  const early = graded && ownCp && graded.checkpoint_days < ownCp ? graded.checkpoint_days : null;
+  const flipLine = useEarlyRead(direction, early, ownCp, graded ? !!graded.right : null);
   if (!graded || !['bullish', 'bearish', 'volatile'].includes(direction)) return null;
   const cp = graded.checkpoint_days;
   const x = graded.vs_spy;
@@ -226,7 +241,9 @@ export function YourSpot({ graded, direction, ownCp }) {
         </>
       ) : null}
       {ownCp && cp < ownCp && (
-        <div className="mt-1 text-[11px] text-slate-500">An early read: your call is judged at the {ownCp}-day check.</div>
+        <div className="mt-1 text-[11px] text-slate-500">
+          An early read: your call is judged at the {ownCp}-day check.{flipLine ? ` ${flipLine.replace(/^Early read\. /, '')}` : ''}
+        </div>
       )}
       <div className="mt-1 text-[11px] text-slate-500">Measured like the base rate: your idea's theme vs the S&amp;P, in the direction you called. Calls like it: mostly the app's practice calls.</div>
     </div>

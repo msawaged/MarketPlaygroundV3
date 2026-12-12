@@ -86,6 +86,11 @@ export default function MethodsPage() {
           call a stock stopped once it has had no trade for {v.stoppedWeeks} and our data provider no longer lists it.
           Leaving such ideas out would keep only the survivors. A stock that only changed its ticker can't be followed
           yet; the Brain page counts those.</p>
+        <p>Early reads. Before a call reaches its own check, My beliefs says how often calls like it that were going the
+          wrong way (or the right way) after a week or a month ended the other way at that check. It counts every call
+          graded at both checks, one result per call (mostly the app's practice calls), and both directions are always
+          shown. Only calls with at least 100 on each side are shown. It is a record of past calls, not advice to hold
+          or sell.</p>
         <p>An options idea is also graded as its structure: re-priced with Black-Scholes at the stock's past 60-day
           volatility on each checkpoint. That is a model value, not a price anyone traded at.</p>
         <p className="font-semibold text-white">Practice calls vs real-time calls</p>
