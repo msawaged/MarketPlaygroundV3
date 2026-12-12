@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-12T01:12:00Z",
- "last_run": "Health check (01:10 UTC Dec 12). All healthy. Tonight's grade-and-train run (22:47-23:01 UTC Dec 11) finished ok; learning ran 00:22 UTC ok. 141,561 graded in total (31,819 live). Beliefs 10,029 and growing (103 today). Site loads (200). No user emails and no Render alerts in the last 12 hours.",
+ "updated_at": "2026-12-12T05:15:00Z",
+ "last_run": "Health check (05:12 UTC Dec 12). All healthy. Learning ran 04:22 UTC ok; last grade-and-train run (22:48 UTC Dec 11) ok. 141,561 graded in total (31,819 live). Beliefs 10,053 and growing (up 24 since last check). Site loads (200). No user emails and no Render alerts in the last 12 hours.",
  "working_on": "Nothing broken.",
- "next": "Check the 05:13 UTC grading run and tonight's grade-and-train run (22:48 UTC Dec 12) finish ok.",
+ "next": "Check the 05:13 UTC run finished ok and tonight's grade-and-train run (22:48 UTC Dec 12).",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
