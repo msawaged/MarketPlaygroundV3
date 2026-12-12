@@ -116,6 +116,8 @@ export default function ChatInterface() {
         { id, role: 'ask', belief }]);
       return;
     }
+    // Safer/Bolder and a clarifying answer pass the card's own prefs, so the amount and time the person set carry over
+    // (before Dec 12 2026 they fell back to the remembered style: a $1,000 / 3-month idea came back with neither).
     const usePrefs = prefsOverride || saved;
     setInput('');
     rememberBelief(belief);
@@ -130,7 +132,7 @@ export default function ChatInterface() {
         trackRefStep('idea');
         setMessages((m) => [...m, {
           id: Date.now() + 1, role: 'ai', data, belief, risk: useRisk, prefs: usePrefs,
-          text: opts.asked ? ({ shares: "Here it is with shares.", options: "Here it is with options.", auto: autoMixLine(data.picks) }[usePrefs?.instrument] || "Here's how you could trade that.") : prefsOverride ? "Here it is with the strategy you picked." : riskOverride ? `Here's a ${RISK_LABEL[useRisk].toLowerCase()} version.` : "Here's how you could trade that.",
+          text: opts.reply ? opts.reply : opts.asked ? ({ shares: "Here it is with shares.", options: "Here it is with options.", auto: autoMixLine(data.picks) }[usePrefs?.instrument] || "Here's how you could trade that.") : prefsOverride ? "Here it is with the strategy you picked." : riskOverride ? `Here's a ${RISK_LABEL[useRisk].toLowerCase()} version.` : "Here's how you could trade that.",
         }]);
       }
     } catch (e) {
@@ -281,7 +283,8 @@ export default function ChatInterface() {
                       </div>
                     )}
                     {m.data && (
-                      <StrategyCard data={m.data} belief={m.belief} riskProfile={m.risk || risk} onRerun={(r) => send(m.belief, r)} onRefine={(o) => send(`${m.belief} (${o})`, m.risk || undefined)}
+                      <StrategyCard data={m.data} belief={m.belief} riskProfile={m.risk || risk} onRerun={(r) => send(m.belief, r, m.prefs || undefined, { reply: `Here's a ${RISK_LABEL[r].toLowerCase()} version.` })}
+                        onRefine={(o) => send(`${m.belief} (${o})`, m.risk || undefined, m.prefs || undefined, { reply: "Here's how you could trade that." })}
                         prefs={m.prefs} onTune={(p) => send(m.belief, m.risk || undefined, { ...p, budget_usd: m.prefs?.budget_usd || 0, horizon_days: m.prefs?.horizon_days || 0 })} />
                     )}
                     {m.data?.belief_id && (m.data.picks || []).some((p) => p.shown) && (

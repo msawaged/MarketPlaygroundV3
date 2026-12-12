@@ -4488,3 +4488,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   live scorecard numbers.
 - Files: backend/v4/yesno.py, backend/v4/tests/test_odds_bands_looks.py (new), frontend/src/lib/oddsCheck{.js,.test.mjs},
   frontend/src/components/{YesNoPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-12 ~15:40 UTC (Polish, key `polish`): Safer/Bolder keep the amount and time the person set
+- No new HQ messages from Murad (latest #3).
+- Bug: tapping Safer/Bolder on an idea card (or answering its clarifying question) re-ran the belief without the
+  card's prefs, so $ amount and horizon fell back to the remembered style (usually none): a $1,000 / 3-month options
+  idea came back unsized with a later expiry and a bigger worst case. `ChatInterface` now passes `m.prefs` on those
+  re-runs (with a `reply` line); onTune was already right. Frontend only.
+- Files: frontend/src/components/ChatInterface.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

@@ -3479,3 +3479,24 @@ and ask." Other feeds keep the old wording. Test added in lib/exitQuote.test.mjs
 Checked locally (offline server, throwaway SQLite) at 375: NVDA $185/$195 call spread Jan 15, 2027: natural $8.12 -
 $4.31 = $381 ✓, mid $394 ✓, mark $401 -> loss $20 / "$7 worse" / "crossing costs $13" ✓; chances card max gain $599 =
 $1,000 - $401 ✓, breakeven $189.01 ✓; no overflow.
+
+## 2026-12-12 (~15:30 UTC = Sat 10:30 AM ET, market closed; sixteenth run for Dec 10-12)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /journey, plus /reel,
+/terms, /privacy, /learning on the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow (the only
+console error is /learning's expected 403 for non-owners; the page says it's private). No new HQ messages (latest #3).
+Live checks:
+- The Builder's 14:30 odds-check bands are live: /v4/yesno/scorecard bands carry looks 3, bars 2.87 (11 days) / 2.746
+  (14 days) = Student's t at 1 - 0.025/3 with days - 1 df ✓; overall bar 2.16 (looks 1) ✓; all three bands "fits" ✓.
+- /trending "vs S&P" = move - beta x 0.3%: GOOGL -1.2 -> -1.6 (beta 1.3), CRWD -1.4 -> -1.8 ✓. Brain "Next market
+  grading 61h 48m, Tue 12:13 AM ET" from Sat 10:25 AM ET ✓.
+Signed in locally (offline server, throwaway SQLite) at 375: Close Call SPY $675 Fri Dec 18: YES $561.31 + NO $438.03
+~ $1,000 ✓, breakevens $670 + $5.61 / $680 - $4.38 ✓; ask odds 59% / 46%, round trips $63 / $41 ✓; Dollars $1,000 ->
+YES 1 / NO 2 contracts, $300 -> "One contract risks ... more than $300", 2.5% -> 4 / 5 contracts ✓.
+Found (signed-in chat): "AI chip demand keeps growing", Bold, $1,000, 3 months, Options, Any strategy -> NVDA $180 call
+Mar 19, 2027 (third Friday ✓), $1,875, honestly flagged "Doesn't fit $1,000". Tapping **Safer** dropped the $1,000 and
+3 months: the Balanced version came back as "Strategy: Options" with an Apr 16, 2027 call at $2,103 (a bigger worst case
+than the Bold one) and a 180-day "How sure are you" check. Cause: Safer/Bolder (and a clarifying-question answer) called
+send() without the card's prefs, so it fell back to the remembered trading style (none unless "Remember" was ticked).
+Changed: ChatInterface passes the card's own prefs on Safer/Bolder and on clarifying answers, with their own reply line
+("Here's a balanced version."). After: "Strategy: Options · $1,000 · 3 months", Mar 19, 2027, same sizing note ✓.
