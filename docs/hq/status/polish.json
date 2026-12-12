@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-11T21:45:00Z",
- "last_run": "Walked the live site after Friday's close (no errors, nothing cut off). Found the news cards' 'today' moves kept changing after 4 pm because they read after-hours trades (AMZN +1.0% then +1.2% minutes apart), which also clashed with the 'before this news' tag on a 4:01 pm story. Fixed: out of regular hours the cards use the day's 4 pm close.",
+ "updated_at": "2026-12-12T00:45:00Z",
+ "last_run": "Walked the live site after Friday's close, 13 public pages on a phone-sized screen: nothing broken, nothing cut off. Checked numbers by hand (news-card moves vs the S&P, the Close Call record against the database, the Brain scorecard) and, signed in on a local copy, the cash-secured put and protective put cards: all add up. No change needed.",
  "working_on": "Nothing open.",
- "next": "Confirm on Monday's pre-market that the cards show Friday's close-to-close move labelled Fri; walk the Brain page's new 'separate stretches' lines once the next research run fills them.",
+ "next": "Confirm on Monday's pre-market that the news cards show Friday's close-to-close move labelled Fri; read the Brain page's new 'separate stretches' lines once the next research run fills them.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

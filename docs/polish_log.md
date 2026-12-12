@@ -3378,3 +3378,24 @@ a reaction"), while the price included trades after the story.
 Changed: outside regular hours (Alpaca clock), movers._snapshots takes price and change from that session's close
 (dailyBar.c); in regular hours, or if the clock can't be read, the latest trade as before. Feeds /trending, news search
 and custom stories. Test test_movers_snapshot_uses_the_session_close_outside_regular_hours. No research gate touched.
+
+## 2026-12-12 (~00:30 UTC = Fri Dec 11 7:30 PM ET, after the close; eleventh run for Dec 10-11)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain (scorecard opened), /methods, /hot-trades,
+/journey, /reel, /terms, /privacy on the live site at 390x844: no page errors, no horizontal overflow. Only 4xx: /learning
+(owner view) gets 403 from /v4/learning signed out and says "This page is private" (expected). No new HQ messages
+from Murad (latest #3).
+Live checks: trending after the close uses Friday's close (last run's fix): GEV -0.95% at β 2.0 with S&P +0.3% ->
+-1.5 pts ✓, VST -4.67% at β 1.5 -> -5.2 ✓; story tags "before this news" on 7 PM stories ✓. Close Call record "160 graded
+questions over 13 closing days, market's side 65%, brain's 60%" = SQL on yesno_calls (159 brain + 1 person's, 13
+expirations, 64.8% / 59.7%) ✓. Scorecard: strategist leader +2.8 vs today's #1 +2.0 -> "0.8 ahead" ✓, vs old way +0.9 ->
+"1.9 ahead" ✓; fading line and "3 of 4 stretches" agree with the at-a-glance rows ✓. "Separate stretches" lines not
+filled yet (waiting on the next research run).
+
+Signed in locally (offline server, throwaway SQLite), less-walked option goals:
+- Earn income, $1,000, 3 months: NVDA Cash-Secured Put $165 Mar 19, 2027 at $6.14: collect $614, set aside $15,886 =
+  $16,500 - $614 ✓, breakeven $158.86 ✓, chart at $111 = -$4,786 ✓, "Doesn't fit $1,000 even at 1 contract" ✓.
+- Protect what I own, $5,000, 6 months: NVDA Protective Put $157.50 Jun 17, 2027 at $7.88: $19,288 with 100 shares ✓,
+  worst case -$3,538 = $2,750 + $788 ✓, breakeven $192.88 ✓, chart at $259 +$6,612 ✓, "already own: $788" ✓.
+
+Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
