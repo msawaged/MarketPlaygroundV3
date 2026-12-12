@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-12T18:45:00Z",
- "last_run": "Walked 18 public pages on a phone-sized screen: nothing broken. Signed in on a local copy and checked an options idea end to end (price check, how sure, I'm wrong if, % sizing, the Builder's narrowed spreads). Fixed one confusing number: with 2 contracts the Max gain box said $662 (one contract) right under 'Best case +$1,324'. It now shows $1,324 with '$662 each' underneath.",
+ "updated_at": "2026-12-12T21:50:00Z",
+ "last_run": "Walked 11 public pages on a phone-sized screen: no errors. Found the news page ('Moving now') stuck on 'Reading today's news…' for over a minute: every half hour the first visitor had to wait while the server rebuilt the news feed. Now the page shows the saved feed straight away (it already says how old it is) and the refresh happens behind the scenes.",
  "working_on": "Nothing open.",
- "next": "Confirm on Monday's pre-market that the news cards show Friday's move labelled Fri; look at whether switching Spend from Dollars to % of account should carry the amount over instead of clearing it.",
+ "next": "Check the Early read lines show on My beliefs once the base rates refresh Sunday; confirm Monday pre-market news cards label Friday's move; look at whether switching Spend from Dollars to % of account should carry the amount over.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

@@ -3517,3 +3517,19 @@ Found: on a multi-contract options card the "Max gain" tile was per contract ($6
 "Best case: +$1,324" for the same 2 contracts, with nothing saying which; an expert reads that as a contradiction.
 Changed: the tile now shows the total for the contracts chosen ($1,324), with "$662 each" under it when there's more
 than one (same pattern as "$676 total · $338 each"); Unlimited stays Unlimited. Frontend only (StrategyCard.jsx).
+
+## 2026-12-12 (~21:25 UTC = Sat 4:25 PM ET, market closed; eighteenth run for Dec 10-12)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /journey, /my on the
+live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow. No new HQ messages
+(latest #3).
+Found: /trending sat on "Reading today's news…" for over 60 s (Playwright timed out at 60 s; screenshot shows the
+spinner line under "Moving now"). Cause: GET /v4/movers rebuilds the stored feed in the request when it is older than
+30 min (headlines + one Claude call + fund checks); the stored feed's checked_at moved to 21:24:32 during that visit.
+Repeat loads took 0.5-1.4 s, so one visitor every half hour (whoever comes first after it goes stale) waits a minute.
+Changed: `movers.feed(background=True)` (used only by GET /v4/movers) serves the stored feed at once and rebuilds it on
+a side thread when it is stale; with nothing stored the first visitor still waits (nothing to show). The page already
+says "Updated Xh ago" from built_at. Other callers (hourly learning round, search, push) still rebuild in place.
+Test: backend/v4/tests/test_movers_background.py.
+Also seen, left to the Builder: /v4/base_rates `flips` is {} live, so the new "Early read" lines don't show yet; the
+Builder's status already expects them after Sunday's daily base-rate refresh.

@@ -486,11 +486,27 @@ def _age(feed: dict, key: str = "checked_at") -> float:
         return 1e9
 
 
-def feed(client: Any = None) -> dict:
-    """The shared feed with live prices attached. Rebuilds at most every TTL seconds."""
+def _refresh_in_background() -> None:
+    """Rebuild the stale feed on a side thread (feed() itself takes the lock and re-checks the age)."""
+    try:
+        feed()
+    except Exception:  # noqa: BLE001 - a failed refresh keeps the stored feed; the next request tries again
+        log.exception("movers background refresh failed")
+
+
+def feed(client: Any = None, background: bool = False) -> dict:
+    """The shared feed with live prices attached. Rebuilds at most every TTL seconds.
+
+    background=True (the public GET /v4/movers): when a stored feed with stories exists but is stale, serve it at once
+    and rebuild on a side thread. A rebuild (headlines + one Claude call + fund checks) took over 60 s live on
+    2026-12-12, and the visitor who happened to trigger it sat on "Reading today's news..." the whole time. The stored
+    feed says how old it is, so serving it a little longer is honest; the hourly learning round also refreshes it."""
     cur = _stored()
     ttl = TTL if (cur and cur.get("items")) else 120
-    if not cur or _age(cur) > ttl:
+    if background and cur and cur.get("items") and _age(cur) > ttl:
+        if not _lock.locked():
+            threading.Thread(target=_refresh_in_background, name="movers-refresh", daemon=True).start()
+    elif not cur or _age(cur) > ttl:
         if _lock.acquire(blocking=cur is None):
             try:
                 cur2 = _stored()

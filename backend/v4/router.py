@@ -631,7 +631,7 @@ async def get_brain():
 @router.get("/movers")
 async def get_movers():
     """Today's headlines as hunches, with the companies each one moves and their move today."""
-    return await run_in_threadpool(movers.feed)
+    return await run_in_threadpool(movers.feed, background=True)
 
 
 @router.get("/movers/search")

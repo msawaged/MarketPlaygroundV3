@@ -4561,3 +4561,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Waiting for the rule's first own 7-day grades (Dec 15 05:13 UTC grading). Brain page regime "unknown" is a cached
   failed SPY fetch in the web process (display only; enriched training rows checked clean).
 - Files: docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/brain.json.
+
+## 2026-12-12 ~21:45 UTC (Polish, key `polish`): /v4/movers no longer makes a visitor wait for the rebuild
+- No new HQ messages from Murad (latest #3).
+- Live /trending showed "Reading today's news…" for 60+ s: the first request after the 30-min TTL rebuilt the feed in
+  the request. `movers.feed(..., background=False)` gains `background=True`, used only by GET /v4/movers: a stale feed
+  with stories is served at once and rebuilt on a daemon thread (`_refresh_in_background` -> `feed()`, same lock and
+  re-check). Empty cache still builds in the request. Other callers (seeder, newssearch, push) unchanged.
+- Files: backend/v4/{movers,router}.py, backend/v4/tests/test_movers_background.py (new), docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.
