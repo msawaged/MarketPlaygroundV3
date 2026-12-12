@@ -66,7 +66,7 @@ const RISK_NEXT = {
   aggressive: { safer: 'moderate' },
 };
 
-function Stat({ label, value, tone }) {
+function Stat({ label, value, tone, sub }) {
   const color = tone === 'good' ? 'text-green-400' : tone === 'bad' ? 'text-red-400' : tone === 'warn' ? 'text-amber-300' : 'text-white';
   return (
     <div className="bg-slate-800/70 rounded-lg px-3 py-2 min-w-0">
@@ -75,6 +75,7 @@ function Stat({ label, value, tone }) {
         // Two breakevens (straddle, strangle, condor...) stack instead of one being cut off ("$164.04...") at 375px
         ? value.map((v) => <div key={v} className={`text-sm font-bold leading-snug whitespace-nowrap ${color}`}>{v}</div>)
         : <div className={`text-sm font-bold truncate ${color}`}>{value}</div>}
+      {sub && <div className="text-[11px] text-slate-500 truncate">{sub}</div>}
     </div>
   );
 }
@@ -509,7 +510,10 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
             <>
               {isOptions && <div className="grid grid-cols-3 gap-2">
                 <Stat label={isOptions ? 'Per contract' : 'Price'} value={isOptions ? money(model.capitalPerUnit) : `$${Number(pick.price).toFixed(2)}`} />
-                <Stat label="Max gain" value={isOptions ? money(sum.maxProfit) : 'Unlimited'} tone="good" />
+                {/* Total for the contracts chosen, like "Best case" in The deal above (per contract alone read $662 beside
+                    "Best case: +$1,324" on a 2-contract card); the per-contract figure stays underneath. */}
+                <Stat label="Max gain" value={money(sum.maxProfit === Infinity ? Infinity : sum.maxProfit * contracts)} tone="good"
+                  sub={contracts > 1 && sum.maxProfit !== Infinity ? `${money(sum.maxProfit)} each` : null} />
                 <Stat label="Breakeven" value={sum.breakevens.length ? sum.breakevens.map((b) => `$${b.toFixed(2)}`) : '—'} tone="warn" />
               </div>}
 

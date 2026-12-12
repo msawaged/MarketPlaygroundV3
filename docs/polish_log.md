@@ -3500,3 +3500,20 @@ than the Bold one) and a 180-day "How sure are you" check. Cause: Safer/Bolder (
 send() without the card's prefs, so it fell back to the remembered trading style (none unless "Remember" was ticked).
 Changed: ChatInterface passes the card's own prefs on Safer/Bolder and on clarifying answers, with their own reply line
 ("Here's a balanced version."). After: "Strategy: Options · $1,000 · 3 months", Mar 19, 2027, same sizing note ✓.
+
+## 2026-12-12 (~18:30 UTC = Sat 1:30 PM ET, market closed; seventeenth run for Dec 10-12)
+
+Walked /welcome, /trending, /live, /story (all 6 slides), /account, /close-call, /brain, /methods, /hot-trades,
+/journey, plus /, /my, /portfolio, /yes-no, /select-tool, /chat, /basket-builder and an unknown path on the live site at
+390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow. No new HQ messages (latest #3).
+Live checks: story "vs S&P at β": HOOD -3.0% - 2.7 x 0.3% = -3.8 ✓, ICE -0.6% at β 0.1 -> -0.6 ✓ (kv_cache
+movers:betas ICE 0.15, HOOD 2.73 ✓). Close Call MSFT $440 at $440.23 -> 55% yes, TSLA $350 at $348.21 -> 47% ✓.
+Signed in locally (offline server, throwaway SQLite) at 390: "Airline travel will boom next year", $1,000, 6 months,
+Options, Limit my risk -> DAL Bull Call Spread $58/$68 Jun 17, 2027 (Thursday: Fri Jun 18 is Juneteenth ✓):
+$5.58 - $2.20 = $338 ✓, 2 contracts $676 ✓, best +$1,324 ✓, breakeven $61.38 ✓. Price check, How sure (65% saved),
+I'm wrong if, % of account sizing all work. Builder's narrowing: NVDA $500 / 3 months -> $185/$195 at $16.25 - $12.02 =
+$423 ✓, max gain $577 ✓. Shares: CMG $500 -> 13.1578 sh, queued for Monday's open on Portfolio ✓.
+Found: on a multi-contract options card the "Max gain" tile was per contract ($662) right under "The deal" saying
+"Best case: +$1,324" for the same 2 contracts, with nothing saying which; an expert reads that as a contradiction.
+Changed: the tile now shows the total for the contracts chosen ($1,324), with "$662 each" under it when there's more
+than one (same pattern as "$676 total · $338 each"); Unlimited stays Unlimited. Frontend only (StrategyCard.jsx).

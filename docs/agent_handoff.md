@@ -4529,3 +4529,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Gates (`_passes`, `fit_production`, activation rules) untouched.
 - Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
   docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.
+
+## 2026-12-12 ~18:40 UTC (Polish, key `polish`): idea card "Max gain" tile matches the contracts chosen
+- No new HQ messages from Murad (latest #3).
+- On a 2-contract options card the "Max gain" tile read $662 (per contract) under "Best case: +$1,324". The tile now
+  shows the total for the chosen count, with "$662 each" beneath when more than 1. Per contract and Breakeven tiles
+  unchanged. Frontend only.
+- Files: frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.
