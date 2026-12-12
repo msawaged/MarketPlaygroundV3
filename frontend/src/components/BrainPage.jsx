@@ -1,5 +1,6 @@
 // "Watch the brain learn": a public, live view of the real learning system. Every number comes from /v4/brain.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { liveCountNote } from '../lib/liveCount.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
@@ -899,7 +900,7 @@ export default function BrainPage({ viewOnly = false }) {
                       {' '}{gate.need}
                       {gate.now && <> {gate.now}</>}
                       {lv && lv.ours != null && lv.app != null && (
-                        <> On {Number(lv.n).toLocaleString()} real-time calls{lv.days ? `, ${lv.days} days after each` : ''} (it needs {Number(lv.needed || 0).toLocaleString()}), its #1 did {pts(lv.ours)} pts vs the S&P 500 on average; the old way's #1 did {pts(lv.app)} pts on the same calls.</>
+                        <> On {Number(lv.n).toLocaleString()} real-time calls{lv.days ? `, ${lv.days} days after each` : ''} (it needs {Number(lv.needed || 0).toLocaleString()}), its #1 did {pts(lv.ours)} pts vs the S&P 500 on average; the old way's #1 did {pts(lv.app)} pts on the same calls.{liveCountNote(lv) ? <> {liveCountNote(lv)}</> : null}</>
                       )}
                       {' '}It has no confidence badge: that test is run for trained models only.
                     </div>

@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-12T05:15:00Z",
-  "last_run": "2026-12-12T05:15:00Z",
+  "updated_at": "2026-12-12T08:30:00Z",
+  "last_run": "2026-12-12T08:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Keep walking Close Call and the Brain page as a finance professor would; one small thing seen today: the Brain page counts the 30-day real-time calls three ways (1,561, 1,553, 1,548) and only two of those are explained.",
+  "next": "Once tonight's research run stores the new fields, confirm the Brain page's count line reads right on the live site; keep walking Close Call and the Brain page as a finance professor would.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Closed the loose end from my last run: the Brain page showed several counts of the 30-day real-time calls (1,657 in the table, 1,565 and 1,541 in the dividend check, 1,696 in the forward test) and all were explained except the one in the real-time proof for today's #1, 'On 1,553 real-time calls'. A professor adding them up would ask where the rest went. That number leaves out calls the ranker itself ordered (their #1 wasn't the old way's, so nothing to compare) and calls where some idea doesn't yet have the skew reading the rule ranks on, and it is counted at the last nightly check. The page now says so, with the numbers, in the form 'That's 1,553 of the N real-time calls graded 30 days on when it was last checked (date), leaving out X the ranker itself ordered and Y where some idea doesn't have the skew reading yet'. It shows after tonight's research run stores the new counts. Reporting only: which calls count, the gate and the picks are unchanged. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-12T08:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Close Call now has a folded 'If you traded this for real' section under each question, something a derivatives professor checks on any spread. Practice trades settle in cash at the 4 pm close, but listed options are American and settle in shares, so it says, for that question's own strikes: YES's short call can be exercised early, most often the day before an ex-dividend date (it names the date when one is due, and that the dividend would be owed); NO's short put can be too; if the stock closes between the two strikes you end up owning (YES) or short (NO) 100 shares; and pin risk at the short strike, since holders can decide until about 5:30 pm ET while shares keep trading after the close. Wording only: odds, prices, grading and settlement unchanged. 'How the numbers work' says the same. Checked on a phone at 375 and 390 px.",
@@ -24,7 +29,7 @@
     },
     {
       "re": "(no new messages)",
-      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and Müller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
+      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and M\u00fcller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
       "at": "2026-12-11T20:20:00Z"
     },
     {
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed a claim on the Brain page that a finance professor would catch: the box about today's #1 said the research rule had to 'stay ahead in every stretch of time', while the checklist right above it shows it ahead in 3 of 4 (the real rule is at least 3 of 4). It now states the bar as it actually works (luck bar t 3.34 counting each call alone, plain and risk-matched; ahead in at least 3 of 4 stretches; at least as good as the old way on real-time calls) and where the rule stands today: t 5.0 and 5.4, 3 of 4 stretches, and that counted the stricter way (calls close together as one bet) it isn't clear of luck yet (t 2.9). Wording only; nothing about how the #1 is picked changed.",
       "at": "2026-12-11T05:25:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed a gap before Prof Brown looks: once 200 Close Call questions are graded (about Dec 14-16, 160 now), the brain tries a learned lean, and it was going to replace the starting rules if it beat the market's odds on the newest 30% with t of 1.5, counting every question as independent. But one market move settles most of a day's 15 questions together, and that test window covers only about 5 closing days, so one strong day could have pushed it live by luck. The rest of the Close Call record already counts each closing day once; now this test does too (the more cautious of the two t's), and it waits until the unseen questions close on at least 5 days. Nothing got looser. The record card now says where learning stands, e.g. 'Learning comes next: once 200 questions are graded (160 so far)...', and later the last test's result; 'How the numbers work' explains the rule. Checked on a phone locally.",
-      "at": "2026-12-11T02:30:00Z"
     }
   ]
 }

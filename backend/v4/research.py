@@ -2045,11 +2045,14 @@ def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None 
         live = load(days=days, live_only=True)
     except Exception as e:
         return {"ok": False, "n": 0, "reason": f"{type(e).__name__}"}
+    graded = len(live)  # every real-time call graded at `days`, before the two cuts below (shown on the Brain page)
     ranked = sum(1 for b in live if b.get("rv2"))
     live = [b for b in live if not b.get("rv2")]
+    missing = 0
     if need:  # only calls where every idea stored these inputs (a placeholder 0 ties every idea: no real test)
         mask = sum(COV_BIT[k] for k in need if k in COV_BIT)
-        live = [b for b in live if not any(int(c.get("miss", 0)) & mask for c in b["cands"])]
+        kept = [b for b in live if not any(int(c.get("miss", 0)) & mask for c in b["cands"])]
+        missing, live = len(live) - len(kept), kept
     mix_p, app_p = [], []
     for b in live:
         xb = _matrix([b], keys or ZKEYS)
@@ -2061,7 +2064,8 @@ def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None 
     n = mm.get("n", 0)
     ok = n >= min_calls and mm.get("avg", 0) >= am.get("avg", 0)
     return {"ok": bool(ok), "n": n, "days": days, "needed": min_calls, "mix": mm, "app": am, "alone": alone,
-            "ranker_ordered": ranked, **({"need": list(need)} if need else {})}
+            "ranker_ordered": ranked, "graded": graded, "missing_inputs": missing,
+            "checked_at": datetime.now(timezone.utc).isoformat(), **({"need": list(need)} if need else {})}
 
 
 # 2026-12-05 brain upgrade: a fixed research rule may compete to order the live #1, under a stricter bar than the

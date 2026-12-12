@@ -167,7 +167,10 @@ def _live_summary(live) -> dict | None:
     mix, app = live.get("mix") or {}, live.get("app") or {}
     return {"candidate": live.get("candidate"), "ok": bool(live.get("ok")), "n": int(live.get("n") or 0),
             "needed": live.get("needed"), "days": live.get("days"), "alone": bool(live.get("alone")),
-            "ours": mix.get("avg"), "app": app.get("avg"), "need": live.get("need")}
+            "ours": mix.get("avg"), "app": app.get("avg"), "need": live.get("need"),
+            # where the n comes from (older stored checks lack these: the page then says nothing about them)
+            "graded": live.get("graded"), "ranker_ordered": live.get("ranker_ordered"),
+            "missing_inputs": live.get("missing_inputs"), "checked_at": live.get("checked_at")}
 
 
 def _skill() -> dict:

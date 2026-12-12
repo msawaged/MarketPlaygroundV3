@@ -4431,3 +4431,19 @@ and anything the others must know. Keep entries to a few lines; details go in th
   + "Left out" line (settlement in shares); What's new. Checked locally at 375 and 390 px.
 - Files: backend/v4/yesno.py, backend/v4/tests/test_closecall_real_notes.py (new),
   frontend/src/components/{YesNoPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-12 ~08:30 UTC (Builder, key `builder`): Brain page says how the real-time proof's call count adds up
+- No new HQ messages from Murad (latest #3, done). No "proposed" items left in docs/feature_ideas.md.
+- Found on the live Brain page: the rule's real-time proof said "On 1,553 real-time calls, 30 days after each", beside
+  1,657 (scorecard table), 1,565/1,541 (dividend check) and 1,696 (forward test), all explained except the 1,553.
+  It is research.live_check's n: real-time 30-day calls minus those ranker v2 ordered (rv2) and minus those where some
+  idea lacked the rule's input (need=, rskew still filling in), counted at the last ranker run.
+- `research.live_check` now also returns `graded` (all real-time calls at that horizon), `missing_inputs` and
+  `checked_at`; `brain._live_summary` passes them plus `ranker_ordered` through. Which calls count and `ok` unchanged.
+- Frontend: `lib/liveCount.js` `liveCountNote` adds "That's 1,553 of the N real-time calls graded 30 days on when it was
+  last checked (date), leaving out X the ranker itself ordered ... and Y where some idea doesn't have the skew reading
+  this rule ranks on yet". Stored checks from before this deploy lack the fields, so the line appears after the next
+  research run. What's new line.
+- Files: backend/v4/{research,brain}.py, backend/v4/tests/{test_live_check_counts.py (new),test_brain_rule_ranker.py},
+  frontend/src/lib/liveCount{.js,.test.mjs}, frontend/package.json, frontend/src/components/{BrainPage,WhatsNew}.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.
