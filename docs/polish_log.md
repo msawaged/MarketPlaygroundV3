@@ -3418,3 +3418,25 @@ $557.34 (each pays $1,000; YES + NO = $999.24 vs $999.34 discounted) ✓, both b
 spread ✓, 0.6% / 0.4% of account ✓.
 
 Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
+
+## 2026-12-12 (~06:30 UTC = Sat 1:30 AM ET, market closed; thirteenth run for Dec 10-12)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain (scorecard opened), /methods, /hot-trades,
+/journey on the live site at 390x844, and six of them again at 375: no page errors, no console errors, no 4xx/5xx, no
+horizontal overflow. No new HQ messages from Murad (latest #3).
+Live checks:
+- The Builder's 05:10 Close Call "If you traded this for real" is live: AAPL $340 Fri Dec 18 real_notes name YES's
+  short $342.50 call and NO's short $337.50 put, $500 payout = $5 x 100 ✓, four changes listed after "changes four
+  things" ✓; YES $265.45 + NO $234.22 = $499.67 ✓, breakevens $340.15 / $340.16 ✓.
+- Close Call record "170 graded questions over 14 closing days, market 64%, brain 60%" = SQL on yesno_calls (170, 14
+  expirations, 64.1% / 60.0%) ✓. Brain page "Next market grading 70h 48m, Tue 12:13 AM ET" from Sat 1:25 AM ET ✓.
+- Scorecard: "+2.0 pts vs +0.9" appears twice (research-rule live check on 1,553 real-time calls, and the strategist
+  window of 300 practice calls); checked /v4/brain: two different measures (0.0202/0.0092 and 0.0203/0.009) that happen
+  to round alike, not a copy error. Likely size 0.1 + 43% x (1.5 - 0.1) = 0.7 ✓.
+Signed in locally (scripts/dev_offline_server.py, throwaway SQLite) at 375, less-walked goal "Limit my risk", $500,
+1 year, bearish belief: CMG Bear Put Spread $38/$28 Dec 17, 2027 (third Friday ✓) $4.47 - $0.95 = $352 ✓, max gain
+$648 ✓, breakeven $34.48 ✓. Paper traded -> Portfolio: "moved like a $1,148 short" = 26.3 x $38 x 1.15 ✓; chances 41%
+gain / 21% max gain / 48% max loss = risk-neutral at 34.9% vol, r 4%, 370 days (41.4 / 20.9 / 47.6) ✓; My beliefs and
+Account read right.
+
+Nothing broken or misleading found; no "proposed" items in docs/feature_ideas.md. No code change this run.
