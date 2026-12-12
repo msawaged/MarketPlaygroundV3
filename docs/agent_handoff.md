@@ -4577,3 +4577,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
   invented). Header nav and footer (site/assets/layout.js) now link About and Contact on every page.
 - Checked at 390x844 and 1280x800: no sideways scroll, no broken local links.
 - Files: site/about/index.html, site/contact/index.html, site/assets/layout.js, docs/agent_handoff.md, docs/hq/status/web.json.
+
+## 2026-12-12 ~23:59 UTC (Builder, key `builder`): a failed S&P 500 fetch no longer hides the market mood for the day
+- No new HQ messages from Murad (latest #3, done). Picked up the Brain agent's note (Brain page market mood "unknown").
+- Cause: `market.regime_state` cached a failed SPY fetch as "unknown" for the whole day (per date key), so one blip hid
+  the Brain page's market-mood card until midnight; `market.regime` (chat's "Market backdrop" line) cached an empty or
+  partial line the same way. Worse, `research.enrich` would then store all-zero regime features for good, despite its
+  "a data outage never stores zeros" rule (that guard only fetched the pick's own ticker).
+- Now: a fetch failure is never cached per day; it waits `market.FAIL_RETRY_S` (300 s, per symbol) before trying again,
+  so loops don't hammer the feed. Too little S&P history (a deterministic "unknown") is still cached. Failed results
+  carry `error: "fetch"`. `regime_features(as_of, strict=True)` raises MarketDataError on a fetch failure; enrich uses it,
+  so the pick is skipped and retried next hour. Live call path (`market.features`) unchanged (zeros, as before).
+- Gates, ranking, grading untouched. Test stubs of `regime_features` take `strict` now.
+- Files: backend/v4/{market,research}.py, backend/v4/tests/test_regime_fetch_failure.py (new), backend/v4/tests/test_v4.py,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -216,7 +216,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
             have = f.get("num") or {}
             vp = {}
             if "vp_poc_dist" not in have or "reg_trend" not in have or "mu_dist" not in have:
-                vp.update({**market.vp_features(r["ticker"], d0), **market.regime_features(d0),
+                vp.update({**market.vp_features(r["ticker"], d0), **market.regime_features(d0, strict=True),
                            **market.trend_features(r["ticker"], d0)})
             if "fip_id" not in have:
                 vp.update(market.fip_features(r["ticker"], d0))

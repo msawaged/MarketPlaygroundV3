@@ -2248,6 +2248,23 @@ def parse_occ(symbol: str) -> Optional[dict]:
 
 
 _state_cache: dict[str, dict] = {}
+# A failed S&P 500 fetch used to be cached for the whole day, so one network blip hid the Brain page's market mood
+# until midnight (and enrich could store all-zero regime features). Failures are now never cached per day; instead
+# we wait FAIL_RETRY_S seconds before trying again, so a loop over thousands of picks doesn't refetch on every call.
+FAIL_RETRY_S = 300.0
+_regime_fail_at: dict[str, float] = {}
+
+
+def _recently_failed(key: str) -> bool:
+    import time as _t
+    t = _regime_fail_at.get(key)
+    return t is not None and _t.monotonic() - t < FAIL_RETRY_S
+
+
+def _mark_failed(key: str) -> None:
+    import time as _t
+    _regime_fail_at[key] = _t.monotonic()
+
 
 # Regime rules (S&P 500 only). Shown on the Brain page with the live numbers, so the label always says why.
 REG_CRISIS_VOL, REG_CRISIS_DD = 0.28, -0.12   # turbulent: 20-day swings above 28% a year, or 12%+ below the 1-year high
@@ -2268,8 +2285,15 @@ def regime_state(as_of: Optional[date] = None) -> dict:
     d = (as_of or today()).isoformat()
     if d in _state_cache:
         return _state_cache[d]
+    unknown = {"regime": "unknown", "spy_vol20": 0.0, "spy_dd": 0.0, "spy_r60": 0.0}
+    if _recently_failed("SPY"):
+        return {**unknown, "error": "fetch"}
     try:
         dates, closes = daily_closes("SPY")
+    except Exception:
+        _mark_failed("SPY")
+        return {**unknown, "error": "fetch"}          # not cached: tried again after FAIL_RETRY_S
+    try:
         i = _index_on_or_before(dates, d)
         if i < 63:
             raise MarketDataError("short history")
@@ -2282,15 +2306,20 @@ def regime_state(as_of: Optional[date] = None) -> dict:
         out = {"regime": name, "spy_vol20": round(vol, 4), "spy_dd": round(dd, 4), "spy_r60": round(r60, 4),
                "date": dates[i], "rule": REGIME_RULE}
     except Exception:
-        out = {"regime": "unknown", "spy_vol20": 0.0, "spy_dd": 0.0, "spy_r60": 0.0}
+        out = unknown                                  # too little S&P history before that date: same answer every time
     if len(_state_cache) > 2000:
         _state_cache.clear()
     _state_cache[d] = out
     return out
 
 
-def regime_features(as_of: Optional[date] = None) -> dict:
-    r = regime_state(as_of)["regime"]
+def regime_features(as_of: Optional[date] = None, strict: bool = False) -> dict:
+    """strict=True (research.enrich backfill) raises MarketDataError when the S&P 500 couldn't be fetched, so the pick is
+    skipped and retried later instead of storing all-zero regime features for good."""
+    st = regime_state(as_of)
+    if strict and st.get("error") == "fetch":
+        raise MarketDataError("S&P 500 history unavailable for the regime features")
+    r = st["regime"]
     return {"reg_trend": 1.0 if r == "trending" else 0.0, "reg_crisis": 1.0 if r == "crisis" else 0.0,
             "reg_calm": 1.0 if r == "calm" else 0.0}
 
@@ -2302,9 +2331,18 @@ def regime(as_of: Optional[date] = None) -> str:
     if d in _regime_cache:
         return _regime_cache[d]
     bits = []
+    failed = False
     for sym, label in _REGIME:
+        if _recently_failed(sym):
+            failed = True
+            continue
         try:
             dates, closes = daily_closes(sym)
+        except Exception:
+            _mark_failed(sym)
+            failed = True
+            continue
+        try:
             i = _index_on_or_before(dates, d)
             if i < 63:
                 continue
@@ -2312,6 +2350,8 @@ def regime(as_of: Optional[date] = None) -> str:
         except Exception:
             continue
     line = "; ".join(bits)
+    if failed:
+        return line            # a fetch failed: don't keep the partial line for the day; retried after FAIL_RETRY_S
     if len(_regime_cache) > 400:
         _regime_cache.clear()
     _regime_cache[d] = line

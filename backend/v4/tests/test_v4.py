@@ -2435,7 +2435,7 @@ def test_research_enrich_adds_vp_features(monkeypatch):
                                                                   "vp_above_value": 1.0, "vp_below_value": 0.0, "rvol": 2.0})
     monkeypatch.setattr(market, "trend_features", lambda s, d=None: {"mu_dist": 0.03, "mu_slope": 0.01, "mu_up": 1.0,
                                                                      "mu_age": 0.1, "mu_flips": 0.2})
-    monkeypatch.setattr(market, "regime_features", lambda d=None: {"reg_trend": 1.0, "reg_crisis": 0.0, "reg_calm": 0.0})
+    monkeypatch.setattr(market, "regime_features", lambda d=None, strict=False: {"reg_trend": 1.0, "reg_crisis": 0.0, "reg_calm": 0.0})
     monkeypatch.setattr(market, "daily_closes", lambda s: (["2026-01-01"], [10.0]))
     out = research.enrich(10)
     assert out["enriched"] == 1 and out["remaining"] == 0
