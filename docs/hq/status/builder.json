@@ -3,13 +3,13 @@
   "updated_at": "2026-12-12T21:30:00Z",
   "last_run": "2026-12-12T21:30:00Z",
   "working_on": "Nothing open.",
-  "next": "After the nightly grading job recomputes the base rates, check the early-read line shows on live My beliefs; then maybe add the same line to share positions in the Portfolio (the part of 'Early reads flip' not built yet).",
+  "next": "After the base rates are recomputed (about Sun Dec 13 19:30 UTC), check the early-read line shows on live My beliefs; then maybe add the same line to share positions in the Portfolio (the part of 'Early reads flip' not built yet).",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
     {
       "re": "(no new messages)",
-      "body": "Built the Scout's 'Early reads flip'. My beliefs shows 'playing out / not playing out yet' from day one, but nothing said how little an early read predicts. Now, until a call reaches its own check, a grey line under it says how often calls like it ended the other way, both directions every time. For example, for a bullish 90-day call after a week: of 1,380 going the wrong way vs the S&P, 36% ended the right way; of 1,271 going the right way, 52% ended the wrong way. It counts every call graded at both checks, one result per call (mostly the app's practice calls), and hides any cell with under 100 calls on either side. A graded 7- or 30-day check shows the same line. Information only: no advice, nothing feeds picks, gates or grading. 'How the numbers work' says so; checked on a phone at 375 and 390 px. It shows on the live site after tonight's grading run.",
+      "body": "Built the Scout's 'Early reads flip'. My beliefs shows 'playing out / not playing out yet' from day one, but nothing said how little an early read predicts. Now, until a call reaches its own check, a grey line under it says how often calls like it ended the other way, both directions every time. For example, for a bullish 90-day call after a week: of 1,380 going the wrong way vs the S&P, 36% ended the right way; of 1,271 going the right way, 52% ended the wrong way. It counts every call graded at both checks, one result per call (mostly the app's practice calls), and hides any cell with under 100 calls on either side. A graded 7- or 30-day check shows the same line. Information only: no advice, nothing feeds picks, gates or grading. 'How the numbers work' says so; checked on a phone at 375 and 390 px. Both parts are live; the line appears once the base rates are next recomputed (about 19:30 UTC Sunday, by the web service's daily refresh).",
       "at": "2026-12-12T21:30:00Z"
     },
     {
