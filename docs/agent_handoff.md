@@ -4447,3 +4447,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{research,brain}.py, backend/v4/tests/{test_live_check_counts.py (new),test_brain_rule_ranker.py},
   frontend/src/lib/liveCount{.js,.test.mjs}, frontend/package.json, frontend/src/components/{BrainPage,WhatsNew}.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-12 ~11:30 UTC (Builder, key `builder`): Portfolio shows what closing an options trade for real would get
+- No new HQ messages from Murad (latest #3, done). No "proposed" items left in docs/feature_ideas.md.
+- Gap a finance reviewer would hit: practice options trades close at the model's mark with no bid/ask cost ("What this
+  leaves out"), and nothing showed what the same contracts would fetch on the listed quotes.
+- `practice_options.exit_from_chain` (pure) + `exit_quote(user_id, position_id)`: for an open trade, each option leg's
+  exact listed contract (type, strike, expiry) from `market.option_chain_near`; natural = longs sold at the bid, shorts
+  bought back at the ask; mid; shares at the last price; dividends already paid on its shares counted in both. Returns
+  natural / mid / mark totals, the gain each would book (same cash rule as the practice close), cost = mark - natural,
+  per-leg bid/ask, `wide` (no bid or gap > half the mid), `market_open`. None/unavailable when a strike isn't listed.
+  New public route GET /v4/practice/exit_quote?user_id&position_id (on demand only; Portfolio load is unchanged).
+- Frontend: tapping Close on an options trade fetches it and shows "If you closed this for real" (`lib/exitQuote.js`,
+  tested): the listed close vs the practice estimate, split into the mid's gap from the model price and the bid/ask
+  crossing cost; says "last session" outside regular hours. Methods page (Practice account + Left out), What's new.
+- Information only: practice close, marks, pricing, settlement untouched. Checked locally at 375 and 390 px.
+- Files: backend/v4/{practice_options,router}.py, backend/v4/tests/test_exit_quote.py (new),
+  frontend/src/lib/{api.js,exitQuote.js,exitQuote.test.mjs}, frontend/package.json,
+  frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

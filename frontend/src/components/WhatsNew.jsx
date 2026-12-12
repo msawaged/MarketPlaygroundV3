@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 12';
 export const UPDATES = [
+  "New: tap Close on a practice options trade to see what closing it for real would get on the listed quotes (sell at the bid, buy back at the ask), beside the practice estimate, and why they differ",
   "Fixed: the Brain page's real-time proof for today's #1 now says how its call count adds up: which of the graded 30-day calls it leaves out (ones the ranker ordered, ones still missing the rule's input) and why",
   "New: Close Call's 'If you traded this for real' says what a real spread would do that practice doesn't: early assignment (most often before an ex-dividend date), ending with shares when the close lands between the strikes, and pin risk",
   "Fixed: the Brain page's activity no longer says 'Retrained the brain' every night when nothing new came in. A run on the same graded calls as the one before now reads 'Re-checked the brain'",

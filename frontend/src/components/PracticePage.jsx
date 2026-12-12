@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, LineChart } from 'lucide-react';
 import Page, { Card } from './ui/Page';
 import Term from './ui/Term';
-import { getPortfolio, closePosition, cancelQueued, closeOption, paperTrade } from '../lib/api';
+import { getPortfolio, closePosition, cancelQueued, closeOption, paperTrade, optionExitQuote } from '../lib/api';
+import { exitQuoteLines } from '../lib/exitQuote';
 import SizeInput from './ui/SizeInput';
 import { sellPlan, buyPlan, toDollars, parseAmount, weightTxt, heldForOrders } from '../lib/sizing';
 import { settleNote } from '../lib/settle';
@@ -414,6 +415,27 @@ function OpenOdds({ o }) {
         Risk-neutral odds read from {src} and {o.ticker} at {usd(o.spot, 2)} now, not our forecast;{' '}
         {o.divs_ahead?.length ? `allowing for ${divWords([{ instrument: 'option', divs: o.divs_ahead }])}` : 'no dividends'}, held to the end.
       </p>
+    </div>
+  );
+}
+
+// Shown when Close is tapped on an options trade: what the listed quotes would pay for it, beside the practice estimate.
+function ExitQuote({ id }) {
+  const [q, setQ] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    optionExitQuote(id).then((r) => live && setQ(r)).catch(() => live && setQ({ available: false }));
+    return () => { live = false; };
+  }, [id]);
+  if (q === undefined) return <p className="mt-2 text-[11px] text-slate-500">Reading the listed quotes…</p>;
+  const t = exitQuoteLines(q);
+  return (
+    <div className="mt-2 rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 text-[11px] leading-snug text-slate-400">
+      <div className="font-semibold text-slate-300">If you closed this for real</div>
+      <p className="mt-1">{t.main}</p>
+      {t.why && <p className="mt-1">{t.why}</p>}
+      {t.legs && <p className="mt-1 text-slate-500">{t.legs} (per share)</p>}
+      {t.wide && <p className="mt-1 text-amber-200/90">{t.wide}</p>}
     </div>
   );
 }
@@ -834,6 +856,7 @@ export default function PracticePage() {
                 )}
               </div>
               )}
+              {!o.settling && confirm === o.position_id && <ExitQuote id={o.position_id} />}
             </Card>
           );
         })}

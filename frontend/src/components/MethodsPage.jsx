@@ -198,6 +198,10 @@ export default function MethodsPage() {
           implied volatility today, so a change in volatility shows in the gain; when a strike has no usable quote (or
           it moved more than twofold), the volatilities it opened at. A trade opened at one volatility for every strike
           keeps it, and so do Close Call's spreads. The Portfolio says which, under each trade.</p>
+        <p>A practice close pays that estimate, with no bid/ask cost. Tapping Close on an options trade also shows what a
+          real close would get on the listed quotes for the same contracts (each leg you own sold at its bid, each you're
+          short bought back at its ask), what the middle of bid and ask would get, and how far each is from the estimate.
+          Outside 9:30 am–4 pm ET those are the last session's quotes. Information only: the practice close is unchanged.</p>
         <p>Options trades opened from Dec 11, 2026 on allow for the dividends expected before expiry when they opened,
           as the card does (volatilities read from quotes are converted the card's way, at the open and when marked), and
           shares inside an options trade (a covered call, say) are paid the dividends declared
@@ -206,7 +210,7 @@ export default function MethodsPage() {
 
       <Section id="limits" title="What this leaves out">
         <ul className="space-y-1">
-          <Dot>Bid/ask costs and slippage: never charged on practice trades (Close Call and Price check show the listed bid/ask).</Dot>
+          <Dot>Bid/ask costs and slippage: never charged on practice trades (Close Call and Price check show the listed bid/ask, and tapping Close on a practice options trade shows what the listed quotes would pay for it).</Dot>
           <Dot>The early-exercise value above an option's floor, and dividends in practice option and Close Call trades
             opened before Dec 11, 2026 (they keep the prices they opened with) and in the option-trade returns the app learns which structure to use from.</Dot>
           <Dot>Early assignment and settlement in shares: practice option trades settle in cash at the close (option cards and Close Call say what a real trade would do).</Dot>

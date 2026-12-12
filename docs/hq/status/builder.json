@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-12T08:30:00Z",
-  "last_run": "2026-12-12T08:30:00Z",
+  "updated_at": "2026-12-12T11:30:00Z",
+  "last_run": "2026-12-12T11:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Once tonight's research run stores the new fields, confirm the Brain page's count line reads right on the live site; keep walking Close Call and the Brain page as a finance professor would.",
+  "next": "After the next weekday open, check on the live site that a real options trade's 'If you closed this for real' reads sensible listed quotes; keep walking Close Call, the Portfolio and the Brain page as a finance professor would.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Practice options trades closed at our own estimate with no bid/ask cost, and nothing showed what the same contracts would fetch in a real market, the first thing a finance professor would ask. Now tapping Close on an options trade in the Portfolio shows 'If you closed this for real': on the listed quotes, what selling what you own at the bid and buying back what you're short at the ask would get, the gain that would book beside the practice estimate's, and why they differ (how far the middle of bid and ask is from our estimate, plus what crossing the bid/ask costs), with each strike's bid and ask. Outside 9:30 am-4 pm ET it says the quotes are from the last session, and it warns when quotes are too wide to trust. Information only: the practice close still pays the estimate. 'How the numbers work' says so. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-12T11:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Closed the loose end from my last run: the Brain page showed several counts of the 30-day real-time calls (1,657 in the table, 1,565 and 1,541 in the dividend check, 1,696 in the forward test) and all were explained except the one in the real-time proof for today's #1, 'On 1,553 real-time calls'. A professor adding them up would ask where the rest went. That number leaves out calls the ranker itself ordered (their #1 wasn't the old way's, so nothing to compare) and calls where some idea doesn't yet have the skew reading the rule ranks on, and it is counted at the last nightly check. The page now says so, with the numbers, in the form 'That's 1,553 of the N real-time calls graded 30 days on when it was last checked (date), leaving out X the ranker itself ordered and Y where some idea doesn't have the skew reading yet'. It shows after tonight's research run stores the new counts. Reporting only: which calls count, the gate and the picks are unchanged. Checked on a phone at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed a contradiction a finance professor would catch between two pages. 'How the numbers work' said a new way of ranking goes live after a t of 1.5 and 300 real-time calls, and that the luck bar and the 'holds through time' check are only reported, never part of the gate. But today's #1 comes from a fixed research rule, and for those rules the luck bar (t 3.34 today) and being ahead in at least 3 of 4 stretches ARE required, as the Brain page says. It also wrongly implied every learned model waits for 300 real-time calls (one ranking on its own goes live first and is switched off if real-time calls show it worse). The page now lists the common test, then what each kind needs: fixed rule, blended model, model on its own. Wording only; no gate or pick changed. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-11T08:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed a claim on the Brain page that a finance professor would catch: the box about today's #1 said the research rule had to 'stay ahead in every stretch of time', while the checklist right above it shows it ahead in 3 of 4 (the real rule is at least 3 of 4). It now states the bar as it actually works (luck bar t 3.34 counting each call alone, plain and risk-matched; ahead in at least 3 of 4 stretches; at least as good as the old way on real-time calls) and where the rule stands today: t 5.0 and 5.4, 3 of 4 stretches, and that counted the stricter way (calls close together as one bet) it isn't clear of luck yet (t 2.9). Wording only; nothing about how the #1 is picked changed.",
-      "at": "2026-12-11T05:25:00Z"
     }
   ]
 }

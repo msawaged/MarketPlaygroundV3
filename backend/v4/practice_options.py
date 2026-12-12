@@ -782,3 +782,96 @@ def closed(user_id: str, limit: int = 50) -> list[dict]:
                 "pricing_vol": r["vol"], "open_spot": _open_spot(r), "splits": _split_list(r),
             })
     return out
+
+
+# Closing for real (2026-12-12, Builder). Practice trades close at the model's mark with no bid/ask cost ("What this
+# leaves out" on /methods). A finance reviewer will ask what the same trade would fetch on the listed quotes, so the
+# Portfolio's Close button shows it beside the practice estimate: each leg you own sold at its listed bid, each leg
+# you're short bought back at its ask (the "natural" price), and the middle of the two. Information only: the practice
+# close still pays the mark, and nothing here changes how trades are priced, marked or settled.
+WIDE_LEG = 0.5   # a leg whose bid/ask gap is over half its mid (or has no bid) is too wide to read as a price
+
+
+def exit_from_chain(legs: list[dict], chain: list[dict], spot: float, contracts: int, mark_unit: float,
+                    entry_unit: float, set_aside_unit: float, cash_unit: float = 0.0) -> Optional[dict]:
+    """Pure: what closing `contracts` units of this trade would get on the listed quotes in `chain`
+    (market.option_chain_near rows: type, strike, expiration, bid, ask). Per leg: a long option is sold at its bid, a
+    short one bought back at its ask (natural), or both at the middle (mid); shares at `spot`. Totals are in dollars
+    for the whole trade, beside the practice mark. The gain counts the cash that would come back the way the practice
+    close does (never below losing what was set aside). `cash_unit` = dividends already paid on the trade's shares
+    (in the mark too, so they count the same either way). None when an option leg has no listed contract or no ask."""
+    rows, nat, mid = [], float(cash_unit), float(cash_unit)
+    wide = False
+    for l in legs:
+        sign = 1 if l["action"] == "Buy" else -1
+        q = int(l.get("quantity") or 1)
+        if l["instrument"] == "stock":
+            nat += sign * spot * q
+            mid += sign * spot * q
+            continue
+        exp = date.fromisoformat(l["expiration"])
+        kind = l["option_type"].lower()
+        k = float(l["strike_price"])
+        r = next((c for c in chain if c["type"] == kind and abs(float(c["strike"]) - k) < 0.005
+                  and c["expiration"] == exp), None)
+        if not r or float(r["ask"]) <= 0:
+            return None
+        bid, ask = float(r["bid"]), float(r["ask"])
+        m = (bid + ask) / 2 if bid > 0 else ask / 2
+        leg_wide = bid <= 0 or (ask - bid) > WIDE_LEG * m
+        wide = wide or leg_wide
+        nat += (bid if sign > 0 else -ask) * 100 * q
+        mid += sign * m * 100 * q
+        rows.append({"action": l["action"], "type": kind, "strike": k, "expiration": l["expiration"], "quantity": q,
+                     "bid": round(bid, 2), "ask": round(ask, 2), "wide": leg_wide})
+    if not rows:
+        return None
+    held = set_aside_unit * contracts
+
+    def gain(unit: float) -> float:
+        return round(max(-held, (unit - entry_unit) * contracts), 2)
+    return {"legs": rows, "contracts": contracts,
+            "natural": round(nat * contracts, 2), "mid": round(mid * contracts, 2), "mark": round(mark_unit * contracts, 2),
+            "gain_natural": gain(nat), "gain_mid": gain(mid), "gain_mark": gain(mark_unit),
+            "cost": round((mark_unit - nat) * contracts, 2), "wide": wide}
+
+
+def exit_quote(user_id: str, position_id: str) -> dict:
+    """The listed-quote side of closing one open practice options trade (exit_from_chain), at the Portfolio's marks.
+    {'available': False, 'why': ...} when it can't be read (expired, a leg not listed, the quote feed unavailable)."""
+    eng = _engine()
+    with eng._get_db_connection() as conn:
+        init(conn)
+        r = conn.execute("SELECT * FROM option_positions WHERE position_id = ? AND user_id = ? AND status = 'open'",
+                         (position_id, user_id)).fetchone()
+        if not r:
+            return {"available": False, "why": "That trade is already closed."}
+        r = _apply_splits(conn, [r])[0]
+    legs = json.loads(r["legs"])
+    if _past_expiry(legs):
+        return {"available": False, "why": "It has expired: it settles at the expiration-day close, not on quotes."}
+    try:
+        spot = float(market.latest_price(r["ticker"]))
+    except Exception:
+        return {"available": False, "why": "Live prices didn't load just now."}
+    mlegs, _src = mark_legs(r["ticker"], legs, spot)
+    sdiv = _stock_divs(r["ticker"], mlegs, market.today())
+    mark = unit_value(mlegs, spot, r["vol"]) + sdiv
+    opts = [l for l in legs if l["instrument"] == "option"]
+    chain: list[dict] = []
+    try:
+        for exp in sorted({l["expiration"] for l in opts}):
+            ks = [float(l["strike_price"]) for l in opts if l["expiration"] == exp]
+            mid_k = (min(ks) + max(ks)) / 2
+            band = max(abs(k / mid_k - 1) for k in ks) + 0.01
+            chain += market.option_chain_near(r["ticker"], mid_k, date.fromisoformat(exp), days=0, band=band)
+    except Exception:
+        chain = []
+    got = exit_from_chain(legs, chain, spot, r["contracts"], mark, r["entry_value"], r["set_aside"], sdiv)
+    if not got:
+        return {"available": False, "why": "Not every strike in this trade has a listed quote right now."}
+    try:
+        regular = market.is_open()
+    except Exception:
+        regular = None
+    return {"available": True, "ticker": r["ticker"], "spot": spot, "market_open": regular, **got}

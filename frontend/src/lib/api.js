@@ -212,6 +212,11 @@ export function paperTradeOptions({ ticker, structure, trade_legs, contracts, be
   });
 }
 
+/** What closing a practice options trade would get on the listed quotes (information only). */
+export function optionExitQuote(positionId) {
+  return request(`/v4/practice/exit_quote?${new URLSearchParams({ user_id: userId(), position_id: positionId })}`);
+}
+
 export function closeOption(positionId) {
   return request("/api/paper-trading/close_option", { method: "POST", body: { user_id: userId(), position_id: positionId } });
 }

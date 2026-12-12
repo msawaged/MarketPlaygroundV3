@@ -487,6 +487,18 @@ async def broker_exit_cancel(eid: str, authorization: Optional[str] = Header(Non
     return await _broker_call(lambda t: exits.cancel(brokerage._require(t), eid), _token(authorization))
 
 
+@router.get("/practice/exit_quote")
+async def practice_exit_quote(user_id: str, position_id: str):
+    """What closing one open practice options trade would get on the listed quotes (sell what you own at the bid, buy
+    back what you're short at the ask), beside the practice estimate. Information only: the practice close is unchanged."""
+    from backend.v4 import practice_options
+    try:
+        return await run_in_threadpool(practice_options.exit_quote, user_id[:80], position_id[:80])
+    except Exception as e:
+        print(f"[v4] exit quote failed: {e}")
+        return {"available": False, "why": "The listed quotes didn't load just now."}
+
+
 @router.get("/price_check")
 async def price_check(underlying: str, option_type: str, strike: float, expiration: str, pick_id: Optional[str] = None,
                       card_premium: Optional[float] = None, card_vol: Optional[float] = None,
