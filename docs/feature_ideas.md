@@ -1056,3 +1056,47 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   don't tune it. Strictly reporting only: `_passes`, `fit_production`, `live_check` and the luck bar keep reading what
   they read today. Whether the rule-activation proof should require q >= some number of stretches is Murad's call via
   docs/brain_upgrades.md, and only in the stricter direction.
+
+## 2026-12-12 — "Early reads flip": show how often a call that's behind (or ahead) after a week ends the other way
+- **Area:** app (learning loop; My beliefs and the practice Portfolio). Information only.
+- **Status:** proposed.
+- **Problem:** every call shows a live chip from day one ("✓ Your call is playing out" / "Not playing out yet", with
+  "x% vs S&P"), and early graded checks add only "An early read: your call is judged at the 90-day check." Nothing
+  says how little an early read predicts. The app's own grades show it predicts little (read-only query on `outcomes`,
+  2026-12-12, all 23,279 picks graded at both the 7-day and 90-day checks; pick level, mostly the app's practice calls):
+  - after **7 days**, 49.2% of picks trailed the S&P in their called direction; **43.6% of those** (21.5% of all) were
+    ahead at 90 days, and 40% of those ahead at 7 days ended behind (20.3% of all). The 7-day and 90-day excess returns
+    correlate only 0.25.
+  - after **30 days**, 48.5% trailed; 31.8% of those (15.4% of all) were ahead at 90 days. Even picks more than 5 pts
+    behind at 30 days (23.8% of all) ended ahead 22.7% of the time.
+  A person who checks the chip daily sees a coin-flip-like signal and is pushed to judge (and, in practice, to sell)
+  long before the call is graded.
+- **Sources:** Benartzi & Thaler (1995), "Myopic Loss Aversion and the Equity Premium Puzzle", Quarterly Journal of
+  Economics 110(1), 73-92: https://ideas.repec.org/a/oup/qjecon/v110y1995i1p73-92..html (NBER w4369:
+  https://www.nber.org/papers/w4369): loss-averse investors who evaluate often feel more losses and take less risk than
+  their horizon warrants. Gneezy & Potters (1997), "An Experiment on Risk Taking and Evaluation Periods", QJE 112(2),
+  631-645: https://ideas.repec.org/a/oup/qjecon/v112y1997i2p631-645..html (PDF:
+  https://Rady.ucsd.edu/_files/faculty-research/uri-gneezy/evaluation-periods.pdf): people given frequent feedback bet
+  less and earned less than people given the same bets with infrequent feedback. Haigh & List (2005, Journal of Finance
+  60(1)) find the same, more strongly, in professional traders. The fix the literature points to is not hiding results
+  but framing them at the horizon that matters: show early moves next to how often they reverse by the real check.
+- **Build sketch (S):**
+  - `backend/v4/baserate.py` (beside the outside-view cells, same call-level unit as `belief_right` / `YourSpot`, not
+    pick level): a nightly cell per direction x early check (7, 30) x final check (the call's own checkpoint, usually 90):
+    n, share behind early, share of those ending ahead, share ahead early ending behind, correlation; cells under 100
+    calls hidden, like the base rate. Stored in kv (e.g. `baserate:flip`), served with the existing base-rate route.
+    Uses only grades already made (no prices, no look-ahead: both checks are already graded outcomes).
+  - `frontend/src/components/MyCallsPage.jsx`: under the "playing out / not yet" chip while the call is before its own
+    check, one grey line, e.g. "Early read. Of 1,840 bullish calls behind the S&P after a week, 44% finished ahead at 90
+    days." `YourSpot`'s "An early read" line gets the same number for its checkpoint. `PracticePage.jsx`: the same line
+    on share positions held under 90 days (the stock's own call cell if the trade came from a call, else the overall cell).
+  - `lib/` helper + `.test.mjs` for the wording; Methods page sentence; What's new line.
+  - Backend test: planted outcomes where early and final are independent -> ~50% flip; perfectly persistent -> 0%;
+    cells under 100 calls hidden.
+- **How we'd know it worked:** the line appears on open calls with real counts; in the "After you sold" tally (built
+  2026-12-04), the share of practice trades sold within 30 days of opening, and of losers sold before their call's
+  check, falls over the following weeks (compare 4 weeks before and after; descriptive, small n, so read loosely).
+- **Risks:** must not read as "hold your losers" (the opposite bias, the disposition effect, which "After you sold"
+  already shows): state both directions (behind-to-ahead and ahead-to-behind) every time, and no advice. Pick-level
+  numbers above mix in practice/seed calls; the built version should use calls, and say "calls like it: mostly the
+  app's practice calls" as `YourSpot` does. Reporting only: nothing feeds ranking, research gates, grading or real money.

@@ -1,9 +1,9 @@
 {
  "key": "scout",
- "updated_at": "2026-12-11T19:30:00Z",
- "last_run": "Idea 28 (last month's move plus unusual trading) is almost fully filled in and shows nothing so far. Added idea 29: avoid stocks that had the worst crash days over the past year, which research finds keep lagging for months. Proposed a stricter luck check: count how many separate stretches of time back each result, because the real-time numbers right now come from about two weeks of calls and overstate how sure we can be.",
- "working_on": "Waiting for idea 29's crash-day number to be filled in on older calls, and for idea 28 to finish filling in.",
- "next": "Next run: record ideas 28 and 29 once their data is complete, plus one new idea and one feature proposal.",
+ "updated_at": "2026-12-12T18:30:00Z",
+ "last_run": "Idea 28 (last month's move plus unusual trading) is now complete: it does nothing. Idea 29 (avoid stocks with the worst crash days) is nearly complete and points the wrong way here: those stocks actually did better in our calls, mostly because they are the more volatile ones. Added idea 30: favour stocks whose holders are sitting on gains (price well above what they paid), which research links to people's reluctance to sell at a loss. Proposed showing people how often an early lead or lag flips by the time a call is graded (in our data, 44% of picks behind after a week ended ahead at 90 days).",
+ "working_on": "Waiting for idea 30's number to be filled in on older calls, and for idea 29 to finish filling in.",
+ "next": "Next run: record ideas 29 and 30 once their data is complete, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

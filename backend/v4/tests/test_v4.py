@@ -8674,3 +8674,84 @@ def test_left_tail_risk_rule_and_enrich_backfill(monkeypatch):
     num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-ltx'")["features"])["num"]
     assert abs(num["ltail"] - market.ltail(crash, 199)) < 1e-12 and num["ltail"] > 0.02
     assert num["atv"] == 0.3 and num["st"] == 0.01
+
+
+def test_capital_gains_overhang_rule_and_enrich_backfill(monkeypatch):
+    from backend.v4 import market, research
+    import datetime as _dt, random as _r
+    rng = _r.Random(1212)
+    n = 400
+    dates = [(_dt.date(2022, 1, 3) + _dt.timedelta(days=k)).isoformat() for k in range(n)]
+    i = n - 1
+    flat_v = [1e6] * n
+    # a flat stock: everyone paid the price it trades at, no overhang
+    assert abs(market.cgo([50.0] * n, flat_v, i)) < 1e-12
+    # traded at 100 for a long time, then jumped to 150: holders sit on a gain; the mirror image sits on a loss
+    up = [100.0] * 300 + [150.0] * 100
+    down = [100.0] * 300 + [50.0] * 100
+    g, lo = market.cgo(up, flat_v, i), market.cgo(down, flat_v, i)
+    assert 0 < g < 1 / 3 and -1 < lo < 0
+    # the reference price leans to where volume was heavy: heavy trading after the jump resets the base -> smaller gain
+    heavy = [1e6] * 300 + [5e6] * 100
+    assert 0 <= market.cgo(up, heavy, i) < g
+    # exact one-day check: lag 0, turnover 0.5 on two days -> weights 0.25 (old) and 0.5 (new)
+    v = market.cgo([10.0, 20.0], [1.0, 1.0], 1, lag=0, turn=0.5, min_n=2)
+    assert abs(v - (1 - (0.25 * 10 + 0.5 * 20) / 0.75 / 20)) < 1e-12
+    # lagged a week: the last 5 sessions don't count
+    spike = [100.0] * 395 + [200.0] * 5
+    assert abs(market.cgo(spike, flat_v, i)) < 1e-12
+    assert market.cgo(up, flat_v, 200) == 0.0                                             # under 250 usable days
+    assert market.cgo([], [], i) == 0.0 and market.cgo(up, flat_v[:10], i) == 0.0       # no data / misaligned volumes
+    assert market.cgo(up, flat_v, n + 3) == 0.0
+    gaps_v = list(flat_v)
+    gaps_v[i - 50] = 0.0                                                                  # zero-volume day skipped
+    assert abs(market.cgo(up, gaps_v, i) - g) < 0.01
+    assert market.cgo([1.0] * 300 + [100.0] * 100, flat_v, i) <= 1.0
+    assert market.cgo([100.0] * 300 + [1.0] * 100, flat_v, i) == -1.0                   # clipped
+    later = up[:330] + [c * (0.3 + rng.random()) for c in up[330:]]
+    assert market.cgo(later, flat_v, 329) == market.cgo(up, flat_v, 329)                 # no look-ahead
+    assert "cgo" in research.FEATS and "cgo" in research.DIRECTIONAL and "cgo" not in research.NEUTRAL
+    rule = research.fixed_rules()["capital gains overhang (z_cgo)"]
+    assert rule({"z_cgo": 1.0}) > rule({"z_cgo": -1.0})
+    # planted: big unrealised gains drift up (and, for bearish calls, shorting the biggest loss pays); the rule finds it
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-cg-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            c = rng.uniform(-0.4, 0.4)
+            ex = c * 0.05 if not bear else -c * 0.05
+            pid = f"p-cg-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0,
+                        db.dumps({"num": {"cgo": c}}), q + 1))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.003), asof))
+    r = research.run(data=research.load())["results"]["capital gains overhang (z_cgo)"]
+    assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3
+    # enrich backfills cgo as of each pick's own date only, leaving the other features alone
+    monkeypatch.setattr(market, "daily_closes", lambda s: (dates, later))
+    monkeypatch.setattr(market, "daily_volumes", lambda s: flat_v)
+    for name in ("vp_features", "resid_features", "fip_features", "max_features", "echo_features", "mad_features",
+                 "amihud_features", "co_features", "seas_features", "dbeta_features", "ivol_features", "ltr_features",
+                 "delay_features", "rskew_features", "coskew_features", "cvvol_features", "hi_age_features",
+                 "ldvol_features", "vov_features", "rmom_features", "eslope_features", "ear_features", "acc_features",
+                 "corr_features", "st_features", "atv_features", "ltail_features"):
+        monkeypatch.setattr(market, name, lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    have = {"mom60": 0.1, "vp_poc_dist": 0.2, "reg_trend": 1.0, "mu_dist": 0.0, "fip_id": -0.3, "resid_mom": 1.0,
+            "beta": 1.2, "max5": 0.03, "mom_12_7": 0.4, "mad": 0.05, "amihud": 2.5, "co": 0.3, "seas": 0.02,
+            "dbeta": 0.1, "ivol": 0.25, "ltr": 0.4, "delay": 0.3, "rskew": 0.7, "coskew": -0.2, "cvvol": 0.9,
+            "hi_age": 0.4, "ldvol": 16.0, "vov": 0.2, "rmom": 1.1, "eslope": 0.6, "ear": 0.05, "acc": 0.12,
+            "corr": 0.6, "st": 0.01, "atv": 0.3, "ltail": 0.05}
+    asof = dates[329]
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-cgx", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-cgx", "b-cgx", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-cgx", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-cgx'")["features"])["num"]
+    assert abs(num["cgo"] - market.cgo(up, flat_v, 329)) < 1e-12 and num["cgo"] > 0.05
+    assert num["ltail"] == 0.05 and num["atv"] == 0.3

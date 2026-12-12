@@ -156,6 +156,8 @@ def make_features(
         "atv": market.get("atv", 0.0),
         # left-tail risk: 5% expected shortfall of daily returns over ~a year, as a positive loss (research + ranker v2 only; not MODEL_NUMERIC)
         "ltail": market.get("ltail", 0.045),
+        # capital gains overhang: price vs the turnover-weighted price holders paid, ~3 years (research + ranker v2 only; not MODEL_NUMERIC)
+        "cgo": market.get("cgo", 0.0),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),

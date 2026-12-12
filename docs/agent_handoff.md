@@ -4514,3 +4514,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   paper-traded the narrowed card (Portfolio: Buy $185 / Sell $212.50, max loss $951).
 - Files: backend/v4/{strategy,library,engine}.py, backend/v4/tests/test_fit_budget_narrow.py (new),
   frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-12 ~18:30 UTC (CTO scout, key `scout`): idea 30 (capital gains overhang) + "early reads flip" proposal
+- No new HQ messages from Murad (latest #3).
+- Research: idea 28 (short-term momentum, z_mom20 x z_atv) recorded as final: nothing there (+0.08%, t 0.25). Idea 29
+  (left-tail, -z_ltail) interim at 98.8% coverage: -1.92% (t -5.86, t_nw -1.91), the paper's direction loses here.
+- New idea 30: capital gains overhang (Grinblatt & Han 2005). New feature `cgo` (1 - turnover-weighted reference price /
+  price, lagged 5 sessions, ~3 years of closes + volumes, turnover proxy 0.8% x volume / mean volume): `market.cgo` /
+  `cgo_features`, in `market.features`, `nn.make_features` (not MODEL_NUMERIC), `research.FEATS` + `DIRECTIONAL`,
+  `research.enrich` backfill (as of each pick's own date), fixed rule `capital gains overhang (z_cgo)`; Brain page label
+  in `frontend/src/lib/luck.js`. Test: `test_capital_gains_overhang_rule_and_enrich_backfill`.
+- Proposal (docs/feature_ideas.md): "Early reads flip": show how often calls behind/ahead after 7 or 30 days end the
+  other way at their own check (43.6% of picks behind at 7 days ended ahead at 90). Proposed, not built.
+- Gates (`_passes`, `fit_production`, activation rules) untouched.
+- Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
+  docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.

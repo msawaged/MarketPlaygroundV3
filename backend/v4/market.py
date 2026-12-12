@@ -1752,6 +1752,49 @@ def ltail_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"ltail": ltail(closes, i) if i >= 0 else 0.045}
 
 
+def cgo(closes: list[float], vols: list[float], i: int, window: int = 750, lag: int = 5, turn: float = 0.008,
+        min_n: int = 250) -> float:
+    """Capital gains overhang (Grinblatt & Han 2005, "Prospect theory, mental accounting, and momentum", JFE 78(2),
+    311-339): how far the price sits above the average price current holders paid, as a share of the price. The
+    reference price is a turnover-weighted average of past prices: the weight of day k is the share that turned over
+    that day times the share that has not turned over since, V_k * prod_{j>k}(1 - V_j), normalised to sum to one.
+    Investors who sit on losses are slow to sell (the disposition effect), so stocks with a big unrealised gain are held
+    back below value and drift up later; stocks under water drift down. The paper finds the overhang drives momentum
+    profits (past returns lose their predictive power once it is controlled for). Like the paper, everything is lagged
+    `lag` sessions (a week) to keep the latest bid-ask bounce out: CGO = 1 - RP / P, both as of index i - lag.
+    We have no share counts, so daily turnover is a typical `turn` (0.8% a day) scaled by the day's volume over the
+    stock's mean volume in the window (capped at 0.5): the shape of the weights follows the stock's own trading, the
+    overall speed is a typical US stock's. Uses closes and volumes up to index i only; days with a missing close or
+    zero volume are skipped. 0.0 (neutral) with fewer than `min_n` usable days. Clipped to [-1, 1]."""
+    e = i - lag
+    if e < 0 or i >= len(closes) or len(vols) != len(closes):
+        return 0.0
+    days = [(closes[k], vols[k]) for k in range(max(0, e - window + 1), e + 1)
+            if closes[k] and closes[k] > 0 and vols[k] and vols[k] > 0]
+    if len(days) < min_n:
+        return 0.0
+    mv = sum(v for _, v in days) / len(days)
+    survive, wsum, psum = 1.0, 0.0, 0.0
+    for px, v in reversed(days):
+        t = min(0.5, turn * v / mv)
+        w = t * survive
+        wsum += w
+        psum += w * px
+        survive *= 1.0 - t
+    if wsum <= 0 or closes[e] <= 0:
+        return 0.0
+    val = 1.0 - (psum / wsum) / closes[e]
+    return max(-1.0, min(1.0, val))
+
+
+def cgo_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"cgo": ...} using closes and volumes up to as_of only."""
+    dates, closes = daily_closes(symbol)
+    vols = daily_volumes(symbol)
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"cgo": cgo(closes, vols, i) if i >= 0 and vols else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1875,6 +1918,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "st": st(dates, closes, sdates, scloses, i),
         "atv": atv(daily_volumes(symbol), i),
         "ltail": ltail(closes, i),
+        "cgo": cgo(closes, daily_volumes(symbol), i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

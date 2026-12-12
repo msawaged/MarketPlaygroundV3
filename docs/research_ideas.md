@@ -1061,7 +1061,15 @@ the app's (52.9%).
   stretches (-0.36%, +0.15%, -0.06%, latest +0.49%); decay slope +0.86% (t_nw 1.83), no CUSUM alarm. Same #1 as the app
   22% of the time and -0.61% behind it where they differ (n_diff 2,097, t -1.09). The last 1.2% of calls can't move
   this much; record as final once `atv` is out of `provisional`.
-- **Result:** pending (final read once `atv` coverage >= 99%).
+- **Result (run 2026-12-12 17:34 UTC, n=2,703, `atv` coverage 100%, out of provisional):** nothing there; the turnover
+  split adds nothing to last month's return in our calls. Raw lift +0.08% (beat 50.6%, t 0.25, t_nw 0.25, block t 0.53
+  on 7 stretches); risk-matched +0.10% (beat 51.4%, t 0.32, t_nw 0.32). lift_w +0.12% (t 0.48), median call +0.21%,
+  top10_share 4.9 (sum near zero). Ahead in 2 of 4 stretches (-0.22%, +0.24%, 0.00%, latest +0.32%), the narrowest
+  block spread on the board (0.5%) because it is close to random; decay slope +0.69% (t_nw 1.48), no CUSUM alarm. Same
+  #1 as the app 22% of the time and -0.58% behind it where they differ (n_diff 2,099, t -1.03, t_nw -0.66). Plain
+  short-term reversal (-z_mom20) is +0.60% (t 1.96, t_nw 1.32) on the same calls, so conditioning on unusual volume
+  took a weak signal to zero rather than sharpening it. Far below the luck bar (3.34 at 59 tests / 61 tries ever).
+  Not a candidate; z_atv stays available to the learned models.
 
 ### 29. Left-tail momentum: avoid the stock with the biggest recent crash days (Atilgan, Bali, Demirtas & Gunaydin)
 - **Added:** 2026-12-11
@@ -1100,4 +1108,50 @@ the app's (52.9%).
   -z_rskew are both positive they lean opposite ways on the left tail, and the risk-matched numbers say which holds.
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.045; trust the result once `ltail` is
   out of `provisional` (coverage share >= 99%). Backfilled after `atv` in the same loop (closes only, cheap).
+- **Interim (run 2026-12-12 17:34 UTC, n=2,703, `ltail` coverage 98.8%, still provisional; not final):** the paper's
+  direction loses in our calls. Raw lift **-1.92%** (beat 46.0%, t -5.86, t_nw -1.91, block t -1.51 on 7 stretches);
+  risk-matched -0.96% (beat 49.2%, t -3.07, t_nw -1.29); lift_w -1.01% (t -4.18, t_nw -1.44), median call -0.48%.
+  Behind in all 4 stretches (-3.74%, -2.35%, -0.44%, latest -1.17%). Same #1 as the app 17% of the time and -2.96%
+  behind it where they differ (n_diff 2,234, t -5.71, t_nw -1.76). n_eff only 287 of 2,703: the calls that drive it
+  share market stretches, so the plain t overstates it about threefold. Read: avoiding crash-prone stocks mostly means
+  avoiding volatile ones, and "high vol (z_vol60)" led in our test period (+1.05%, t 2.52); risk-matching halves the
+  gap, as expected if it is mostly that. The mirror rule (pick the biggest left tail) is not tested and would be an
+  after-the-fact flip, so it isn't added. Record as final once `ltail` is out of `provisional`.
+- **Result:** pending (final read once `ltail` coverage >= 99%).
+
+### 30. Capital gains overhang: holders sitting on gains (Grinblatt & Han)
+- **Added:** 2026-12-12
+- **Source:** Grinblatt & Han (2005), "Prospect theory, mental accounting, and momentum", Journal of Financial
+  Economics 78(2), 311-339: https://ideas.repec.org/a/eee/jfinec/v78y2005i2p311-339.html (working paper:
+  https://econpapers.repec.org/RePEc:ysm:wpaper:amz2533). Investors who hold on to losers and sell winners too early
+  (the disposition effect, from prospect theory and mental accounting) keep prices from reaching value; the gap closes
+  slowly, which looks like momentum. A turnover-weighted proxy for holders' unrealised gain (capital gains overhang,
+  CGO) predicts returns, and past returns lose their predictive power once CGO is controlled for. Same measure used by
+  Wang, Yan & Yu (2017, JFE 123(2)), 1964-2014: Fama-MacBeth coefficient on CGO 1.18 (t 7.48):
+  https://www.pbcsf.tsinghua.edu.cn/__local/9/08/79/DAC6460A5597513BE0C72991D32_F2904059_C0A4B.pdf . Related: Frazzini
+  (2006), "The Disposition Effect and Underreaction to News", Journal of Finance (NBER w8734).
+- **Why:** our momentum rows measure the path of the price (12-1, smooth, residual, echo, risk-adjusted, Clenow,
+  acceleration) and our volume-profile rows measure where the most shares traded over 120 days (vp_poc_dist). None
+  measures the price against what current holders actually paid, with old purchases fading out as shares change hands,
+  which is the paper's channel. If the disposition effect drives our momentum results, this should match or beat them
+  where it picks a different #1. Its horizon (months) fits our ~90-day hold.
+- **Computed as:** `cgo` = 1 - RP / P, both as of 5 sessions before the pick's date (the paper lags a week to keep bid-ask
+  bounce out); RP = sum_k w_k P_k / sum_k w_k over the last 750 sessions (~3 years) up to then, w_k = V_k x prod_{j>k}
+  (1 - V_j), with V_k the day's turnover. We have no share counts, so V_k = 0.8% x (day's volume / the stock's mean
+  volume in the window), capped at 0.5: the shape of the weights follows the stock's own trading, the overall speed is a
+  typical US stock's (~200% a year; at that speed purchases from 3 years back keep under 1% weight). Days with a missing
+  close or zero volume are skipped; 0.0 (neutral, also the default fill) with under 250 usable days; clipped to [-1, 1].
+  Differences from the paper: weekly data over 5 years with real turnover; daily over 3 years with the proxy; we rank a
+  belief's few ideas, not the cross-section. `market.cgo` / `market.cgo_features`; stored for new picks via
+  `market.features` and `nn.make_features` (not MODEL_NUMERIC); backfilled for older picks by `research.enrich` (other
+  features untouched). Directional (bearish calls flip it, so the rule shorts the stock with the biggest unrealised
+  loss). Research rule: `capital gains overhang (z_cgo)`; `z_cgo` is also available to the learned ridge/gbm/net once its
+  coverage passes (learn_keys). Brain page label: "its price vs what holders paid".
+- **What to look at:** raw and risk-matched lift, t, t_nw, block t (lift_t_im), lift_w, same_as_app / lift_diff,
+  pos_blocks / last_block_lift and the luck bar (now 62 tries). Read it next to "12-1 momentum", "intermediate momentum
+  (z_mom_12_7)" (+1.03%, t 3.02 today) and "near most-traded price (vp)": if it only restates momentum, its lift will
+  track z_mom_12_7 closely; the paper's claim is that it should do at least as well.
+- **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `cgo` is out
+  of `provisional` (coverage share >= 99%). Backfilled after `ltail` in the same loop (closes and volumes, ~750 days a
+  pick, cheap).
 - **Result:** pending.
