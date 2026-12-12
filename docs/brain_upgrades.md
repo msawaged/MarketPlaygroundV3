@@ -1148,3 +1148,28 @@ rankers into the first live record. No job, gate or data path is broken.
 **What would count as a win next week.** Same as Dec 10: the rule's first live 7-day grades put the #1 ahead of the
 belief's other ideas over several call dates (preview +0.54%), and the CUSUM stays quiet. If they trail the app's old
 #1 (+0.23%), look first at the bullish-ETF #1s (watch item from Dec 10).
+
+## 2026-12-12 ~20:45 UTC (weekly) — Nothing built: the live rule's own first grades are still 2-3 days out
+
+**Checked.** Health OK (learning 19:26 UTC, grading Dec 11 22:48 UTC; next grading Dec 15 05:13 UTC). HQ: no new
+messages from Murad (latest #3). No brain-side "proposed" items in docs/feature_ideas.md ("Early reads flip" was built
+by the Builder today; it is display only). Ranker v2 stays **on** with "avoid right-skewed stocks (-z_rskew)" after the
+20:24 refit: walk-forward +1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), beat 53.4%, 3 of 4 stretches ahead,
+block t-test t_im 2.24 (2.45 needed, reporting only), CUSUM quiet, decay not clear (t_nw -0.97). Real-time proof:
+**1,701** filled 30-day calls, rule **+1.98%** vs the app's #1 **+0.85%** (0 missing inputs). App's own order, real
+time 7-day (38 call dates): +0.19% (t_nw 1.28). NN shadow unchanged (11,408 rows, lift +0.58%, t 1.21; 90-day labels,
+real-time calls reach 90 days from late January), as expected.
+
+**Looked at, not built.**
+1. *Brain page shows the market regime as "unknown" with zeros.* `market.regime_state` caches a failed SPY fetch for
+   the whole day in the web process. I checked whether the same failure could store zero regime flags into training
+   rows via `research.enrich` (read-only SQL): **0** of 30,569 enriched picks since May have all three regime flags at
+   zero, so the training data is clean. It's a display-only glitch on the Brain page, not a results problem; left for
+   the Builder/Polish if it persists.
+2. *Anything that changes how the #1 is chosen.* Same reason as Dec 10-11: the first 7-day grades of #1s the rule
+   chose itself (calls from Dec 7 evening on) land with the Dec 15 05:13 UTC grading run. Changing the ranker before
+   that would mix two rankers into its first live record.
+
+**What would count as a win next week.** Unchanged: the rule's first live 7-day grades put the #1 ahead of the
+belief's other ideas over several call dates (preview +0.54%) and the CUSUM stays quiet. If they trail the app's old
+#1 (+0.23%), look first at the bullish-ETF #1s (watch item from Dec 10).

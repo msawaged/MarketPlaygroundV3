@@ -4555,3 +4555,9 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/baserate.py, backend/v4/tests/test_early_reads_flip.py (new), frontend/src/lib/earlyRead{.js,.test.mjs},
   frontend/package.json, frontend/src/components/{MyCallsPage,MethodsPage,WhatsNew}.jsx, frontend/src/components/chat/HowSure.jsx,
   docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-12 ~20:45 UTC (Brain weekly CTO, key `brain`): nothing built
+- No new HQ messages from Murad (latest #3). Health OK; ranker v2 rule -z_rskew still on; NN shadow unchanged.
+- Waiting for the rule's first own 7-day grades (Dec 15 05:13 UTC grading). Brain page regime "unknown" is a cached
+  failed SPY fetch in the web process (display only; enriched training rows checked clean).
+- Files: docs/brain_upgrades.md, docs/agent_handoff.md, docs/hq/status/brain.json.
