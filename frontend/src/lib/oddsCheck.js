@@ -5,6 +5,13 @@ const pc = (p) => `${Math.round(Number(p || 0) * 100)}%`;
 // The gap as the reader would work it out from the two rounded percentages shown, so the numbers add up.
 const gapPts = (x) => Math.round(Number(x.won || 0) * 100) - Math.round(Number(x.odds || 0) * 100);
 const pts = (g) => `${Math.abs(g)} point${Math.abs(g) === 1 ? '' : 's'}`;
+// With few closing days the clustered error rests on few independent pieces, so the backend's bar is Student's t
+// with days - 1 degrees of freedom (2.18 at 13 days), not 2. Said when it rounds above 2.0, so the reader can check.
+export function barNote(x) {
+  const b = Number(x && x.bar);
+  if (!Number.isFinite(b) || b.toFixed(1) === '2.0' || b < 2) return '';
+  return `with only ${x.days} closing days, a gap has to be ${b.toFixed(1)} times its error to count, not the usual 2`;
+}
 
 export function oddsCheckText(check, minDays = 5, swing = null) {
   const o = check && check.overall;
@@ -17,7 +24,11 @@ export function oddsCheckText(check, minDays = 5, swing = null) {
   if (o.verdict === 'too_early') {
     verdict = `Too early to say whether that gap is real: questions closing on the same day share one market move, so each day counts once and the check waits for ${minDays} days (${o.days} so far).`;
   } else if (o.verdict === 'fits') {
-    verdict = 'That is within what luck would explain (each closing day counted once): so far the odds have meant about what they say.';
+    const g = gapPts(o);
+    const bn = barNote(o);
+    verdict = Math.abs(g) >= 3
+      ? `Favourites won ${pts(g)} ${g > 0 ? 'more' : 'less'} often than their odds said, but that is within what luck would explain (each closing day counted once${bn ? `; ${bn}` : ''}): so far the odds can't be told apart from meaning what they say.`
+      : `That is within what luck would explain (each closing day counted once${bn ? `; ${bn}` : ''}): so far the odds have meant about what they say.`;
   } else if (o.verdict === 'favourites_won_more') {
     tone = 'notable';
     const sv = swing && swing.verdict;
@@ -29,10 +40,10 @@ export function oddsCheckText(check, minDays = 5, swing = null) {
     } else {
       why = 'A usual reason is options pricing in bigger swings than stocks then make, which pulls the odds toward 50/50; the swing check below tests that.';
     }
-    verdict = `Favourites won ${pts(gapPts(o))} more often than their odds said, more than luck would explain even counting each closing day once. So the odds have been too close to 50/50. ${why} But ${o.days} days is a short record and a few strong market days can do this too, so it's a first look, not a rule to trade on.`;
+    verdict = `Favourites won ${pts(gapPts(o))} more often than their odds said, more than luck would explain even counting each closing day once${barNote(o) ? ` (${barNote(o)})` : ''}. So the odds have been too close to 50/50. ${why} But ${o.days} days is a short record and a few strong market days can do this too, so it's a first look, not a rule to trade on.`;
   } else if (o.verdict === 'favourites_won_less') {
     tone = 'notable';
-    verdict = `Favourites won ${pts(gapPts(o))} less often than their odds said, more than luck would explain even counting each closing day once: the odds have been too sure. ${o.days} days is a short record, so it's a first look, not a rule to trade on.`;
+    verdict = `Favourites won ${pts(gapPts(o))} less often than their odds said, more than luck would explain even counting each closing day once${barNote(o) ? ` (${barNote(o)})` : ''}: the odds have been too sure. ${o.days} days is a short record, so it's a first look, not a rule to trade on.`;
   }
   const rows = (check.bands || []).map((b) => ({
     band: b.band,
@@ -59,7 +70,8 @@ export function swingText(swing, minDays = 5) {
   if (swing.verdict === 'too_early') {
     verdict = `Too early to say: moves closing on the same day share one market, so each day counts once and the check waits for ${minDays} days (${swing.days} so far).`;
   } else if (swing.verdict === 'as_priced') {
-    verdict = 'That is within what luck would explain (each closing day counted once): so far the options have priced the size of the moves about right.';
+    const bn = barNote(swing);
+    verdict = `That is within what luck would explain (each closing day counted once${bn ? `; ${bn}` : ''}): so far the options have priced the size of the moves about right.`;
   } else if (swing.verdict === 'smaller') {
     tone = 'notable';
     verdict = 'The stocks swung less than the options priced in, more than luck would explain even counting each closing day once. Pricing in too much movement pulls the odds toward 50/50.';

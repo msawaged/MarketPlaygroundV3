@@ -1809,10 +1809,21 @@ def trades_total(views: list[dict]) -> Optional[dict]:
 MIN_VERDICT_DAYS = 5   # expiration days before the record says better / worse at all
 
 
+def luck_bar(days: int) -> float:
+    """How many errors a clustered gap must clear before a verdict says 'more than luck'. The error is clustered by
+    closing day, so it rests on only `days` independent pieces; with that few, the usual 2 is too lax (Cameron,
+    Gelbach & Miller 2008: compare to Student's t with days - 1 degrees of freedom). 2-sided 5%, never below 2:
+    2.78 at 5 days, 2.18 at 13, 2.09 at 20, about 2.0 from 60 on."""
+    if days < 2:
+        return float("inf")
+    from scipy import stats
+    return max(2.0, round(float(stats.t.ppf(0.975, days - 1)), 3))
+
+
 def record_verdict(rows: list[dict]) -> dict:
     """Is the brain's lean beating the market's odds, or is that luck? Questions that close on the same day share one
     market move (15 stocks don't fall separately), so the error on the Brier gap is clustered by expiration day: each
-    day counts once. 'too_early' until MIN_VERDICT_DAYS days are graded; then better / worse only past 2 errors."""
+    day counts once. 'too_early' until MIN_VERDICT_DAYS days are graded; then better / worse only past luck_bar(days) errors."""
     by_day: dict = {}
     for r in rows:
         d = brier(float(r["market_p"]), bool(r["above"])) - brier(float(r["brain_p"]), bool(r["above"]))
@@ -1826,15 +1837,17 @@ def record_verdict(rows: list[dict]) -> dict:
     if days >= 2:
         resid = sum((sum(v) - len(v) * gain) ** 2 for v in by_day.values())
         se = math.sqrt(resid * days / (days - 1)) / n
+    bar = luck_bar(days)
     if days < MIN_VERDICT_DAYS or se is None:
         verdict = "too_early"
-    elif gain > 2 * se:
+    elif gain > bar * se:
         verdict = "better"
-    elif gain < -2 * se:
+    elif gain < -bar * se:
         verdict = "worse"
     else:
         verdict = "about_same"
-    return {"days": days, "gain": round(gain, 5), "se": round(se, 5) if se is not None else None, "verdict": verdict}
+    return {"days": days, "gain": round(gain, 5), "se": round(se, 5) if se is not None else None, "verdict": verdict,
+            "bar": bar if days >= 2 else None}
 
 
 ODDS_BANDS = ((0.50, 0.55, "50–55%"), (0.55, 0.65, "55–65%"), (0.65, 1.01, "65% or more"))
@@ -1845,7 +1858,7 @@ def odds_check(rows: list[dict]) -> dict:
     (odds max(p, 1-p)), so a 40% YES is a 60% NO. Bands of favourite odds: the average odds given vs how often the
     favourite won. As with record_verdict, questions closing on the same day share one market move, so each band's
     gap (won minus odds) has its error clustered by expiration day; 'fits' / 'favourites_won_more' /
-    'favourites_won_less' only past 2 errors and with MIN_VERDICT_DAYS days, else 'too_early'."""
+    'favourites_won_less' only past luck_bar(days) errors and with MIN_VERDICT_DAYS days, else 'too_early'."""
     def fav(r):
         p = float(r["market_p"])
         up = p >= 0.5
@@ -1866,16 +1879,17 @@ def odds_check(rows: list[dict]) -> dict:
         if days >= 2:
             resid = sum((sum(v) - len(v) * gap) ** 2 for v in by_day.values())
             se = math.sqrt(resid * days / (days - 1)) / n
+        bar = luck_bar(days)
         if days < MIN_VERDICT_DAYS or se is None:
             verdict = "too_early"
-        elif gap > 2 * se:
+        elif gap > bar * se:
             verdict = "favourites_won_more"
-        elif gap < -2 * se:
+        elif gap < -bar * se:
             verdict = "favourites_won_less"
         else:
             verdict = "fits"
         return {"n": n, "days": days, "odds": round(odds, 3), "won": round(won, 3), "gap": round(gap, 3),
-                "se": round(se, 3) if se is not None else None, "verdict": verdict}
+                "se": round(se, 3) if se is not None else None, "verdict": verdict, "bar": bar if days >= 2 else None}
 
     items = [fav(r) for r in rows if r.get("market_p") is not None and r.get("above") is not None]
     bands = []
@@ -1909,7 +1923,7 @@ def swing_check(rows: list[dict]) -> Optional[dict]:
     z^2 averages 1 and about 68% of closes land within one priced-in swing. Questions closing on the same day share
     one market move, so the error on mean(z^2) - 1 is clustered by closing day, like odds_check. Verdict 'smaller'
     (implied vol above what followed, the usual reason odds sit too close to 50/50) / 'bigger' / 'as_priced', only
-    past 2 errors and with MIN_VERDICT_DAYS days, else 'too_early'. Information only: read by nothing else."""
+    past luck_bar(days) errors and with MIN_VERDICT_DAYS days, else 'too_early'. Information only: read by nothing else."""
     moves: dict = {}
     for r in rows:
         if r.get("close_price") is None or not r.get("spot") or not r.get("level"):
@@ -1944,17 +1958,18 @@ def swing_check(rows: list[dict]) -> Optional[dict]:
     if days >= 2:
         resid = sum((sum(v) - len(v) * gap) ** 2 for v in by_day.values())
         se = math.sqrt(resid * days / (days - 1)) / n
+    bar = luck_bar(days)
     if days < MIN_VERDICT_DAYS or se is None:
         verdict = "too_early"
-    elif gap > 2 * se:
+    elif gap > bar * se:
         verdict = "bigger"
-    elif gap < -2 * se:
+    elif gap < -bar * se:
         verdict = "smaller"
     else:
         verdict = "as_priced"
     return {"n": n, "days": days, "priced_in": round(sum(sd for _, _, sd in items) / n, 4),
             "ratio": round(math.sqrt(z2), 2), "inside": round(sum(1 for z, _, _ in items if abs(z) < 1) / n, 3),
-            "se": round(se, 3) if se is not None else None, "verdict": verdict}
+            "se": round(se, 3) if se is not None else None, "verdict": verdict, "bar": bar if days >= 2 else None}
 
 
 MIN_MY_RECORD = 5   # graded answers before the user's record shows at all
@@ -1991,17 +2006,19 @@ def my_record(views: list[dict]) -> dict:
         mean = gap / n
         resid = sum((sum(d) - len(d) * mean) ** 2 for d in by_day.values())
         se = math.sqrt(resid * days / (days - 1))
+    bar = luck_bar(days)
     if days < MIN_VERDICT_DAYS or se is None:
         verdict = "too_early"
-    elif gap > 2 * se:
+    elif gap > bar * se:
         verdict = "ahead"
-    elif gap < -2 * se:
+    elif gap < -bar * se:
         verdict = "behind"
     else:
         verdict = "within_luck"
     return {"graded": n, "open": open_n, "right": int(right), "expected": round(expected, 1),
             "avg_odds": round(expected / n, 3), "days": days, "gap": round(gap, 1),
-            "se": round(se, 1) if se is not None else None, "verdict": verdict, "min_days": MIN_VERDICT_DAYS}
+            "se": round(se, 1) if se is not None else None, "verdict": verdict, "min_days": MIN_VERDICT_DAYS,
+            "bar": bar if days >= 2 else None}
 
 
 def my_record_for(user_id: str) -> dict:
@@ -2085,7 +2102,7 @@ def scorecard() -> dict:
         swings = None
     return {"learning": learning, "graded": n, "recent": recent, "graded_recent": graded_recent, "disagree": disagree, "open": open_n, "brain_open": brain_open, "brier_market": round(bm, 4), "brier_brain": round(bb, 4),
             "brain_better": v["verdict"] == "better", "brain_side_right": round(lean_right, 3),
-            "market_side_right": round(market_right, 3), "days": v["days"], "brier_gain": v["gain"], "brier_se": v["se"],
+            "market_side_right": round(market_right, 3), "days": v["days"], "brier_gain": v["gain"], "brier_se": v["se"], "luck_bar": v["bar"],
             "verdict": v["verdict"], "min_days": MIN_VERDICT_DAYS, "odds_check": odds_check(rows), "swing_check": swings,
             "people_graded": len(users),
             "people_right": round(sum(1 for r in users if (r["side"] == "yes") == bool(r["above"])) / len(users), 3) if users else None}

@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-11T23:30:00Z",
-  "last_run": "2026-12-11T23:30:00Z",
+  "updated_at": "2026-12-12T02:30:00Z",
+  "last_run": "2026-12-12T02:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Keep walking the Brain page and Close Call as a finance professor would, and fix what doesn't add up. Check tonight that the live activity shows 'Re-checked the brain' after the 22:48 UTC run.",
+  "next": "Confirm live that Close Call's 'Do the market's odds mean what they say?' now reads within luck at 13 closing days, then keep walking Close Call and the Brain page as a finance professor would.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed an overclaim on the Close Call scorecard that a finance professor would catch. It said, in amber, that the market's favourites won 7 points more often than their odds said, 'more than luck would explain'. But that test counts each closing day once and there have only been 13 closing days: with that few, a gap must be about 2.2 times its error to count (Student's t, the textbook rule for few groups), not the usual 2, and this one is 2.1. It now says the 7 points are within what luck would explain and names the bar ('with only 13 closing days, a gap has to be 2.2 times its error'). The same stricter bar applies to the brain-vs-market record (still 'worse': 2.4 errors), your own record and the swing check. Reporting only; never below 2, so nothing got looser; picks, grading and the lean's learning test unchanged. 'How the numbers work' explains it; checked on a phone at 375 and 390 px.",
+      "at": "2026-12-12T02:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Small honesty fix on the Brain page. Its 'Live activity' said 'Retrained the brain' every night, but the last 24 nightly runs used the same 11,408 graded calls: this brain learns from 90-day results and no new ones arrive until Jan 27, so nothing new was learned. A run on the same calls as the one before now reads 'Re-checked the brain: same 11,408 graded calls as the run before, no new ones to learn from', and the 'Training runs' tile adds 'the last 24 on the same graded calls'. A run with new data still says 'Retrained', with how many calls it learned from. Display only; training, picks and gates unchanged. Checked on a phone at 375 and 390 px.",
@@ -14,7 +19,7 @@
     },
     {
       "re": "(no new messages)",
-      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and M\u00fcller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
+      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and Müller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
       "at": "2026-12-11T20:20:00Z"
     },
     {
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Someone who taps a Close Call link from a bio (/close-call?ref=tt) and isn't logged in used to land on the generic 'Got an idea? Trade it.' screen, with nothing about Close Call. Now that screen says 'Will it close above?' and shows three of the brain's real open questions from today with the market's odds (the ones closest to 50/50, e.g. 'GOOGL above $280 on Wed, Dec 16? market says 49.9% yes'), plus the honest record so far: on 160 graded questions over 13 closing days, the market's favourite came true 65% of the time and the brain's side 60%. Sign-up still carries them straight to Close Call afterwards. Uses the public scorecard only; nothing about odds, grading or sign-up changed. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-10T22:45:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "The Brain page now says how big the #1's lead probably is, not just whether it passes. The best-looking rule out of the many we test is usually the one luck helped most (the winner's curse), so each rule's lead is pulled toward the average rule's by how noisy it is (empirical Bayes, the method finance researchers use on published factors). On today's numbers: our #1 rule 'avoid right-skewed stocks' measured +1.5 pts ahead of our average idea; allowing for luck across the 41 fixed rules we tested, expect about +0.7. That sentence sits under the +1.5 tile in 'How good is it?' and in the luck card, and 'How the numbers work' explains it. Shown only, never used to pick; no gate changed. Checked on a phone locally with today's live research numbers.",
-      "at": "2026-12-10T20:30:00Z"
     }
   ]
 }

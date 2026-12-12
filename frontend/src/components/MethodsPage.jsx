@@ -175,6 +175,11 @@ export default function MethodsPage() {
           open when the test starts). The learned lean replaces the starting rules only if its Brier score there beats
           the market's with t of at least {v.learnMinT}, counting each closing day once (one market move settles most of a
           day's questions), on at least {v.learnMinDays} closing days. It's re-tested every night.</p>
+        <p>The Close Call record's verdicts (the brain's odds vs the market's, your own record, whether the market's
+          odds mean what they say, whether stocks swung as far as priced in) also count each closing day once, and wait
+          for 5 closing days. With that few independent days the usual bar of 2 errors is too lax, so a gap must clear
+          Student's t with one fewer degree of freedom than closing days: 2.78 errors at 5 days, 2.18 at 13, never below
+          2 (Cameron, Gelbach and Miller, 2008).</p>
       </Section>
 
       <Section id="practice" title="Practice account">

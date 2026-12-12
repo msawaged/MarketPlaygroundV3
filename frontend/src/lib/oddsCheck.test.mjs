@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/oddsCheck.test.mjs
 import assert from 'node:assert/strict';
-import { oddsCheckText, swingText } from './oddsCheck.js';
+import { oddsCheckText, swingText, barNote } from './oddsCheck.js';
 
 // Live Dec 3: 112 graded over 9 days, favourites 57% odds, won 68%; gap +10.5 pts, se 4.1 -> past luck.
 const live = {
@@ -56,3 +56,15 @@ assert.match(s.head, /On 3 stock moves \(1 closing day\)/);
 assert.match(s.verdict, /waits for 5 days \(1 so far\)/);
 assert.equal(swingText(null), null);
 console.log('oddsCheck ok');
+
+// Live Dec 11: 160 graded over 13 closing days, favourites 58% odds, won 65%; gap +7.4 pts, se 3.5 = 2.1 errors.
+// Past 2 but not past Student's t with 12 df (2.18), so the backend now says 'fits'; the words name the gap and the bar.
+t = oddsCheckText({ overall: { n: 160, days: 13, odds: 0.576, won: 0.65, gap: 0.074, se: 0.035, verdict: 'fits', bar: 2.179 }, bands: [] });
+assert.match(t.verdict, /Favourites won 7 points more often than their odds said, but that is within what luck would explain/);
+assert.match(t.verdict, /with only 13 closing days, a gap has to be 2\.2 times its error to count, not the usual 2/);
+assert.equal(t.tone, 'neutral');
+assert.equal(barNote({ bar: 2.0, days: 80 }), '');
+assert.equal(barNote({ bar: null, days: 3 }), '');
+t = oddsCheckText({ overall: { n: 300, days: 30, odds: 0.58, won: 0.7, gap: 0.12, se: 0.03, verdict: 'favourites_won_more', bar: 2.045 }, bands: [] });
+assert.match(t.verdict, /even counting each closing day once\. So the odds/);  // 2.045 rounds to 2.0: no note
+console.log('oddsCheck bar tests passed');

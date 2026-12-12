@@ -4881,6 +4881,31 @@ def test_yesno_odds_check_reads_each_question_from_the_favourite_and_counts_each
     assert yesno.odds_check([]) == {"overall": None, "bands": []}
 
 
+def test_yesno_luck_bar_is_students_t_on_the_closing_days():
+    """Verdicts clustered by closing day rest on only `days` independent pieces: 2 errors is too lax with 13 of them
+    (live Dec 11: favourites' gap +7.4 pts, se 3.5 = 2.1 errors, called 'past luck'). Bar = t(0.975, days - 1), >= 2."""
+    from backend.v4 import yesno
+    assert yesno.luck_bar(1) == float("inf")
+    assert abs(yesno.luck_bar(5) - 2.776) < 0.002 and abs(yesno.luck_bar(13) - 2.179) < 0.002
+    assert yesno.luck_bar(500) == 2.0  # never below the old bar: nothing gets looser
+    # 13 days, favourites at 55% odds winning a little more often on most days, enough for 2 errors but not 2.18
+    rows = []
+    for d, wins in enumerate([5] * 3 + [4] * 4 + [3] * 6, 1):  # 6 questions a day, 3.3 expected wins
+        rows += [{"market_p": 0.55, "above": 1 if i < wins else 0, "expiration": f"2026-12-{d:02d}"} for i in range(6)]
+    o = yesno.odds_check(rows)["overall"]
+    assert o["days"] == 13 and o["bar"] == yesno.luck_bar(13)
+    assert 2.0 < o["gap"] / o["se"] < o["bar"], (o["gap"], o["se"])
+    assert o["verdict"] == "fits"  # under a bar of 2 this read 'favourites_won_more'
+    # same rule for the brain's record and the user's record
+    rec = [{"market_p": r["market_p"], "brain_p": 0.5, "above": r["above"], "expiration": r["expiration"]} for r in rows]
+    v = yesno.record_verdict(rec)
+    assert v["bar"] == o["bar"] and v["verdict"] == ("worse" if -v["gain"] > v["bar"] * v["se"] else "about_same")
+    mine = [{"ticker": "SPY", "level": 100 + i, "expiration": r["expiration"], "side": "yes", "market_p": 0.55,
+             "result": "right" if r["above"] else "wrong"} for i, r in enumerate(rows)]
+    m = yesno.my_record(mine)
+    assert m["bar"] == o["bar"] and m["verdict"] == "within_luck"
+
+
 def test_yesno_swing_check_compares_each_stock_move_with_the_move_the_options_priced_in():
     import math
     from backend.v4 import yesno

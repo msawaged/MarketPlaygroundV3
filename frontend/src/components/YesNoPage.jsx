@@ -8,7 +8,7 @@ import SizeInput, { useBook } from './ui/SizeInput';
 import { toDollars, contractsFor, overCash, parseAmount, weightTxt, contractPicks } from '../lib/sizing';
 import { leanText, learnText } from '../lib/lean';
 import { trackRefStep } from '../lib/visits';
-import { oddsCheckText, swingText } from '../lib/oddsCheck';
+import { oddsCheckText, swingText, barNote } from '../lib/oddsCheck';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A strike as the market lists it: $185, $182.50 (not $182.5).
@@ -25,7 +25,7 @@ const VERDICT = {
   too_early: (s) => `Too early to say whether its odds beat the market's. Questions that close on the same day share one market move, so each closing day counts once, and the verdict waits for ${s.min_days || 5} days (${s.days || 0} so far).`,
   better: () => "Its odds have been closer to what happened than the market's, by more than luck would explain (each closing day counted once).",
   worse: () => "Its odds have been further from what happened than the market's, by more than luck would explain (each closing day counted once).",
-  about_same: () => "Its odds and the market's are about even so far: the gap is within what luck would explain (each closing day counted once).",
+  about_same: (s) => `Its odds and the market's are about even so far: the gap is within what luck would explain (each closing day counted once${barNote({ bar: s.luck_bar, days: s.days }) ? `; ${barNote({ bar: s.luck_bar, days: s.days })}` : ''}).`,
 };
 const POPULAR = ['SPY', 'QQQ', 'NVDA', 'AAPL', 'TSLA', 'AMZN', 'META', 'MSFT'];
 
@@ -40,7 +40,7 @@ function MyRecord({ rec }) {
     too_early: `Too early to call it skill or luck: answers that close on the same day share one market move, so the verdict waits for ${rec.min_days} closing days (${rec.days} so far).`,
     ahead: 'Ahead of the market\'s odds by more than luck would explain (each closing day counted once).',
     behind: 'Behind the market\'s odds by more than luck would explain (each closing day counted once).',
-    within_luck: `Within what luck would explain (about ±${Math.round(2 * (rec.se || 0) * 10) / 10} answers either way, each closing day counted once).`,
+    within_luck: `Within what luck would explain (about ±${Math.round((rec.bar || 2) * (rec.se || 0) * 10) / 10} answers either way, each closing day counted once).`,
   }[rec.verdict];
   return (
     <div className="mt-2 rounded-2xl border border-slate-700 bg-slate-900/50 p-3 text-sm">

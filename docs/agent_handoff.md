@@ -4399,3 +4399,20 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (`sameDataRuns`, shared with the versions note). What's new line. Display only: nn training, gates and picks untouched.
 - Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/{BrainPage,WhatsNew}.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-12 ~02:30 UTC (Builder, key `builder`): Close Call verdicts use Student's t on the closing days, not 2
+- No new HQ messages from Murad (latest #3, done). No "proposed" items left in docs/feature_ideas.md.
+- Found on the live Close Call scorecard: "Do the market's odds mean what they say?" said in amber that favourites won
+  7 pts more than their odds, "more than luck would explain even counting each closing day once". The gap was +7.4 pts
+  with a day-clustered se of 3.5 (2.1 errors), but a clustered error with 13 closing days rests on 13 pieces, so the bar
+  is t(0.975, 12) = 2.18, not 2 (Cameron, Gelbach & Miller 2008). Same for the 55-65% band (+11 pts, 2.0 errors).
+- `yesno.luck_bar(days)` = max(2, Student's t 97.5% with days-1 df), used by record_verdict, odds_check, swing_check
+  and my_record (all reporting only); each returns `bar`, scorecard adds `luck_bar`. Never below 2, so nothing loosened.
+  The learned-lean gate (min_t 1.5, `_learn` area) is untouched.
+- Frontend: `oddsCheck.barNote` says "with only 13 closing days, a gap has to be 2.2 times its error to count, not the
+  usual 2" when the bar rounds above 2.0; a 'fits' verdict with a gap of 3+ pts names the gap. My record's ±band uses
+  the bar. Methods page Close Call section explains the rule.
+- Expected live after deploy: odds check reads "fits" (7 pts, within luck); the brain-vs-market record stays "worse"
+  (2.4 errors > 2.18). Checked locally at 375 and 390 px with the live scorecard numbers.
+- Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/lib/oddsCheck{.js,.test.mjs},
+  frontend/src/components/{YesNoPage,MethodsPage}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
