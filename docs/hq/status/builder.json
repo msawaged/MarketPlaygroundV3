@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-12T14:30:00Z",
-  "last_run": "2026-12-12T14:30:00Z",
+  "updated_at": "2026-12-12T17:30:00Z",
+  "last_run": "2026-12-12T17:30:00Z",
   "working_on": "Nothing open.",
-  "next": "After the next weekday open, check on the live site that a real options trade's 'If you closed this for real' reads sensible listed quotes; keep walking Close Call, the Portfolio and the Brain page as a finance professor would.",
+  "next": "Keep walking signed-in flows with an amount set (Careful/Balanced/Bold, bearish and sideways calls) as a finance professor would; after Monday's open, check a narrowed spread's strikes are listed and read at their own implied vols on the live site.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed an idea card that told people nothing fits when something did. With $1,000, 3 months, Options and 'Limit my risk', NVDA's Bull Call Spread ($185/$215) cost $1,007 a contract, and the card said 'No version of this idea fits that amount', leaving nothing to trade. Any trader would just move the strikes closer. Now a spread (or iron condor) that costs more than the amount you set has its strikes moved in one step at a time until one contract fits, keeping the widest that fits: here $185/$212.50 at $951, max gain $1,799. The card says what changed and that a narrower spread caps the gain lower and pays relatively more in bid/ask. Only if even the narrowest doesn't fit does it switch structure or say nothing fits. Picks, grading and gates unchanged. 'How the numbers work' says so; checked on a phone at 375 and 390 px and paper-traded the narrowed card.",
+      "at": "2026-12-12T17:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed a statistics slip a finance professor would catch on the Close Call scorecard. 'Do the market's odds mean what they say?' splits the same graded questions into three bands of odds and gave each its own verdict at the usual bar, so the 55-65% band showed 'past luck' in amber (+12 pts, 2.27 times its error vs a bar of 2.16) while the overall line said 'within luck'. Three looks at the same questions find something by chance far more often than 1 time in 20, so each band now has to clear a stricter bar (the Bonferroni rule: 2.75 at 14 closing days). All three bands now read 'within luck', and a line under the table names both bars. The overall line and every other verdict are unchanged; reporting only, nothing got looser. 'How the numbers work' explains it; checked on a phone at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed a pricing error a derivatives professor would find with Price check: this morning's dividend change counted each dividend twice on stocks that pay one. Our quote feed's implied volatilities are worked out from listed prices ignoring dividends, so the dividend is already inside them (checked on live XOM quotes: the feed's 27.04% gives the listed $39.555 to the cent with no dividends). Pricing at those AND taking the dividends off the stock put an XOM call about $1.86 a share ($186 a contract) under its listed price. Now each volatility is converted to the one that gives the same listed price with the dividends counted, on idea cards, new practice options trades and their daily marks. Trades opened earlier keep their pricing, so nothing jumps. The card, Portfolio and 'How the numbers work' say so. Close Call, grading and picks unchanged. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-11T14:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Option prices now count the stock's dividends, the gap a derivatives professor would spot first (our own 'what this leaves out' list named it). Each option on an idea card is priced on the stock price less the dividends due before it expires (the textbook escrowed-dividend model), so calls cost less and puts more: e.g. a 6-month XOM call spread (3.5% yield, 2 ex-dates) is $60 a contract cheaper, an AAPL 3-month call $18. A call is also never priced below exercising it now (matters just before a big dividend). The card names the dividends and what leaving them out would change; its Greeks, odds and payoff chart use the same ones. New practice options trades open at that same price and are marked the same way, and shares inside an options trade (covered calls) are now paid their dividends. Trades opened before today keep pricing as before, so no one's P&L jumps. Grading, picks, gates and Close Call are unchanged. 'How the numbers work' updated; checked on a phone at 375 and 390 px.",
-      "at": "2026-12-11T11:15:00Z"
     }
   ]
 }

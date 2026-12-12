@@ -4496,3 +4496,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   idea came back unsized with a later expiry and a bigger worst case. `ChatInterface` now passes `m.prefs` on those
   re-runs (with a `reply` line); onTune was already right. Frontend only.
 - Files: frontend/src/components/ChatInterface.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-12 ~17:30 UTC (Builder, key `builder`): option spreads narrow to fit the amount set, instead of "nothing fits"
+- No new HQ messages from Murad (latest #3, done). No "proposed" items left in docs/feature_ideas.md.
+- Found signed in locally: "AI chip demand keeps growing", $1,000, 3 months, Options, Limit my risk -> NVDA Bull Call
+  Spread $185/$215 at $1,007 a contract, flagged "Doesn't fit $1,000 even at 1 contract ... No version of this idea
+  fits that amount." Untrue: the same spread with closer strikes fits ($185/$212.50 at $951). fit_budget only tried
+  other structures, and options + "limit my risk" allows just the Bull Call Spread, so the card was unusable.
+- `strategy.build_trade(..., max_width=)` / `library.build(..., max_width=)` cap a vertical's width (Bull Call, Bear
+  Put, Bull Put, Bear Call) or an Iron Condor's wings, in whole strike steps, keeping the strike nearest the stock
+  (the sold strikes for credit spreads). `strategy.narrow_to_fit` steps the far strike in one step at a time and keeps
+  the widest that fits; `fit_budget` tries it first, then the old order (other structures, shares, "nothing fits").
+  The reason names both strike pairs and costs and says the gain is capped lower and bid/ask weighs more.
+  `engine.mk` takes `width=` and passes it through (strike vols, dividends, odds all apply as usual).
+- Only cards with a set amount whose spread didn't fit change. Gates, ranking, grading and real money untouched.
+- Frontend: Methods page "From a belief to ideas" says how; What's new line. Checked locally at 375 and 390 px, and
+  paper-traded the narrowed card (Portfolio: Buy $185 / Sell $212.50, max loss $951).
+- Files: backend/v4/{strategy,library,engine}.py, backend/v4/tests/test_fit_budget_narrow.py (new),
+  frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

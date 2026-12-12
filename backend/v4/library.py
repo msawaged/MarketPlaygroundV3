@@ -213,10 +213,14 @@ def exercise_notes(legs: list[dict], ticker: str = "") -> list[str]:
     return notes
 
 
-def build(structure: str, ticker: str, price: float, sd: float, k_round, step: float, leg, target_price: float = 0.0) -> list[dict]:
-    """Legs for the library-only structures. `leg(action, kind, strike, qty=1)` adds an option leg."""
+def build(structure: str, ticker: str, price: float, sd: float, k_round, step: float, leg, target_price: float = 0.0,
+          max_width: Optional[float] = None) -> list[dict]:
+    """Legs for the library-only structures. `leg(action, kind, strike, qty=1)` adds an option leg. `max_width` caps
+    the two credit spreads' width (strategy.fit_budget narrows them to fit a budget)."""
     atm = k_round(price)
     w = max(step, k_round(price + 0.5 * sd) - atm)
+    if max_width and structure in ("Bull Put Spread", "Bear Call Spread"):
+        w = max(step, min(w, max_width))
     if structure == "Bull Put Spread":
         k1 = min(k_round(price - 0.25 * sd), atm - step)
         leg("Sell", "put", k1); leg("Buy", "put", k1 - w)

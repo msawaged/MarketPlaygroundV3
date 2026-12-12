@@ -388,10 +388,11 @@ def process_belief(
         cvol, cvol_src = card_vol(v["ticker"], v["price"], date.fromisoformat(v["entry_date"]), interp["horizon_days"],
                                   v["mkt"]["vol60"], live=(not backfill) and final_rank < SHOW_TOP)
         live_card = (not backfill) and final_rank < SHOW_TOP
-        def mk(s_, tp_=0.0, v=v, cvol=cvol, cvol_src=cvol_src, live_card=live_card):
+        def mk(s_, tp_=0.0, v=v, cvol=cvol, cvol_src=cvol_src, live_card=live_card, width=None):
             # Live cards priced off the market get each strike's own implied vol (skew), when every leg is listed.
+            # width: a spread narrowed to fit the budget (strategy.fit_budget).
             t_ = strategy.build_trade(s_, v["ticker"], v["price"], cvol, date.fromisoformat(v["entry_date"]),
-                                      interp["horizon_days"], target_price=tp_)
+                                      interp["horizon_days"], target_price=tp_, max_width=width)
             t_["vol_source"] = cvol_src
             if cvol_src == "implied":
                 t_ = strategy.price_at_strike_vols(

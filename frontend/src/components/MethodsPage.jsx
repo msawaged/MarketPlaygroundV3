@@ -61,7 +61,10 @@ export default function MethodsPage() {
           sideways), over what time, and which stocks or funds it moves. Fixed rules decide which ways to trade it are
           allowed for that direction, your risk level and your choices (shares, or an option structure); the AI may
           suggest one of those, and the shared track record can swap in one that has clearly done better. Fixed rules
-          set the strikes and an expiration at least {v.minDays} days out.</p>
+          set the strikes and an expiration at least {v.minDays} days out. When you set an amount and one contract of a
+          spread (or an iron condor) costs more, its strikes are moved closer together, one strike step at a time, until
+          one contract fits: the widest that fits, since a narrower spread caps the gain as well as the cost. Only if
+          even the narrowest doesn't fit does the card switch to another structure, or say nothing fits.</p>
         <p>The ideas are then put in order. The #1 comes from the app's own ranking unless another way of ranking has
           passed the gate below. The <Link to="/brain" className="text-blue-300 underline">Brain page</Link> names the
           way that sets the #1 today and shows its record.</p>

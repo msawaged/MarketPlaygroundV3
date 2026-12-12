@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 12';
 export const UPDATES = [
+  "Fixed: an option spread that costs more than the amount you set no longer says nothing fits. Its strikes move closer together until one contract fits ($185/$215 at $1,007 becomes $185/$212.50 at $951 for $1,000), and the card says so",
   "Fixed: Close Call's odds check no longer marks one band of odds 'past luck' by chance. The three bands are three looks at the same questions, so each now has to clear a stricter bar",
   "New: tap Close on a practice options trade to see what closing it for real would get on the listed quotes (sell at the bid, buy back at the ask), beside the practice estimate, and why they differ",
   "Fixed: the Brain page's real-time proof for today's #1 now says how its call count adds up: which of the graded 30-day calls it leaves out (ones the ranker ordered, ones still missing the rule's input) and why",

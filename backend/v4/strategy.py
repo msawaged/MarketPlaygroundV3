@@ -744,8 +744,10 @@ def position_odds(legs: list[dict], entry_value: float, spot: float, vol: float,
 
 
 def build_trade(structure: str, ticker: str, price: float, vol: float, as_of: date, horizon_days: int,
-                target_price: float = 0.0) -> dict:
-    """Legs + estimated economics for one structure."""
+                target_price: float = 0.0, max_width: Optional[float] = None) -> dict:
+    """Legs + estimated economics for one structure. `max_width` ($ between strikes) narrows a vertical spread or an
+    Iron Condor's wings to at most that (at least one strike step), keeping the strike nearest the stock price where it
+    was: how fit_budget makes one contract fit a budget (NARROWABLE). None = the usual width."""
     if structure in ("Buy Stock", "Sell / Avoid"):
         action = "Buy" if structure == "Buy Stock" else "Sell / avoid"
         return {
@@ -786,12 +788,16 @@ def build_trade(structure: str, ticker: str, price: float, vol: float, as_of: da
     elif structure == "Bull Call Spread":
         lo = round_strike(price, price)
         hi = max(round_strike(price + 0.75 * sd, price), lo + strike_step(price))
+        if max_width:
+            hi = max(min(hi, lo + _width(max_width, price)), lo + strike_step(price))
         a, b = leg("Buy", "call", lo), leg("Sell", "call", hi)
         cost = a["p"] - b["p"]
         out = {"max_loss": round(cost * 100, 2), "max_profit": round((hi - lo - cost) * 100, 2), "break_even": round(lo + cost, 2)}
     elif structure == "Bear Put Spread":
         hi = round_strike(price, price)
         lo = min(round_strike(price - 0.75 * sd, price), hi - strike_step(price))
+        if max_width:
+            lo = min(max(lo, hi - _width(max_width, price)), hi - strike_step(price))
         a, b = leg("Buy", "put", hi), leg("Sell", "put", lo)
         cost = a["p"] - b["p"]
         out = {"max_loss": round(cost * 100, 2), "max_profit": round((hi - lo - cost) * 100, 2), "break_even": round(hi - cost, 2)}
@@ -801,6 +807,9 @@ def build_trade(structure: str, ticker: str, price: float, vol: float, as_of: da
         sc = round_strike(price + 0.75 * sd, price)
         lp = min(round_strike(price - 1.25 * sd, price), sp - step)
         lc = max(round_strike(price + 1.25 * sd, price), sc + step)
+        if max_width:
+            w_ = _width(max_width, price)
+            lp, lc = min(max(lp, sp - w_), sp - step), max(min(lc, sc + w_), sc + step)
         a, b = leg("Buy", "put", lp), leg("Sell", "put", sp)
         c, d = leg("Sell", "call", sc), leg("Buy", "call", lc)
         credit = b["p"] + c["p"] - a["p"] - d["p"]
@@ -825,7 +834,8 @@ def build_trade(structure: str, ticker: str, price: float, vol: float, as_of: da
     elif structure in library.LIB:
         if structure in library.HAS_STOCK:
             legs.append(library.stock_leg(ticker, price))
-        library.build(structure, ticker, price, sd, lambda x: round_strike(x, price), strike_step(price), leg, target_price)
+        library.build(structure, ticker, price, sd, lambda x: round_strike(x, price), strike_step(price), leg, target_price,
+                      max_width=_width(max_width, price) if max_width else None)
         out, cost = {}, 0.0
     else:
         raise ValueError(f"unknown structure {structure}")
@@ -892,6 +902,64 @@ def normalize_prefs(prefs: Optional[dict]) -> dict:
     return out
 
 
+def _width(w: float, price: float) -> float:
+    """A spread width in whole strike steps (at least one)."""
+    step = strike_step(price)
+    return max(step, math.floor(w / step + 1e-9) * step)
+
+
+# Structures whose one-contract cost shrinks when the strikes move closer (fit_budget narrows them before giving up).
+NARROWABLE = ("Bull Call Spread", "Bear Put Spread", "Bull Put Spread", "Bear Call Spread", "Iron Condor")
+
+
+def spread_width(trade: dict) -> Optional[float]:
+    """$ between the strikes of a vertical spread (an Iron Condor: its wider wing). None for anything else."""
+    opts = [l for l in trade.get("trade_legs") or [] if l.get("instrument") == "option"]
+    if trade.get("type") not in NARROWABLE or not opts:
+        return None
+    if trade.get("type") == "Iron Condor":
+        by = {}
+        for l in opts:
+            by.setdefault(l["option_type"].lower(), []).append(float(l["strike_price"]))
+        return max((max(v) - min(v)) for v in by.values() if len(v) == 2) if by else None
+    ks = [float(l["strike_price"]) for l in opts]
+    return max(ks) - min(ks) if len(ks) == 2 else None
+
+
+def strikes_text(trade: dict) -> str:
+    """'$185/$210' (an Iron Condor: '$150/$160 and $210/$220'), strikes low to high."""
+    opts = sorted((l for l in trade.get("trade_legs") or [] if l.get("instrument") == "option"),
+                  key=lambda l: float(l["strike_price"]))
+    ks = [library._k(float(l["strike_price"])) for l in opts]
+    if len(ks) == 4:
+        return f"{ks[0]}/{ks[1]} and {ks[2]}/{ks[3]}"
+    return "/".join(ks)
+
+
+def narrow_to_fit(structure: str, trade: dict, *, build, price: float, budget: float) -> Optional[dict]:
+    """The widest narrower version of this spread whose one contract fits `budget`: the far strike steps toward the
+    one nearest the stock price, one strike step at a time (`build(structure, width=$)`), down to one step. Narrower
+    caps the gain lower as well as the cost, so the widest that fits stays closest to the idea as designed. None when
+    even one step's width costs more than the budget, or the structure isn't a spread."""
+    w0 = spread_width(trade)
+    if structure not in NARROWABLE or not w0:
+        return None
+    step = strike_step(price)
+    w = _width(w0 - step, price)
+    while w >= step - 1e-9 and w < w0 - 1e-9:
+        try:
+            t = build(structure, width=w)
+        except Exception:
+            return None
+        c = per_unit_cost(t, price)
+        if 0 < c <= budget and (spread_width(t) or w0) < w0 - 1e-9:
+            return t
+        if w <= step + 1e-9:
+            break
+        w = _width(w - step, price)
+    return None
+
+
 def per_unit_cost(trade: dict, price: float) -> float:
     """Money one unit ties up: one contract's capital for options, one share for shares, 0 for 'avoid'."""
     t = trade.get("type")
@@ -918,12 +986,20 @@ def size_for_budget(trade: dict, price: float, budget: float) -> dict:
 def fit_budget(structure: str, trade: dict, *, direction: str, risk: str, prefs: dict, build, price: float) -> tuple[str, dict, str]:
     """Keep the chosen structure if one unit fits the budget; otherwise the closest structure that does.
 
-    `build(structure) -> trade`. Order: other options of the same kind that fit (cheapest first), then shares
-    (any amount). Returns (structure, trade, reason or '')."""
+    `build(structure, width=None) -> trade`. Order: the same spread with its strikes closer together (narrow_to_fit,
+    widest that fits), then other options of the same kind that fit (cheapest first), then shares (any amount).
+    Returns (structure, trade, reason or '')."""
     budget = float(prefs.get("budget_usd") or 0)
     if budget <= 0 or size_for_budget(trade, price, budget)["fits"]:
         return structure, trade, ""
     over = per_unit_cost(trade, price)
+    narrow = narrow_to_fit(structure, trade, build=build, price=price, budget=budget)
+    if narrow is not None:
+        c = per_unit_cost(narrow, price)
+        return structure, narrow, (
+            f"One {structure} contract at {strikes_text(trade)} ties up about ${over:,.0f}, more than the ${budget:,.0f} "
+            f"you set, so this one has its strikes closer together: {strikes_text(narrow)}, about ${c:,.0f} each. "
+            "That caps the most it can make lower too, and bid/ask costs weigh more on a narrower spread.")
     tried = []
     for name in library.allowed(direction, risk, prefs.get("instrument", "auto"), prefs.get("goal", "")):
         if name == structure or (library.LIB.get(name) or {}).get("family") != "options":
