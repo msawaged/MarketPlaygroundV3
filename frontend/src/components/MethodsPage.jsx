@@ -168,6 +168,12 @@ export default function MethodsPage() {
           the smile (or the line's), and the Close Call card says which. A spread is a slightly blurred
           digital: between its two strikes it pays part of the payout. The listed bid/ask of the same spreads is shown
           beside, with the odds you'd need to break even at the ask.</p>
+        <p>Practice spreads settle in cash at the official close. Listed stock and ETF options are American-style and
+          settle in shares, so a real spread can be assigned early (a short call most often the day before an
+          ex-dividend date), ends holding shares when the close lands between the strikes (the long option is exercised
+          automatically, the short one expires), and carries pin risk at the short strike, since holders can decide
+          until about 5:30 pm ET while shares trade after the close. The card's "If you traded this for real" says what
+          each of these means for its own strikes and ex-dates.</p>
         <p>The brain's lean is shown separately and labelled by its own graded record. Its nudge is capped at {v.tilt}. Dates reach
           up to {v.maxDays} days out.</p>
         <p>Once {v.learnMin} of its questions are graded, it fits how much each signal should move the market's odds on
@@ -203,6 +209,7 @@ export default function MethodsPage() {
           <Dot>Bid/ask costs and slippage: never charged on practice trades (Close Call and Price check show the listed bid/ask).</Dot>
           <Dot>The early-exercise value above an option's floor, and dividends in practice option and Close Call trades
             opened before Dec 11, 2026 (they keep the prices they opened with) and in the option-trade returns the app learns which structure to use from.</Dot>
+          <Dot>Early assignment and settlement in shares: practice option trades settle in cash at the close (option cards and Close Call say what a real trade would do).</Dot>
           <Dot>Hindsight and survivorship in practice calls (real-time calls have neither).</Dot>
           <Dot>A plain t-statistic in the gate (the stricter ones are reported beside it).</Dot>
           <Dot>Overnight and pre-market prices: practice share orders fill at the regular open.</Dot>

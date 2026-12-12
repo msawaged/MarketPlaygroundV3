@@ -4416,3 +4416,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (2.4 errors > 2.18). Checked locally at 375 and 390 px with the live scorecard numbers.
 - Files: backend/v4/yesno.py, backend/v4/tests/test_v4.py, frontend/src/lib/oddsCheck{.js,.test.mjs},
   frontend/src/components/{YesNoPage,MethodsPage}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-12 ~05:10 UTC (Builder, key `builder`): Close Call "If you traded this for real" (assignment, shares, pin risk)
+- No new HQ messages from Murad (latest #3, done). No "proposed" items left in docs/feature_ideas.md.
+- Gap from docs/expert_review.md ("American exercise, dividends, early assignment, pin risk on short legs of spreads near
+  expiry: mention"): option idea cards had `library.exercise_notes`, Close Call had nothing, though its spreads sit at
+  the money by design and practice settles them in cash at the close (practice_options._settle).
+- `yesno.real_trade_notes(u, k1, k2, exp, divs)` -> 5 plain lines for this question's strikes: practice is cash-settled,
+  listed options are American and share-settled; YES's short k2 call early assignment (names the ex-dates from
+  dividends_before, and the dividend owed); NO's short k1 put; a close between the strikes leaves shares (long leg
+  auto-exercised at $0.01 ITM, short expires); pin risk (5:30 pm ET exercise cutoff, after-hours moves). quote()
+  returns `real_notes`. Reporting only: odds, prices, grading, settlement and `real_money_order` untouched.
+- Frontend: YesNoPage folded "If you traded this for real" under "How the odds work"; MethodsPage Close Call paragraph
+  + "Left out" line (settlement in shares); What's new. Checked locally at 375 and 390 px.
+- Files: backend/v4/yesno.py, backend/v4/tests/test_closecall_real_notes.py (new),
+  frontend/src/components/{YesNoPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

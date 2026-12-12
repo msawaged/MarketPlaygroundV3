@@ -3,8 +3,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 11';
+export const UPDATED = 'Dec 12';
 export const UPDATES = [
+  "New: Close Call's 'If you traded this for real' says what a real spread would do that practice doesn't: early assignment (most often before an ex-dividend date), ending with shares when the close lands between the strikes, and pin risk",
   "Fixed: the Brain page's activity no longer says 'Retrained the brain' every night when nothing new came in. A run on the same graded calls as the one before now reads 'Re-checked the brain'",
   "New: the Brain page counts how many separate stretches of market back each lead, and tests the lead across those few stretches, so thousands of calls riding the same few moves can't look surer than they are",
   "Fixed: Close Call odds on stocks going ex-dividend before the date. The price drops by the dividend that day, so the odds are now read at the price less it; they sat a few points too high",

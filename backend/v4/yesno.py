@@ -1439,6 +1439,7 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
             # ET, AMD Dec 18: "usual outside market hours" with the market open)
             "market_closed": closed,
             "spread_note": spread_note(u, k1, k2, width, level),
+            "real_notes": real_trade_notes(u, k1, k2, exp, dv if pv else None),
             "dividend_pv": round(pv, 4), "dividend_note": dividend_note(u, dv, spot, exp) if pv else None,
             "move": dict(move, lines=move_text(u, move, exp, isinstance(info, dict) and market.is_fund_info(info))) if move else None}
 
@@ -1501,6 +1502,42 @@ def spread_note(u: str, k1: float, k2: float, width: float, level: Optional[floa
             f"or above ${k2:,.2f}, nothing at or below ${k1:,.2f}, and part of it in between. {line}NO is the matching "
             f"put spread, the mirror image. So the trade's result can differ from the yes/no answer when {u} closes "
             f"between the two strikes; the breakeven shows where each side starts to make money.")
+
+
+def real_trade_notes(u: str, k1: float, k2: float, exp: date, divs: Optional[dict] = None) -> list[str]:
+    """What the practice spread leaves out that a real one wouldn't (2026-12-12, Builder; expert-review checklist:
+    "American exercise, dividends, early assignment, pin risk on short legs of spreads near expiry").
+
+    A practice Close Call trade settles in cash at the official close (practice_options._settle). Listed US stock and
+    ETF options are American-style and settle in shares, so a real YES (buy k1 call, sell k2 call) or NO (buy k2 put,
+    sell k1 put) can be assigned early, ends holding shares when the close lands between the strikes (the long leg is
+    exercised automatically at $0.01 in the money, OCC exercise-by-exception, the short one expires), and carries pin
+    risk at the short strike: holders can still decide to exercise until about 5:30 pm ET, after-hours prices
+    included. Each case is stated for this question's own strikes and ex-dividend dates. Reporting only: odds,
+    prices, grading and settlement are unchanged."""
+    k1s, k2s, w = _money(k1), _money(k2), _money(round((k2 - k1) * 100, 2))
+    day = f"{exp:%a} {exp:%b} {exp.day}"
+    ds = [d for d, _, _ in (divs or {}).get("dates") or []]
+    ex = ""
+    if ds:
+        names = ", ".join(f"{d:%b} {d.day}" for d in ds)
+        ex = f" ({u} goes ex-dividend on {names}{', the day this settles' if len(ds) == 1 and ds[0] == exp else ''})"
+    return [
+        f"Practice trades settle in cash at the official close. Listed {u} options don't: they are American-style "
+        f"and settle in shares, which changes four things if you trade these spreads for real.",
+        f"YES sells the {k2s} call. Once it's in the money its buyer can exercise it any day, most often the day before "
+        f"an ex-dividend date{ex}. You'd sell 100 shares at {k2s}, and owe the dividend if it was exercised before the "
+        f"ex-date. Exercising your {k1s} call delivers them, so you keep the {w} payout, less any dividend owed.",
+        f"NO sells the {k1s} put. Once it's deep in the money its buyer can exercise it early. You'd buy 100 shares at "
+        f"{k1s}; exercising your {k2s} put sells them, so you keep the {w} payout.",
+        f"If {u} closes between {k1s} and {k2s} on {day}, your own option finishes in the money and is exercised "
+        f"automatically (anything $0.01 or more in the money is): YES leaves you owning 100 shares bought at {k1s}, "
+        f"NO short 100 shares sold at {k2s}, until you trade out of them, so moves after the close count.",
+        f"Pin risk: if {u} closes within a few cents of {k2s} (YES's short call) or {k1s} (NO's short put), you may not "
+        f"know until the next morning whether you were assigned. Option holders have until about 5:30 pm ET to decide, "
+        f"and shares keep trading after the 4 pm close, so a late move can change the answer. Closing the trade before "
+        f"the close on {day} avoids the last two.",
+    ]
 
 
 def make_call(user_id: str, ticker: str, level: float, expiration: str, side: str, trade: bool = False,
