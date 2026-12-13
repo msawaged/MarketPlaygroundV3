@@ -1,9 +1,9 @@
 {
  "key": "brain",
- "updated_at": "2026-12-12T20:45:00Z",
- "last_run": "Weekly check. Everything is running and the 'avoid lottery-like stocks' rule is still on, still ahead in every test (in real time: +2.0% vs +0.9% for the old way's top idea). I changed nothing so its first live results stay a clean test.",
+ "updated_at": "2026-12-13T20:45:00Z",
+ "last_run": "Weekly check. Everything is running and the 'avoid lottery-like stocks' rule is still on and still ahead (in real time: +2.0% vs +0.9% for the old way's top idea). I changed nothing so its first live results stay a clean test.",
  "working_on": "Waiting for the first grades of ideas the rule picked itself; they arrive with Tuesday morning's grading run (Dec 15).",
- "next": "Next week: read those first live grades. If funds picked as the #1 on upbeat calls are dragging results, have that tested properly as a new rule before changing anything. Small note for the app team: the Brain page shows the market mood as 'unknown' today (a display glitch only; the learning data is fine).",
+ "next": "Next run: read those first live grades. If funds picked as the #1 on upbeat calls are dragging results, have that tested properly as a new rule before changing anything.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": [

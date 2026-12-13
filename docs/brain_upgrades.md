@@ -1173,3 +1173,25 @@ real-time calls reach 90 days from late January), as expected.
 **What would count as a win next week.** Unchanged: the rule's first live 7-day grades put the #1 ahead of the
 belief's other ideas over several call dates (preview +0.54%) and the CUSUM stays quiet. If they trail the app's old
 #1 (+0.23%), look first at the bullish-ETF #1s (watch item from Dec 10).
+
+## 2026-12-13 ~20:45 UTC (weekly) — Nothing built: the live rule's first own grades arrive with the Dec 15 05:13 UTC run
+
+**Checked.** Health OK (learning 20:25 UTC, grading Dec 11 22:48 UTC; next grading Dec 15 05:13 UTC). HQ: no new
+messages from Murad (latest #3, answered). No brain-side "proposed" items in docs/feature_ideas.md (the Scout's
+"Which prices are we grading on?" check was built by the Builder today as reporting only; any switch to SIP stays
+Murad's call). Ranker v2 stays **on** with "avoid right-skewed stocks (-z_rskew)" after the 20:26 refit: walk-forward
++1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), beat 53.4%, 3 of 4 stretches ahead (last Feb-Jul 2026
+-0.39% vs the old way's -0.74%), block t-test t_im 2.24 (2.45 needed, reporting only), CUSUM quiet, decay not clear
+(t_nw -0.97). Real-time proof unchanged since yesterday (Sunday, no grading): **1,701** filled 30-day calls, rule
+**+1.98%** vs the app's #1 **+0.85%**, 0 missing inputs. Skew check (Dec 11): the live #1 was the same both ways on
+60/60 calls, including 8/8 in-session ones, so the in-session input gaps (`rvol`, `mu_age`, `vov`) don't move it.
+The regime tile reads properly again ("calm", SPY 20-day vol 27%, -9.5% from its high). NN shadow unchanged
+(11,408 rows, lift +0.58%, t 1.21; 90-day labels, real-time calls reach 90 days from late January), as expected.
+
+**Why nothing was built.** Same as Dec 10-12: the first 7-day grades of #1s the rule chose itself (calls from Dec 7
+on) land with the Dec 15 run. Changing how the #1 is chosen now would mix two rankers into its first live record. No
+job, gate or data path is broken.
+
+**What would count as a win next week.** Unchanged: the rule's first live 7-day grades put the #1 ahead of the
+belief's other ideas over several call dates (preview +0.54%) and the CUSUM stays quiet. If they trail the app's old
+#1 (+0.23%), look first at the bullish-ETF #1s (watch item from Dec 10).
