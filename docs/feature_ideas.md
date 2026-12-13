@@ -1100,3 +1100,50 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   already shows): state both directions (behind-to-ahead and ahead-to-behind) every time, and no advice. Pick-level
   numbers above mix in practice/seed calls; the built version should use calls, and say "calls like it: mostly the
   app's practice calls" as `YourSpot` does. Reporting only: nothing feeds ranking, research gates, grading or real money.
+
+## 2026-12-13 — "Which prices are we grading on?": an IEX-vs-consolidated (SIP) check on the daily bars, then a switch if it matters
+- **Area:** brain (data quality: grading, features, every research result). Proposal only. Measurement first; the
+  switch is a separate decision for Murad. No change to `_passes`, `fit_production`, ranker v2's activation rules or any
+  real-money path; no paid data plan.
+- **Status:** proposed.
+- **Problem:** every grade, feature and research number is built from Alpaca daily bars on the **IEX** feed (live
+  `/v4/methods` says `stock_feed: "iex"`; `market.daily_closes`, `daily_volumes`, `benchmark.py` all default to it).
+  IEX is one exchange among ~16:
+  - **Volume is a small slice.** Alpaca's own example (AAPL, 2023-09-29): IEX 923,134 shares vs 51,861,083 consolidated,
+    about 1.8%. Our stored `ldvol` (log mean daily dollar volume) for V on Dec 10 is 18.54, i.e. ~$112M a day, against
+    roughly $2B+ on the consolidated tape. Every volume input (rvol, vp_*, amihud, cvvol, ldvol, co, ear's volume spike,
+    atv, cgo) reads IEX's slice, which for thin names can be a handful of trades a day.
+  - **The close is IEX's last trade, not the official close.** Same example: IEX close 171.29 vs consolidated 171.21
+    (about 5 bps). The official close is set in the listing exchange's closing auction, which IEX's bar doesn't see. For
+    a liquid name that's small; for a thin small cap the last IEX trade can be minutes or hours old, and a call graded
+    on it can be on the wrong side of a near-tie (the "early reads flip" numbers show many calls sit near zero).
+  - Three sessions have already flagged it without a way to settle it: the Polish agent (Dec 6, polish_log) on betas
+    that look stretched (stored beta V 0.33, MA 0.28, LLY 0.29 on Dec 10; KO -0.21 and JNJ -0.04 on Dec 11), idea 15's
+    note that stale IEX closes for thin names would themselves look like "price delay", and "worth an IEX-vs-SIP look"
+    in agent_handoff (Dec 6) and polish_log; on Dec 13 the Polish agent flagged stored movers betas (WMT -0.01,
+    COST -0.18, MU 3.48). Nobody has measured it.
+- **Source(s):** Alpaca Market Data FAQ (IEX vs SIP daily bars side by side; SIP history is available without a
+  subscription when the query's `end` is at least 15 minutes old): https://docs.alpaca.markets/docs/market-data-faq .
+  ML practice: data used to
+  grade and train should match the data of record; the 2026-12-07 "same inputs live as in testing" check (built) covers
+  live-vs-practice skew, not source quality.
+- **Build sketch (S for the check; M for a switch):**
+  - Check (S): `backend/v4/feedcheck.py`, one phase of the daily grading job (like "skew"): ~40 tickers sampled from the
+    last month's picks (thin and liquid, SPY included), daily bars from both feeds for the last ~300 sessions with
+    `end` = now minus 20 minutes. Report: median and 95th-percentile |close difference| in bps, share of sessions with
+    an IEX bar missing, median IEX/SIP volume ratio; the same features (beta, vol60, max5, rskew, ldvol, rvol) on both
+    feeds; and for the sample's 90-day outcomes graded in the last month, the share whose `dir_excess` changes sign
+    and the mean absolute change. Stored in kv `feedcheck:v1`; a line on the Methods page ("Prices: closes from IEX
+    differ from the official close by a median of x bps; y% of grades would change side"). Read-only toward everything
+    else. Test with planted bars for both feeds.
+  - Switch (M, only if the check says it matters; Murad's call): `ALPACA_HISTORY_FEED=sip` read by `daily_closes` /
+    `daily_volumes` / `benchmark` with `end` 16+ minutes old (live quotes stay IEX). Grades already made stay as they
+    are, with the switch date recorded; volume-level features would need a one-time re-enrich (levels change ~20x,
+    within-belief z-scores much less) and the skew check watched for a week.
+- **How we'd know it worked:** the check runs nightly and answers the open question with numbers. If the median close
+  gap is a few bps and under ~0.5% of grades change side, we write that on the Methods page and close the three notes.
+  If thin names show large gaps or many flips, the switch is justified, and afterwards the feedcheck gap reads ~0.
+- **Risks:** SIP history without a subscription requires `end` 15+ minutes old; a call without it fails, so the code
+  must set it (and fall back to IEX, flagged, if SIP is refused). Twice the bar requests for the sample (keep it small;
+  512Mi jobs). A switch changes feature levels mid-stream: training/serving skew until re-enriched, so never switch
+  without the re-enrich and a note in brain_upgrades. Nothing here changes grades retroactively.

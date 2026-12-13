@@ -1819,6 +1819,37 @@ def cgo_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"cgo": cgo(closes, vols, i) if i >= 0 and vols else 0.0}
 
 
+LIST_AGE_CAP = 2.5  # years; Ritter (1991) measures IPO underperformance over 3 years (see list_age on 2.5)
+
+
+def list_age(dates: list[str], i: int, cap: float = LIST_AGE_CAP) -> float:
+    """Years the stock has traded (new issues puzzle: Ritter 1991, "The Long-Run Performance of Initial Public
+    Offerings", JF 46(1); Loughran & Ritter 1995, "The New Issues Puzzle", JF 50(1), 23-51): calendar years from the
+    first daily bar we have to the bar at index i (the pick's own date), capped at `cap`. Recent listings (IPOs, SPACs,
+    direct listings) have lagged similar-size stocks for 3-5 years after listing. Our history starts HISTORY_YEARS
+    (5) before today, so a long-listed stock reads `cap` for any pick made 3+ years into the window; only listings
+    newer than that read less. Uses dates up to index i only. `cap` (neutral; also research.NEUTRAL) when i is out of
+    range. Why 2.5, not 3: our history starts ~5 years and a month before the day features are computed, so for the
+    earliest test-period picks (Dec 2024, backfilled in Dec 2026) a long-listed stock has only ~3.07 years behind it,
+    and a thin stock's first bar can come a few weeks after the window opens; at 3 those would read as slightly
+    "younger" than their peers, and the within-belief z-score would blow that up. 2.5 leaves a margin.
+    Caveat: a ticker change can restart a stock's history under its new symbol, so it reads as young."""
+    if i < 0 or i >= len(dates):
+        return cap
+    try:
+        d0, d1 = date.fromisoformat(dates[0][:10]), date.fromisoformat(dates[i][:10])
+    except ValueError:
+        return cap
+    return max(0.0, min(cap, (d1 - d0).days / 365.25))
+
+
+def list_age_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"list_age": ...} using dates up to as_of only."""
+    dates, _ = daily_closes(symbol)
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"list_age": list_age(dates, i)}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1943,6 +1974,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "atv": atv(daily_volumes(symbol), i),
         "ltail": ltail(closes, i),
         "cgo": cgo(closes, daily_volumes(symbol), i),
+        "list_age": list_age(dates, i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

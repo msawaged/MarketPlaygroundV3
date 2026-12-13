@@ -94,13 +94,16 @@ FEATS = ("mom20", "mom60", "mom250", "rs60", "dist_high", "vol20", "vol60", "log
          # capital gains overhang (Grinblatt & Han 2005): 1 - turnover-weighted reference price / price, lagged a week
          # (high = holders sit on big unrealised gains, which the paper finds drift up as the disposition effect unwinds)
          "cgo",
+         # new issues puzzle (Ritter 1991; Loughran & Ritter 1995): years the stock has traded, first bar we have to the
+         # pick's date, capped at 2.5 (recent listings have lagged for years after listing)
+         "list_age",
          # MuLine (MuLabs' trend line): which way it points, how far price is from it, how long since it turned, how choppy
          "mu_dist", "mu_slope", "mu_up", "mu_age", "mu_flips")
 # beta is directional: in a bearish call the low-alpha side is the high-beta stock (short it), so -z_beta reads
 # "low beta for longs, high beta for shorts", the betting-against-beta trade in either direction. max5 likewise:
 # lottery stocks tend to lag, so -z_max5 avoids them for longs and shorts them for bearish calls
 DIRECTIONAL = {"mom20", "mom60", "mom250", "rs60", "dist_high", "mom_12_1", "resid_mom", "beta", "max5", "mom_12_7", "mad",
-               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "cgo", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
+               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "cgo", "list_age", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
                "mu_dist", "mu_slope", "mu_up"}
 VP_KEYS = ("vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value", "rvol")
 # market regime (same for every idea of a belief, so it only matters through interactions with the styles)
@@ -109,7 +112,7 @@ INTERACTIONS = (("mom60", "reg_trend"), ("mom250", "reg_trend"), ("vol60", "reg_
                 ("mom60", "reg_calm"), ("vp_above_value", "reg_trend"))
 XKEYS = tuple(f"zx_{a}_{b}" for a, b in INTERACTIONS)
 KEY = "research:ranker"
-NEUTRAL = {"rvol": 1.0, "beta": 1.0, "ivol": 0.30, "delay": 0.20, "hi_age": 0.5, "ldvol": 15.0, "vov": 0.35, "corr": 0.5, "ltail": 0.045}  # value for a feature a pick never stored (anything else: 0)
+NEUTRAL = {"rvol": 1.0, "beta": 1.0, "ivol": 0.30, "delay": 0.20, "hi_age": 0.5, "ldvol": 15.0, "vov": 0.35, "corr": 0.5, "ltail": 0.045, "list_age": 2.5}  # value for a feature a pick never stored (anything else: 0)
 # Feature coverage (docs/feature_ideas.md 2026-11-14 extra run): every input a rule can read, with one bit per key
 # on each candidate saying whether the pick stored it. A rule scored while one of its inputs is under COVERAGE_OK
 # is reported "provisional": part of its score comes from placeholder values, not data. Reporting only.
@@ -191,7 +194,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                   OR p.features NOT LIKE '%"ear"%' OR p.features NOT LIKE '%"acc"%'
                   OR p.features NOT LIKE '%"corr"%' OR p.features NOT LIKE '%"st"%'
                   OR p.features NOT LIKE '%"atv"%' OR p.features NOT LIKE '%"ltail"%'
-                  OR p.features NOT LIKE '%"cgo"%')""" +
+                  OR p.features NOT LIKE '%"cgo"%'
+                  OR p.features NOT LIKE '%"list_age"%')""" +
         # real-time: whole calls together (a call counts in live_check only once every idea has the input)
         (" ORDER BY p.belief_id, p.id" if realtime else "") + """
            LIMIT ?""", (*params, max(1, limit) * 2))
@@ -204,7 +208,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
             or "rskew" not in num or "coskew" not in num or "cvvol" not in num \
             or "hi_age" not in num or "ldvol" not in num or "vov" not in num or "rmom" not in num \
             or "eslope" not in num or "ear" not in num or "acc" not in num or "corr" not in num \
-            or "st" not in num or "atv" not in num or "ltail" not in num or "cgo" not in num
+            or "st" not in num or "atv" not in num or "ltail" not in num or "cgo" not in num \
+            or "list_age" not in num
     missing = [r for r in rows if _need(r)]
     todo = missing[:limit]
     done = 0
@@ -272,6 +277,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                 vp.update(market.ltail_features(r["ticker"], d0))
             if "cgo" not in have:
                 vp.update(market.cgo_features(r["ticker"], d0))
+            if "list_age" not in have:
+                vp.update(market.list_age_features(r["ticker"], d0))
         except Exception:
             continue
         f.setdefault("num", {}).update(vp)
@@ -1367,6 +1374,11 @@ def fixed_rules() -> dict:
         # biggest unrealised gain (price far above the turnover-weighted price they paid), for a long (the biggest
         # unrealised loss, for a short): the disposition effect holds such stocks back, and they drift as it unwinds
         "capital gains overhang (z_cgo)": lambda f: f["z_cgo"],
+        # idea log, added 2026-12-13: new issues puzzle (Ritter 1991; Loughran & Ritter 1995) — avoid the stock listed
+        # most recently (under 2.5 years of trading) for a long (short it, for a short). Most beliefs hold no recent
+        # listing, so every idea ties at z = 0; ties go to a pseudo-random draw (digits of the log price, ~1e-6 weight)
+        # rather than to the first row, which could be the stored #1 and its look-ahead
+        "avoid recent listings (z_list_age)": lambda f: f["z_list_age"] + 1e-6 * ((f["log_price"] * 1e4) % 1.0),
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],

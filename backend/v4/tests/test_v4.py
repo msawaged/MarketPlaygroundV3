@@ -8811,6 +8811,69 @@ def test_capital_gains_overhang_rule_and_enrich_backfill(monkeypatch):
     assert num["ltail"] == 0.05 and num["atv"] == 0.3
 
 
+def test_recent_listings_rule_and_enrich_backfill(monkeypatch):
+    from backend.v4 import market, research
+    import datetime as _dt, random as _r
+    rng = _r.Random(1213)
+    old = [(_dt.date(2021, 11, 8) + _dt.timedelta(days=k)).isoformat() for k in range(0, 1500, 1)]
+    i = old.index("2024-12-03")
+    assert market.list_age(old, i) == 2.5                                                # capped
+    young = [d for d in old if d >= "2024-01-02"]
+    j = young.index("2024-12-03")
+    assert abs(market.list_age(young, j) - (_dt.date(2024, 12, 3) - _dt.date(2024, 1, 2)).days / 365.25) < 1e-12
+    assert market.list_age(young, 0) == 0.0
+    assert market.list_age(young, -1) == 2.5 and market.list_age([], 0) == 2.5 and market.list_age(young, 10**6) == 2.5
+    assert market.list_age(young[:j + 1], j) == market.list_age(young, j)               # no look-ahead
+    assert "list_age" in research.FEATS and "list_age" in research.DIRECTIONAL and research.NEUTRAL["list_age"] == 2.5
+    rule = research.fixed_rules()["avoid recent listings (z_list_age)"]
+    assert rule({"z_list_age": 1.0, "log_price": 3.0}) > rule({"z_list_age": -1.0, "log_price": 3.1234})
+    # ties (no recent listing in the belief) are broken by the price digits, not by row order
+    assert rule({"z_list_age": 0.0, "log_price": 3.00009}) > rule({"z_list_age": 0.0, "log_price": 3.00001})
+    assert research.rule_inputs(rule) == ["list_age", "log_price"]
+    # planted: recent listings lag (and, for bearish calls, shorting them pays); the rule finds it
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-la-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            age = rng.uniform(0.0, 2.5) if q == 0 else 2.5
+            ex = -(2.5 - age) * 0.02 if not bear else (2.5 - age) * 0.02
+            pid = f"p-la-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0,
+                        db.dumps({"num": {"list_age": age, "log_price": rng.uniform(1, 5)}}), q))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.003), asof))
+    r = research.run(data=research.load())["results"]["avoid recent listings (z_list_age)"]
+    assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3
+    # enrich backfills list_age as of each pick's own date only, leaving the other features alone
+    closes = [100.0] * len(young)
+    monkeypatch.setattr(market, "daily_closes", lambda s: (young, closes))
+    for name in ("vp_features", "resid_features", "fip_features", "max_features", "echo_features", "mad_features",
+                 "amihud_features", "co_features", "seas_features", "dbeta_features", "ivol_features", "ltr_features",
+                 "delay_features", "rskew_features", "coskew_features", "cvvol_features", "hi_age_features",
+                 "ldvol_features", "vov_features", "rmom_features", "eslope_features", "ear_features", "acc_features",
+                 "corr_features", "st_features", "atv_features", "ltail_features", "cgo_features"):
+        monkeypatch.setattr(market, name, lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    have = {"mom60": 0.1, "vp_poc_dist": 0.2, "reg_trend": 1.0, "mu_dist": 0.0, "fip_id": -0.3, "resid_mom": 1.0,
+            "beta": 1.2, "max5": 0.03, "mom_12_7": 0.4, "mad": 0.05, "amihud": 2.5, "co": 0.3, "seas": 0.02,
+            "dbeta": 0.1, "ivol": 0.25, "ltr": 0.4, "delay": 0.3, "rskew": 0.7, "coskew": -0.2, "cvvol": 0.9,
+            "hi_age": 0.4, "ldvol": 16.0, "vov": 0.2, "rmom": 1.1, "eslope": 0.6, "ear": 0.05, "acc": 0.12,
+            "corr": 0.6, "st": 0.01, "atv": 0.3, "ltail": 0.05, "cgo": 0.1}
+    asof = "2024-07-01"
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-lax", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-lax", "b-lax", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-lax", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-lax'")["features"])["num"]
+    assert abs(num["list_age"] - (_dt.date(2024, 7, 1) - _dt.date(2024, 1, 2)).days / 365.25) < 1e-12
+    assert num["cgo"] == 0.1 and num["ltail"] == 0.05
+
+
 def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(monkeypatch):
     # live Sun 2026-12-13: fiscal.ai posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday and
     # BIRK's Friday drop read "before this news", though the results (and the drop) were Friday's

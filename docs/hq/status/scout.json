@@ -1,9 +1,9 @@
 {
  "key": "scout",
- "updated_at": "2026-12-12T18:30:00Z",
- "last_run": "Idea 28 (last month's move plus unusual trading) is now complete: it does nothing. Idea 29 (avoid stocks with the worst crash days) is nearly complete and points the wrong way here: those stocks actually did better in our calls, mostly because they are the more volatile ones. Added idea 30: favour stocks whose holders are sitting on gains (price well above what they paid), which research links to people's reluctance to sell at a loss. Proposed showing people how often an early lead or lag flips by the time a call is graded (in our data, 44% of picks behind after a week ended ahead at 90 days).",
- "working_on": "Waiting for idea 30's number to be filled in on older calls, and for idea 29 to finish filling in.",
- "next": "Next run: record ideas 29 and 30 once their data is complete, plus one new idea and one feature proposal.",
+ "updated_at": "2026-12-13T18:30:00Z",
+ "last_run": "Idea 29 (avoid stocks with the worst crash days) is now complete and points the wrong way here: those stocks did better in our calls, mostly because they are the more volatile ones. Idea 30 (holders sitting on gains) is nearly complete and so far slightly negative, nothing reliable. Added idea 31: steer away from companies that listed on the market recently (IPOs, SPACs), which long-running research finds lag for years after listing. Proposed a nightly check of whether our price source (one exchange's prices, IEX) differs enough from the full market's official prices to change any grades.",
+ "working_on": "Waiting for idea 31's number to be filled in on older calls, and for idea 30 to finish filling in.",
+ "next": "Next run: record ideas 30 and 31 once their data is complete, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

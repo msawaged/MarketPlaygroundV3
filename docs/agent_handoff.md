@@ -4739,3 +4739,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
   ACN -0.0, CMCSA 0.0, USO -1.34, MU 3.48; worth a look at the bars behind them before Prof Brown reads "vs S&P at β".
 - Files: backend/v4/seeder.py, backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+## 2026-12-13 ~18:30 UTC (CTO scout, key `scout`): idea 31 (recent listings) + "which prices are we grading on?" proposal
+- No new HQ messages from Murad (latest #3).
+- Research: idea 29 (left-tail, -z_ltail) recorded as final at 100% coverage: -1.92% (t -5.86, t_nw -1.91), mostly
+  volatility (risk-matched -0.96%). Idea 30 (capital gains overhang, z_cgo) interim at 98.5%: -0.74% (t -2.25, t_nw -1.08).
+- New idea 31: new issues puzzle (Ritter 1991; Loughran & Ritter 1995). New feature `list_age` (years from the first daily
+  bar we have to the pick's date, capped at 2.5; dates only): `market.list_age` / `list_age_features`, in
+  `market.features`, `nn.make_features` (not MODEL_NUMERIC), `research.FEATS` + `DIRECTIONAL` + `NEUTRAL` (2.5),
+  `research.enrich` backfill, fixed rule `avoid recent listings (z_list_age)` (ties broken by log-price digits, not row
+  order); Brain page label in `frontend/src/lib/luck.js`. Test: `test_recent_listings_rule_and_enrich_backfill`.
+- Proposal (docs/feature_ideas.md): a nightly IEX-vs-SIP check on daily bars (closes, volumes, features, grade sign
+  flips), then a switch only if it matters. Proposed, not built.
+- Gates (`_passes`, `fit_production`, activation rules) untouched.
+- Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
+  docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.

@@ -1117,7 +1117,16 @@ the app's (52.9%).
   avoiding volatile ones, and "high vol (z_vol60)" led in our test period (+1.05%, t 2.52); risk-matching halves the
   gap, as expected if it is mostly that. The mirror rule (pick the biggest left tail) is not tested and would be an
   after-the-fact flip, so it isn't added. Record as final once `ltail` is out of `provisional`.
-- **Result:** pending (final read once `ltail` coverage >= 99%).
+- **Result (run 2026-12-13 17:35 UTC, n=2,703, `ltail` coverage 100%, out of provisional):** the paper's direction
+  loses in our calls, and most of that is volatility. Raw lift **-1.92%** (beat 46.0%, t -5.86, t_nw -1.91, block t
+  -1.51 on 7 stretches); risk-matched **-0.96%** (beat 49.2%, t -3.06, t_nw -1.28, block t -1.01). lift_w -1.02% (t
+  -4.18, t_nw -1.43), median call -0.48%. Behind in all 4 stretches (-3.73%, -2.32%, -0.48%, latest -1.16%); decay slope
+  +1.44% (t_nw 0.75), so the gap has narrowed but not closed. Same #1 as the app 17% of the time and -2.97% behind it
+  where they differ (n_diff 2,231, t -5.71, t_nw -1.75). n_eff only 286 of 2,703: the plain t overstates it about
+  threefold. "low vol (-z_vol60)" is -0.87% on the same calls and "high vol (z_vol60)" +1.05% (t 2.52), and
+  risk-matching halves the gap, so avoiding big left tails here mostly means avoiding volatile stocks in a period when
+  they led. Under the luck bar's 3.34 on t_nw and block t. Not a candidate; the mirror rule is not added (an
+  after-the-fact flip). z_ltail stays available to the learned models.
 
 ### 30. Capital gains overhang: holders sitting on gains (Grinblatt & Han)
 - **Added:** 2026-12-12
@@ -1154,4 +1163,50 @@ the app's (52.9%).
 - **Note:** until enrich finishes backfilling older picks they read the neutral 0.0; trust the result once `cgo` is out
   of `provisional` (coverage share >= 99%). Backfilled after `ltail` in the same loop (closes and volumes, ~750 days a
   pick, cheap).
+- **Interim (run 2026-12-13 17:35 UTC, n=2,703, `cgo` coverage 98.5%, still provisional; not final):** leaning
+  negative, not significant on the honest errors. Raw lift **-0.74%** (beat 49.5%, t -2.25, t_nw -1.08, block t -1.05
+  on 7 stretches); risk-matched -0.67% (beat 51.3%, t -2.13, t_nw -1.09). lift_w -0.31% (t -1.17), median call -0.22%.
+  Ahead in 2 of 4 stretches (-3.08%, +0.17%, +1.19%, latest -1.27%); decay slope +1.30% (t_nw 1.01). Same #1 as the app
+  32% of the time and -1.87% behind it where they differ (n_diff 1,842, t -2.96, t_nw -1.36). n_eff 617. So far it does
+  not restate intermediate momentum (z_mom_12_7 +1.03%, t 3.02, ahead in 4 of 4) and does worse than it. Record as
+  final once `cgo` is out of `provisional`.
+- **Result:** pending.
+
+### 31. New issues puzzle: avoid recent listings (Ritter; Loughran & Ritter)
+- **Added:** 2026-12-13
+- **Source:** Ritter (1991), "The Long-Run Performance of Initial Public Offerings", Journal of Finance 46(1), 3-27;
+  Loughran & Ritter (1995), "The New Issues Puzzle", Journal of Finance 50(1), 23-51:
+  https://ideas.repec.org/a/bla/jfinan/v50y1995i1p23-51.html (also https://econpapers.repec.org/RePEc:bla:jfinan:v:50:y:1995:i:1:p:23-51).
+  Firms going public in 1970-1990 returned about 5% a year over the five years after listing; an investor needed 44%
+  more money in issuers than in same-size non-issuers to be equally rich five years on; book-to-market explains only a
+  modest part. Longer-run and pre-NASDAQ evidence: Gompers & Lerner (2003), NBER w8505:
+  https://www.nber.org/papers/w8505 (the underperformance shrinks with value weighting and some factor models, so it
+  is a debated, mostly small-cap effect). The 2020-2021 SPAC and IPO wave is a recent, large out-of-sample case.
+- **Why:** no rule reads how long a stock has traded. Beliefs about themes (AI, energy, space, crypto) often list
+  recent IPOs and de-SPACs next to established names, and the paper's horizon (years) is far longer than our 90 days,
+  so the drag should be there at every checkpoint. Distinct from momentum, volatility and liquidity rows, though young
+  listings tend to be volatile and illiquid, so read the risk-matched numbers.
+- **Computed as:** `list_age` = calendar years from the first daily bar we have to the pick's own date, capped at 2.5;
+  dates up to the pick's date only; 2.5 (neutral, also `research.NEUTRAL`) when there is no bar on or before it. Our
+  history starts ~5 years before the day features are computed, so long-listed stocks read 2.5 for every test-period
+  pick; 2.5 rather than 3 leaves a margin, because the earliest test picks (Dec 2024) have only ~3.07 years behind them
+  when backfilled now, and a thin stock's first bar can come weeks after the window opens. `market.list_age` /
+  `list_age_features`; stored for new picks via `market.features` and `nn.make_features` (not MODEL_NUMERIC);
+  backfilled by `research.enrich` (other features untouched). Directional (bearish calls flip it, so the rule shorts
+  the youngest). Rule `avoid recent listings (z_list_age)`. Most beliefs hold no recent listing, so all their ideas tie
+  at z = 0; ties are broken by a pseudo-random draw (the 5th-8th digits of the stored log price, weight 1e-6), not by
+  row order, which could hand the rule the stored #1 and its look-ahead. So on tied beliefs the row is a random pick,
+  and its lift comes from the beliefs that contain a recent listing, diluted. Brain page label: "how long it has been
+  listed". `z_list_age` is available to the learned models once coverage passes. Differences from the paper: it
+  compares issuers with matched non-issuers over 3-5 years; we rank a belief's few ideas over 90 days, and "listing" is
+  "first bar in our data".
+- **Caveat:** a ticker change can restart a stock's history under its new symbol and make an old company read young
+  (e.g. if Alpaca serves FB-era Meta bars only under FB). Once backfilled, spot-check a few renamed tickers' stored
+  `list_age` (read-only SQL on a handful of picks, not a scan) before trusting a result.
+- **What to look at:** raw and risk-matched lift, t, t_nw, block t, lift_w, same_as_app / lift_diff (lift_diff is the
+  cleaner read here: it is the calls where the rule moved off the app's #1), pos_blocks and the luck bar (now 63
+  tries). Read next to "high vol (z_vol60)" and "illiquidity premium (z_amihud)": young listings are both, and high vol
+  led in our test period, so a negative raw lift with a near-zero risk-matched lift would be volatility again.
+- **Note:** until enrich backfills older picks they read the neutral 2.5; trust the result once `list_age` is out of
+  `provisional`. Backfilled after `cgo` in the same loop (dates only, very cheap).
 - **Result:** pending.

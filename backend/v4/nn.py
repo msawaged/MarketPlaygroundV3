@@ -158,6 +158,8 @@ def make_features(
         "ltail": market.get("ltail", 0.045),
         # capital gains overhang: price vs the turnover-weighted price holders paid, ~3 years (research + ranker v2 only; not MODEL_NUMERIC)
         "cgo": market.get("cgo", 0.0),
+        # years listed (new issues puzzle), first bar to the pick's date, capped at 2.5 (research + ranker v2 only; not MODEL_NUMERIC)
+        "list_age": market.get("list_age", 2.5),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),
