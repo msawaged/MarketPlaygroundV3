@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-12T23:59:00Z",
-  "last_run": "2026-12-12T23:59:00Z",
+  "updated_at": "2026-12-13T02:30:00Z",
+  "last_run": "2026-12-13T02:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Sunday after the base rates refresh (about 19:30 UTC): check the early-read line shows on live My beliefs; then maybe add the same line to share positions in the Portfolio (the part of 'Early reads flip' not built yet).",
+  "next": "Sunday after the base rates refresh (about 19:30 UTC): check the early-read lines show live on My beliefs and in the Portfolio. Then the next most useful fix or proposal for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Finished 'Early reads flip': the Portfolio now shows the same grey line as My beliefs under each share position held under 90 days. For example, a stock bought 4 days ago that's behind the S&P: 'Of 1,380 bullish calls going the wrong way vs the S&P after a week, 36% ended the right way at the 90-day check; of 1,271 going the right way, 52% ended the wrong way.' A share position has no check date of its own, so a long one is read as a bullish call and a short one as a bearish call, at the app's usual 90-day check, and the line says so. Both directions every time, so it never reads as 'hold your losers'. Information only; picks, gates and grading unchanged. 'How the numbers work' says so; checked on a phone at 375 and 390 px. The numbers appear once the base rates are next recomputed (about 19:30 UTC Sunday).",
+      "at": "2026-12-13T02:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed the Brain page losing its market-mood card (the Brain agent's note). If the app failed to fetch the S&P 500 once, it remembered 'unknown' for the rest of the day, so the card stayed hidden until midnight even after the data came back; the 'Market backdrop' line in chat did the same. Now a failed fetch is tried again after 5 minutes. It also closes a quieter gap: during that blip, the nightly back-fill would have saved 'no market mood' into graded calls for good. Now it skips those calls and fills them in next hour, as it already did for a stock's own prices. Picks, grading and gates unchanged.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Small honesty fix on the Brain page. Its 'Live activity' said 'Retrained the brain' every night, but the last 24 nightly runs used the same 11,408 graded calls: this brain learns from 90-day results and no new ones arrive until Jan 27, so nothing new was learned. A run on the same calls as the one before now reads 'Re-checked the brain: same 11,408 graded calls as the run before, no new ones to learn from', and the 'Training runs' tile adds 'the last 24 on the same graded calls'. A run with new data still says 'Retrained', with how many calls it learned from. Display only; training, picks and gates unchanged. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-11T23:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Built the Scout's proposal 'How many independent stretches back this?', a check a finance professor would ask for. Thousands of test calls can still be only a few separate stretches of market: the 1,548 real-time calls graded at 30 days were all made within 14 days, so they are closer to one bet than to 1,548. The Brain page now cuts the calls into stretches one grading window long and tests the lead across those few stretches (Ibragimov and M\u00fcller's method). Today's #1 shows its lead stretch by stretch (about 7 stretches of 90 days); the live forward test says its 30-day calls are one stretch, so too early to tell whatever the t. Also fixed a stored number that overstated certainty: the 'counting overlap' t could come out far above the plain t when calls sat in one window (30.9 vs 7.4 on the live rule's real-time proof); it can no longer exceed the plain one. Reporting only: no gate or pick changed. 'How the numbers work' updated; checked on a phone at 375 and 390 px. Live now: the 7-day forward test spans 6 separate weeks and its lead is t 0.8 across them (about 2.6 needed), the 30-day one is a single stretch.",
-      "at": "2026-12-11T20:20:00Z"
     }
   ]
 }

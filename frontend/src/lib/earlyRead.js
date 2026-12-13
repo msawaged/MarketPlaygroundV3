@@ -29,3 +29,21 @@ export function earlyReadLine(flips, direction, early, own, rightNow) {
   const body = rightNow === true ? `${rightFirst}; ${wrongSecond}` : `${wrong}; ${right}`;
   return `Early read. ${body.charAt(0).toUpperCase()}${body.slice(1)}.`;
 }
+
+// A practice share position isn't a call, so it has no check date of its own: it is read against the app's usual
+// 90-day check, as a bullish call (long) or a bearish one (short). Gone once the position has been held 90 days.
+export const POSITION_CHECK = 90;
+
+// { direction, early, own, rightNow } for useEarlyRead, or null. rightNow from the position's dollars vs the same money
+// in the S&P (`vs_spy.ahead`); within 50 cents of even (how the Portfolio says "even with it") it's said neutrally.
+export function positionEarlyRead(p, now = Date.now()) {
+  const direction = p?.position_type === 'long' ? 'bullish' : p?.position_type === 'short' ? 'bearish' : null;
+  const t = p?.opened_at ? new Date(p.opened_at).getTime() : NaN;
+  if (!direction || !Number.isFinite(t)) return null;
+  const age = (now - t) / 86400000;
+  if (age < 0 || age >= POSITION_CHECK) return null;
+  const early = earlyCheckFor(age, POSITION_CHECK, null);
+  const a = Number(p.vs_spy?.ahead);
+  const rightNow = p.vs_spy && Number.isFinite(a) && Math.abs(a) >= 0.5 ? a > 0 : null;
+  return early ? { direction, early, own: POSITION_CHECK, rightNow } : null;
+}

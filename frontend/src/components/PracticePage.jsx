@@ -12,6 +12,8 @@ import { sellPlan, buyPlan, toDollars, parseAmount, weightTxt, heldForOrders } f
 import { settleNote } from '../lib/settle';
 import { divWords } from '../lib/payoff';
 import { marksText } from '../lib/marks';
+import { positionEarlyRead } from '../lib/earlyRead';
+import { useEarlyRead } from './chat/HowSure';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -148,6 +150,19 @@ function QueuedSplitLine({ o }) {
         ? <>this sells the {shares(o.fill_quantity)} your {shares(o.quantity)} became.</>
         : <>this fills as about {shares(o.fill_quantity)} at about {usd(o.fill_est_price, 2)} (was {shares(o.quantity)} at {usd(o.est_price, 2)}), the same money.</>}
       {' '}Brokers adjust open orders the same way.
+    </div>
+  );
+}
+
+// Under a share position held under 90 days: how often calls the same way that were going the wrong (or right) way
+// after a week or a month ended the other way at the 90-day check (baserate flips). Both directions, no advice.
+function PositionEarlyRead({ p }) {
+  const r = positionEarlyRead(p);
+  const line = useEarlyRead(r?.direction, r?.early, r?.own, r?.rightNow ?? null);
+  if (!r || !line) return null;
+  return (
+    <div className="mt-1 text-[11px] leading-snug text-slate-500">
+      {line} Mostly the app's practice calls; a {p.position_type === 'short' ? 'short counts as a bearish' : 'long counts as a bullish'} call, read at the usual 90-day check.
     </div>
   );
 }
@@ -776,6 +791,7 @@ export default function PracticePage() {
                   </div>
                   {p.belief && <p className="mt-2 text-sm text-slate-300 italic truncate">“{p.belief}”</p>}
                   <div className="mt-1"><SpyLine v={p.vs_spy} /></div>
+                  <PositionEarlyRead p={p} />
                   <SplitLine p={p} />
                   <DividendLine p={p} />
                   <div className="mt-3 flex items-center justify-between">

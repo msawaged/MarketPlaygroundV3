@@ -89,8 +89,11 @@ export default function MethodsPage() {
         <p>Early reads. Before a call reaches its own check, My beliefs says how often calls like it that were going the
           wrong way (or the right way) after a week or a month ended the other way at that check. It counts every call
           graded at both checks, one result per call (mostly the app's practice calls), and both directions are always
-          shown. Only calls with at least 100 on each side are shown. It is a record of past calls, not advice to hold
-          or sell.</p>
+          shown. Only calls with at least 100 on each side are shown. The Portfolio shows the same line under a share
+          position held under 90 days: a share position has no check of its own, so a long one is read as a bullish
+          call and a short one as a bearish call, against the app's usual 90-day check, and whether it is going the
+          right way is its gain against the same money in the S&amp;P. It is a record of past calls, not advice to
+          hold or sell.</p>
         <p>An options idea is also graded as its structure: re-priced with Black-Scholes at the stock's past 60-day
           volatility on each checkpoint. That is a model value, not a price anyone traded at.</p>
         <p className="font-semibold text-white">Practice calls vs real-time calls</p>

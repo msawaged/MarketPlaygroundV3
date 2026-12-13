@@ -4598,3 +4598,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Switching the options card's Spend box between Dollars and % of account cleared it; it now converts the money
   (`onOptMode` in StrategyCard.jsx), like the shares box's `switchSize`. Contract count is not changed by a switch.
 - Files: frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-13 ~02:30 UTC (Builder, key `builder`): Portfolio share positions get the "Early reads flip" line
+- No new HQ messages from Murad (latest #3, done). Finished the last unbuilt part of the Scout's "Early reads flip".
+- Portfolio: under a share position held under 90 days, the same grey line as My beliefs (both directions, counts from
+  /v4/base_rates `flips`), e.g. "Early read. Of 1,380 bullish calls going the wrong way vs the S&P after a week, 36%
+  ended the right way at the 90-day check; of 1,271 going the right way, 52% ended the wrong way." A position has no
+  check of its own, so long = bullish call, short = bearish call, read at the usual 90-day check (the line says so);
+  "after a week" under 30 days held, "after a month" from 30. Right/wrong way now = `vs_spy.ahead` (same money in the
+  S&P), within $0.50 of even said neutrally like SpyLine. Hidden at 90+ days or when the cell is hidden.
+- Frontend only: `lib/earlyRead.js` `positionEarlyRead` (+ tests), `PracticePage.jsx` `PositionEarlyRead`, Methods
+  "Early reads" paragraph, What's new. Information only: nothing feeds picks, gates, grading or real money.
+- Checked locally at 375 and 390 px (mocked portfolio + base_rates with the live counts): no sideways scroll.
+- Files: frontend/src/lib/earlyRead{.js,.test.mjs}, frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx,
+  docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.
