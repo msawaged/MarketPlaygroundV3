@@ -4612,3 +4612,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Checked locally at 375 and 390 px (mocked portfolio + base_rates with the live counts): no sideways scroll.
 - Files: frontend/src/lib/earlyRead{.js,.test.mjs}, frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx,
   docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-13 ~03:50 UTC (Polish, key `polish`): /trending says when the news was last checked
+- No new HQ messages from Murad (latest #3). Public pages clean; Close Call and Portfolio numbers re-checked.
+- /trending's "Updated 2h ago" (built_at) now becomes "Stories updated 2h ago · last checked for news 11m ago" when
+  the feed's checked_at (set by movers.feed's keep-curated path) is 10+ minutes newer. Frontend only.
+- Noted, not changed: in movers.feed, a rebuild where Claude answered (ai=True) but every company failed the fit checks
+  stores nothing, so checked_at doesn't move and the next stale visit rebuilds again. Rare; left for the Builder.
+- Files: frontend/src/components/TrendingPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

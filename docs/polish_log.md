@@ -3552,3 +3552,22 @@ Found: on an options card, switching Spend between Dollars and % of account wipe
 account" -> empty box and "Type dollars or a %…" while the count still said 3). The shares box already carries the
 money across. Changed: the options Spend box now converts too ($1,500 <-> 1.5% of a $100,000 account), using as many
 decimals (2-4) as it takes for the % to still fit the same number of contracts. Frontend only (StrategyCard.jsx).
+
+## 2026-12-13 (~03:25 UTC = Sat 10:25 PM ET, market closed; twentieth run for Dec 10-12)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /journey, /my on the
+live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow (/close-call took 21 s once,
+then 0.1-0.2 s; scorecard API 1.1 s, a cold moment). No new HQ messages (latest #3).
+Live checks: Close Call SPY $700 Fri Dec 18 (spot $705.85): YES $129.53 + NO $70.34 = $199.87 of the $200 payout ✓,
+YES 64.8% of payout vs market 64.86% ✓, breakevens $699 + $1.30 / $701 - $0.70 = $700.30 ✓; flat-vol odds 57.8% =
+N(d2) at 23.1% vol, 6 days, spot less the $1.89 Dec 18 ex-dividend ✓. Story "about 500,000 passengers" matches its
+linked source (The Malaysian Reserve, Dec 12) ✓.
+Signed in locally (offline server, throwaway SQLite) at 390: Close Call SPY $675 x5 YES: risk $2,806.55 to make
+$2,193.45 ✓; Portfolio: chances 55/50/37% ✓, 64.2 shares delta x $680 = $43,656 ✓, beta 0.44 = 43.7% x 1.00 ✓, swings
+7.0% = 0.44 x 16.0% ✓.
+Found: /trending said "Updated 2h ago" while the server had re-checked the news 8 minutes earlier (GET /v4/movers:
+built_at 01:19 UTC, checked_at 03:20 UTC). On a quiet weekend the feed keeps its last stories, so the line made a live
+feed look stalled to anyone wondering whether the page is live.
+Changed: when checked_at is more than 10 minutes after built_at, the line reads "Stories updated 2h ago · last checked
+for news 11m ago"; otherwise "Updated Xm ago" as before. Frontend only (TrendingPage.jsx). Checked at 375 and 390 with
+the live feed mocked in: one line, no overflow.

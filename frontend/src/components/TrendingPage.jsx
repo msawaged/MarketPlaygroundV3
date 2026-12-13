@@ -10,6 +10,16 @@ import { useAccount } from '../lib/auth';
 import { signedPct } from '../lib/figures';
 import { SearchBox, SearchResults, useNewsQuery } from './NewsSearch';
 
+// "Updated 2h ago" alone reads as a stale feed on a quiet weekend, when the server has in fact re-checked the news
+// minutes ago and kept them because nothing new was worth a story (it keeps the last stories; checked_at moves, built_at doesn't).
+function updatedLine(d) {
+  const built = Date.parse(d.built_at || ''), checked = Date.parse(d.checked_at || '');
+  if (checked && built && checked - built > 10 * 60000) {
+    return `Stories updated ${ago(d.built_at)} · last checked for news ${ago(d.checked_at)}`;
+  }
+  return `Updated ${ago(d.built_at)}`;
+}
+
 function pct(v) {
   if (v == null) return null;
   return signedPct(v);
@@ -53,7 +63,7 @@ export default function TrendingPage() {
         <p className="mt-2 text-slate-400">Today's news and the companies it moves.</p>
         <SearchBox q={query} setQ={setQuery} />
         {query ? <SearchResults q={query} setQ={setQuery} /> : (<>
-        {movers.data?.built_at && <p className="mt-3 text-[11px] text-slate-500">Updated {ago(movers.data.built_at)}</p>}
+        {movers.data?.built_at && <p className="mt-3 text-[11px] text-slate-500">{updatedLine(movers.data)}</p>}
         {items.length > 0 && <MarketLine bench={movers.data?.benchmark} />}
         {movers.loading && <div className="mt-6 text-slate-400">Reading today's news…</div>}
         {!movers.loading && items.length === 0 && (
