@@ -242,12 +242,36 @@ export function luckSize(sk) {
   const likely = mu + keep * (lift - mu);
   const n = Number(sh.n_rules) || 0;
   const pct = Math.round(keep * 100);
+  const ways = Number(sk?.luck?.tries_ever) || 0;
+  const of = ways > n ? ` among the ${ways} ways we tested` : ' we tested';
   return {
-    measured: lift, likely, keep, mu, nRules: n,
-    text: `Likely size: it measured ${pts(lift)} pts ahead; allowing for luck across the ${n} fixed rules we tested, `
+    measured: lift, likely, keep, mu, nRules: n, ways,
+    text: `Likely size: it measured ${pts(lift)} pts ahead; allowing for luck across the ${n} fixed rules${of}, `
       + `expect about ${pts(likely)} pts. The best-looking rule is usually the one luck helped most, so a rule this noisy `
-      + `keeps about ${pct}% of its distance from the average rule (${pts(mu)} pts).`,
+      + `keeps about ${pct}% of its distance from the average rule (${pts(mu)} pts).${leftOutText(sh, n, ways, sk?.luck?.tests)}`,
   };
+}
+
+/**
+ * Why the likely size uses fewer rules than the luck bar counts (Dec 13: "43 fixed rules" beside "62 ways", unexplained).
+ * shrink.left_out (research.shrink_lifts) counts the scored ways it leaves out; ways tried before but no longer scored
+ * (tries_ever - tests) are the rest. Says nothing when the counts are missing or don't add up to the total.
+ */
+export function leftOutText(sh, n, ways, tests) {
+  const lo = sh?.left_out;
+  if (!lo || !(ways > n)) return '';
+  const k = (v) => Math.max(0, Number(v) || 0);
+  const retired = tests != null ? k(ways - tests) : 0;
+  if (n + k(lo.fitted) + k(lo.stored) + k(lo.filling) + k(lo.no_se) + retired !== ways) return '';
+  const parts = [];
+  if (k(lo.fitted)) parts.push(`the ${k(lo.fitted)} trained models and blends (fitted on these same calls, they'd count the same luck twice)`);
+  if (k(lo.stored)) parts.push('the #1 as stored (it peeked at later results)');
+  if (k(lo.filling)) parts.push(`${k(lo.filling)} ${k(lo.filling) === 1 ? 'rule' : 'rules'} whose data is still filling in`);
+  if (k(lo.no_se)) parts.push(`${k(lo.no_se)} with no usable measure of their noise`);
+  if (retired) parts.push(`${retired} ${retired === 1 ? 'way' : 'ways'} no longer tested`);
+  if (!parts.length) return '';
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')}${parts.length > 2 ? ',' : ''} and ${parts[parts.length - 1]}`;
+  return ` Of the ${ways} ways, it leaves out ${list}.`;
 }
 
 /**

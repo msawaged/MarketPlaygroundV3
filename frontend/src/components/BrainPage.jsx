@@ -459,7 +459,7 @@ export default function BrainPage({ viewOnly = false }) {
                   // likely size after allowing for luck (lib/luck.js luckSize), only when it is about this same lead
                   const z = luckSize(d.skill);
                   return z && Math.abs(z.measured - H.edge) < 0.0005
-                    ? ` Allowing for luck across the ${z.nRules} fixed rules we tested, expect about ${pts(z.likely)} pts of that lead.` : '';
+                    ? ` Allowing for luck across the ${z.nRules} fixed rules${z.ways > z.nRules ? ` among the ${z.ways} ways` : ''} we tested, expect about ${pts(z.likely)} pts of that lead.` : '';
                 })()}
                 {' '}How sure we can be is in the full scorecard.
               </p>

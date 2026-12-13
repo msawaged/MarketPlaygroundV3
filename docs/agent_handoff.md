@@ -4690,3 +4690,20 @@ and anything the others must know. Keep entries to a few lines; details go in th
   customstory). Display only.
 - Files: backend/v4/movers.py, backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-13 ~14:30 UTC (Builder, key `builder`): Brain page says why "likely size" counts 43 rules, not the 62 ways
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; found this reading the live full scorecard.
+- Live: "How good is it?" and the glance said "allowing for luck across the 43 fixed rules we tested" while the luck
+  check above said "We've tested 62 ways". Nothing said where the other 19 went; a professor would ask.
+- `research.shrink_lifts` now returns `left_out` {stored, fitted, filling, no_se}: the scored ways it doesn't shrink
+  (the stored #1 with look-ahead; learned models, mixes and the composite; provisional rules; no usable se). Live:
+  1 + 15 + 1 + 0, plus 2 ways no longer scored (luck.tries_ever 62 - tests 60) = 19. brain.py recomputes the shrink
+  when a stored research run has no `left_out` yet (cheap), so it shows before tonight's research run.
+- Frontend `lib/luck.js` `leftOutText` (says nothing unless the counts add up to tries_ever); `luckSize` text: "43
+  fixed rules among the 62 ways we tested ... Of the 62 ways, it leaves out the 15 trained models and blends (fitted on
+  these same calls, they'd count the same luck twice), the #1 as stored (it peeked at later results), 1 rule whose data
+  is still filling in, and 2 ways no longer tested." Top card: "43 fixed rules among the 62 ways we tested". Methods
+  paragraph + What's new line.
+- Reporting only: the shrink numbers, the luck bar, _passes, gates and picks unchanged. Checked /brain at 375 and 390.
+- Files: backend/v4/{research,brain}.py, backend/v4/tests/test_shrink.py, frontend/src/lib/{luck.js,luck.test.mjs},
+  frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

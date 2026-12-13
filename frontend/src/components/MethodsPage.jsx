@@ -143,7 +143,10 @@ export default function MethodsPage() {
           clear of luck, the page says so. It also gives a likely size for the #1's lead: the best-looking rule is
           usually the one luck helped most, so each fixed rule's lead is pulled toward the average rule's by how noisy it
           is compared with how much rules truly differ (empirical Bayes, Efron and Morris; the same idea Chen and
-          Zimmermann, and Jensen, Kelly and Pedersen apply to published factors). That size is shown, never used to pick.</p>
+          Zimmermann, and Jensen, Kelly and Pedersen apply to published factors). It uses only the fixed rules (and our
+          #1 rebuilt without the peek), so it counts fewer than the luck bar: trained models and blends are fitted on the
+          same calls and would count the same luck twice, the stored #1 peeked, and rules whose data is still filling in
+          wait. The page names what it leaves out. That size is shown, never used to pick.</p>
       </Section>
 
       <Section id="options" title="Option prices on idea cards">

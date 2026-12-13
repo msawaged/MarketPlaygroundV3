@@ -427,6 +427,26 @@ console.log('yardstickView ok');
   assert.equal(luckSize(sk2), null);
   assert.equal(luckSize(sk), null);
 }
+// Dec 13 live: "43 fixed rules" sat beside "62 ways we tested" with nothing saying where the other 19 went.
+{
+  const { leftOutText } = await import('./luck.js');
+  const shrink = { mu: 0.0006, tau: 0.0051, n_rules: 43, left_out: { stored: 1, fitted: 15, filling: 1, no_se: 0 }, rules: {
+    'avoid right-skewed stocks (-z_rskew)': { lift: 0.0145, se: 0.005, keep: 0.51, lift_eb: 0.008 } } };
+  const live = { ranker: { active: true, kind: 'rule', model: 'rule:avoid right-skewed stocks (-z_rskew)',
+    rule: 'avoid right-skewed stocks (-z_rskew)', oos: { n: 2703, lift: 0.0145, lift_t: 4.96, lift_t_nw: 2.9 } },
+  luck: { bar_ever: 3.35, tries_ever: 62, tests: 60, clear_nw: [], shrink } };
+  const z = luckSize(live);
+  assert.equal(z.ways, 62);
+  assert.match(z.text, /43 fixed rules among the 62 ways we tested/);
+  assert.match(z.text, /Of the 62 ways, it leaves out the 15 trained models and blends \(fitted on these same calls, they'd count the same luck twice\), the #1 as stored \(it peeked at later results\), 1 rule whose data is still filling in, and 2 ways no longer tested\.$/);
+  // counts that don't add up to the total: say nothing rather than something wrong
+  assert.equal(leftOutText({ left_out: { stored: 1, fitted: 3 } }, 43, 62, 60), '');
+  // no left_out (older research run): the old sentence, still naming both counts
+  assert.equal(leftOutText({}, 43, 62, 60), '');
+  // two parts: no serial comma
+  assert.equal(leftOutText({ left_out: { stored: 1, fitted: 2 } }, 10, 13, 13),
+    " Of the 13 ways, it leaves out the 2 trained models and blends (fitted on these same calls, they'd count the same luck twice) and the #1 as stored (it peeked at later results).");
+}
 console.log('luck size ok');
 
 // Dec 10 live: on 13 call days the overlap count (t 25.6) came out larger than the plain one (t 7.4), i.e. it couldn't be

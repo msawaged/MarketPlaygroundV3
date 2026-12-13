@@ -80,3 +80,24 @@ def test_live_numbers_match_the_proposal():
 def test_too_few_rules():
     s = research.shrink_lifts({research.VS_APP_BASE: {"n": 100, "lift": 0.01, "lift_t_nw": 2.0}})
     assert s.get("error") and s["n_rules"] == 1
+
+
+def test_counts_what_it_leaves_out():
+    # Dec 13 live: the page said "43 fixed rules" beside "62 ways we tested"; left_out says where the rest went, and
+    # n_rules + left_out adds up to every way scored (the page adds ways no longer scored from luck.tries_ever)
+    names = _rules()
+    lifts = {k: 0.001 * (i - 10) for i, k in enumerate(names)}
+    lifts.update({"app (current #1)": 0.05, "neural net (learned)": 0.05, "mix: nn + rule": 0.02,
+                  research.VS_APP_BASE: 0.005})
+    res = _results(lifts, lambda k, v: (v / 0.004) or 1.0)
+    res[names[0]]["lift_t_nw"] = 0.01  # no usable se
+    res["not scored"] = {"n": 0}
+    s = research.shrink_lifts(res, skip={names[1]: {"x": 0.2}})
+    assert s["left_out"] == {"stored": 1, "fitted": 2, "filling": 1, "no_se": 1}
+    scored = sum(1 for v in res.values() if v.get("n"))
+    assert s["n_rules"] + sum(s["left_out"].values()) == scored
+    assert research.luck(res)["tests"] == scored
+    # too few rules still says what was left out
+    t = research.shrink_lifts({research.VS_APP_BASE: {"n": 100, "lift": 0.01, "lift_t_nw": 2.0},
+                               "app (current #1)": {"n": 100, "lift": 0.02, "lift_t_nw": 2.0}})
+    assert t["error"] and t["left_out"]["stored"] == 1

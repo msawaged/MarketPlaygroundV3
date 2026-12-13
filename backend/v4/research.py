@@ -1564,7 +1564,8 @@ def shrink_lifts(results: dict, skip: dict | list | None = None) -> dict:
     composite (fitted on the same calls: they'd count the same luck twice), not rules in `skip` (inputs still filling).
     se_i = |lift_i / lift_t_nw_i| (overlap-honest; plain t when absent), mu = mean lift, tau^2 = max(0, var(lift) -
     mean(se^2)) (method of moments), keep_i = tau^2 / (tau^2 + se_i^2), lift_eb_i = mu + keep_i (lift_i - mu).
-    Returns {mu, tau, n_rules, rules: {name: {lift, se, keep, lift_eb}}} or {n_rules, error} when too few rules.
+    Returns {mu, tau, n_rules, rules: {name: {lift, se, keep, lift_eb}}, left_out} or {n_rules, error, left_out} when
+    too few rules. left_out counts the scored ways not shrunk: {stored, fitted, filling, no_se}.
     Caveat: rules are correlated (near-copies, mirror pairs like high vol / low vol), which this treats as independent."""
     skip = set(skip or ())
     fixed = {k for k, fn in fixed_rules().items() if fn is not None} | {VS_APP_BASE}
@@ -1576,8 +1577,15 @@ def shrink_lifts(results: dict, skip: dict | list | None = None) -> dict:
         if lift is None or t is None or not m.get("n") or abs(float(t)) < SHRINK_MIN_T:
             continue
         rows[name] = (float(lift), abs(float(lift) / float(t)))
+    # what the luck bar counts but this leaves out, so the page can say why "43 fixed rules" isn't "the 62 ways we
+    # tested" (tries_ever - tests = retired ways is added by the page): the stored #1 (look-ahead), anything fitted on
+    # these calls (learned models, mixes, the composite), rules whose input is still filling in, rules with no usable se
+    scored = {k for k, v in (results or {}).items() if (v or {}).get("n")}
+    every = set(fixed_rules())
+    left_out = {"stored": len(scored & (every - fixed)), "fitted": len(scored - every),
+                "filling": len(scored & (fixed & skip)), "no_se": len(scored & (fixed - skip)) - len(rows)}
     if len(rows) < SHRINK_MIN_RULES:
-        return {"n_rules": len(rows), "error": "too few rules"}
+        return {"n_rules": len(rows), "error": "too few rules", "left_out": left_out}
     lifts = np.array([v[0] for v in rows.values()])
     se2 = np.array([v[1] ** 2 for v in rows.values()])
     mu = float(lifts.mean())
@@ -1587,7 +1595,7 @@ def shrink_lifts(results: dict, skip: dict | list | None = None) -> dict:
         keep = tau2 / (tau2 + se * se) if tau2 + se * se > 0 else 0.0
         out[name] = {"lift": round(lift, 4), "se": round(se, 4), "keep": round(keep, 3),
                      "lift_eb": round(mu + keep * (lift - mu), 4)}
-    return {"mu": round(mu, 4), "tau": round(tau2 ** 0.5, 4), "n_rules": len(rows), "rules": out}
+    return {"mu": round(mu, 4), "tau": round(tau2 ** 0.5, 4), "n_rules": len(rows), "rules": out, "left_out": left_out}
 
 
 # ---------------------------------------------------------------------------------------------------------------
