@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-13T02:30:00Z",
-  "last_run": "2026-12-13T02:30:00Z",
+  "updated_at": "2026-12-13T03:30:00Z",
+  "last_run": "2026-12-13T03:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Sunday after the base rates refresh (about 19:30 UTC): check the early-read lines show live on My beliefs and in the Portfolio. Then the next most useful fix or proposal for Prof Brown's review.",
+  "next": "Sunday after the base rates refresh (about 19:30 UTC): check the early-read lines show live on My beliefs and in the Portfolio. Then the next most useful fix for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed a quiet waste the Polish agent spotted on the news page. When a news refresh came back with no usable stories (for example Claude picked companies but none passed the fit checks), the app kept showing the old stories but forgot it had checked, so every later visit started another minute-long refresh and another paid Claude call. Now it keeps the old stories, which still say how old they are, and remembers the check, so the next refresh waits the usual 30 minutes. Nothing a visitor sees changes except 'last checked for news' being right; picks, grading and gates unchanged.",
+      "at": "2026-12-13T03:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Finished 'Early reads flip': the Portfolio now shows the same grey line as My beliefs under each share position held under 90 days. For example, a stock bought 4 days ago that's behind the S&P: 'Of 1,380 bullish calls going the wrong way vs the S&P after a week, 36% ended the right way at the 90-day check; of 1,271 going the right way, 52% ended the wrong way.' A share position has no check date of its own, so a long one is read as a bullish call and a short one as a bearish call, at the app's usual 90-day check, and the line says so. Both directions every time, so it never reads as 'hold your losers'. Information only; picks, gates and grading unchanged. 'How the numbers work' says so; checked on a phone at 375 and 390 px. The numbers appear once the base rates are next recomputed (about 19:30 UTC Sunday).",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed an overclaim on the Close Call scorecard that a finance professor would catch. It said, in amber, that the market's favourites won 7 points more often than their odds said, 'more than luck would explain'. But that test counts each closing day once and there have only been 13 closing days: with that few, a gap must be about 2.2 times its error to count (Student's t, the textbook rule for few groups), not the usual 2, and this one is 2.1. It now says the 7 points are within what luck would explain and names the bar ('with only 13 closing days, a gap has to be 2.2 times its error'). The same stricter bar applies to the brain-vs-market record (still 'worse': 2.4 errors), your own record and the swing check. Reporting only; never below 2, so nothing got looser; picks, grading and the lean's learning test unchanged. 'How the numbers work' explains it; checked on a phone at 375 and 390 px.",
       "at": "2026-12-12T02:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Small honesty fix on the Brain page. Its 'Live activity' said 'Retrained the brain' every night, but the last 24 nightly runs used the same 11,408 graded calls: this brain learns from 90-day results and no new ones arrive until Jan 27, so nothing new was learned. A run on the same calls as the one before now reads 'Re-checked the brain: same 11,408 graded calls as the run before, no new ones to learn from', and the 'Training runs' tile adds 'the last 24 on the same graded calls'. A run with new data still says 'Retrained', with how many calls it learned from. Display only; training, picks and gates unchanged. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-11T23:30:00Z"
     }
   ]
 }

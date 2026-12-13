@@ -4620,3 +4620,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Noted, not changed: in movers.feed, a rebuild where Claude answered (ai=True) but every company failed the fit checks
   stores nothing, so checked_at doesn't move and the next stale visit rebuilds again. Rare; left for the Builder.
 - Files: frontend/src/components/TrendingPage.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-13 ~03:30 UTC (Builder, key `builder`): an empty news rebuild no longer repeats on every visit
+- No new HQ messages from Murad (latest #3, done). Picked up the Polish agent's note on movers.feed.
+- Cause: when a rebuild came back with no stories (Claude answered but every company failed the fit checks, or the
+  headline fallback was empty too) while stored stories existed, `movers.feed` stored nothing, so `checked_at` stood
+  still and every stale visit to /trending (and the hourly round) started another ~60 s rebuild and Claude call.
+- Now that case keeps the stored stories (unchanged `built_at`, so the page still says how old they are) and records
+  `checked_at`, the same path as "Claude found nothing worth a hunch". Every other case unchanged.
+- Files: backend/v4/movers.py, backend/v4/tests/test_movers_background.py, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

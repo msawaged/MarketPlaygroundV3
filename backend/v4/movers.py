@@ -512,15 +512,20 @@ def feed(client: Any = None, background: bool = False) -> dict:
                 cur2 = _stored()
                 if not cur2 or _age(cur2) > ttl:
                     fresh = build(client)
-                    if (not fresh.get("ai") and cur and cur.get("ai") and cur.get("items")
-                            and _age(cur, "built_at") < KEEP_CURATED):
-                        # Claude found nothing worth a hunch (or was down): keep the last curated feed, which says
-                        # how old it is, rather than raw routine headlines (dividend dates, rating notes)
+                    keep_curated = (not fresh.get("ai") and cur and cur.get("ai") and cur.get("items")
+                                    and _age(cur, "built_at") < KEEP_CURATED)
+                    if keep_curated or (cur and cur.get("items") and not fresh["items"]):
+                        # Keep the stored stories (they say how old they are) and record that we checked, so the next
+                        # visit inside TTL doesn't rebuild again. Either Claude found nothing worth a hunch (or was
+                        # down), so the last curated feed beats raw routine headlines (dividend dates, rating notes);
+                        # or the rebuild came back empty, e.g. Claude answered but every company failed the fit
+                        # checks. Before Dec 13 that second case stored nothing, so checked_at stood still and every
+                        # stale visit paid for another rebuild and Claude call (Polish, 2026-12-13).
                         cur = dict(cur, checked_at=fresh["built_at"])
                         db.execute("DELETE FROM kv_cache WHERE k = ?", (KEY,))
                         db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
                                    (KEY, json.dumps(cur), fresh["built_at"]))
-                    elif fresh["items"] or not (cur and cur.get("items")):
+                    else:
                         if fresh.get("ai") and cur and cur.get("ai"):
                             fresh["items"] = _carry(fresh["items"], cur.get("items") or [])
                         if fresh.get("ai"):

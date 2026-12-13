@@ -59,3 +59,24 @@ def test_fresh_or_missing_feed_keeps_the_old_behaviour(monkeypatch):
     monkeypatch.setattr(movers, "build", lambda client=None: calls.append(1) or {"items": [], "built_at": datetime.now(timezone.utc).isoformat(), "ai": False})
     movers.feed(background=True)
     assert calls == [1]
+
+
+def test_empty_rebuild_keeps_stories_and_records_the_check(monkeypatch):
+    """Claude answered but every company failed the fit checks (ai=True, no items): the stored stories stay and
+    checked_at moves, so the next visit inside TTL doesn't pay for another rebuild and Claude call."""
+    monkeypatch.setattr(market, "clock", lambda: {"is_open": False})
+    monkeypatch.setattr(movers, "_snapshots", lambda syms: {})
+    monkeypatch.setattr(movers, "_warm", lambda items: None)
+    built = _store(timedelta(hours=1))
+    calls = []
+
+    def empty_build(client=None):
+        calls.append(1)
+        return {"items": [], "built_at": datetime.now(timezone.utc).isoformat(), "ai": True}
+    monkeypatch.setattr(movers, "build", empty_build)
+    out = movers.feed()
+    assert out["items"][0]["hunch"] == "People will fly more" and out["built_at"] == built
+    stored = movers._stored()
+    assert stored["built_at"] == built and stored["checked_at"] > built
+    movers.feed()
+    assert calls == [1]  # the second visit is inside TTL of the recorded check: no second rebuild
