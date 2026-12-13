@@ -292,6 +292,50 @@ export function ruleRealtime(sk) {
 }
 
 /**
+ * The small print under "How good is it?" (the Brain page's top tiles). Those tiles read practice calls: written this
+ * autumn as of past dates, so hindsight and survivorship can flatter them, which the top card used to leave to the full
+ * scorecard ("on 2,703 past calls it never saw"). `basis` says so; `realtime` puts the same #1's score on calls made in
+ * real time beside it (a fixed rule's own row, or our #1 as shown when the tiles grade the old way), at the longest
+ * checkpoint scored, with how many call days back it and when 90-day real-time grades start. Reporting only.
+ */
+export function headlineNotes(sk) {
+  const H = scoreHeadline(sk);
+  if (!H) return null;
+  const n = Number(H.n).toLocaleString('en-US');
+  const basis = H.basis === 'ranker'
+    ? `Today's #1, on ${n} practice calls it never saw. Practice calls were written this autumn as of past dates, so hindsight can flatter them.`
+    : H.basis === 'nopeek'
+      ? `On ${n} past practice calls, each stock scored only on what was known that day. Practice calls were written this autumn as of past dates, so hindsight can flatter them.`
+      : `On ${n} graded #1 picks, mostly practice calls written this autumn as of past dates, so hindsight can flatter them.`;
+  const rt = sk?.realtime || {};
+  const by = rt.by_days || {};
+  let x = null, d = null;
+  if (H.basis === 'ranker') {
+    const own = ruleRealtime(sk);
+    if (own) { x = own; d = own.d; }
+  } else {
+    const ds = Object.keys(by).map(Number).filter((k) => by[String(k)]?.rules?.['app (current #1)']).sort((a, b) => b - a);
+    const r = ds.length ? by[String(ds[0])].rules['app (current #1)'] : null;
+    if (r && num(r.lift) != null && num(r.n)) { d = ds[0]; x = { lift: num(r.lift), n: num(r.n), dates: num(r.dates ?? by[String(d)].dates) }; }
+  }
+  if (!x) return { basis, realtime: '' };
+  const need = num(rt.verdict_dates) ?? 20;
+  const from = by[String(d)]?.from;
+  let first90 = '';
+  if (d < 90 && !Object.keys(by['90']?.rules || {}).length && from) {
+    const t = new Date(`${String(from).slice(0, 10)}T12:00:00Z`);
+    if (!Number.isNaN(t.getTime())) {
+      t.setUTCDate(t.getUTCDate() + 91);
+      first90 = t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    }
+  }
+  const days = x.dates ? ` made on ${x.dates} ${x.dates === 1 ? 'day' : 'days'}` : '';
+  const early = x.dates != null && x.dates < need ? `, too few days to judge yet (we wait for ${need})` : '';
+  const realtime = ` On calls made in real time (no hindsight), ${d} days on: ${pts(x.lift)} pts vs its average idea on ${Number(x.n).toLocaleString('en-US')} calls${days}${early}${first90 ? `; the first 90-day grades arrive ${first90}` : ''}.`;
+  return { basis, realtime };
+}
+
+/**
  * One line under the live forward test saying whose #1 it grades. It grades the #1 each call showed when it was
  * made (the old way, or ranker v2 while one was on: brain._forward's `ranked`), so once today's #1 comes from a
  * research rule it must not read as that rule's record. Null when there's nothing to add.

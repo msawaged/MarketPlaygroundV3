@@ -4716,3 +4716,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
   movers and customstory, and to cached stories on read. Display only.
 - Files: backend/v4/movers.py, backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md,
   docs/hq/status/polish.json.
+
+## 2026-12-13 ~17:30 UTC (Builder, key `builder`): Brain page's "How good is it?" says its numbers are practice calls, with the real-time score beside
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; found this reading the live Brain page.
+- Live: the top tiles (53% beat the S&P, +1.5 pts vs the average idea, "90 days later") read "Today's #1, on 2,703 past
+  calls it never saw". All 2,703 are practice calls written with hindsight; only the full scorecard said so, and the
+  real-time number (+1.7 pts at 30 days, 15 call days) was buried there too. A professor would read the tiles as live.
+- `lib/luck.js` `headlineNotes(sk)` -> {basis, realtime}: basis names practice calls and hindsight (ranker / no-peek /
+  stored wording); realtime = the same #1's real-time row (`ruleRealtime` for a rule; 'app (current #1)' otherwise) at
+  the longest checkpoint scored, its call days, "too few days to judge yet (we wait for verdict_dates)" and when the
+  first 90-day real-time grades arrive (30-day row's `from` + 91 days, only while the 90-day row has no rules).
+- BrainPage uses it under the tiles. What's new line. Tests in luck.test.mjs (live Dec 13 shape).
+- Wording only: tiles, luck bar, picks, gates unchanged. Checked /brain at 375 and 390.
+- Files: frontend/src/lib/{luck.js,luck.test.mjs}, frontend/src/components/{BrainPage,WhatsNew}.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

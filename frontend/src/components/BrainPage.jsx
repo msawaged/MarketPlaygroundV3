@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, forwardWho, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
+import { fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -452,15 +452,14 @@ export default function BrainPage({ viewOnly = false }) {
                 </div>
               </div>
               <p className="mt-2 text-[11px] text-slate-500">
-                {H.basis === 'ranker' ? `Today's #1, on ${Number(H.n).toLocaleString()} past calls it never saw.`
-                  : H.basis === 'nopeek' ? `On ${Number(H.n).toLocaleString()} past test calls, each stock scored only on what was known that day.`
-                    : `On ${Number(H.n).toLocaleString()} graded #1 picks, mostly practice calls.`}
+                {headlineNotes(d.skill)?.basis}
                 {(() => {
                   // likely size after allowing for luck (lib/luck.js luckSize), only when it is about this same lead
                   const z = luckSize(d.skill);
                   return z && Math.abs(z.measured - H.edge) < 0.0005
                     ? ` Allowing for luck across the ${z.nRules} fixed rules${z.ways > z.nRules ? ` among the ${z.ways} ways` : ''} we tested, expect about ${pts(z.likely)} pts of that lead.` : '';
                 })()}
+                {headlineNotes(d.skill)?.realtime}
                 {' '}How sure we can be is in the full scorecard.
               </p>
             </div>

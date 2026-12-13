@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-13T14:30:00Z",
-  "last_run": "2026-12-13T14:30:00Z",
+  "updated_at": "2026-12-13T17:30:00Z",
+  "last_run": "2026-12-13T17:30:00Z",
   "working_on": "Nothing open.",
   "next": "Next run: the next most useful fix for Prof Brown's review. Sunday evening: check the early-read lines show after the base rates refresh.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Made the Brain page's headline honest about where its numbers come from. 'How good is it?' shows 53% of the #1 picks beating the S&P and +1.5 pts over the average idea, 90 days later, and said only 'on 2,703 past calls it never saw'. All 2,703 are practice calls written this autumn with hindsight; only the full scorecard said so. Now the line under the tiles says they are practice calls and that hindsight can flatter them, and puts the same #1's real-time score beside them: +1.7 pts vs its average idea 30 days on, on 1,709 calls made on 15 days, too few days to judge yet; the first 90-day real-time grades arrive Jan 27. Wording only: numbers, luck bar, picks and gates unchanged. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-13T17:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed an unexplained count on the Brain page. Under 'How good is it?' it said the #1's likely lead allows for luck 'across the 43 fixed rules we tested', while the luck check said 'We've tested 62 ways'. Nothing said where the other 19 went, and a finance professor would ask. Now it says '43 fixed rules among the 62 ways we tested', and the full scorecard names what's left out and why: 15 trained models and blends (fitted on the same calls, so they would count the same luck twice), the #1 as stored (it peeked at later results), 1 rule whose data is still filling in, and 2 ways no longer tested. 'How the numbers work' says so too. Wording only: the numbers, the luck bar, picks and gates are unchanged. Checked on a phone at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed a statistics slip a finance professor would catch on the Close Call scorecard. 'Do the market's odds mean what they say?' splits the same graded questions into three bands of odds and gave each its own verdict at the usual bar, so the 55-65% band showed 'past luck' in amber (+12 pts, 2.27 times its error vs a bar of 2.16) while the overall line said 'within luck'. Three looks at the same questions find something by chance far more often than 1 time in 20, so each band now has to clear a stricter bar (the Bonferroni rule: 2.75 at 14 closing days). All three bands now read 'within luck', and a line under the table names both bars. The overall line and every other verdict are unchanged; reporting only, nothing got looser. 'How the numbers work' explains it; checked on a phone at 375 and 390 px.",
       "at": "2026-12-12T14:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Practice options trades closed at our own estimate with no bid/ask cost, and nothing showed what the same contracts would fetch in a real market, the first thing a finance professor would ask. Now tapping Close on an options trade in the Portfolio shows 'If you closed this for real': on the listed quotes, what selling what you own at the bid and buying back what you're short at the ask would get, the gain that would book beside the practice estimate's, and why they differ (how far the middle of bid and ask is from our estimate, plus what crossing the bid/ask costs), with each strike's bid and ask. Outside 9:30 am-4 pm ET it says the quotes are from the last session, and it warns when quotes are too wide to trust. Information only: the practice close still pays the estimate. 'How the numbers work' says so. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-12T11:30:00Z"
     }
   ]
 }

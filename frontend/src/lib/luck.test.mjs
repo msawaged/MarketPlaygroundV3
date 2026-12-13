@@ -516,3 +516,29 @@ console.log('luck rule gate text ok');
   assert.match(V.verdict, /made on 14 days, all inside one 30-day stretch of market, and we judge/);
 }
 console.log('stretch view ok');
+
+// "How good is it?" small print: the tiles read practice calls, so say so, and put the same #1's real-time score beside
+// them (live numbers from Dec 13: the rule "avoid right-skewed stocks" orders today's #1).
+{
+  const { headlineNotes } = await import('./luck.js');
+  const live = {"ranker": {"active": true, "mix": false, "kind": "rule", "rule": "avoid right-skewed stocks (-z_rskew)", "oos": {"n": 2703, "beat": 0.5342, "avg": 0.0239, "lift": 0.0145, "lift_t": 4.96, "lift_t_nw": 2.9}}, "luck": {"bar_ever": 3.35}, "rest": {"n": 18881, "beat_rate": 0.513, "avg_excess": 0.011}, "top": {"n": 4398, "beat_rate": 0.534, "avg_excess": 0.0229}, "realtime": {"verdict_dates": 20, "by_days": {"7": {"from": "2026-10-28", "dates": 38, "rules": {"avoid right-skewed stocks (-z_rskew)": {"n": 4715, "dates": 38, "lift": 0.005, "lift_t": 6.64, "t": 4.67}}}, "30": {"from": "2026-10-28", "dates": 15, "rules": {"avoid right-skewed stocks (-z_rskew)": {"n": 1709, "dates": 15, "lift": 0.0172, "lift_t": 7.7, "t": 7.7, "overlap_floor": true}, "app (current #1)": {"n": 1696, "dates": 15, "lift": 0.006, "t": 2.59}}}}}};
+  live.realtime.by_days['90'] = { n: 0, status: 'too_few', rules: {} }; // as stored before any 90-day real-time grade
+  const N = headlineNotes(live);
+  assert.match(N.basis, /^Today's #1, on 2,703 practice calls it never saw\. Practice calls were written this autumn as of past dates, so hindsight can flatter them\.$/);
+  assert.equal(N.realtime, ' On calls made in real time (no hindsight), 30 days on: +1.7 pts vs its average idea on 1,709 calls made on 15 days, too few days to judge yet (we wait for 20); the first 90-day grades arrive Jan 27.');
+  // enough call days: no "too few" clause; a 90-day row: no "arrive" date
+  const later = JSON.parse(JSON.stringify(live));
+  later.realtime.by_days['90'] = { from: '2026-10-28', dates: 25, rules: { [live.ranker.rule]: { n: 3000, dates: 25, lift: -0.004, t: -0.8 } } };
+  assert.equal(headlineNotes(later).realtime, ' On calls made in real time (no hindsight), 90 days on: -0.4 pts vs its average idea on 3,000 calls made on 25 days.');
+  // the old way's #1 (ranker off): its own real-time row, our #1 as shown
+  const off = JSON.parse(JSON.stringify(live));
+  off.ranker.active = false;
+  const O = headlineNotes(off);
+  assert.match(O.basis, /^On 4,398 graded #1 picks, mostly practice calls written this autumn/);
+  assert.match(O.realtime, /30 days on: \+0\.6 pts vs its average idea on 1,696 calls made on 15 days/);
+  // no real-time rows yet: practice sentence only
+  const none = JSON.parse(JSON.stringify(live)); none.realtime = {};
+  assert.equal(headlineNotes(none).realtime, '');
+  assert.equal(headlineNotes({}), null);
+}
+console.log('headline notes ok');
