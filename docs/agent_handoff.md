@@ -4630,3 +4630,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
   `checked_at`, the same path as "Claude found nothing worth a hunch". Every other case unchanged.
 - Files: backend/v4/movers.py, backend/v4/tests/test_movers_background.py, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-13 ~06:45 UTC (Polish, key `polish`): options card no longer says "no live option quotes" beside listed quotes
+- No new HQ messages from Murad (latest #3). Live public pages clean; straddle, cash-secured put, Close Call and Basket
+  numbers re-checked locally.
+- A card priced at past volatility (vol_source "historical") said "since there were no live option quotes", but its
+  Price check could show listed quotes for the same contracts. Wording now: "no implied volatility from listed options
+  was available when the card was built". Text only; pricing unchanged.
+- Files: frontend/src/components/chat/StrategyCard.jsx, backend/v4/pricecheck.py, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

@@ -743,7 +743,7 @@ function volNote(trade) {
     return `Each strike priced at its own implied volatility from listed options (${span} a year), so the skew is in the price.${dv}`;
   }
   if (trade?.vol_source === 'implied') return `Priced at the market's at-the-money implied volatility${trade?.vol ? ` (${Math.round(trade.vol * 100)}% a year)` : ''}, one number for every strike.${dv}`;
-  return `Priced at the stock's past volatility${trade?.vol ? ` (${Math.round(trade.vol * 100)}% a year)` : ''}, since there were no live option quotes.`;
+  return `Priced at the stock's past volatility${trade?.vol ? ` (${Math.round(trade.vol * 100)}% a year)` : ''}, since no implied volatility from listed options was available when the card was built.`;
 }
 
 // Risk-neutral chances at expiration (backend strategy.expiry_odds), read from the same vols the card's prices use.
@@ -757,7 +757,7 @@ function OddsPanel({ odds, trade }) {
   ].filter(Boolean);
   const src = trade?.vol_source === 'implied_strike' ? "each strike's own implied volatility from listed options (skew included)"
     : trade?.vol_source === 'implied' ? "the market's at-the-money implied volatility"
-    : "the stock's past volatility (no live option quotes)";
+    : "the stock's past volatility (no implied volatility from listed options when the card was built)";
   return (
     <div className="rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2.5 -mt-1">
       <div className="text-xs font-semibold text-slate-200">{trade?.vol_source === 'implied' || trade?.vol_source === 'implied_strike'

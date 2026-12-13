@@ -3571,3 +3571,23 @@ feed look stalled to anyone wondering whether the page is live.
 Changed: when checked_at is more than 10 minutes after built_at, the line reads "Stories updated 2h ago · last checked
 for news 11m ago"; otherwise "Updated Xm ago" as before. Frontend only (TrendingPage.jsx). Checked at 375 and 390 with
 the live feed mocked in: one line, no overflow.
+
+## 2026-12-13 (~06:40 UTC = Sun 1:40 AM ET, market closed; twenty-first run for Dec 10-13)
+
+Walked /welcome, /trending, /live, /story (all slides), /account, /close-call, /brain, /methods, /hot-trades, /journey,
+/my, plus /learning, /reel, /terms, /privacy, /verify, /reset on the live site at 390x844: no page errors, no console
+errors, no horizontal overflow; only 4xx is /v4/learning's 403 on the owner-only page (expected, says "private").
+No new HQ messages (latest #3). API times now 0.4-3.5 s.
+Live checks: story/trending "vs S&P at β": RYAAY +7.06% at β 1.1 with S&P +0.3% -> +6.8 ✓, CHKP -0.51% at β 0.1 ->
+-0.5 ✓.
+Signed in locally (offline server, throwaway SQLite) at 390: Basket builder (5-year mix: $63,285 = +532.9%, 44.7% a
+year ✓; S&P $20,295 = 15.2% a year ✓); Close Call SPY $675 Fri Dec 18: $568.05 + $431.40, breakevens $670 + $5.68 /
+$680 - $4.31 ✓; NVDA Long Straddle $185: $15.94 + $14.02 = $2,996 ✓, breakevens $155.04 / $214.96 ✓, -20% / +20% ->
++$704 ✓, chart top +$4,404 at $259 ✓; NVDA cash-secured put $165: $16,500 - $585 = $15,915 ✓, breakeven $159.15 ✓.
+Found: with the card priced at past volatility, the card said "since there were no live option quotes" while its own
+Price check, a tap away, showed listed quotes for the same contracts ("At listed mids: costs $26.38", "$12.40 / $12.14").
+The fallback happens when the implied-vol lookup fails or comes back empty, not only when no quotes exist (and a card
+is cached up to a day), so the claim can be false on the live site too.
+Changed: the wording now says what is true in every case: "since no implied volatility from listed options was
+available when the card was built" (card vol note, the odds panel, and Price check's "This card prices it at..." line).
+Files: frontend/src/components/chat/StrategyCard.jsx, backend/v4/pricecheck.py.
