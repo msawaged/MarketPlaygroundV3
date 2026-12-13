@@ -766,15 +766,30 @@ _RECAP = re.compile(
     r"(?<!market )(?<!market-)\b(?:shares?|stocks?|stock price)\b((?:\s+[\w'.,-]+){0,3}?)\s+(?:fell|falls?|falling|declin(?:e[sd]?|ing)|"
     r"drop(?:s|ped)?|slump(?:s|ed)?|tumbl(?:e[sd]?|ing)|plung(?:e[sd]?|ing)|sinks?|sank|slid(?:es?)?|sliding|"
     r"ris(?:es?|ing)|rose|jump(?:s|ed)?|surg(?:e[sd]?|ing)|soar(?:s|ed|ing)?|climb(?:s|ed)?|rall(?:y|ies|ied)|"
-    r"spik(?:e[sd]?|ing)|skyrocket(?:s|ed)?|dip(?:s|ped)?|gain(?:ed)?|los(?:e|t))\b", re.I)
+    r"spik(?:e[sd]?|ing)|skyrocket(?:s|ed)?|dip(?:s|ped)?|gain(?:ed)?|los(?:e|t)|swung|swing(?:s|ing)?|"
+    r"whipsaw(?:s|ed|ing)?)\b", re.I)
 _HEDGE = re.compile(r"\b(?:could|may|might|would|will|set|poised|expected|likely|to|seen|if|can)\b", re.I)
+# The same report as a noun: "...have contributed to share price volatility for Nebius" (live Sun 2026-12-13: the
+# Nscale story read "before this news" next to NBIS's Friday -6.6%, the move it was reporting). Hedged unless a
+# forecast word sits in the few words before it ("could trigger share price swings").
+_RECAP_NOUN = re.compile(
+    r"\b(?:share|stock)[- ]price (?:volatility|swings?|declines?|drops?|falls?|slumps?|plunges?|tumbles?|slides?|"
+    r"gains?|jumps?|surges?|rall(?:y|ies)|spikes?|sell-?offs?|losses)\b", re.I)
+_NOUN_HEDGE = re.compile(r"\b(?:could|may|might|would|will|expected|likely|poised|risks?|fears?|brace[sd]?|if|can)\b",
+                         re.I)
 _LINK_DATE = re.compile(r"(?<!\d)(20\d\d)([/-])(0[1-9]|1[0-2])\2(0[1-9]|[12]\d|3[01])(?!\d)")
 
 
 def is_recap(text: Any) -> bool:
     """True when the story's text reports a share price that already moved (see _RECAP)."""
-    for m in _RECAP.finditer(str(text or "")):
-        if not _HEDGE.search(m.group(1) or ""):
+    text = str(text or "")
+    def forecast_before(m: re.Match) -> bool:
+        return bool(_NOUN_HEDGE.search(" ".join(text[: m.start()].split()[-6:])))
+    for m in _RECAP.finditer(text):
+        if not _HEDGE.search(m.group(1) or "") and not forecast_before(m):
+            return True
+    for m in _RECAP_NOUN.finditer(text):
+        if not forecast_before(m):
             return True
     return False
 

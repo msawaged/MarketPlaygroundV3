@@ -3661,3 +3661,20 @@ companies ..."; the one already learned keeps its text (dedup is case-insensitiv
 added in test_v4.py. Backend only (backend/v4/seeder.py).
 Noted, not changed: several stored movers betas look extreme for a one-year daily beta (WMT -0.01, COST -0.18, ACN
 -0.0, CMCSA 0.0, USO -1.34, MU 3.48); could be this year's AI-led market, but couldn't check the bars from here.
+
+## 2026-12-13 (~21:30 UTC = Sun 4:30 PM ET, market closed; twenty-sixth run for Dec 10-13)
+
+Walked /welcome, /trending (+ a 30s story, all slides), /live, /story, /account, /close-call, /brain, /methods,
+/hot-trades, /journey, /my on the live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal
+overflow (/methods 58 s once on a cold start). No new HQ messages (latest #3).
+Live checks: "vs S&P at β" NVDA +1.6% - 2.5 x 0.3% = +0.9 ✓, NBIS -6.6% - 4.2 x 0.3% = -7.9 ✓, BBVA -1.7 -> -2.1 ✓;
+Methods' new IEX-vs-official-close paragraph reads 91 of 7,754 = 1.17% ✓.
+Found: the Nscale story ("Market Concerns Rise Following Nscale Data Center Project Halt"; summary: the reports "have
+contributed to increased market scrutiny and share price volatility for Nebius") showed NBIS's Friday -6.6% as
+"before this news", on the card and the story's "Who it moves" slide. The story is reporting that very move, so the
+label claimed the opposite of the truth. The Builder's recap check (`movers.is_recap`) only knew verbs after
+"shares/stock" ("shares fell"), not the move as a noun ("share price volatility") or "swing/swung".
+Changed: `is_recap` also counts "share/stock price" + a move noun (volatility, swings, decline, drop, rally, sell-off,
+...) unless a forecast word sits in the 6 words before it ("could trigger share price swings"), and the verbs
+swing/swung/whipsaw; the same forecast-word check now also guards the verb form ("could send shares falling"). That card now reads "news may predate this post". Checked by hand against all ~150 archived
+stories: only the Nscale one changes. Tests in test_v4.py. Backend only (backend/v4/movers.py).

@@ -4778,3 +4778,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   inputs are a ~4% slice. Switching to SIP history is Murad's call (noted in builder.json), not done. Follow-up commit: cap raised to 10,000 grades and `grades_capped` makes the
   page say "the latest N" when hit; "IEX traded every session" when nothing is missing; web start re-runs the check
   once when the stored report predates `grades_capped`.
+
+## 2026-12-13 ~21:30 UTC (Polish, key `polish`): a story reporting the move as a noun no longer says "before this news"
+- No new HQ messages from Murad (latest #3). Live public pages clean at 390.
+- Live: the Nscale story's summary says the halt caused "share price volatility for Nebius", yet NBIS's Friday -6.6%
+  read "before this news". `movers.is_recap` now also counts "share/stock price <move noun>" (hedged when a forecast
+  word is in the 6 words before) and swing/swung/whipsaw verbs. Only that story changes in the ~150-story archive.
+- Display only; picks, grading and gates untouched. Files: backend/v4/movers.py, backend/v4/tests/test_v4.py,
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

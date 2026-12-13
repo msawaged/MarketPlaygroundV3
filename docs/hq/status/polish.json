@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-13T18:45:00Z",
- "last_run": "Walked 11 public pages on a phone-sized screen: no errors, no sideways scroll, and the story and Close Call numbers I re-did by hand add up. On the Live page, a learned belief read \"I don't think Cable companies will...\" with a stray capital, because the news summary mentioned the company Cable One. Fixed, so future opposites read \"cable companies\".",
+ "updated_at": "2026-12-13T21:45:00Z",
+ "last_run": "Walked 11 public pages and a full 30-second story on a phone-sized screen: no errors, no sideways scroll, and the 'vs S&P' numbers I re-did by hand add up. One label was wrong: the Nscale data-center story reports that Nebius shares swung on the news, yet the card said Nebius's Friday drop came 'before this news'. Fixed, so that card now says 'news may predate this post'.",
  "working_on": "Nothing open.",
- "next": "Look at the stock betas behind \"vs S&P at β\" (a few look extreme, e.g. Walmart about 0, Micron about 3.5); confirm Monday pre-market news cards label Friday's move; keep watching news links and story text.",
+ "next": "Confirm Monday pre-market news cards label Friday's move correctly; keep watching news links and story text; look at Close Call odds once Wednesday's questions settle.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

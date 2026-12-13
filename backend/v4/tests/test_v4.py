@@ -8893,10 +8893,16 @@ def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(mo
     for t in ("Ryanair Reports Data Breach Involving Third-Party Payment Processor",
               "Safe at Sea Receives Significant Additional Order from NATO Country Armed Forces",
               "Ryanair shares could fall after the data breach", "Apple's market share rises in China",
-              "Kropz to Challenge Planned Revocation of Phosphate Mining License in Congo"):
+              "Kropz to Challenge Planned Revocation of Phosphate Mining License in Congo",
+              "A halt could trigger share price swings for neocloud providers",
+              "Investors brace for stock price volatility ahead of the Fed"):
         assert not movers.is_recap(t), t
     for t in ("Nvidia stock falls 5% after export rules", "Shares of Birkenstock fell on Friday",
-              "Birkenstock's stock price experienced a significant decline following the results"):
+              "Birkenstock's stock price experienced a significant decline following the results",
+              # live Sun Dec 13: the Nscale story reported NBIS's Friday move as a noun
+              "Reports of Nscale halting work on a data center project have contributed to increased market scrutiny "
+              "and share price volatility for Nebius and other neocloud providers.",
+              "The news sent neocloud shares swinging", "Nebius shares swung sharply on Friday"):
         assert movers.is_recap(t), t
     # served through the feed with the story's text
     item = {"headline": recap, "hunch": "x", "created_at": sun, "summary": "",
