@@ -547,12 +547,14 @@ def feed(client: Any = None, background: bool = False) -> dict:
     betas = beta_map()
     cur["benchmark"] = ({"ticker": BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
                         if bench.get("change") is not None else None)
-    cur["items"] = [dict(it, url=story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or []),
-                                           f"{it.get('headline') or ''} {it.get('summary') or ''}"),
-                         companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=_fund_label(c)), bench, betas),
-                                                     it.get("created_at"))
-                                        for c in it["companies"]])
-                    for it in cur["items"]]
+    def _served(it: dict) -> dict:
+        text = f"{it.get('headline') or ''} {it.get('summary') or ''}"
+        url = story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or []), text)
+        return dict(it, url=url,
+                    companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=_fund_label(c)), bench, betas),
+                                            it.get("created_at"), url, text)
+                               for c in it["companies"]])
+    cur["items"] = [_served(it) for it in cur["items"]]
     cur["market"] = market.clock()
     return cur
 
@@ -732,13 +734,48 @@ def refresh_betas(tickers: Any, bars: Optional[Any] = None, today: Optional[date
     return cur
 
 
-def move_timing(created_at: Any, change_day: Any) -> Optional[str]:
+# A write-up that reports the company's own share move ("Birkenstock Shares Decline Following Annual Results") is a
+# recap: the move came first by definition, and the news behind it can be older than the feed's time. A hedged
+# forecast ("shares could fall") is not a recap.
+_RECAP = re.compile(
+    r"(?<!market )(?<!market-)\b(?:shares?|stocks?|stock price)\b((?:\s+[\w'.,-]+){0,3}?)\s+(?:fell|falls?|falling|declin(?:e[sd]?|ing)|"
+    r"drop(?:s|ped)?|slump(?:s|ed)?|tumbl(?:e[sd]?|ing)|plung(?:e[sd]?|ing)|sinks?|sank|slid(?:es?)?|sliding|"
+    r"ris(?:es?|ing)|rose|jump(?:s|ed)?|surg(?:e[sd]?|ing)|soar(?:s|ed|ing)?|climb(?:s|ed)?|rall(?:y|ies|ied)|"
+    r"spik(?:e[sd]?|ing)|skyrocket(?:s|ed)?|dip(?:s|ped)?|gain(?:ed)?|los(?:e|t))\b", re.I)
+_HEDGE = re.compile(r"\b(?:could|may|might|would|will|set|poised|expected|likely|to|seen|if|can)\b", re.I)
+_LINK_DATE = re.compile(r"(?<!\d)(20\d\d)([/-])(0[1-9]|1[0-2])\2(0[1-9]|[12]\d|3[01])(?!\d)")
+
+
+def is_recap(text: Any) -> bool:
+    """True when the story's text reports a share price that already moved (see _RECAP)."""
+    for m in _RECAP.finditer(str(text or "")):
+        if not _HEDGE.search(m.group(1) or ""):
+            return True
+    return False
+
+
+def link_date(url: Any) -> Optional[date]:
+    """The article date in a link like .../2026/12/11/... or ...-2026-12-11, or None."""
+    m = _LINK_DATE.search(str(url or ""))
+    try:
+        return date(int(m.group(1)), int(m.group(3)), int(m.group(4))) if m else None
+    except ValueError:
+        return None
+
+
+def move_timing(created_at: Any, change_day: Any, url: Any = "", text: Any = "") -> Optional[str]:
     """Where the story falls against the session its price move is from (New York time, regular 9:30-4:00 hours).
 
     'before': the story came out after that session closed, so none of the move can be a reaction to it (live
     2026-11-18 2:50 AM ET: a Wed 7 AM story showed SERV "story helps" next to "-2.8% on Tue"). 'during': it came out
     mid-session, so part of the move came first. None: it came out before the session opened (the whole move is
-    after it) or a time is missing. Early-close days are treated as a 4 PM close."""
+    after it) or a time is missing. Early-close days are treated as a 4 PM close.
+
+    The feed's time is when the feed posted the story, which can be days after the news (live Sun 2026-12-13: fiscal.ai
+    posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday, and BIRK's Friday drop read "before
+    this news", though the results were out Friday). So a 'before' or 'during' is only kept when nothing says the
+    news is older: the article's link carries an earlier date (that date before the session: None; the session's own
+    day: 'unclear'), or the story reports the share move itself (a recap: 'unclear')."""
     try:
         from zoneinfo import ZoneInfo
         t = datetime.fromisoformat(str(created_at or "").replace("Z", "+00:00"))
@@ -751,10 +788,20 @@ def move_timing(created_at: Any, change_day: Any) -> Optional[str]:
     opens = datetime(d.year, d.month, d.day, 9, 30, tzinfo=ny)
     closes = datetime(d.year, d.month, d.day, 16, 0, tzinfo=ny)
     if t >= closes:
-        return "before"
-    if t > opens:
-        return "during"
-    return None
+        out = "before"
+    elif t > opens:
+        out = "during"
+    else:
+        return None
+    ld = link_date(url)
+    if ld is not None and ld < t.astimezone(ny).date():
+        if ld < d:
+            return None
+        if ld == d:
+            return "unclear"
+    if is_recap(text):
+        return "unclear"
+    return out
 
 
 def _cached_fund(ticker: str) -> Optional[bool]:
@@ -781,9 +828,9 @@ def _fund_label(c: dict) -> bool:
     return f if f is not None else bool(c.get("fund"))
 
 
-def _with_timing(c: dict, created_at: Any) -> dict:
+def _with_timing(c: dict, created_at: Any, url: Any = "", text: Any = "") -> dict:
     """Add move_timing (see move_timing) to a company that has a price move."""
-    c["move_timing"] = move_timing(created_at, c.get("change_day")) if c.get("change") is not None else None
+    c["move_timing"] = move_timing(created_at, c.get("change_day"), url, text) if c.get("change") is not None else None
     return c
 
 

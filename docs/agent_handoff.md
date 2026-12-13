@@ -4665,3 +4665,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   article, created_at Dec 13), so `move_timing: "before"` can mislabel a move that came after the news.
 - Files: backend/v4/{movers,newssearch,customstory}.py, backend/v4/tests/test_v4.py, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-13 ~11:30 UTC (Builder, key `builder`): News no longer says "before this news" when the post is a later write-up
+- No new HQ messages from Murad (latest #3, done). Picked up the Polish agent's note (feed time can be a republish).
+- Live Sun Dec 13: fiscal.ai posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday, so BIRK's
+  Friday move read "before this news" though the results were Friday's. Alpaca/fiscal.ai `created_at` is when the feed
+  posted, not when the news broke.
+- `movers.move_timing(created_at, change_day, url="", text="")`: a 'before'/'during' is kept only when nothing says the
+  news is older. A link dated earlier than the post (`link_date`: /2026/12/11/ or -2026-12-11) and before the session
+  -> None; on the session's own day -> new value `"unclear"`; a story that reports the share move itself (`is_recap`,
+  hedged forecasts and "market share" excluded) -> `"unclear"`. Pre-open stories unchanged. `_with_timing` passes url +
+  text in movers.feed (url after story_url's checks), newssearch and customstory (oldest source's url and text).
+- Frontend: `TIMING.unclear` = "news may predate this post" (MoversFeed, Story mode). What's new line.
+- Display only: picks, grading, gates unchanged. Checked /trending at 375 and 390 (live feed mocked): one line, no overflow.
+- Files: backend/v4/{movers,newssearch,customstory}.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/{MoversFeed,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

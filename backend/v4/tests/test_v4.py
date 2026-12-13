@@ -8777,3 +8777,39 @@ def test_capital_gains_overhang_rule_and_enrich_backfill(monkeypatch):
     num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-cgx'")["features"])["num"]
     assert abs(num["cgo"] - market.cgo(up, flat_v, 329)) < 1e-12 and num["cgo"] > 0.05
     assert num["ltail"] == 0.05 and num["atv"] == 0.3
+
+
+def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(monkeypatch):
+    # live Sun 2026-12-13: fiscal.ai posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday and
+    # BIRK's Friday drop read "before this news", though the results (and the drop) were Friday's
+    from backend.v4 import movers
+    sun, fri = "2026-12-13T09:02:05Z", "2026-12-11"
+    assert movers.move_timing(sun, fri) == "before"  # nothing says otherwise: as before
+    recap = "Birkenstock Shares Decline Following Annual Results and Weak Christmas Outlook"
+    assert movers.move_timing(sun, fri, "", recap) == "unclear"
+    assert movers.move_timing("2026-12-11T16:00:00Z", fri, "", recap) == "unclear"  # mid-session recap too
+    assert movers.move_timing("2026-12-11T12:00:00Z", fri, "", recap) is None       # before the open: unchanged
+    # a link dated the session's own day: can't tell; dated before it: the whole move came after; after it: still before
+    assert movers.move_timing(sun, fri, "https://x.com/2026/12/11/birkenstock-results/") == "unclear"
+    assert movers.move_timing(sun, fri, "https://x.com/news/birkenstock-results-2026-12-10") is None
+    assert movers.move_timing(sun, fri, "https://themalaysianreserve.com/2026/12/12/ryanair-data-breach/") == "before"
+    assert movers.move_timing(sun, fri, "https://x.com/2026/12/13/ryanair-data-breach/") == "before"
+    # the live feed's other stories are not recaps; forecasts and market share aren't either
+    for t in ("Ryanair Reports Data Breach Involving Third-Party Payment Processor",
+              "Safe at Sea Receives Significant Additional Order from NATO Country Armed Forces",
+              "Ryanair shares could fall after the data breach", "Apple's market share rises in China",
+              "Kropz to Challenge Planned Revocation of Phosphate Mining License in Congo"):
+        assert not movers.is_recap(t), t
+    for t in ("Nvidia stock falls 5% after export rules", "Shares of Birkenstock fell on Friday",
+              "Birkenstock's stock price experienced a significant decline following the results"):
+        assert movers.is_recap(t), t
+    # served through the feed with the story's text
+    item = {"headline": recap, "hunch": "x", "created_at": sun, "summary": "",
+            "companies": [{"ticker": "BIRK", "direction": "down", "why": "w"}]}
+    monkeypatch.setattr(movers, "_stored", lambda: {"items": [item], "built_at": "x", "checked_at": "x", "ai": True})
+    monkeypatch.setattr(movers, "_age", lambda *a, **k: 0.0)
+    monkeypatch.setattr(movers.market, "clock", lambda: {"is_open": False})
+    monkeypatch.setattr(movers, "_snapshots", lambda syms: {
+        "SPY": {"price": 600.0, "change": 0.003, "change_day": fri},
+        "BIRK": {"price": 40.0, "change": -0.06, "change_day": fri}})
+    assert movers.feed()["items"][0]["companies"][0]["move_timing"] == "unclear"

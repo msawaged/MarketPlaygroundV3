@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 13';
 export const UPDATES = [
+  "Fixed: News no longer marks a stock's move 'before this news' when the story is a later write-up of that move (Birkenstock's Friday drop, posted Sunday). It says the news may predate the post",
   "Fixed: on the market's 1 pm early-close days (Christmas Eve), the app now says regular hours end at 1 pm, and a Close Call for Dec 24 says it settles at the 1 pm close, not 4 pm",
   "New: share positions in the Portfolio held under 90 days get the same early-read line as My beliefs: how often calls going the same way after a week or a month ended the other way",
   "New: before a call reaches its own check, My beliefs says how often calls going the wrong (or right) way after a week or a month ended the other way, so an early read isn't taken for the result",

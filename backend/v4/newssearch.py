@@ -272,12 +272,14 @@ def _search(q: str, pool: list[dict], cur: dict) -> dict:
     if company:  # a searched company may not be on any feed card yet: measure its beta once (kept a week)
         movers.refresh_betas([company["ticker"]])
     betas = movers.beta_map()
-    stories = [it if all("change" in c for c in it["companies"]) else
-               dict(it, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench, betas),
-                                                       it.get("created_at")) for c in it["companies"]])
-               for it in stories]
     stories = [dict(it, url=movers.story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or []),
                                             f"{it.get('headline') or ''} {it.get('summary') or ''}"))
+               for it in stories]
+    stories = [it if all("change" in c for c in it["companies"]) else
+               dict(it, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench, betas),
+                                                       it.get("created_at"), it.get("url"),
+                                                       f"{it.get('headline') or ''} {it.get('summary') or ''}")
+                                   for c in it["companies"]])
                for it in stories]
     heads: list[dict] = []
     if company:

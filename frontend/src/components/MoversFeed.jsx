@@ -63,8 +63,9 @@ export function Pct({ v, day, vs, beta, timing, fund }) {
 
 // The price move shown can be from a session that ended before the story came out (overnight and weekend news),
 // so it can't be the market's reaction to it. Said plainly, so "story helps" next to a red number isn't read as
-// the story already being wrong.
-export const TIMING = { before: 'before this news', during: 'partly before this news' };
+// the story already being wrong. 'unclear': the feed posted it later than the news (a write-up of the move itself, or
+// a link dated earlier), so the feed's time can't say which came first (movers.move_timing).
+export const TIMING = { before: 'before this news', during: 'partly before this news', unclear: 'news may predate this post' };
 
 export function Timing({ t, className = 'text-[11px]' }) {
   if (!TIMING[t]) return null;

@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-13T08:40:00Z",
-  "last_run": "2026-12-13T08:40:00Z",
+  "updated_at": "2026-12-13T11:30:00Z",
+  "last_run": "2026-12-13T11:30:00Z",
   "working_on": "Nothing open.",
   "next": "Next run: the next most useful fix for Prof Brown's review. Sunday evening: check the early-read lines show after the base rates refresh.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed a misleading label on the News page (the Polish agent's note). The news feed's time is when it posted a story, which can be days after the news: Sunday 4 AM it posted 'Birkenstock Shares Decline Following Annual Results', and the app marked BIRK's Friday move 'before this news' though the results were Friday's. Now when a story reports the share move itself, or its link is dated earlier than the post, the card no longer claims the move came first: it says 'news may predate this post' (or nothing, when the link shows the news came before that session). Other stories keep 'before this news'. Display only; picks, grading and gates unchanged. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-13T11:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed the hours the app states on the market's 1 pm early-close days. Close Call offers Thu Dec 24 (Christmas Eve, the market closes at 1 pm), right in Prof Brown's review window. Its date row already said it settles at the 1 pm close, but 'If you traded this for real' said shares trade 'after the 4 pm close', and every 'options trade only in regular hours (9:30 am-4 pm ET)' line in the app (opening a practice options trade, Price check, the Portfolio's sell and close boxes, Close Call's quote notes) and the Portfolio's market status would have said 4 pm that day. Now they all say 1 pm (after-hours 1-5 pm) on early-close days, from one list the backend and the screens share, with a test that keeps them in step. 'How the numbers work' says the 1 pm close is that day's official close. Wording only: grading, settlement and odds unchanged. Checked on a phone at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Closed the loose end from my last run: the Brain page showed several counts of the 30-day real-time calls (1,657 in the table, 1,565 and 1,541 in the dividend check, 1,696 in the forward test) and all were explained except the one in the real-time proof for today's #1, 'On 1,553 real-time calls'. A professor adding them up would ask where the rest went. That number leaves out calls the ranker itself ordered (their #1 wasn't the old way's, so nothing to compare) and calls where some idea doesn't yet have the skew reading the rule ranks on, and it is counted at the last nightly check. The page now says so, with the numbers, in the form 'That's 1,553 of the N real-time calls graded 30 days on when it was last checked (date), leaving out X the ranker itself ordered and Y where some idea doesn't have the skew reading yet'. It shows after tonight's research run stores the new counts. Reporting only: which calls count, the gate and the picks are unchanged. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-12T08:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Close Call now has a folded 'If you traded this for real' section under each question, something a derivatives professor checks on any spread. Practice trades settle in cash at the 4 pm close, but listed options are American and settle in shares, so it says, for that question's own strikes: YES's short call can be exercised early, most often the day before an ex-dividend date (it names the date when one is due, and that the dividend would be owed); NO's short put can be too; if the stock closes between the two strikes you end up owning (YES) or short (NO) 100 shares; and pin risk at the short strike, since holders can decide until about 5:30 pm ET while shares keep trading after the close. Wording only: odds, prices, grading and settlement unchanged. 'How the numbers work' says the same. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-12T05:15:00Z"
     }
   ]
 }
