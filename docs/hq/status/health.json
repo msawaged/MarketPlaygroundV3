@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-12T21:12:00Z",
- "last_run": "Health check (21:10 UTC Dec 12). All healthy. Learning ran 19:26 UTC ok; last grade-and-train run (22:48 UTC Dec 11) ok. 142,944 graded in total (33,158 live). Beliefs 10,078 and growing (25 added today). Site loads (200). No user emails and no Render alerts in the last 12 hours.",
- "working_on": "Nothing broken.",
- "next": "Keep watching learning runs over the weekend; next grade-and-train run is scheduled for Dec 15 05:13 UTC.",
+ "updated_at": "2026-12-13T01:15:00Z",
+ "last_run": "Health check (01:10 UTC Dec 13). Healthy. One Render alert: the backend hit its 512 MB memory limit at 21:40 UTC Dec 12 and restarted itself. It happened inside the hourly in-process seeder, right after a slow enrich step (1,162 s), during the news step. It came back at once, and learning has run ok three times since (latest 00:22 UTC). This is the only memory restart in the last 7 days. Learning ok, and the last grade-and-train run (22:48 UTC Dec 11) was ok. Beliefs 10,095 and growing (42 added today). Site loads (200). No user emails.",
+ "working_on": "Nothing broken. Watching for repeat memory restarts during the seeder's enrich/news steps.",
+ "next": "If it restarts again for memory, look at what the seeder keeps in memory during enrich and news. Next grade-and-train run: Dec 15 05:13 UTC.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
