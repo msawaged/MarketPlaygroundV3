@@ -4773,7 +4773,8 @@ and anything the others must know. Keep entries to a few lines; details go in th
   frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/{feature_ideas,agent_handoff}.md, docs/hq/status/builder.json.
 - Live first report (20:27 UTC, 41 tickers): IEX closes a median 2.3 bps from the official close (p95 12.4; the 2 thin
   names p95 60.4), IEX traded every session, ~4.2% of volume, betas differ by a median 0.01 (max 0.07), 18 of the
-  latest 4,000 grades (0.45%) change side close to close, median grade moves 0.04 pts. So IEX is fine for grading;
-  volume-level inputs are a ~4% slice. Follow-up commit: cap raised to 10,000 grades and `grades_capped` makes the
+  latest 4,000 grades (0.45%) change side close to close, median grade moves 0.04 pts. After the cap fix (21:04 UTC),
+  all 7,754 grades: 91 change side (1.17%), above the proposal's ~0.5% bar; near ties depend on the feed. Volume-level
+  inputs are a ~4% slice. Switching to SIP history is Murad's call (noted in builder.json), not done. Follow-up commit: cap raised to 10,000 grades and `grades_capped` makes the
   page say "the latest N" when hit; "IEX traded every session" when nothing is missing; web start re-runs the check
   once when the stored report predates `grades_capped`.

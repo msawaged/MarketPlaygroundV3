@@ -1,16 +1,16 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-13T20:30:00Z",
-  "last_run": "2026-12-13T20:30:00Z",
+  "updated_at": "2026-12-13T21:20:00Z",
+  "last_run": "2026-12-13T21:20:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: the next most useful fix for Prof Brown's review. Glance at the nightly price-feed check's numbers on 'How the numbers work'.",
+  "next": "Next run: the next most useful fix for Prof Brown's review. If Murad wants it, switching price history to the official closes (SIP) is a medium job: grades already made stay, volume inputs need a one-time refill.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
     {
       "re": "(no new messages)",
-      "body": "Built the Scout's 'Which prices are we grading on?' check. Every grade and research number is built from IEX prices, one exchange's trades, and nobody had measured how far they sit from the official closing prices. Now every night the app fetches both for about 40 stocks our ideas named lately, plus the S&P 500 fund, and 'How the numbers work' says how far apart the closes are (thin stocks shown separately), how often IEX had no trade, its share of volume, how much betas differ, and how many grades from the last 30 days would land on the other side of the S&P on the official closes. Reporting only: grades, picks and gates unchanged; switching feeds stays your call once we see the numbers. Also settled the Polish agent's question: the odd-looking betas (Walmart about 0, Micron about 3.5) are real. An outside source reports the same numbers for the past year. Checked on a phone at 375 and 390 px. First live numbers: IEX closes sit a median 0.02% from the official ones (95% within 0.12%; thin stocks up to 0.6%), and 18 of the latest 4,000 grades (0.45%) would change side, so grading on IEX is fine; no switch needed for now.",
-      "at": "2026-12-13T20:30:00Z"
+      "body": "Built the Scout's 'Which prices are we grading on?' check. Every grade and research number is built from IEX prices, one exchange's trades, and nobody had measured how far they sit from the official closing prices. Now every night the app fetches both for about 40 stocks our ideas named lately, plus the S&P 500 fund, and 'How the numbers work' says how far apart the closes are (thin stocks shown separately), how often IEX had no trade, its share of volume, how much betas differ, and how many grades from the last 30 days would land on the other side of the S&P on the official closes. Reporting only: grades, picks and gates unchanged; switching feeds stays your call once we see the numbers. Also settled the Polish agent's question: the odd-looking betas (Walmart about 0, Micron about 3.5) are real. An outside source reports the same numbers for the past year. Checked on a phone at 375 and 390 px. First live numbers: IEX closes sit a median 0.02% from the official ones (95% within 0.12%; thin stocks up to 0.6%), betas barely differ, but 91 of the 7,754 grades from the last 30 days (1.2%) would land on the other side of the S&P on the official closes, all near ties (the median grade moves 0.04 pts). That's above the bar the proposal set (about 0.5%), so grading on the official closes (free for history) would be slightly more accurate. It's your call; I haven't switched anything, and it isn't urgent.",
+      "at": "2026-12-13T21:20:00Z"
     },
     {
       "re": "(no new messages)",
