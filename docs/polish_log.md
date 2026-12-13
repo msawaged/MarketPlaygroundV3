@@ -3627,3 +3627,19 @@ Changed: `movers.story_url` drops a link with nothing that names an article (no 
 or date, no query value of 6+ characters), unless it is a quote page for a company the story names. Checked against
 all ~150 archived links: only the listing pages above drop. New test; the firsthandwire case moved out of the slug
 test's keep list. Backend only (backend/v4/movers.py).
+
+## 2026-12-13 (~15:30 UTC = Sun 10:30 AM ET, market closed; twenty-fourth run for Dec 10-13)
+
+Walked /welcome, /trending, /live, /story (all slides), /account, /close-call, /brain (+ full scorecard), /methods,
+/hot-trades, /journey, /my on the live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal
+overflow (/trending 70 s once on a cold start). No new HQ messages (latest #3).
+Live checks: "likely size" counts add up (42 fixed rules + 15 fitted + 1 stored + 1 filling + 1 no-se + 2 retired = 62
+ways) ✓; real-time grades 142,944 - 33,158 = 109,786 practice ✓; next grading "37h 47m" = Tue 12:13 AM ET from Sun
+10:26 AM ET ✓; story "vs S&P at β": ALM -1.1% at β 3.1 with S&P +0.3% -> -2.0 ✓, KMT +4.3% at β 1.4 -> +3.9 ✓.
+Found: the Allegiance Resources story's "Why it matters" card stopped mid-sentence: "...producers like ALM. Higher
+tungsten costs would then squeeze margins for tool makers such as KMT, which rely on tungsten carbide…" (fetched all 8
+live stories; only this one). The whole-sentence rule (`movers._sentences`) didn't see "ALM." as a sentence end: it
+only counted a stop after a lowercase letter, digit, % or quote, so any sentence ending on a ticker or acronym was missed.
+Changed: a stop after two capitals (ALM., NVDA.) now ends a sentence; one capital after a dot (U.S. Steel) still
+doesn't. Cached stories are mended on read, so the live card now ends "...producers like ALM." Tests added in
+test_v4.py. Backend only (backend/v4/movers.py).

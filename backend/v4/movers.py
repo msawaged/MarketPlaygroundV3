@@ -932,7 +932,9 @@ def _clip(s: Any, n: int) -> str:
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
 
 
-_SENT_END = re.compile(r"(?<=[a-z0-9%)\"'’])[.!?](?=\s+[A-Z\"“]|$)")
+# A sentence may end on a ticker or acronym ("...for producers like ALM. Higher costs..."): two capitals before the stop.
+# One capital after a dot ("U.S. cities") is an abbreviation, not an end.
+_SENT_END = re.compile(r"(?:(?<=[a-z0-9%)\"'’])|(?<=[A-Z]{2}))[.!?](?=\s+[A-Z\"“]|$)")
 
 
 def _sentences(s: Any, n: int) -> str:

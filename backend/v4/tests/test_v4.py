@@ -2143,6 +2143,14 @@ def test_story_mode_cards_are_grounded_and_cached(monkeypatch):
     assert movers._sentences(cut, 240) == "Fewer young buyers slow homebuilder sales, and prices keep people out."
     assert movers._sentences("It hit 242 U.S. cities. Ages rose to 40.", 320) == "It hit 242 U.S. cities. Ages rose to 40."
     assert movers._sentences("word " * 80, 60).endswith("…")
+    # a sentence ending on a ticker counts as whole (live Dec 13: "...producers like ALM. Higher tungsten costs ...
+    # tool makers such as KMT, which rely on tungsten carbide…" kept the cut-off second sentence)
+    alm = ("Western demand for non-Chinese tungsten could lift prices, which would raise the value of mining output for "
+           "producers like ALM. Higher tungsten costs would then squeeze margins for tool makers such as KMT, which rely on "
+           "tungsten carbide…")
+    assert movers._sentences(alm, 240).endswith("producers like ALM.")
+    assert movers._sentences("Exports to the U.S. Fell 3%. NVDA rose.", 320) == "Exports to the U.S. Fell 3%. NVDA rose."
+    assert movers._sentences("Sales at the U.S. Steel unit rose 5% this year. " + "More words " * 30, 60) == "Sales at the U.S. Steel unit rose 5% this year."
     assert movers._hook("11,000 satellites, still…") == ""
     # the hook keeps the article's hedge on its number (live 2026-11-21: "up to 8 million barrels" -> "8 million barrels")
     src = "Saudi Arabia will supply up to 8 million barrels of crude oil to Japan's reserve."

@@ -4707,3 +4707,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Reporting only: the shrink numbers, the luck bar, _passes, gates and picks unchanged. Checked /brain at 375 and 390.
 - Files: backend/v4/{research,brain}.py, backend/v4/tests/test_shrink.py, frontend/src/lib/{luck.js,luck.test.mjs},
   frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-13 ~15:45 UTC (Polish, key `polish`): story text ending on a ticker counts as a whole sentence
+- No new HQ messages from Murad (latest #3). Live public pages clean at 390.
+- Live: Allegiance Resources story's "Why it matters" ended "...such as KMT, which rely on tungsten carbide…" because
+  `movers._SENT_END` didn't treat "ALM." (uppercase before the stop) as a sentence end.
+- `_SENT_END` now also accepts a stop after two capitals; "U.S. Steel" still not split. Applies to happened/why/twist in
+  movers and customstory, and to cached stories on read. Display only.
+- Files: backend/v4/movers.py, backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-13T12:45:00Z",
- "last_run": "Walked 11 public pages on a phone-sized screen and opened the full Brain scorecard: no errors, no sideways scroll, and the numbers I re-did by hand add up. Found two news headlines (Birkenstock, JetBlue) that linked to a site's section or source listing instead of the article. Links like that are now dropped, so the headline shows as plain text instead of landing readers on a list of unrelated stories.",
+ "updated_at": "2026-12-13T15:50:00Z",
+ "last_run": "Walked 11 public pages on a phone-sized screen, opened the full Brain scorecard and read all 8 of today's news stories: no errors, no sideways scroll, and the numbers I re-did by hand add up. One story card ('Why it matters' for the tungsten story) stopped mid-sentence with '…' because a sentence ending on a ticker (\"like ALM.\") wasn't recognised as a full stop. Fixed, so story cards end on a whole sentence again.",
  "working_on": "Nothing open.",
- "next": "Check the Early read lines on My beliefs after Sunday's base-rate refresh; confirm Monday pre-market news cards label Friday's move; keep watching news links for wrong or stale articles (one archived link was a March article on a December story).",
+ "next": "Check the Early read lines on My beliefs after Sunday's base-rate refresh; confirm Monday pre-market news cards label Friday's move; keep watching news links and story text.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
