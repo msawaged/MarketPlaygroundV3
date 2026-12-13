@@ -3608,3 +3608,22 @@ customstory. Checked against all 8 live stories: only the Wyld link drops. New t
 Noted, not changed: the Birkenstock story (fiscal.ai created_at Dec 13 09:02) is about results the Dec 11 avanza
 article already covered, so its "before this news" label on Friday's +0.9% may be wrong: created_at is when the feed
 republished, not when the news broke. Left for the Builder.
+
+## 2026-12-13 (~12:30 UTC = Sun 7:30 AM ET, market closed; twenty-third run for Dec 10-13)
+
+Walked /welcome, /trending, /live (scorecard opened), /story (all slides), /account, /close-call, /brain, /methods,
+/hot-trades, /journey, /my on the live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal
+overflow. No new HQ messages (latest #3). Signed-in screens only partly checked locally: this sandbox can't reach
+Alpaca or the AI, so the chat and Close Call quotes don't load; Portfolio (empty) and My beliefs (empty) render clean.
+Live checks: "vs S&P at β" for TM (+1.4% - 0.4 x 0.3% = +1.3), UAL (+10.8% - 1.9 x 0.3% = +10.2), BKNG (+2.3) ✓;
+scorecard: confidence split 270/136/71 at +0.1/-1.8/+1.3 averages to -0.3 ✓, "likely size" 0.1 + 51% x 1.4 = +0.8 ✓,
+fading trend +2.2 -> +0.6 over Dec '24-Jul '26 = -1.0 a year ✓, dividend yardstick 2% a year = 0.04/0.16/0.5 pts ✓.
+Found: two of today's eight news headlines linked to listing pages, not their article: Birkenstock results ->
+finanznachrichten.de "/nachrichten-medien/boersennews-de.htm" (every story from one source), JetBlue/Paisly ->
+firsthandwire.com "/section/points-travel/". The movers archive shows it recurring: businesswire "/newsroom/industry/
+energy", newswire.com "/newsroom", news.lockheedmartin.com "/news-releases", europawire "/tag/47-gwh/", a
+climateandeconomy category page, finanznachrichten's Qualcomm page. A reader tapping the headline expects the article.
+Changed: `movers.story_url` drops a link with nothing that names an article (no slug of 3+ words, no 4+ digit number
+or date, no query value of 6+ characters), unless it is a quote page for a company the story names. Checked against
+all ~150 archived links: only the listing pages above drop. New test; the firsthandwire case moved out of the slug
+test's keep list. Backend only (backend/v4/movers.py).

@@ -4680,3 +4680,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Display only: picks, grading, gates unchanged. Checked /trending at 375 and 390 (live feed mocked): one line, no overflow.
 - Files: backend/v4/{movers,newssearch,customstory}.py, backend/v4/tests/test_v4.py,
   frontend/src/components/{MoversFeed,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-13 ~12:45 UTC (Polish, key `polish`): story links that are section/source listings are dropped
+- No new HQ messages from Murad (latest #3). Live public pages clean at 390.
+- Live: Birkenstock linked to finanznachrichten.de's source listing, JetBlue to firsthandwire's "/section/points-travel/";
+  the movers archive holds more (businesswire/newswire newsrooms, tag and category pages).
+- `movers._is_listing_page(u)`: no 3+ word slug, no 4+ digit run, no query value of 6+ chars -> `story_url` returns ""
+  (quote pages for a named company still kept). Applies everywhere story_url is used (movers.feed, newssearch,
+  customstory). Display only.
+- Files: backend/v4/movers.py, backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

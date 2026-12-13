@@ -592,9 +592,32 @@ def _fold(s: str) -> str:
     return "".join(ch for ch in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(ch))
 
 
+# And sometimes the citation is a section or source listing, not an article: live 2026-12-13, a Birkenstock results
+# story linked to finanznachrichten.de's "/nachrichten-medien/boersennews-de.htm" (every story from one source) and a
+# JetBlue story to firsthandwire.com's "/section/points-travel/". A reader tapping the headline expects the article.
+# An article's address names it somehow: a slug of 3+ words, a number of 4+ digits (an id or a date), or a query value
+# (avanza's "?a=/telegram/..."). A link with none of these is a listing page and is dropped (the headline shows as
+# plain text). A quote page for a company the story names is kept (checked above it).
+def _is_listing_page(u: str) -> bool:
+    from urllib.parse import unquote, urlsplit
+    sp = urlsplit(u)
+    if not sp.scheme or not sp.netloc:
+        return False
+    if any(len(v) >= 6 for _, _, v in (q.partition("=") for q in sp.query.split("&"))):
+        return False
+    path = unquote(sp.path)
+    if re.search(r"\d{4,}", path):
+        return False
+    for seg in path.split("/"):
+        seg = re.sub(r"\.(?:s?html?|php|aspx?)$", "", seg, flags=re.I)
+        if len([w for w in re.split(r"[\W_]+", seg) if len(w) >= 2]) >= 3:
+            return False
+    return True
+
+
 def story_url(url: Any, tickers: list, text: str = "") -> str:
-    """The story's link, or "" when it is a stock quote page for a company the story doesn't name, or (given the
-    story's text) an article whose slug shares no word with it."""
+    """The story's link, or "" when it is a stock quote page for a company the story doesn't name, a section or
+    source listing rather than an article, or (given the story's text) an article whose slug shares no word with it."""
     u = str(url or "").strip()
     from urllib.parse import urlsplit
     try:
@@ -603,6 +626,8 @@ def story_url(url: Any, tickers: list, text: str = "") -> str:
         return ""
     m = _QUOTE_PAGE.search(path)
     if m and m.group(1).upper() not in {str(t).upper() for t in tickers or []}:
+        return ""
+    if not m and _is_listing_page(u):
         return ""
     if text:
         words = _slug_words(u)

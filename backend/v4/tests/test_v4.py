@@ -7547,7 +7547,6 @@ def test_movers_drops_a_story_link_whose_article_slug_is_about_something_else():
     keep = {
         "https://www.avanza.se/nyheter-bevaka-app.html?a=%2Ftelegram%2Favanza%2F1_19c30ca8-af56-413f-8cc0-37da045daaa3":
             "Safe at Sea Receives Significant Additional Order",
-        "https://firsthandwire.com/section/points-travel/": "JetBlue's Paisly Subsidiary Powers New United Airlines",
         "https://www.independent.co.uk/news/ryanair-london-airlines-wizz-air-jet2-b3101591.html":
             "Jet2 Reports Data Breach Affecting 75,000 Customers",
         "https://de.marketscreener.com/boerse-nachrichten/kropz-will-geplante-entziehung-der-phosphat-abbaulizenz-im-kongo-anfechten-ce7850d8df8ef12d":
@@ -7556,6 +7555,24 @@ def test_movers_drops_a_story_link_whose_article_slug_is_about_something_else():
     }
     for u, text in keep.items():
         assert story_url(u, ["X"], text) == u, u
+
+
+def test_movers_drops_a_story_link_that_is_a_section_or_source_listing():
+    from backend.v4.movers import story_url
+    # live 2026-12-13: a Birkenstock results story linked to finanznachrichten.de's page of every story from one
+    # source, and a JetBlue story to a site section; the archive also held businesswire/newswire newsroom pages
+    for u in ("https://www.finanznachrichten.de/nachrichten-medien/boersennews-de.htm",
+              "https://firsthandwire.com/section/points-travel/", "https://www.businesswire.com/newsroom/industry/energy",
+              "https://www.newswire.com/newsroom", "https://news.europawire.eu/tag/47-gwh/",
+              "https://www.finanznachrichten.de/nachrichten-aktien/qualcomm-inc.htm"):
+        assert story_url(u, ["BIRK"], "Birkenstock Shares Decline Following Annual Results") == "", u
+        assert story_url(u, ["BIRK"]) == "", u
+    for u in ("https://m.koreaherald.com/article/10967163", "https://www.techmeme.com/261209/p63",
+              "https://theaviationhub.co.uk/wake-turbulence-left-ryanair-passengers-with-broken-bones/",
+              "https://www.mining.com/press-release?id=6b1963d079b9d040b02ddf43",
+              "https://www.finanznachrichten.de/nachrichten-2026-12/70362186-uk-defence-awards-bae-systems.htm",
+              "https://www.nasdaq.com/market-activity/stocks/brk.b", "not a url"):
+        assert story_url(u, ["BRK.B"]) == u, u
 
 
 def test_custom_story_from_search_is_grounded_cached_and_capped(monkeypatch):
