@@ -107,11 +107,14 @@ _PROPER = {
 def _name_in(word: str, context: str) -> bool:
     """True when the context writes `word` with a capital in the middle of a sentence, after a lower-case word ("rivals
     lose to Fresenius"), and never in lower case. A capital inside a longer name ("the Sunrise Tungsten Project",
-    "Norwegian Cruise Line") or a word the context also uses in lower case ("non-Chinese tungsten producer") is a
-    common noun, so "Tungsten supply will tighten" -> "I don't think tungsten supply will tighten"."""
+    "Norwegian Cruise Line", "allowing Cable One to ...") or a word the context also uses in lower case ("non-Chinese
+    tungsten producer") is a common noun, so "Tungsten supply will tighten" -> "I don't think tungsten supply will
+    tighten" and "Cable companies will ..." -> "I don't think cable companies will ..." (live Dec 13)."""
     if not context or re.search(rf"\b{re.escape(word.lower())}\b", context):
         return False
-    return bool(re.search(rf"(?:^|[\s(\"“])[a-z][\w'’-]*[,;:]? {re.escape(word)}\b", context))
+    # (?!...): the capital word isn't followed by another capitalised word, so it's a name on its own ("lose to
+    # Fresenius in China"), not the first word of a longer one ("allowing Cable One to move").
+    return bool(re.search(rf"(?:^|[\s(\"“])[a-z][\w'’-]*[,;:]? {re.escape(word)}\b(?![\w'’-]* [A-Z])", context))
 
 
 # A plain describing word in front of a name: "Weaker North American car demand", "Stricter Indian tariffs", "Weak

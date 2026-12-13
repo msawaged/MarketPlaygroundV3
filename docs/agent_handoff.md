@@ -4730,3 +4730,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Wording only: tiles, luck bar, picks, gates unchanged. Checked /brain at 375 and 390.
 - Files: frontend/src/lib/{luck.js,luck.test.mjs}, frontend/src/components/{BrainPage,WhatsNew}.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-13 ~18:40 UTC (Polish, key `polish`): learned "I don't think ..." opposites no longer keep a capital from a longer name
+- No new HQ messages from Murad (latest #3). Live public pages clean at 390.
+- Live /live "Just learned": "I don't think Cable companies will ..." because the summary said "allowing Cable One".
+- `seeder._name_in` ignores a capital word followed by another capitalised word (part of a longer name). Text only.
+- For the Builder/brain sessions to judge: stored movers betas (kv_cache `movers:betas`) include WMT -0.01, COST -0.18,
+  ACN -0.0, CMCSA 0.0, USO -1.34, MU 3.48; worth a look at the bars behind them before Prof Brown reads "vs S&P at β".
+- Files: backend/v4/seeder.py, backend/v4/tests/test_v4.py, docs/polish_log.md, docs/agent_handoff.md,
+  docs/hq/status/polish.json.

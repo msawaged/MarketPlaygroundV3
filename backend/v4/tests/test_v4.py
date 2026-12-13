@@ -1658,6 +1658,13 @@ def test_opposite_side_keeps_names_and_acronyms_capitalised():
                  "Big Tech will spend more", "Medicare Advantage plans will win"):
         assert f(name, "rivals to Big Tech | contracts for Lockheed Martin") == name
     assert f("Lockheed Martin will win", "contracts for Lockheed Martin") == "Lockheed Martin will win"
+    # Live Dec 13: "I don't think Cable companies will keep losing ..." (the summary said "allowing Cable One to move").
+    cable = ("A court has dissolved a temporary restraining order, allowing Cable One to move forward with its "
+             "acquisition of Mega Broadband Investments. | Cable consolidation signals rising pressure")
+    assert f("Cable companies will keep losing broadband customers", cable) == \
+        "cable companies will keep losing broadband customers"
+    assert f("Fresenius will win clinics", "a deal for Fresenius in China, says Fresenius Kabi") == \
+        "Fresenius will win clinics"
 
 
 def test_news_opposite_reads_as_english_and_still_pairs_with_its_hunch(monkeypatch):

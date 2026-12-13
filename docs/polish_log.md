@@ -3643,3 +3643,21 @@ only counted a stop after a lowercase letter, digit, % or quote, so any sentence
 Changed: a stop after two capitals (ALM., NVDA.) now ends a sentence; one capital after a dot (U.S. Steel) still
 doesn't. Cached stories are mended on read, so the live card now ends "...producers like ALM." Tests added in
 test_v4.py. Backend only (backend/v4/movers.py).
+
+## 2026-12-13 (~18:30 UTC = Sun 1:30 PM ET, market closed; twenty-fifth run for Dec 10-13)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /journey, /my on the
+live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow (/hot-trades 51 s once on
+a cold start). No new HQ messages (latest #3).
+Live checks: Close Call odds sit near 50% for strikes within 0.5% of spot 3 sessions out (AAPL $339.11 vs $340 52%,
+MSFT $440.23 vs $440 55%) ✓; "vs S&P at β" for ALM (-1.1 - 3.1 x 0.3 = -2.0), MP (-2.9 - 2.1 x 0.3 = -3.5) ✓.
+Found: /live "Just learned" showed "I don't think Cable companies will keep losing broadband customers to fiber
+rivals" (capital C mid-sentence). The seeder's name check (`seeder._name_in`) saw "allowing Cable One to move" in the
+story summary and took "Cable" for a name, though there it is the first word of a longer name, which the docstring
+already says should count as a common noun.
+Changed: `_name_in` no longer counts a capital word followed by another capitalised word ("Cable One", "Fresenius
+Kabi"); a name standing alone ("lose to Fresenius in China") still counts. Future opposites read "I don't think cable
+companies ..."; the one already learned keeps its text (dedup is case-insensitive, so it isn't learned twice). Test
+added in test_v4.py. Backend only (backend/v4/seeder.py).
+Noted, not changed: several stored movers betas look extreme for a one-year daily beta (WMT -0.01, COST -0.18, ACN
+-0.0, CMCSA 0.0, USO -1.34, MU 3.48); could be this year's AI-led market, but couldn't check the bars from here.

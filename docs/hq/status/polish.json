@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-13T15:50:00Z",
- "last_run": "Walked 11 public pages on a phone-sized screen, opened the full Brain scorecard and read all 8 of today's news stories: no errors, no sideways scroll, and the numbers I re-did by hand add up. One story card ('Why it matters' for the tungsten story) stopped mid-sentence with '…' because a sentence ending on a ticker (\"like ALM.\") wasn't recognised as a full stop. Fixed, so story cards end on a whole sentence again.",
+ "updated_at": "2026-12-13T18:45:00Z",
+ "last_run": "Walked 11 public pages on a phone-sized screen: no errors, no sideways scroll, and the story and Close Call numbers I re-did by hand add up. On the Live page, a learned belief read \"I don't think Cable companies will...\" with a stray capital, because the news summary mentioned the company Cable One. Fixed, so future opposites read \"cable companies\".",
  "working_on": "Nothing open.",
- "next": "Check the Early read lines on My beliefs after Sunday's base-rate refresh; confirm Monday pre-market news cards label Friday's move; keep watching news links and story text.",
+ "next": "Look at the stock betas behind \"vs S&P at β\" (a few look extreme, e.g. Walmart about 0, Micron about 3.5); confirm Monday pre-market news cards label Friday's move; keep watching news links and story text.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
