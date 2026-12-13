@@ -168,7 +168,7 @@ def _clean(n: dict) -> Optional[dict]:
     syms = [str(s).upper() for s in n.get("symbols") or []]
     return {"headline": h, "source": n.get("source") or "", "created_at": n.get("created_at") or "",
             "summary": re.sub(r"<[^>]+>", "", str(n.get("summary") or "")).strip()[:500],
-            "url": movers.story_url(n.get("url"), syms), "symbols": syms}
+            "url": movers.story_url(n.get("url"), syms, f"{h} {n.get('summary') or ''}"), "symbols": syms}
 
 
 def _mentions(n: dict, ts: list[str]) -> bool:

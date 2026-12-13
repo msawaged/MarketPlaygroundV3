@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-13T06:45:00Z",
- "last_run": "Walked 17 public pages on a phone-sized screen: no errors, no sideways scroll. Re-checked the numbers on a straddle, a cash-secured put, a Close Call question and a basket's 5-year history: all add up. Fixed one wording slip: an options card priced from the stock's past swings said there were 'no live option quotes', while its own Price check showed listed quotes; it now says the market's implied volatility wasn't available when the card was built.",
+ "updated_at": "2026-12-13T09:50:00Z",
+ "last_run": "Walked 11 public pages on a phone-sized screen: no errors, no sideways scroll. Found a news story (Wyld Networks' drone deal) whose headline linked to an unrelated Birkenstock article, because the news feed sometimes attaches the wrong citation. Such links are now dropped, so the headline shows as plain text instead of sending readers to the wrong story.",
  "working_on": "Nothing open.",
- "next": "Check the Early read lines show on My beliefs after Sunday's base-rate refresh; confirm Monday pre-market news cards label Friday's move; check the Brain page's market mood card after the Builder's fetch-retry fix.",
+ "next": "Check the Early read lines show on My beliefs after Sunday's base-rate refresh; confirm Monday pre-market news cards label Friday's move; watch for news stories whose feed date is later than the real news date.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

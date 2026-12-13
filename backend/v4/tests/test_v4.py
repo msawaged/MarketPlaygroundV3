@@ -7536,6 +7536,28 @@ def test_movers_drops_a_story_link_that_is_a_quote_page_for_another_company():
         assert story_url(u, ["X"]) == u
 
 
+def test_movers_drops_a_story_link_whose_article_slug_is_about_something_else():
+    from backend.v4.movers import story_url
+    # live 2026-12-13: a Wyld Networks story (fiscal.ai) linked to an avanza.se Birkenstock article
+    wyld = "Wyld Networks and Precision Technic Defence Sign Distribution Agreement for Drone Satellite System"
+    bad = "https://www.avanza.se/nyheter.html?a=%2Fnyheter%2Ftofflan-som-faller-birkenstock-2026-12-11"
+    assert story_url(bad, ["KTOS", "VSAT"], wyld) == ""
+    assert story_url(bad, ["BIRK"], "Birkenstock Shares Decline Following Annual Results") == bad
+    assert story_url(bad, ["KTOS"]) == bad  # no story text given: only the quote-page check applies
+    keep = {
+        "https://www.avanza.se/nyheter-bevaka-app.html?a=%2Ftelegram%2Favanza%2F1_19c30ca8-af56-413f-8cc0-37da045daaa3":
+            "Safe at Sea Receives Significant Additional Order",
+        "https://firsthandwire.com/section/points-travel/": "JetBlue's Paisly Subsidiary Powers New United Airlines",
+        "https://www.independent.co.uk/news/ryanair-london-airlines-wizz-air-jet2-b3101591.html":
+            "Jet2 Reports Data Breach Affecting 75,000 Customers",
+        "https://de.marketscreener.com/boerse-nachrichten/kropz-will-geplante-entziehung-der-phosphat-abbaulizenz-im-kongo-anfechten-ce7850d8df8ef12d":
+            "Kropz to Challenge Planned Revocation of Phosphate Mining License in Congo",
+        "https://example.com/news/societe-generale-releve-ses-previsions": "Société Générale raises its outlook",
+    }
+    for u, text in keep.items():
+        assert story_url(u, ["X"], text) == u, u
+
+
 def test_custom_story_from_search_is_grounded_cached_and_capped(monkeypatch):
     from backend.v4 import customstory, movers
     now = datetime.now(timezone.utc)

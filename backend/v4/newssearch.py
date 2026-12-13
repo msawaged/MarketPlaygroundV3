@@ -276,7 +276,8 @@ def _search(q: str, pool: list[dict], cur: dict) -> dict:
                dict(it, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench, betas),
                                                        it.get("created_at")) for c in it["companies"]])
                for it in stories]
-    stories = [dict(it, url=movers.story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or [])))
+    stories = [dict(it, url=movers.story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or []),
+                                            f"{it.get('headline') or ''} {it.get('summary') or ''}"))
                for it in stories]
     heads: list[dict] = []
     if company:

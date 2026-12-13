@@ -3591,3 +3591,20 @@ is cached up to a day), so the claim can be false on the live site too.
 Changed: the wording now says what is true in every case: "since no implied volatility from listed options was
 available when the card was built" (card vol note, the odds panel, and Price check's "This card prices it at..." line).
 Files: frontend/src/components/chat/StrategyCard.jsx, backend/v4/pricecheck.py.
+
+## 2026-12-13 (~09:30 UTC = Sun 4:30 AM ET, market closed; twenty-second run for Dec 10-13)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /journey, /my on the
+live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow (/close-call 39 s once on
+a cold start). No new HQ messages (latest #3).
+Found: on /trending and /hot-trades the story "Wyld Networks and Precision Technic Defence Sign Distribution Agreement
+for Drone Satellite System" linked to avanza.se ".../tofflan-som-faller-birkenstock-2026-12-11", a Birkenstock article
+(GET /v4/movers, built_at 09:21 UTC). fiscal.ai summaries sometimes attach a citation from a different story; the
+existing check only caught quote pages for other tickers. A professor tapping the headline lands on the wrong article.
+Changed: `movers.story_url` now also takes the story's text; when the link's article slug has 3+ words and none of them
+appears in the headline, summary or tickers, the link is dropped (the headline shows as plain text, as for bad quote
+pages). Ids/hashes and two-word section pages never count as a slug. Applied in movers.feed, newssearch and
+customstory. Checked against all 8 live stories: only the Wyld link drops. New test in test_v4.py.
+Noted, not changed: the Birkenstock story (fiscal.ai created_at Dec 13 09:02) is about results the Dec 11 avanza
+article already covered, so its "before this news" label on Friday's +0.9% may be wrong: created_at is when the feed
+republished, not when the news broke. Left for the Builder.

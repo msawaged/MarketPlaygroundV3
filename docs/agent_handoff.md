@@ -4655,3 +4655,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{market,practice_options,pricecheck,yesno}.py, backend/v4/tests/test_early_close.py (new),
   frontend/src/lib/{marketHours.js,marketHours.test.mjs,exitQuote.js} (new helper), frontend/src/components/{YesNoPage,
   PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-13 ~09:50 UTC (Polish, key `polish`): story links whose article is about another story are dropped
+- No new HQ messages from Murad (latest #3). Live public pages clean at 390.
+- Live: the Wyld Networks story linked to an avanza.se Birkenstock article (fiscal.ai citation mix-up).
+  `movers.story_url(url, tickers, text="")` now drops a link whose slug (3+ words, ids/hashes ignored) shares no word
+  with the story's headline/summary/tickers. Callers in movers.feed, newssearch, customstory pass the text.
+- For the Builder: fiscal.ai `created_at` can be a republish time days after the news (Birkenstock results, Dec 11
+  article, created_at Dec 13), so `move_timing: "before"` can mislabel a move that came after the news.
+- Files: backend/v4/{movers,newssearch,customstory}.py, backend/v4/tests/test_v4.py, docs/polish_log.md,
+  docs/agent_handoff.md, docs/hq/status/polish.json.

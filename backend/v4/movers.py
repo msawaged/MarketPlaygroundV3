@@ -547,7 +547,8 @@ def feed(client: Any = None, background: bool = False) -> dict:
     betas = beta_map()
     cur["benchmark"] = ({"ticker": BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
                         if bench.get("change") is not None else None)
-    cur["items"] = [dict(it, url=story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or [])),
+    cur["items"] = [dict(it, url=story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or []),
+                                           f"{it.get('headline') or ''} {it.get('summary') or ''}"),
                          companies=[_with_timing(_vs_market(dict(c, **snaps.get(c["ticker"], {}), fund=_fund_label(c)), bench, betas),
                                                      it.get("created_at"))
                                         for c in it["companies"]])
@@ -562,8 +563,36 @@ def feed(client: Any = None, background: bool = False) -> dict:
 _QUOTE_PAGE = re.compile(r"/(?:stocks?|quotes?|symbols?)/([A-Za-z][A-Za-z.]{0,5})(?:-[A-Za-z]{2})?/?$", re.I)
 
 
-def story_url(url: Any, tickers: list) -> str:
-    """The story's link, or "" when it is a stock quote page for a company the story doesn't name."""
+# They can also attach a citation for a different story altogether: live 2026-12-13, "Wyld Networks and Precision
+# Technic Defence Sign Distribution Agreement..." linked to avanza.se's ".../tofflan-som-faller-birkenstock-2026-12-11"
+# (a Birkenstock article). When the link's article slug has 3+ words and not one of them appears in the story's own
+# text (headline + summary) or its tickers, the link is dropped too. Ids, hashes and two-word section pages never count
+# as a slug, so a link only goes when its own words say it is about something else.
+_SLUG_WORD = re.compile(r"[^\W\d_]{3,}\d{0,2}")
+
+
+def _slug_words(u: str) -> list:
+    from urllib.parse import unquote, urlsplit
+    sp = urlsplit(u)
+    best: list = []
+    for seg in re.split(r"[/?=&#]", unquote(sp.path + "?" + sp.query)):
+        seg = re.sub(r"\.(?:s?html?|php|aspx?)$", "", seg, flags=re.I)
+        if "-" not in seg and "_" not in seg:
+            continue
+        words = [w.lower() for w in re.split(r"[\W_]+", seg) if len(w) >= 4 and _SLUG_WORD.fullmatch(w)]
+        if len(words) > len(best):
+            best = words
+    return best
+
+
+def _fold(s: str) -> str:
+    import unicodedata
+    return "".join(ch for ch in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(ch))
+
+
+def story_url(url: Any, tickers: list, text: str = "") -> str:
+    """The story's link, or "" when it is a stock quote page for a company the story doesn't name, or (given the
+    story's text) an article whose slug shares no word with it."""
     u = str(url or "").strip()
     from urllib.parse import urlsplit
     try:
@@ -573,6 +602,12 @@ def story_url(url: Any, tickers: list) -> str:
     m = _QUOTE_PAGE.search(path)
     if m and m.group(1).upper() not in {str(t).upper() for t in tickers or []}:
         return ""
+    if text:
+        words = _slug_words(u)
+        if len(words) >= 3:
+            hay = _fold(text + " " + " ".join(str(t) for t in tickers or []))
+            if not any(_fold(w) in hay for w in words):
+                return ""
     return u
 
 
