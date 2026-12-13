@@ -453,7 +453,7 @@ def open_trade(user_id: str, ticker: str, structure: str, legs_in: list, contrac
                        + ("Each strike priced at its own implied volatility from the latest listed options." if q.get("vol_source") == "strike"
                           else "Priced with the market's implied volatility." if q.get("vol_source") == "market" else "Prices are estimates.")
                        + _div_words(q["legs"])
-                       + (" Options trade only in regular hours (9:30 am–4 pm ET), so it opened now at an estimate from the last prices; it doesn't wait for the open."
+                       + (f" Options trade only in regular hours ({market.regular_hours_text()}), so it opened now at an estimate from the last prices; it doesn't wait for the open."
                           if closed else "")}
 
 

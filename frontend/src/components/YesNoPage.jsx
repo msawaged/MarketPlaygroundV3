@@ -9,6 +9,7 @@ import { toDollars, contractsFor, overCash, parseAmount, weightTxt, contractPick
 import { leanText, learnText } from '../lib/lean';
 import { trackRefStep } from '../lib/visits';
 import { oddsCheckText, swingText, barNote } from '../lib/oddsCheck';
+import { regularHours } from '../lib/marketHours.js';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A strike as the market lists it: $185, $182.50 (not $182.5).
@@ -262,9 +263,9 @@ function ListedCosts({ c, open }) {
         ))}
       </div>
       {c.out_of_step && !c.wide ? (
-        <p className="mt-2 text-xs text-amber-300">These quotes don't fit together: YES and NO always pay {usd(c.payout)} between them, yet {c.yes.bid + c.no.bid > c.payout ? `selling both at the bid would bring in ${usd(c.yes.bid + c.no.bid)}` : `buying both at the ask would cost only ${usd(c.yes.ask + c.no.ask)}`}. The call and put quotes were set at different moments{open ? '' : ' (common outside market hours, 9:30 AM to 4 PM ET)'}, so a real order wouldn't fill like this. Read the practice price as a fair-value estimate.</p>
+        <p className="mt-2 text-xs text-amber-300">These quotes don't fit together: YES and NO always pay {usd(c.payout)} between them, yet {c.yes.bid + c.no.bid > c.payout ? `selling both at the bid would bring in ${usd(c.yes.bid + c.no.bid)}` : `buying both at the ask would cost only ${usd(c.yes.ask + c.no.ask)}`}. The call and put quotes were set at different moments{open ? '' : ` (common outside market hours, ${regularHours()})`}, so a real order wouldn't fill like this. Read the practice price as a fair-value estimate.</p>
       ) : c.wide ? (
-        <p className="mt-2 text-xs text-amber-300">These quotes are too wide to trade as shown{over.length ? ` (the ${over.join(' and ')} ask is at or above the ${usd(c.payout)} the spread can pay)` : ''}. {open ? "The market is open, so this contract just trades thinly right now (and the free quote feed we use can show quotes wider than a broker would)." : "That's usual outside market hours (9:30 AM to 4 PM ET)."} Read the practice price as a fair-value estimate, not a fill you could get now.</p>
+        <p className="mt-2 text-xs text-amber-300">These quotes are too wide to trade as shown{over.length ? ` (the ${over.join(' and ')} ask is at or above the ${usd(c.payout)} the spread can pay)` : ''}. {open ? "The market is open, so this contract just trades thinly right now (and the free quote feed we use can show quotes wider than a broker would)." : `That's usual outside market hours (${regularHours()}).`} Read the practice price as a fair-value estimate, not a fill you could get now.</p>
       ) : (
         <p className="mt-2 text-xs text-slate-400">Practice trades fill at the practice price. A real order to buy pays up to the ask: there, YES needs a {askOdds(c.yes)} chance to break even and NO {askOdds(c.no)}. Selling before expiration gets the bid, so a round trip costs about {usd(c.yes.ask - c.yes.bid)} on YES and {usd(c.no.ask - c.no.bid)} on NO.</p>
       )}

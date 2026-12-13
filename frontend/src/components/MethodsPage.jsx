@@ -53,7 +53,10 @@ export default function MethodsPage() {
         <p>{v.stockFeed}</p>
         <p>{v.optionsFeed}</p>
         <p>Daily price history is adjusted for splits and dividends. Stocks now trade 23 hours on weekdays, but practice
-          share orders placed outside 9:30 am–4 pm ET wait for the next regular open (our feed has no overnight prices).</p>
+          share orders placed outside 9:30 am–4 pm ET wait for the next regular open (our feed has no overnight prices).
+          On the market's early-close days (the day after Thanksgiving, Christmas Eve) regular hours end at 1 pm ET: that
+          day's official close, which grades calls and settles Close Call and options trades, is the 1 pm one, and the
+          screens give 1 pm wherever they state the hours.</p>
       </Section>
 
       <Section id="ideas" title="From a belief to ideas">

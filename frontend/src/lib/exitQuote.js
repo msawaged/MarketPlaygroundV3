@@ -2,6 +2,8 @@
 // beside the practice estimate when someone taps Close. Practice closes at the model's mark with no bid/ask cost; a
 // real close sells what you own at the bid and buys back what you're short at the ask (the "natural" price).
 
+import { regularHours } from './marketHours.js';
+
 const money = (v) => `$${Math.abs(Number(v)).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 const result = (v) => `${Number(v) >= 0 ? 'a gain' : 'a loss'} of ${money(v)}`;
 const strike = (k) => `$${Number(k).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(k) ? 0 : 2, maximumFractionDigits: 2 })}`;
@@ -13,7 +15,7 @@ export function exitQuoteLines(q) {
   if (!q) return null;
   if (!q.available) return { main: q.why || "The listed quotes couldn't be read for this trade just now.", why: '', legs: '', wide: '', source: '' };
   const indicative = q.feed === 'indicative';
-  const when = q.market_open === false ? 'On the last listed quotes (options trade 9:30 am–4 pm ET, so these are from the last session)'
+  const when = q.market_open === false ? `On the last listed quotes (options trade ${regularHours()}, so these are from the last session)`
     : indicative ? 'On the latest listed quotes' : 'On the listed quotes now';
   const acts = new Set((q.legs || []).map((l) => l.action));
   const how = !acts.has('Sell') ? 'selling at the bid' : !acts.has('Buy') ? 'buying back at the ask'

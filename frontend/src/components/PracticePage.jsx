@@ -14,6 +14,7 @@ import { divWords } from '../lib/payoff';
 import { marksText } from '../lib/marks';
 import { positionEarlyRead } from '../lib/earlyRead';
 import { useEarlyRead } from './chat/HowSure';
+import { regularHours } from '../lib/marketHours.js';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -517,7 +518,7 @@ function MarketSession({ mkt }) {
       <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${trading ? 'bg-sky-300' : 'bg-amber-300'}`} aria-hidden />
       <span>
         {head} Practice share trades fill at the regular open ({mkt.next_open_text}).
-        {sess && <span className="block mt-0.5 text-xs text-slate-500">Outside 9:30 am–4 pm ET, brokers usually take only limit orders. Practice share orders are market orders, so they wait for the open. Options trade in regular hours only.</span>}
+        {sess && <span className="block mt-0.5 text-xs text-slate-500">Outside {regularHours()}, brokers usually take only limit orders. Practice share orders are market orders, so they wait for the open. Options trade in regular hours only.</span>}
       </span>
     </div>
   );
@@ -531,7 +532,7 @@ function CoverSheet({ p, plan, ready, mode, setMode, raw, setRaw, closedMarket, 
         picks={{ pos: [25, 33, 50, 100] }} accent="red">
         {!ready ? `You're short ${shares(p.quantity)}; buying them all back costs ${usd(p.market_value, 2)} now. Type any % of it or a dollar amount.`
           : `${plan.all ? `All ${shares(plan.qty)}` : `${shares(plan.qty)} (${pctTxt(plan.pctOfPosition)} of the short)`}, about ${usd(plan.value, 2)} to buy back. You sold them at ${usd(p.avg_price, 2)}, so your cash ${gain >= 0 ? 'gains' : 'loses'} about ${usd(Math.abs(gain), 2)} and the margin comes back.${plan.all ? '' : ` You stay short ${shares(plan.left)}.`}`}
-        {ready && closedMarket ? ' Outside regular hours (9:30 am–4 pm ET), so it happens at the opening price, which can be different.' : ''}
+        {ready && closedMarket ? ` Outside regular hours (${regularHours()}), so it happens at the opening price, which can be different.` : ''}
       </SizeInput>
       <div className="mt-3 flex gap-2">
         <button onClick={onKeep} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700">Cancel</button>
@@ -558,7 +559,7 @@ function SellSheet({ p, closedMarket, busy, onKeep, onSell }) {
         {!ready ? `You hold ${shares(p.quantity)}, worth ${usd(p.market_value, 2)}. Type any % of it or a dollar amount.`
           : plan.all ? `All ${shares(plan.qty)}, worth ${usd(plan.value, 2)} now${plan.tooMuch ? ` (that's more than you hold)` : ''}.`
           : `${shares(plan.qty)} (${pctTxt(plan.pctOfPosition)} of the position), worth ${usd(plan.value, 2)} now. You keep ${shares(plan.left)}.`}
-        {ready && closedMarket ? ' Outside regular hours (9:30 am–4 pm ET), so it sells at the opening price, which can be different.' : ''}
+        {ready && closedMarket ? ` Outside regular hours (${regularHours()}), so it sells at the opening price, which can be different.` : ''}
       </SizeInput>
       <div className="mt-3 flex gap-2">
         <button onClick={onKeep} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700">Cancel</button>
@@ -591,7 +592,7 @@ function BuySheet({ p, account, closedMarket, busy, onKeep, onBuy }) {
           : <>{usd(plan.cost, 2)} buys {shares(plan.shares)} · {p.ticker} goes to <b className="text-slate-200">{pctTxt(plan.weightAfter)}</b> of your account
             {plan.over ? '' : ` · ${usd(plan.cashLeft)} cash left`}. {avgTxt}</>}
         {plan.over && <span className="block text-amber-200">That's more than your {usd(account.buying_power)} of spare practice cash.</span>}
-        {ready && closedMarket ? ' Outside regular hours (9:30 am–4 pm ET), so it buys at the opening price, which can be different.' : ''}
+        {ready && closedMarket ? ` Outside regular hours (${regularHours()}), so it buys at the opening price, which can be different.` : ''}
       </SizeInput>
       <div className="mt-3 flex gap-2">
         <button onClick={onKeep} className="rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 border border-slate-700">Cancel</button>

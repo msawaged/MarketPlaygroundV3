@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-13T03:30:00Z",
-  "last_run": "2026-12-13T03:30:00Z",
+  "updated_at": "2026-12-13T08:40:00Z",
+  "last_run": "2026-12-13T08:40:00Z",
   "working_on": "Nothing open.",
-  "next": "Sunday after the base rates refresh (about 19:30 UTC): check the early-read lines show live on My beliefs and in the Portfolio. Then the next most useful fix for Prof Brown's review.",
+  "next": "Next run: the next most useful fix for Prof Brown's review. Sunday evening: check the early-read lines show after the base rates refresh.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Fixed the hours the app states on the market's 1 pm early-close days. Close Call offers Thu Dec 24 (Christmas Eve, the market closes at 1 pm), right in Prof Brown's review window. Its date row already said it settles at the 1 pm close, but 'If you traded this for real' said shares trade 'after the 4 pm close', and every 'options trade only in regular hours (9:30 am-4 pm ET)' line in the app (opening a practice options trade, Price check, the Portfolio's sell and close boxes, Close Call's quote notes) and the Portfolio's market status would have said 4 pm that day. Now they all say 1 pm (after-hours 1-5 pm) on early-close days, from one list the backend and the screens share, with a test that keeps them in step. 'How the numbers work' says the 1 pm close is that day's official close. Wording only: grading, settlement and odds unchanged. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-13T08:40:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Fixed a quiet waste the Polish agent spotted on the news page. When a news refresh came back with no usable stories (for example Claude picked companies but none passed the fit checks), the app kept showing the old stories but forgot it had checked, so every later visit started another minute-long refresh and another paid Claude call. Now it keeps the old stories, which still say how old they are, and remembers the check, so the next refresh waits the usual 30 minutes. Nothing a visitor sees changes except 'last checked for news' being right; picks, grading and gates unchanged.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Close Call now has a folded 'If you traded this for real' section under each question, something a derivatives professor checks on any spread. Practice trades settle in cash at the 4 pm close, but listed options are American and settle in shares, so it says, for that question's own strikes: YES's short call can be exercised early, most often the day before an ex-dividend date (it names the date when one is due, and that the dividend would be owed); NO's short put can be too; if the stock closes between the two strikes you end up owning (YES) or short (NO) 100 shares; and pin risk at the short strike, since holders can decide until about 5:30 pm ET while shares keep trading after the close. Wording only: odds, prices, grading and settlement unchanged. 'How the numbers work' says the same. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-12T05:15:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed an overclaim on the Close Call scorecard that a finance professor would catch. It said, in amber, that the market's favourites won 7 points more often than their odds said, 'more than luck would explain'. But that test counts each closing day once and there have only been 13 closing days: with that few, a gap must be about 2.2 times its error to count (Student's t, the textbook rule for few groups), not the usual 2, and this one is 2.1. It now says the 7 points are within what luck would explain and names the bar ('with only 13 closing days, a gap has to be 2.2 times its error'). The same stricter bar applies to the brain-vs-market record (still 'worse': 2.4 errors), your own record and the swing check. Reporting only; never below 2, so nothing got looser; picks, grading and the lean's learning test unchanged. 'How the numbers work' explains it; checked on a phone at 375 and 390 px.",
-      "at": "2026-12-12T02:30:00Z"
     }
   ]
 }

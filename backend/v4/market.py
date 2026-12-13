@@ -135,6 +135,23 @@ SESSION_LABELS = {
 }
 
 
+# On a 1 pm early-close day (NYSE_EARLY_CLOSE) the same sessions end three hours sooner (2026-12-13, Builder): the
+# constant labels said "Regular hours (9:30 am-4 pm ET)" at 2 pm on Dec 24, after the close.
+_EARLY_LABELS = {
+    "regular": "Regular hours (9:30 am–1 pm ET today, an early close)",
+    "after": "After-hours (1–5 pm ET today, after the early close)",
+}
+
+
+def regular_hours_text(d: Optional[date] = None) -> str:
+    """Regular trading hours for the New York day `d` (default today), for any sentence that states them: options
+    trade only then, and practice share orders outside them wait for the open. "9:30 am–4 pm ET", or on a 1 pm
+    early-close day "9:30 am–1 pm ET today, an early close"."""
+    if d is None:
+        d = now_ny().date()
+    return "9:30 am–1 pm ET today, an early close" if d.isoformat() in NYSE_EARLY_CLOSE else "9:30 am–4 pm ET"
+
+
 def session_at(now: Optional[datetime] = None, regular_open: Optional[bool] = None) -> dict:
     """Which part of the 23/5 trading day `now` (New York) is in: {'session', 'label', 'next_start'}.
 
@@ -166,7 +183,10 @@ def session_at(now: Optional[datetime] = None, regular_open: Optional[bool] = No
             key = "pause" if _is_session(d + timedelta(days=1)) else "closed"
     if regular_open is False and key == "regular":   # Alpaca says closed in what the calendar calls regular hours
         key = "closed"
-    out = {"session": key, "label": SESSION_LABELS[key], "next_start": None}
+    label = SESSION_LABELS[key]
+    if d.isoformat() in NYSE_EARLY_CLOSE and key in _EARLY_LABELS:   # Dec 24: regular hours end at 1 pm, after-hours at 5
+        label = _EARLY_LABELS[key]
+    out = {"session": key, "label": label, "next_start": None}
     if key in ("closed", "pause"):
         nd = d + timedelta(days=1)
         while not _is_session(nd):
@@ -196,13 +216,17 @@ _WAIT_WHY = {
 }
 
 
-def wait_reason(session: Optional[str]) -> str:
+def wait_reason(session: Optional[str], d: Optional[date] = None) -> str:
     """Why a practice share order waits for the 9:30 open now (no trailing period). Extended and overnight trading
-    usually takes limit orders only, and practice share orders are market orders, so they wait like one would."""
+    usually takes limit orders only, and practice share orders are market orders, so they wait like one would.
+    `d` is the New York day (default today): after a 1 pm early close, after-hours runs 1-5 pm."""
+    if session == "after" and (d or now_ny().date()).isoformat() in NYSE_EARLY_CLOSE:
+        return "It's after-hours (1–5 pm ET today, after the early close): stocks trade, but thinly and at wider prices"
     return _WAIT_WHY.get(session or "closed", _WAIT_WHY["closed"])
 
 
-# NYSE full-day closures and 1pm early closes, used only by quote_years (the option-vol clock). Alpaca's clock
+# NYSE full-day closures and 1pm early closes, used by quote_years (the option-vol clock), the session labels and
+# regular_hours_text (frontend/src/lib/marketHours.js keeps the same early closes; a test checks). Alpaca's clock
 # knows holidays too, but only "next open", not when the last session closed.
 NYSE_HOLIDAYS = {"2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03",
                  "2026-09-07", "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26",

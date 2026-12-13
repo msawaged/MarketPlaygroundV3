@@ -1517,6 +1517,12 @@ def real_trade_notes(u: str, k1: float, k2: float, exp: date, divs: Optional[dic
     prices, grading and settlement are unchanged."""
     k1s, k2s, w = _money(k1), _money(k2), _money(round((k2 - k1) * 100, 2))
     day = f"{exp:%a} {exp:%b} {exp.day}"
+    # A 1 pm early-close day (Dec 24) settles at the 1 pm close; "after the 4 pm close" was wrong there (2026-12-13).
+    early = exp.isoformat() in market.NYSE_EARLY_CLOSE
+    deadline = ("Option holders can still decide after the close (usually until about 5:30 pm ET; on an early-close "
+                "day the exchanges can set a different deadline, and brokers often set an earlier one), and shares keep "
+                f"trading after the 1 pm early close on {day}" if early else
+                "Option holders have until about 5:30 pm ET to decide, and shares keep trading after the 4 pm close")
     ds = [d for d, _, _ in (divs or {}).get("dates") or []]
     ex = ""
     if ds:
@@ -1534,9 +1540,8 @@ def real_trade_notes(u: str, k1: float, k2: float, exp: date, divs: Optional[dic
         f"automatically (anything $0.01 or more in the money is): YES leaves you owning 100 shares bought at {k1s}, "
         f"NO short 100 shares sold at {k2s}, until you trade out of them, so moves after the close count.",
         f"Pin risk: if {u} closes within a few cents of {k2s} (YES's short call) or {k1s} (NO's short put), you may not "
-        f"know until the next morning whether you were assigned. Option holders have until about 5:30 pm ET to decide, "
-        f"and shares keep trading after the 4 pm close, so a late move can change the answer. Closing the trade before "
-        f"the close on {day} avoids the last two.",
+        f"know until the next morning whether you were assigned. {deadline}, so a late move can change the answer. "
+        f"Closing the trade before the close on {day}{' (1 pm ET)' if early else ''} avoids the last two.",
     ]
 
 
@@ -1565,9 +1570,10 @@ def make_call(user_id: str, ticker: str, level: float, expiration: str, side: st
         # Priced with the market's implied volatility" (it read garbled, and the price is the one shown above).
         msg = (f"Opened {side.upper()} on {what}: {n} contract{'s' if n > 1 else ''} with practice money "
                f"(about ${float(r.get('set_aside') or 0):,.0f} set aside), at the practice price shown above."
-               + (" Options trade only in regular hours (9:30 am–4 pm ET), so it opened now at an estimate from the "
+               + (f" Options trade only in regular hours ({market.regular_hours_text()}), so it opened now at an estimate from the "
                   "last prices; it doesn't wait for the open." if r.get("market_closed") else "")
-               + " It's in your Portfolio and settles at the close on " + day + ".")
+               + " It's in your Portfolio and settles at the close on " + day
+               + (" (1 pm ET, an early close)" if exp.isoformat() in market.NYSE_EARLY_CLOSE else "") + ".")
     cid = f"yn-{uuid.uuid4().hex[:14]}"
     db.execute("""INSERT INTO yesno_calls (id, user_id, ticker, level, expiration, side, market_p, brain_p, spot,
                   strikes, cost, payout, contracts, position_id, created_at, features)

@@ -4639,3 +4639,19 @@ and anything the others must know. Keep entries to a few lines; details go in th
   was available when the card was built". Text only; pricing unchanged.
 - Files: frontend/src/components/chat/StrategyCard.jsx, backend/v4/pricecheck.py, docs/polish_log.md,
   docs/agent_handoff.md, docs/hq/status/polish.json.
+
+## 2026-12-13 ~08:40 UTC (Builder, key `builder`): early-close days (Dec 24) say 1 pm wherever the app states the hours
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; found this walking Close Call at 375 px.
+- Close Call lists Thu Dec 24 (1 pm NYSE close, the review window). Its date row already said "settles at the 1 pm
+  close", but "If you traded this for real" said shares trade "after the 4 pm close", and every "Options trade only in
+  regular hours (9:30 am–4 pm ET)" line (practice options open, Price check, Close Call trade, Portfolio sheets, exit
+  quote, Close Call quote notes) and the session labels ("Regular hours (9:30 am–4 pm ET)", "After-hours (4–8 pm ET)")
+  would be wrong that day.
+- Now: `market.regular_hours_text(d)` and `_EARLY_LABELS` (session_at, wait_reason) give 1 pm / 1–5 pm on
+  `NYSE_EARLY_CLOSE` days; `yesno.real_trade_notes` and the trade message name the 1 pm close for an early-close
+  expiry (the exercise deadline is hedged there: we don't state a number for half days). Frontend `lib/marketHours.js`
+  `regularHours()` (same early-close list; `test_early_close.py` checks the two lists match). Methods "Prices" paragraph.
+- Wording only: grading, settlement, odds and gates unchanged (daily closes were already the official 1 pm close).
+- Files: backend/v4/{market,practice_options,pricecheck,yesno}.py, backend/v4/tests/test_early_close.py (new),
+  frontend/src/lib/{marketHours.js,marketHours.test.mjs,exitQuote.js} (new helper), frontend/src/components/{YesNoPage,
+  PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
