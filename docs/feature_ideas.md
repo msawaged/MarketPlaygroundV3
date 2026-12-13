@@ -1113,6 +1113,8 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   the feed; features compared are beta and volatility only (the volume share is reported directly). If SIP is refused
   the last good report is kept with `last_error`. The switch stays Murad's call. Side note: the "extreme" movers betas
   are not a data error: Trefis reports WMT -0.06 (year to Nov 16) and MU 3.39 (year to Nov 12), the same as ours.
+  First live report (Dec 13): median close gap 2.3 bps (p95 12.4), 0.45% of the latest 4,000 grades change side, beta
+  gaps median 0.01: by this proposal's own bar, no switch needed for grading.
 - **Problem:** every grade, feature and research number is built from Alpaca daily bars on the **IEX** feed (live
   `/v4/methods` says `stock_feed: "iex"`; `market.daily_closes`, `daily_volumes`, `benchmark.py` all default to it).
   IEX is one exchange among ~16:

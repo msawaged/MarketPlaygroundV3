@@ -53,13 +53,15 @@ export function feedCheckText(fc, feed) {
   }
   parts.push(`${gap}.`);
   const extra = [];
-  if (num(c.missing_pct) != null) extra.push(`IEX had no trade at all on ${+c.missing_pct.toFixed(1)}% of sessions`);
+  if (num(c.missing_pct) != null) {
+    extra.push(c.missing_pct < 0.05 ? 'IEX traded every session' : `IEX had no trade at all on ${+c.missing_pct.toFixed(1)}% of sessions`);
+  }
   if (num(c.iex_vol_pct) != null) extra.push(`carried a median ${+c.iex_vol_pct.toFixed(1)}% of each stock's volume`);
   if (extra.length) parts.push(`${extra.join(' and ')}, so inputs built from volume read a small slice of the market.`.replace(/^./, (m) => m.toUpperCase()));
   if (num(c.beta_diff_med) != null) parts.push(`Betas measured on the two differ by a median ${c.beta_diff_med.toFixed(2)}${num(c.beta_diff_max) != null ? ` (at most ${c.beta_diff_max.toFixed(2)})` : ''}.`);
   if (num(c.grades) > 0 && num(c.grade_flips) != null) {
     const pctFlip = c.grade_flip_pct == null ? '' : ` (${+c.grade_flip_pct.toFixed(2)}%)`;
-    parts.push(`Of ${n0(c.grades)} grades given in the last 30 days for these stocks, re-read close to close from each source, ${n0(c.grade_flips)}${pctFlip} would land on the other side of the S&P on the official closes${num(c.grade_diff_med_pts) != null ? `; the median grade moves ${+c.grade_diff_med_pts.toFixed(2)} pts` : ''}. Grades stay on IEX, as they were made.`);
+    parts.push(`Of ${c.grades_capped ? 'the latest ' : ''}${n0(c.grades)} grades given in the last 30 days for these stocks, re-read close to close from each source, ${n0(c.grade_flips)}${pctFlip} would land on the other side of the S&P on the official closes${num(c.grade_diff_med_pts) != null ? `; the median grade moves ${+c.grade_diff_med_pts.toFixed(2)} pts` : ''}. Grades stay on IEX, as they were made.`);
   }
   return parts.join(' ');
 }

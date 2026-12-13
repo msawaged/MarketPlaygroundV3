@@ -4771,3 +4771,9 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{feedcheck.py (new),grader.py,methods.py,research.py}, backend/v4/tests/{test_feedcheck.py (new),
   test_methods.py,test_v4.py}, frontend/src/lib/{methods.js,methods.test.mjs},
   frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/{feature_ideas,agent_handoff}.md, docs/hq/status/builder.json.
+- Live first report (20:27 UTC, 41 tickers): IEX closes a median 2.3 bps from the official close (p95 12.4; the 2 thin
+  names p95 60.4), IEX traded every session, ~4.2% of volume, betas differ by a median 0.01 (max 0.07), 18 of the
+  latest 4,000 grades (0.45%) change side close to close, median grade moves 0.04 pts. So IEX is fine for grading;
+  volume-level inputs are a ~4% slice. Follow-up commit: cap raised to 10,000 grades and `grades_capped` makes the
+  page say "the latest N" when hit; "IEX traded every session" when nothing is missing; web start re-runs the check
+  once when the stored report predates `grades_capped`.

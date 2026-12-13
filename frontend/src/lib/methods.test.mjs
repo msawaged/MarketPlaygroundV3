@@ -62,6 +62,10 @@ console.log('methods tests passed');
   assert.match(t, /IEX had no trade at all on 0\.4% of sessions and carried a median 2\.3% of each stock's volume/);
   assert.match(t, /Betas measured on the two differ by a median 0\.02 \(at most 0\.11\)\./);
   assert.match(t, /Of 1,834 grades given in the last 30 days .* 7 \(0\.38%\) would land on the other side of the S&P on the official closes; the median grade moves 0\.03 pts\. Grades stay on IEX/);
+  // the live Dec 13 report: every session traded, and the grades hit the cap
+  const live = methodsView({ ...f, feedcheck: { ...fc, missing_pct: 0, grades: 4000, grades_capped: true } }).feedCheck;
+  assert.match(live, /IEX traded every session and carried/);
+  assert.match(live, /Of the latest 4,000 grades given/);
   // nothing until there's a report, after a failed check, or when the app reads SIP itself
   assert.equal(methodsView(f).feedCheck, '');
   assert.equal(methodsView({ ...f, feedcheck: { at: fc.at, error: 'consolidated (SIP) bars refused' } }).feedCheck, '');

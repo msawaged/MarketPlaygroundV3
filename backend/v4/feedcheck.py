@@ -32,7 +32,7 @@ TOP_N = 20            # most-picked tickers of the last PICK_DAYS
 SPREAD_N = 20         # plus this many others, spread across the rest (thin names included), chosen by a fixed hash
 PICK_DAYS = 45
 GRADED_DAYS = 30      # outcomes graded in the last this many days are re-read both ways
-MAX_GRADES = 4000
+MAX_GRADES = 10000     # the most recent this many; the report says "the latest" when it hits the cap
 HISTORY_DAYS = 500    # calendar days of bars per feed
 WINDOW = 252          # sessions for beta and volatility (about a year, as risk.stats / movers betas)
 MIN_MATCH = 120
@@ -232,7 +232,9 @@ def run(bars: Optional[Callable] = None, today: Optional[date] = None, now: Opti
             sip = fetch(syms, "sip", start, end)
         except Exception as e:
             return dict(out, error=f"consolidated (SIP) bars refused: {str(e)[:160]}")
-        out.update(compare(iex, sip, _recent_grades(tickers, today), tickers, start))
+        grades = _recent_grades(tickers, today)
+        out.update(compare(iex, sip, grades, tickers, start))
+        out["grades_capped"] = len(grades) >= MAX_GRADES
     except Exception as e:
         log.warning("[feedcheck] failed: %s", e)
         out["error"] = f"{type(e).__name__}: {str(e)[:160]}"
@@ -267,5 +269,5 @@ def summary() -> Optional[dict]:
         return {"at": r.get("at"), "error": r["error"]}
     keep = ("at", "tickers", "thin", "thin_usd_m", "sessions", "gap_med_bps", "gap_p95_bps", "gap_med_bps_thin",
             "gap_p95_bps_thin", "gap_med_bps_liquid", "missing_pct", "iex_vol_pct", "beta_diff_med", "beta_diff_max",
-            "vol_diff_med", "grades", "grade_flips", "grade_flip_pct", "grade_diff_med_pts", "grade_diff_p95_pts")
-    return {k: r.get(k) for k in keep}
+            "vol_diff_med", "grades", "grades_capped", "grade_flips", "grade_flip_pct", "grade_diff_med_pts", "grade_diff_p95_pts")
+    return {k: r.get(k) for k in keep if k in r}

@@ -111,7 +111,7 @@ def test_run_and_store_with_a_refused_sip_keeps_the_last_good_report(monkeypatch
         return {"iex": iex, "sip": sip}[feed]
     monkeypatch.setattr(feedcheck.market, "today", lambda: TODAY)
     out = feedcheck.store(bars)
-    assert not out.get("error") and out["tickers"] == 3 and out["grades"] == 2
+    assert not out.get("error") and out["tickers"] == 3 and out["grades"] == 2 and out["grades_capped"] is False
     assert {f for f, _, _ in seen} == {"iex", "sip"} and "SPY" in seen[0][1]
     assert all(e <= (datetime.now(timezone.utc) - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ") for *_, e in seen)
     s = methods.facts()["feedcheck"]
