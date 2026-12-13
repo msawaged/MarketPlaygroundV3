@@ -4793,3 +4793,23 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (practice money only, not investment advice), each pointing to the app's own /privacy and /terms.
 - Footer Privacy/Terms now go to /privacy/ and /terms/ (site/assets/layout.js). Checked all pages at 390 and 1280.
 - Files: site/{privacy,terms}/index.html, site/assets/layout.js, docs/agent_handoff.md, docs/hq/status/web.json.
+
+## 2026-12-13 ~23:30 UTC (Builder, key `builder`): web restarts no longer redo the full research run when it's current
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; picked the backend's out-of-memory restarts
+  (Health agent's watch item), which would hit Prof Brown as a dead page and a ~1 min cold start.
+- Cause, from Render metrics: 150 s after every web start `research.run_background` re-ran the full walk-forward
+  research (`fit_production(run())`, then `realtime_store()`). After the 22:09 UTC deploy memory went 264 MB -> 530 MB
+  (limit 512Mi = 537 MB) with the CPU at its 0.5 limit for ~10 min, and settled at ~457 MB (Python keeps it). The
+  17:21 UTC OOM came 8 min after the 17:13 deploy, mid-run. With ~12 deploys a day that was 12 near-OOM runs a day.
+- Now `research.startup_plan(stored, realtime)` skips the run when the stored `research:ranker` has no error, was made
+  < 20 h ago, and carries the same `code` = `research.code_sig()` (sha1 of research.py, nn.py, augment.py,
+  learning.py; `run()` now stores it). Real-time scores are redone only if research is, or theirs are missing,
+  > 20 h old or older than the research run. Logs one line: `[research] web start: research run yes/skipped ...`.
+  The nightly grading job's "ranker"/"realtime" phases are unchanged and remain the daily refresh.
+- For the Scout / Brain sessions: a change to research.py (new rule, new feature) still re-runs research after deploy,
+  as before. A change only in market.py does not; the next nightly run (or any research.py change) picks it up.
+- The first deploy of this re-runs once (stored run has no `code` yet); after that, deploys that don't touch research
+  code leave memory at the post-start level.
+- Gates, `_passes`, `fit_production`, picks and grades unchanged. No screens changed.
+- Files: backend/v4/research.py, backend/v4/tests/{test_startup_plan.py (new),test_v4.py}, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

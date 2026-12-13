@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-13T21:20:00Z",
-  "last_run": "2026-12-13T21:20:00Z",
-  "working_on": "Nothing open.",
-  "next": "Next run: the next most useful fix for Prof Brown's review. If Murad wants it, switching price history to the official closes (SIP) is a medium job: grades already made stay, volume inputs need a one-time refill.",
+  "updated_at": "2026-12-13T23:59:00Z",
+  "last_run": "2026-12-13T23:59:00Z",
+  "working_on": "Nothing open. Watching that the backend stays below its memory limit after deploys.",
+  "next": "Next run: check the web service's memory after the next few deploys (it should stay near 270-300 MB instead of climbing to ~500), then the next most useful fix for Prof Brown's review. Grading on official closes (SIP) is still your call.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Stopped the backend's out-of-memory restarts after deploys. Render's numbers showed why: 2.5 minutes after every restart the web service re-ran the whole research test on every graded call, which took its memory from about 265 MB to 530 MB (the limit is 512 MB) and its processor to the max for about 10 minutes. The 17:21 restart today came 8 minutes after a deploy, in the middle of that run, and with about 12 deploys a day, each one brought it close. Now a restart re-runs research only when the saved run is missing, failed, over 20 hours old, or made by different research code. The nightly grading job still re-runs it every weekday night, so the Brain page's numbers stay as fresh as before. The first deploy of this change runs it once more. Picks, grades and gates are unchanged.",
+      "at": "2026-12-13T23:59:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Built the Scout's 'Which prices are we grading on?' check. Every grade and research number is built from IEX prices, one exchange's trades, and nobody had measured how far they sit from the official closing prices. Now every night the app fetches both for about 40 stocks our ideas named lately, plus the S&P 500 fund, and 'How the numbers work' says how far apart the closes are (thin stocks shown separately), how often IEX had no trade, its share of volume, how much betas differ, and how many grades from the last 30 days would land on the other side of the S&P on the official closes. Reporting only: grades, picks and gates unchanged; switching feeds stays your call once we see the numbers. Also settled the Polish agent's question: the odd-looking betas (Walmart about 0, Micron about 3.5) are real. An outside source reports the same numbers for the past year. Checked on a phone at 375 and 390 px. First live numbers: IEX closes sit a median 0.02% from the official ones (95% within 0.12%; thin stocks up to 0.6%), betas barely differ, but 91 of the 7,754 grades from the last 30 days (1.2%) would land on the other side of the S&P on the official closes, all near ties (the median grade moves 0.04 pts). That's above the bar the proposal set (about 0.5%), so grading on the official closes (free for history) would be slightly more accurate. It's your call; I haven't switched anything, and it isn't urgent.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Built the Scout's 'Early reads flip'. My beliefs shows 'playing out / not playing out yet' from day one, but nothing said how little an early read predicts. Now, until a call reaches its own check, a grey line under it says how often calls like it ended the other way, both directions every time. For example, for a bullish 90-day call after a week: of 1,380 going the wrong way vs the S&P, 36% ended the right way; of 1,271 going the right way, 52% ended the wrong way. It counts every call graded at both checks, one result per call (mostly the app's practice calls), and hides any cell with under 100 calls on either side. A graded 7- or 30-day check shows the same line. Information only: no advice, nothing feeds picks, gates or grading. 'How the numbers work' says so; checked on a phone at 375 and 390 px. Both parts are live; the line appears once the base rates are next recomputed (about 19:30 UTC Sunday, by the web service's daily refresh).",
       "at": "2026-12-12T21:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed an idea card that told people nothing fits when something did. With $1,000, 3 months, Options and 'Limit my risk', NVDA's Bull Call Spread ($185/$215) cost $1,007 a contract, and the card said 'No version of this idea fits that amount', leaving nothing to trade. Any trader would just move the strikes closer. Now a spread (or iron condor) that costs more than the amount you set has its strikes moved in one step at a time until one contract fits, keeping the widest that fits: here $185/$212.50 at $951, max gain $1,799. The card says what changed and that a narrower spread caps the gain lower and pays relatively more in bid/ask. Only if even the narrowest doesn't fit does it switch structure or say nothing fits. Picks, grading and gates unchanged. 'How the numbers work' says so; checked on a phone at 375 and 390 px and paper-traded the narrowed card.",
-      "at": "2026-12-12T17:30:00Z"
     }
   ]
 }

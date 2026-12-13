@@ -1516,8 +1516,8 @@ def run(folds: int = 5, data: list[dict] | None = None) -> dict:
             learned("neural net (risk-adjusted)", mlpa, test)
         except Exception:
             pass
-    out = {"at": datetime.now(timezone.utc).isoformat(), "beliefs": len(data), "days": DAYS, "shifted_beliefs": len(aug),
-           "confidence": {k: _by_confidence(res[k], v) for k, v in spreads.items() if len(v) == len(res[k]) >= 90},
+    out = {"at": datetime.now(timezone.utc).isoformat(), "code": code_sig(), "beliefs": len(data), "days": DAYS,
+           "shifted_beliefs": len(aug), "confidence": {k: _by_confidence(res[k], v) for k, v in spreads.items() if len(v) == len(res[k]) >= 90},
            "test_from": dates[start], "results": {k: _metrics(v, cuts) for k, v in res.items()},
            "winsor": {"q": WINSOR_Q, "lo": round(cuts[0], 4), "hi": round(cuts[1], 4)} if cuts else None,
            "ridge_weights_last": weights, "lead_only": True, "learn_keys": zkeys,
@@ -1987,23 +1987,79 @@ def skew_latest() -> dict | None:
     return json.loads(row["v"]) if row and row.get("v") else None
 
 
+# The source files whose code decides what run() reports. A stored run made by the same code is still current until
+# the nightly grading job's "ranker" phase replaces it, so a web restart doesn't need to redo it.
+_CODE_FILES = ("research.py", "nn.py", "augment.py", "learning.py")
+STARTUP_FRESH_S = 20 * 3600
+
+
+def code_sig() -> str:
+    import hashlib
+    h = hashlib.sha1()
+    here = os.path.dirname(os.path.abspath(__file__))
+    for f in _CODE_FILES:
+        try:
+            with open(os.path.join(here, f), "rb") as fh:
+                h.update(fh.read())
+        except OSError:
+            h.update(f.encode())
+    return h.hexdigest()[:12]
+
+
+def _age_s(v: dict | None) -> float | None:
+    try:
+        return (datetime.now(timezone.utc) - datetime.fromisoformat(v["at"])).total_seconds()
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def startup_plan(stored: dict | None, rt: dict | None, sig: str | None = None) -> dict:
+    """What the web service redoes after a (re)start. The full research run loads every graded call: on the 512Mi web
+    service it took memory from ~265 MB to ~530 MB and the CPU to its limit for ~10 minutes (live Dec 13: an
+    out-of-memory restart 8 minutes after a deploy), and Python keeps most of that memory afterwards. Most deploys
+    don't touch research code, and the nightly grading job reruns research anyway, so a restart redoes it only when
+    the stored run is missing, failed, older than STARTUP_FRESH_S, or made by different research code. Same for the
+    real-time scores, which also follow a fresh research run."""
+    sig = sig or code_sig()
+    age = _age_s(stored)
+    research = not (stored and not stored.get("error") and stored.get("code") == sig
+                    and age is not None and age < STARTUP_FRESH_S)
+    rt_age = _age_s(rt)
+    realtime = research or not (rt and rt_age is not None and rt_age < STARTUP_FRESH_S and age is not None
+                                and rt_age <= age)
+    return {"research": research, "realtime": realtime}
+
+
+def _kv(key: str) -> dict | None:
+    try:
+        row = db.query_one("SELECT v FROM kv_cache WHERE k = ?", (key,))
+        return json.loads(row["v"]) if row and row.get("v") else None
+    except Exception:
+        return None
+
+
 def run_background() -> None:
-    """Run once a few minutes after the web service starts (cheap: a few thousand rows, no Claude)."""
+    """Run a few minutes after the web service starts, only what is out of date (see startup_plan)."""
     import threading
     import time
 
     def go():
         time.sleep(150)
-        try:
-            fit_production(run())
-        except Exception as e:
-            db.execute("DELETE FROM kv_cache WHERE k = ?", (KEY,))
-            db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
-                       (KEY, json.dumps({"error": f"{type(e).__name__}: {e}"}), datetime.now(timezone.utc).isoformat()))
-        try:  # every fixed rule on real-time calls too (reporting only; after run() so its data is freed)
-            realtime_store()
-        except Exception:
-            pass
+        plan = startup_plan(_kv(KEY), _kv(REALTIME_KEY))
+        print(f"[research] web start: research run {'yes' if plan['research'] else 'skipped (stored run current)'}, "
+              f"real-time scores {'yes' if plan['realtime'] else 'skipped'}", flush=True)
+        if plan["research"]:
+            try:
+                fit_production(run())
+            except Exception as e:
+                db.execute("DELETE FROM kv_cache WHERE k = ?", (KEY,))
+                db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
+                           (KEY, json.dumps({"error": f"{type(e).__name__}: {e}"}), datetime.now(timezone.utc).isoformat()))
+        if plan["realtime"]:
+            try:  # every fixed rule on real-time calls too (reporting only; after run() so its data is freed)
+                realtime_store()
+            except Exception:
+                pass
         try:  # the MuLine vs ALMA vs 20-day average race on real histories, refreshed at most once a day
             from . import trendlab
             last = trendlab.latest()
