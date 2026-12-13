@@ -1,9 +1,9 @@
 {
  "key": "web",
- "updated_at": "2026-12-12T23:20:00Z",
- "last_run": "Added the About and Contact pages to the MuLabs site, linked from the top menu and footer on every page.",
- "working_on": "Privacy and Terms pages.",
- "next": "Next run: Privacy and Terms pages (they point to the app's own pages until MuLabs has its own).",
+ "updated_at": "2026-12-13T22:18:26Z",
+ "last_run": "Added Privacy and Terms pages to the MuLabs site. They explain this site in plain words and link to the MarketPlayground app's own policies.",
+ "working_on": "The Merch page (marked coming soon).",
+ "next": "Next run: Merch page, which finishes version 1 of the site. Then speed, search basics and your ideas.",
  "needs_from_murad": [
   "Buy the MuLabs domain and tell me in HQ (pick Website manager) which one you bought.",
   "The contact email you want on the site.",

@@ -4786,3 +4786,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   word is in the 6 words before) and swing/swung/whipsaw verbs. Only that story changes in the ~150-story archive.
 - Display only; picks, grading and gates untouched. Files: backend/v4/movers.py, backend/v4/tests/test_v4.py,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-13 ~22:18 UTC (Website manager, key `web`): MuLabs site Privacy and Terms pages
+- No new HQ messages from Murad (latest #3).
+- New site/privacy/ (what this site does: no forms, cookies or analytics; Google Fonts; Render hosting) and site/terms/
+  (practice money only, not investment advice), each pointing to the app's own /privacy and /terms.
+- Footer Privacy/Terms now go to /privacy/ and /terms/ (site/assets/layout.js). Checked all pages at 390 and 1280.
+- Files: site/{privacy,terms}/index.html, site/assets/layout.js, docs/agent_handoff.md, docs/hq/status/web.json.

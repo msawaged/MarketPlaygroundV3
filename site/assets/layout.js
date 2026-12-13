@@ -10,8 +10,8 @@
     ["About", "/about/"],
     ["Contact", "/contact/"],
     ["MarketPlayground", "https://marketplayground-web.onrender.com"],
-    ["Privacy", "https://marketplayground-web.onrender.com/privacy"],
-    ["Terms", "https://marketplayground-web.onrender.com/terms"]
+    ["Privacy", "/privacy/"],
+    ["Terms", "/terms/"]
   ];
   function links(list) {
     return list.map(function (l) {
