@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-12T21:50:00Z",
- "last_run": "Walked 11 public pages on a phone-sized screen: no errors. Found the news page ('Moving now') stuck on 'Reading today's news…' for over a minute: every half hour the first visitor had to wait while the server rebuilt the news feed. Now the page shows the saved feed straight away (it already says how old it is) and the refresh happens behind the scenes.",
+ "updated_at": "2026-12-13T00:50:00Z",
+ "last_run": "Walked 11 public pages on a phone-sized screen: no errors, news page loads quickly now. Checked the numbers on a bear call spread, a protective put and a shares trade end to end (card, paper trade, portfolio odds and risk): all add up. Fixed one rough edge: on an options trade, switching the Spend box from Dollars to % of account emptied it; now $1,500 turns into 1.5% (and back) so the box and the contract count keep agreeing.",
  "working_on": "Nothing open.",
- "next": "Check the Early read lines show on My beliefs once the base rates refresh Sunday; confirm Monday pre-market news cards label Friday's move; look at whether switching Spend from Dollars to % of account should carry the amount over.",
+ "next": "Check the Early read lines show on My beliefs after Sunday's base-rate refresh; confirm Monday pre-market news cards label Friday's move; check the Brain page's market mood card is back after the Builder's fetch-retry fix.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

@@ -234,7 +234,25 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
     const n = contractsFor(toDollars(optMode, v, acct?.value || 0), model?.capitalPerUnit || 0);
     if (n >= 1) setContracts(n);
   };
-  const onOptMode = (m) => { setOptMode(m); setOptRaw(''); };
+  // keep the same money when switching ($1,500 of a $100,000 account <-> 1.5%), like the shares box; the % gets as
+  // many decimals as it needs to still fit the same number of contracts
+  const onOptMode = (m) => {
+    if (m === optMode) return;
+    const v = acct?.value || 0;
+    let next = '';
+    if (v > 0 && optBudget > 0) {
+      if (m === 'usd') next = String(Math.round(optBudget * 100) / 100);
+      else {
+        for (const d of [2, 3, 4]) {
+          const f = 10 ** d;
+          next = String(Math.round((optBudget / v) * 100 * f) / f);
+          if (contractsFor(toDollars('pct', next, v), model?.capitalPerUnit || 0) === optFit) break;
+        }
+      }
+    }
+    setOptMode(m);
+    setOptRaw(next);
+  };
   const plan = buyPlan(amount, Number(pick?.price) || 0, { accountValue: acct?.value || 0, cash: acct ? acct.cash : null, held: acct?.held?.[pick?.ticker] || 0 });
   const pctTxt = weightTxt;
   const sizing = useMemo(() => (model ? sizePosition(model, optAmount) : null), [model, optAmount]);

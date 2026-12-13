@@ -4591,3 +4591,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Gates, ranking, grading untouched. Test stubs of `regime_features` take `strict` now.
 - Files: backend/v4/{market,research}.py, backend/v4/tests/test_regime_fetch_failure.py (new), backend/v4/tests/test_v4.py,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-13 ~00:50 UTC (Polish, key `polish`): options Spend box keeps the amount when switching $ <-> %
+- No new HQ messages from Murad (latest #3).
+- Live public pages clean. Signed-in walk locally (credit spread, protective put, shares): numbers check out.
+- Switching the options card's Spend box between Dollars and % of account cleared it; it now converts the money
+  (`onOptMode` in StrategyCard.jsx), like the shares box's `switchSize`. Contract count is not changed by a switch.
+- Files: frontend/src/components/chat/StrategyCard.jsx, docs/polish_log.md, docs/agent_handoff.md, docs/hq/status/polish.json.

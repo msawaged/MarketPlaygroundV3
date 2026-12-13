@@ -3533,3 +3533,22 @@ says "Updated Xh ago" from built_at. Other callers (hourly learning round, searc
 Test: backend/v4/tests/test_movers_background.py.
 Also seen, left to the Builder: /v4/base_rates `flips` is {} live, so the new "Early read" lines don't show yet; the
 Builder's status already expects them after Sunday's daily base-rate refresh.
+
+## 2026-12-13 (~00:25 UTC = Fri 7:25 PM ET, market closed; nineteenth run for Dec 10-12)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /journey, /my on the
+live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow; /trending loaded in 6.5 s
+(yesterday's background-refresh fix holds). No new HQ messages (latest #3).
+Signed in locally (offline server, throwaway SQLite) at 390:
+- "People are eating out less", $500, 6 months, Options, Earn income -> DAL Bear Call Spread $61/$68 Jun 17, 2027:
+  $4.29 - $2.20 = $209 credit ✓, max loss $700 - $209 = $491 ✓, breakeven $63.09 ✓; $1,500 -> 3 contracts $1,473,
+  max gain $627 / "$209 each" ✓. Paper traded (re-read $1,458 set aside, names the $15 difference ✓). Portfolio: max
+  gain $642, breakeven $63.14 ✓; chances 66% / 60% / 23% match Black-Scholes at 31.4% vol, 187 days ✓; "$4,112 short"
+  = 55.4 x $58 x 1.28 ✓; beta -0.04 = -3.2% x 1.28 ✓.
+- "AI chip demand keeps growing", $5,000, 1 year, Protect what I own -> NVDA protective put $147.50 Dec 17, 2027:
+  $18,500 + $1,001 = $19,501 ✓, worst case $3,750 + $1,001 = $4,751 ✓, breakeven $195.01 ✓; honestly says it's over $5,000.
+- Not sure / AI decides / Let the AI decide -> DAL shares $1,000 = 17.2413 sh, $97,542 cash left ✓.
+Found: on an options card, switching Spend between Dollars and % of account wiped the box (typed $1,500, tap "% of
+account" -> empty box and "Type dollars or a %…" while the count still said 3). The shares box already carries the
+money across. Changed: the options Spend box now converts too ($1,500 <-> 1.5% of a $100,000 account), using as many
+decimals (2-4) as it takes for the % to still fit the same number of contracts. Frontend only (StrategyCard.jsx).
