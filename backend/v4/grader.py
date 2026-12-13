@@ -386,7 +386,8 @@ def _flush(rows: list) -> None:
 # one process stacked their peaks (Python keeps memory it has touched), and the run was OOM-killed after grading had
 # already finished. Now the peak is the biggest single phase, a dying phase can't take the others down, and each
 # phase prints its timing so a slow or failing step is visible in the Render logs.
-PHASE_TIMEOUT = {"tr": 1800, "grade": 3600, "train": 5400, "lineages": 1800, "ranker": 3600, "realtime": 1200, "skew": 1200}
+PHASE_TIMEOUT = {"tr": 1800, "grade": 3600, "train": 5400, "lineages": 1800, "ranker": 3600, "realtime": 1200, "skew": 1200,
+                 "feedcheck": 600}
 
 
 def _phase(name: str, force_train: bool = False) -> dict:
@@ -412,6 +413,10 @@ def _phase(name: str, force_train: bool = False) -> dict:
         from . import research
         sk = research.skew_store()
         return {"calls": sk.get("calls"), "picks": sk.get("picks"), "all": sk.get("all"), "top1": sk.get("top1")}
+    if name == "feedcheck":  # which prices are we grading on? IEX bars vs the consolidated tape (reporting only)
+        from . import feedcheck
+        fc = feedcheck.store()
+        return {k: fc.get(k) for k in ("tickers", "gap_med_bps", "gap_p95_bps", "grades", "grade_flips", "error")}
     raise ValueError(f"unknown phase {name}")
 
 
@@ -475,6 +480,7 @@ def main() -> None:
     _, result["tr"] = _run_phase("tr")               # same yardstick: total-return grades backfill; never blocks
     _, result["realtime"] = _run_phase("realtime")   # research rules on real-time calls; reporting only, never blocks
     _, result["skew"] = _run_phase("skew")           # live inputs vs practice inputs; reporting only, never blocks
+    _, result["feedcheck"] = _run_phase("feedcheck")  # IEX bars vs the official tape; reporting only, never blocks
     print(json.dumps(result, indent=2, default=str), flush=True)
     if not train_ok:
         raise SystemExit(1)  # so Render flags a broken retrain instead of it failing silently

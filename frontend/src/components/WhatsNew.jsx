@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 13';
 export const UPDATES = [
+  "New: 'How the numbers work' now says how far our price feed (IEX, one exchange) is from the official closing prices, measured every night on the stocks our ideas name, and how many recent grades would change side on the official closes",
   "Fixed: the Brain page's 'How good is it?' now says its numbers come from practice calls (written with hindsight on past dates) and shows the same #1's score on calls made in real time beside them",
   "Fixed: the Brain page's likely size of the #1's lead said '43 fixed rules' beside '62 ways we tested' with no reason. It now says which ways it leaves out and why (trained models, blends, the stored #1)",
   "Fixed: News no longer marks a stock's move 'before this news' when the story is a later write-up of that move (Birkenstock's Friday drop, posted Sunday). It says the news may predate the post",

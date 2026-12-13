@@ -24,6 +24,9 @@ def test_methods_facts_are_the_live_constants():
     assert f["yesno_learn_min_days"] == yesno.MIN_VERDICT_DAYS and f["yesno_learn_test_pct"] == round(yesno.TEST_SHARE * 100)
     # Every value is plain JSON (numbers, strings, lists of numbers): the page renders them as text.
     for k, v in f.items():
+        if k == "feedcheck":  # the nightly IEX-vs-official-close report: None until it has run, else a flat dict
+            assert v is None or all(isinstance(x, (int, float, str, type(None))) for x in v.values()), k
+            continue
         assert isinstance(v, (int, float, str, list)), k
 
 

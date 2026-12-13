@@ -51,6 +51,7 @@ export default function MethodsPage() {
 
       <Section id="data" title="Where prices come from">
         <p>{v.stockFeed}</p>
+        {v.feedCheck && <p>{v.feedCheck}</p>}
         <p>{v.optionsFeed}</p>
         <p>Daily price history is adjusted for splits and dividends. Stocks now trade 23 hours on weekdays, but practice
           share orders placed outside 9:30 am–4 pm ET wait for the next regular open (our feed has no overnight prices).

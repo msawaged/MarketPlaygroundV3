@@ -1105,7 +1105,14 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 - **Area:** brain (data quality: grading, features, every research result). Proposal only. Measurement first; the
   switch is a separate decision for Murad. No change to `_passes`, `fit_production`, ranker v2's activation rules or any
   real-money path; no paid data plan.
-- **Status:** proposed.
+- **Status:** check built 2026-12-13, commit "Methods: nightly IEX-vs-official-close check (feedcheck)" (Builder). Built as
+  sketched (`backend/v4/feedcheck.py`, phase "feedcheck" of the daily grading job, also on web start when the report is
+  over 20 h old; kv `feedcheck:v1`; paragraph on /methods "Where prices come from"), with these differences: sample is the
+  20 most-picked tickers of the last 45 days + 20 others by a fixed hash, plus SPY; grades are re-read close to close
+  from each feed (entry-date close to check-date close), not re-graded the grader's way, so "would change side" isolates
+  the feed; features compared are beta and volatility only (the volume share is reported directly). If SIP is refused
+  the last good report is kept with `last_error`. The switch stays Murad's call. Side note: the "extreme" movers betas
+  are not a data error: Trefis reports WMT -0.06 (year to Nov 16) and MU 3.39 (year to Nov 12), the same as ours.
 - **Problem:** every grade, feature and research number is built from Alpaca daily bars on the **IEX** feed (live
   `/v4/methods` says `stock_feed: "iex"`; `market.daily_closes`, `daily_volumes`, `benchmark.py` all default to it).
   IEX is one exchange among ~16:

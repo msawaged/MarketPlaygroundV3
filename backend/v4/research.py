@@ -2016,6 +2016,13 @@ def run_background() -> None:
             baserate.refresh_if_stale()
         except Exception:
             pass
+        try:  # which prices are we grading on? (at most once a day; the grading job refreshes it too)
+            from . import feedcheck
+            fc = feedcheck.latest()
+            if not fc or (datetime.now(timezone.utc) - datetime.fromisoformat(fc["at"])).total_seconds() > 72000:
+                feedcheck.store()
+        except Exception:
+            pass
 
     threading.Thread(target=go, name="research", daemon=True).start()
 

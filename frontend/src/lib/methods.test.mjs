@@ -42,7 +42,7 @@ assert.match(v.optionsFeed, /tight enough to use/);
 // Nothing loaded (or the request failed): no guessed numbers anywhere.
 const e = methodsView(null);
 for (const [k, val] of Object.entries(e)) {
-  if (k === 'stockFeed' || k === 'optionsFeed') continue;
+  if (k === 'stockFeed' || k === 'optionsFeed' || k === 'feedCheck') continue; // feedCheck: '' (hidden) until a report loads
   assert.ok(String(val).includes('…'), `${k} should read … before the facts load, got ${val}`);
 }
 assert.equal(listDays([90]), '90 days');
@@ -50,3 +50,21 @@ assert.equal(tiltText(undefined), '…');
 // A bigger cap reads off the curve, not a straight line: 1.0 in log-odds is ~23 points, not 25.
 assert.equal(tiltText(1), '1 in log-odds (about ±23 points near 50%)');
 console.log('methods tests passed');
+
+// The nightly IEX-vs-official-close check (feedcheck), as /v4/methods sends it
+{
+  const fc = { at: '2026-12-14T03:10:00+00:00', tickers: 41, thin: 6, thin_usd_m: 20, sessions: 252, gap_med_bps: 1.2,
+    gap_p95_bps: 9.84, gap_med_bps_thin: 4, gap_p95_bps_thin: 38.5, missing_pct: 0.4, iex_vol_pct: 2.31,
+    beta_diff_med: 0.02, beta_diff_max: 0.11, grades: 1834, grade_flips: 7, grade_flip_pct: 0.38, grade_diff_med_pts: 0.031 };
+  const t = methodsView({ ...f, feedcheck: fc }).feedCheck;
+  assert.match(t, /for 40 stocks and funds our ideas named lately, plus the S&P 500 fund \(last run Dec 14\)/);
+  assert.match(t, /IEX closes sat a median 1\.2 bps from the official ones, and 95% were within 9\.8 bps; for the 6 thinly traded ones \(under \$20M a day\), 95% within 38\.5 bps\./);
+  assert.match(t, /IEX had no trade at all on 0\.4% of sessions and carried a median 2\.3% of each stock's volume/);
+  assert.match(t, /Betas measured on the two differ by a median 0\.02 \(at most 0\.11\)\./);
+  assert.match(t, /Of 1,834 grades given in the last 30 days .* 7 \(0\.38%\) would land on the other side of the S&P on the official closes; the median grade moves 0\.03 pts\. Grades stay on IEX/);
+  // nothing until there's a report, after a failed check, or when the app reads SIP itself
+  assert.equal(methodsView(f).feedCheck, '');
+  assert.equal(methodsView({ ...f, feedcheck: { at: fc.at, error: 'consolidated (SIP) bars refused' } }).feedCheck, '');
+  assert.equal(methodsView({ ...f, stock_feed: 'sip', feedcheck: fc }).feedCheck, '');
+  assert.match(methodsView({ ...f, feedcheck: { ...fc, grades: 0, thin: 0 } }).feedCheck, /95% were within 9\.8 bps\. IEX had/);
+}

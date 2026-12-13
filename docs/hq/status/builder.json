@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-13T17:30:00Z",
-  "last_run": "2026-12-13T17:30:00Z",
+  "updated_at": "2026-12-13T20:30:00Z",
+  "last_run": "2026-12-13T20:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: the next most useful fix for Prof Brown's review. Sunday evening: check the early-read lines show after the base rates refresh.",
+  "next": "Next run: read the first live IEX-vs-official-close report on 'How the numbers work' and check its numbers make sense; then the next most useful fix for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Built the Scout's 'Which prices are we grading on?' check. Every grade and research number is built from IEX prices, one exchange's trades, and nobody had measured how far they sit from the official closing prices. Now every night the app fetches both for about 40 stocks our ideas named lately, plus the S&P 500 fund, and 'How the numbers work' says how far apart the closes are (thin stocks shown separately), how often IEX had no trade, its share of volume, how much betas differ, and how many grades from the last 30 days would land on the other side of the S&P on the official closes. Reporting only: grades, picks and gates unchanged; switching feeds stays your call once we see the numbers. Also settled the Polish agent's question: the odd-looking betas (Walmart about 0, Micron about 3.5) are real. An outside source reports the same numbers for the past year. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-13T20:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Made the Brain page's headline honest about where its numbers come from. 'How good is it?' shows 53% of the #1 picks beating the S&P and +1.5 pts over the average idea, 90 days later, and said only 'on 2,703 past calls it never saw'. All 2,703 are practice calls written this autumn with hindsight; only the full scorecard said so. Now the line under the tiles says they are practice calls and that hindsight can flatter them, and puts the same #1's real-time score beside them: +1.7 pts vs its average idea 30 days on, on 1,709 calls made on 15 days, too few days to judge yet; the first 90-day real-time grades arrive Jan 27. Wording only: numbers, luck bar, picks and gates unchanged. Checked on a phone at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed an idea card that told people nothing fits when something did. With $1,000, 3 months, Options and 'Limit my risk', NVDA's Bull Call Spread ($185/$215) cost $1,007 a contract, and the card said 'No version of this idea fits that amount', leaving nothing to trade. Any trader would just move the strikes closer. Now a spread (or iron condor) that costs more than the amount you set has its strikes moved in one step at a time until one contract fits, keeping the widest that fits: here $185/$212.50 at $951, max gain $1,799. The card says what changed and that a narrower spread caps the gain lower and pays relatively more in bid/ask. Only if even the narrowest doesn't fit does it switch structure or say nothing fits. Picks, grading and gates unchanged. 'How the numbers work' says so; checked on a phone at 375 and 390 px and paper-traded the narrowed card.",
       "at": "2026-12-12T17:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed a statistics slip a finance professor would catch on the Close Call scorecard. 'Do the market's odds mean what they say?' splits the same graded questions into three bands of odds and gave each its own verdict at the usual bar, so the 55-65% band showed 'past luck' in amber (+12 pts, 2.27 times its error vs a bar of 2.16) while the overall line said 'within luck'. Three looks at the same questions find something by chance far more often than 1 time in 20, so each band now has to clear a stricter bar (the Bonferroni rule: 2.75 at 14 closing days). All three bands now read 'within luck', and a line under the table names both bars. The overall line and every other verdict are unchanged; reporting only, nothing got looser. 'How the numbers work' explains it; checked on a phone at 375 and 390 px.",
-      "at": "2026-12-12T14:30:00Z"
     }
   ]
 }

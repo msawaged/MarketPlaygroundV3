@@ -4753,3 +4753,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Gates (`_passes`, `fit_production`, activation rules) untouched.
 - Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
   docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.
+
+## 2026-12-13 ~20:30 UTC (Builder, key `builder`): nightly IEX-vs-official-close check, on "How the numbers work"
+- No new HQ messages from Murad (latest #3, done). Built the Scout's proposal "Which prices are we grading on?" (check
+  part only; any switch to SIP stays Murad's call).
+- First looked at the Polish agent's beta note: the stored movers betas are real, not a data bug. Trefis reports WMT
+  -0.06 (year to Nov 16) and MU 3.39 (year to Nov 12), matching ours (-0.01, 3.48). Nothing changed there.
+- `backend/v4/feedcheck.py`: ~40 recent-pick tickers (top 20 by count over 45 days + 20 by fixed hash) + SPY, daily bars
+  from both feeds (`end` 20 min back, so SIP history is free). Reports close gap in bps (median/p95, thin names under
+  $20M/day apart), IEX's missing sessions and volume share, beta/vol on both, and outcomes graded in the last 30 days
+  for those tickers re-read close to close from each feed: how many change side. kv `feedcheck:v1`; a refused SIP call
+  keeps the last good report with `last_error`. Phase "feedcheck" (600 s) at the end of the grading job; also run from
+  `research.run_background` when the report is missing or over 20 h old (so it shows after this deploy).
+- `/v4/methods` gains `feedcheck` (summary, no per-ticker rows). /methods "Where prices come from" shows a paragraph
+  (`lib/methods.js` `feedCheckText`), only when the feed is IEX and a good report exists. What's new line.
+- Reporting only: grades, features, picks, the feed the app reads, `_passes` and gates are untouched.
+- Files: backend/v4/{feedcheck.py (new),grader.py,methods.py,research.py}, backend/v4/tests/{test_feedcheck.py (new),
+  test_methods.py,test_v4.py}, frontend/src/lib/{methods.js,methods.test.mjs},
+  frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/{feature_ideas,agent_handoff}.md, docs/hq/status/builder.json.

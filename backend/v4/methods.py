@@ -46,4 +46,14 @@ def facts() -> dict:
         "starting_cash": 100000,
         "stock_feed": os.getenv("ALPACA_DATA_FEED", "iex"),
         "options_feed": os.getenv("ALPACA_OPTIONS_FEED", "indicative"),
+        # IEX closes vs the official (consolidated) ones, from the nightly check (backend/v4/feedcheck.py)
+        "feedcheck": _feedcheck(),
     }
+
+
+def _feedcheck():
+    try:
+        from . import feedcheck
+        return feedcheck.summary()
+    except Exception:
+        return None
