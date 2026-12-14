@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-13T21:15:00Z",
- "last_run": "Health check (21:11 UTC Dec 13). Everything working. One Render alert: the backend ran out of memory at 17:21 UTC and restarted itself within 12 seconds (second time this week; the other was 21:40 UTC Dec 12). No user emails in the last 12 hours. Learning runs all ok (latest 20:25 UTC). Last grade-and-train run (22:48 UTC Dec 11) was ok; next is Dec 15 05:13 UTC. Beliefs 10,165 (+66 today) and growing. Site loads (200).",
- "working_on": "Watching the backend's memory. It normally sits at 450-510 MB of its 512 MB limit, so small spikes tip it over. The 17:21 restart came with no job running in the web service logs, just /health and a few /v4/brain requests.",
- "next": "If restarts become more than about one a day, find what the web service holds in memory (background research/feedcheck threads, /v4/brain build) and trim it. Next grade-and-train run: Dec 15 05:13 UTC.",
+ "updated_at": "2026-12-14T01:15:00Z",
+ "last_run": "Health check (01:10 UTC Dec 14). Everything working. No new Render alerts or user emails since the 17:21 UTC memory restart. Learning runs all ok (latest 00:26 UTC). Last grade-and-train run (22:48 UTC Dec 11) was ok; next is Dec 15 05:13 UTC (weekend gap is normal). Beliefs 10,189 and growing. Site loads (200). The 23:30 and 01:00 deploys went fine.",
+ "working_on": "Watching the backend's memory after the Builder's fix (deploys no longer redo the full research run). Since then it has peaked near 496 MB and settled around 465-480 MB of its 512 MB limit, with no restarts.",
+ "next": "Check whether memory stays clear of the limit across the next few deploys and Monday's grading run (Dec 15 05:13 UTC).",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
