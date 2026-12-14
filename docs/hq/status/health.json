@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-14T01:15:00Z",
- "last_run": "Health check (01:10 UTC Dec 14). Everything working. No new Render alerts or user emails since the 17:21 UTC memory restart. Learning runs all ok (latest 00:26 UTC). Last grade-and-train run (22:48 UTC Dec 11) was ok; next is Dec 15 05:13 UTC (weekend gap is normal). Beliefs 10,189 and growing. Site loads (200). The 23:30 and 01:00 deploys went fine.",
- "working_on": "Watching the backend's memory after the Builder's fix (deploys no longer redo the full research run). Since then it has peaked near 496 MB and settled around 465-480 MB of its 512 MB limit, with no restarts.",
- "next": "Check whether memory stays clear of the limit across the next few deploys and Monday's grading run (Dec 15 05:13 UTC).",
+ "updated_at": "2026-12-14T05:15:00Z",
+ "last_run": "Health check (05:10 UTC Dec 14). Everything working. One Render memory alert at 02:19 UTC: that was the research re-run after a deploy, and the Builder already fixed it (deploys no longer redo research). No user emails. Learning runs all ok (latest 04:26 UTC). Last grading run (Dec 11) was ok; next is Dec 15 05:13 UTC (weekend gap is normal). Beliefs 10,208 and growing. Site loads (200).",
+ "working_on": "Watching the backend's memory after the 02:19 fix. Since then it has stayed around 230-295 MB of its 512 MB limit with no restarts.",
+ "next": "Check memory stays clear across the next deploys and Monday's grading run (Dec 15 05:13 UTC), and that the research re-run in Monday night's grading job (22:47 UTC) doesn't run out of memory.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
