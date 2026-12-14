@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 14';
 export const UPDATES = [
+  "New: 'How the numbers work' now checks the 4% interest rate every option price uses against the rate SPY's and QQQ's own options imply, once a trading day, and says what the gap does to prices and Close Call's odds",
   "Fixed: Close Call's welcome card said the market's favourite came true 64% with nothing to judge it by. It now gives the odds it had (58% on average), whether that gap beats luck, and that the brain's odds have trailed the market's",
   "New: the Brain page's '53% of its #1 picks beat the S&P' now shows how often the average idea for the same beliefs beat it, so the number has a yardstick",
   "New: 'How the numbers work' now says how far our price feed (IEX, one exchange) is from the official closing prices, measured every night on the stocks our ideas name, and how many recent grades would change side on the official closes",

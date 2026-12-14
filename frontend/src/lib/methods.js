@@ -66,6 +66,33 @@ export function feedCheckText(fc, feed) {
   return parts.join(' ');
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const pct2 = (r) => `${(r * 100).toFixed(2)}%`;
+
+// The daily check of the flat risk-free rate against the one SPY's and QQQ's own options imply
+// (backend/v4/ratecheck.py), as one paragraph, or '' until there's a report.
+export function rateCheckText(rc) {
+  const c = rc || {};
+  const per = (Array.isArray(c.per) ? c.per : []).filter((p) => num(p.rate) != null && num(p.n) > 0);
+  if (num(c.rate) == null || num(c.used) == null || !per.length) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(c.day || ''));
+  const when = m ? `On ${MONTHS[+m[2] - 1]} ${+m[3]}` : 'On the last check';
+  const names = per.map((p) => p.underlying).join(per.length === 2 ? "'s and " : "'s, ") + "'s";
+  const each = per.map((p) => `${p.underlying} ${pct2(p.rate)} on ${p.n} expiration${p.n === 1 ? '' : 's'} ${p.min_days === p.max_days ? `${p.min_days}` : `${p.min_days}–${p.max_days}`} days out`).join(', ');
+  const gap = (c.used - c.rate) * 100;
+  const usedTxt = `${+(c.used * 100).toFixed(2)}%`;
+  const out = [`How close is that to the market's rate? ${when}, ${names} own listed options implied ${pct2(c.rate)} a year (put-call parity across strikes near the money, at the middle of bid and ask: the rate a box spread locks in; ${each}).`];
+  const e = c.effect || {};
+  if (Math.abs(gap) < 0.1) {
+    out.push(`That's about the same as the ${usedTxt} we use.`);
+  } else if (num(e.call_pct) != null && num(e.odds_pts) != null) {
+    const odds = Math.abs(e.odds_pts) < 0.1 ? 'under 0.1 points' : `about ${Math.abs(e.odds_pts).toFixed(1)} points`;
+    out.push(`Our ${usedTxt} is ${Math.abs(gap).toFixed(2)} points ${gap > 0 ? 'higher' : 'lower'}. That makes a ${e.days}-day at-the-money call about ${Math.abs(e.call_pct).toFixed(1)}% ${gap > 0 ? 'dearer' : 'cheaper'} (puts the other way) and moves Close Call's odds of a close above today's price by ${odds} (at ${Math.round(e.vol * 100)}% volatility).`);
+  }
+  out.push('Listed SPY and QQQ options are American, and a put in the money carries a little early-exercise value, which can read this rate slightly low. The app keeps its flat rate; this is a check on it, re-read once a trading day.');
+  return out.join(' ');
+}
+
 export function methodsView(f) {
   const x = f || {};
   return {
@@ -88,6 +115,7 @@ export function methodsView(f) {
     steadyMin: num(x.steady_min) ?? DOTS,
     pbo: num(x.pbo_blocks) ?? DOTS,
     riskFree: pct(x.risk_free_pct),
+    rateCheck: rateCheckText(x.ratecheck),
     minDays: num(x.min_days_to_expiry) ?? DOTS,
     skewBand: pct(x.yesno_skew_band_pct),
     tilt: tiltText(num(x.yesno_max_tilt)),

@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T05:30:00Z",
-  "last_run": "2026-12-14T05:30:00Z",
+  "updated_at": "2026-12-14T08:50:00Z",
+  "last_run": "2026-12-14T08:50:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: after Monday night's grading run (Dec 14, 22:47 UTC), confirm the Brain page shows 'ideas on average: X%' and the web service stayed under its memory limit. Grading on official closes (SIP) is still your call.",
+  "next": "Next run: read the first live rate check on 'How the numbers work' (Mon from 11 am ET) and make sure SPY and QQQ each gave enough expirations; after Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-14T08:50:00Z",
+      "body": "Every option price in the app (idea cards, practice marks, Close Call, Price check) uses a flat 4% interest rate, and nothing said how close that is to the market's rate, the first thing a derivatives reviewer like Prof Brown checks. Now, once a trading day while the market is open, the app reads the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money, the same rate a box spread locks in; dividends drop out) and 'How the numbers work' shows it beside our 4%, per fund, with what the gap does to a one-month at-the-money option's price and to Close Call's odds. Reporting only: prices stay at 4%. Switching to the market's rate would be a separate change, since it nudges every open practice option's value. First live numbers today from 11 am ET. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "body": "Gave Close Call's welcome card (what a logged-out visitor, e.g. Prof Brown from a shared link, sees at /close-call) an honest yardstick. It said 'the side the market favoured came true 64% of the time and the brain's side 60%'. A favourite should win about as often as its odds say, so 64% means nothing alone, and the line read as if the brain were close to the market when its record says it has trailed it. Now: '...came true 64% of the time (its odds said 58% on average, a gap luck can explain so far); the brain's side came true 60%, and its odds have been further from what happened than the market's, by more than luck would explain.' Wording only, from numbers the scorecard already had; grading and gates unchanged. Checked at 375 and 390 px.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed a quiet waste the Polish agent spotted on the news page. When a news refresh came back with no usable stories (for example Claude picked companies but none passed the fit checks), the app kept showing the old stories but forgot it had checked, so every later visit started another minute-long refresh and another paid Claude call. Now it keeps the old stories, which still say how old they are, and remembers the check, so the next refresh waits the usual 30 minutes. Nothing a visitor sees changes except 'last checked for news' being right; picks, grading and gates unchanged.",
       "at": "2026-12-13T03:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Finished 'Early reads flip': the Portfolio now shows the same grey line as My beliefs under each share position held under 90 days. For example, a stock bought 4 days ago that's behind the S&P: 'Of 1,380 bullish calls going the wrong way vs the S&P after a week, 36% ended the right way at the 90-day check; of 1,271 going the right way, 52% ended the wrong way.' A share position has no check date of its own, so a long one is read as a bullish call and a short one as a bearish call, at the app's usual 90-day check, and the line says so. Both directions every time, so it never reads as 'hold your losers'. Information only; picks, gates and grading unchanged. 'How the numbers work' says so; checked on a phone at 375 and 390 px. The numbers appear once the base rates are next recomputed (about 19:30 UTC Sunday).",
-      "at": "2026-12-13T02:30:00Z"
     }
   ]
 }

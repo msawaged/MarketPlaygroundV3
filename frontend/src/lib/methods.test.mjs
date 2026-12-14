@@ -42,7 +42,7 @@ assert.match(v.optionsFeed, /tight enough to use/);
 // Nothing loaded (or the request failed): no guessed numbers anywhere.
 const e = methodsView(null);
 for (const [k, val] of Object.entries(e)) {
-  if (k === 'stockFeed' || k === 'optionsFeed' || k === 'feedCheck') continue; // feedCheck: '' (hidden) until a report loads
+  if (k === 'stockFeed' || k === 'optionsFeed' || k === 'feedCheck' || k === 'rateCheck') continue; // feedCheck: '' (hidden) until a report loads
   assert.ok(String(val).includes('…'), `${k} should read … before the facts load, got ${val}`);
 }
 assert.equal(listDays([90]), '90 days');
@@ -72,3 +72,21 @@ console.log('methods tests passed');
   assert.equal(methodsView({ ...f, stock_feed: 'sip', feedcheck: fc }).feedCheck, '');
   assert.match(methodsView({ ...f, feedcheck: { ...fc, grades: 0, thin: 0 } }).feedCheck, /95% were within 9\.8 bps\. IEX had/);
 }
+
+// The daily rate check (ratecheck): the flat rate vs the one SPY's and QQQ's options imply
+{
+  const rc = { day: '2026-12-14', rate: 0.0372, used: 0.04, effect: { call_pct: 0.62, odds_pts: 0.06, vol: 0.2, days: 30 },
+    per: [{ underlying: 'SPY', rate: 0.0368, low: 0.035, high: 0.039, n: 9, min_days: 21, max_days: 118 },
+      { underlying: 'QQQ', rate: 0.0379, low: 0.036, high: 0.040, n: 7, min_days: 21, max_days: 116 }] };
+  const t = methodsView({ ...f, ratecheck: rc }).rateCheck;
+  assert.match(t, /On Dec 14, SPY's and QQQ's own listed options implied 3\.72% a year/);
+  assert.match(t, /SPY 3\.68% on 9 expirations 21–118 days out, QQQ 3\.79% on 7 expirations 21–116 days out\)\./);
+  assert.match(t, /Our 4% is 0\.28 points higher\. That makes a 30-day at-the-money call about 0\.6% dearer \(puts the other way\) and moves Close Call's odds of a close above today's price by under 0\.1 points \(at 20% volatility\)\./);
+  assert.match(t, /The app keeps its flat rate/);
+  assert.match(methodsView({ ...f, ratecheck: { ...rc, rate: 0.0396 } }).rateCheck, /That's about the same as the 4% we use\./);
+  const one = methodsView({ ...f, ratecheck: { ...rc, per: [rc.per[0]], rate: 0.0368 } }).rateCheck;
+  assert.match(one, /On Dec 14, SPY's own listed options implied 3\.68%/);
+  assert.equal(methodsView(f).rateCheck, '');
+  assert.equal(methodsView({ ...f, ratecheck: { ...rc, per: [] } }).rateCheck, '');
+}
+console.log('rate check text tests passed');

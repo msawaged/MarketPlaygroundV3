@@ -4876,3 +4876,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   cash." `payoff.shareCount` now formats 100+ shares with a comma ("1,724 shares").
 - Frontend only. Files: frontend/src/components/chat/HowToTrade.jsx, frontend/src/lib/{payoff.js,payoff.test.mjs},
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-14 ~08:45 UTC (Builder, key `builder`): /methods checks the flat 4% rate against the market's
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; picked an expert-review gap: every option price
+  in the app (cards, practice marks, Close Call, Price check) uses a flat `strategy.RISK_FREE` = 4%, and nothing said
+  how far that is from the market's rate. A derivatives reviewer checks that first.
+- New `backend/v4/ratecheck.py`: once a trading day while the market is open (from 11 am ET, hourly seeder hook after
+  the option vol log), reads SPY's and QQQ's listed calls and puts within 4% of the price on expirations 20-120 days
+  out and fits call-minus-put mids against strike (put-call parity; slope = -e^{-rT}, dividends drop out; the box-spread
+  rate). Tight quotes only (gap <= 10% of mid or 10 cents), 8+ strikes, one outlier trim, SE < 1 pt; inverse-variance
+  blend. Stored in kv_cache `ratecheck:v1` (a failed run keeps the last good one). `methods.facts()["ratecheck"]`.
+- /methods "Option prices on idea cards" gets a paragraph (lib/methods.js `rateCheckText`): the implied rate, per
+  underlying, the gap, and what it does to a 30-day ATM call and Close Call's odds at 20% vol; notes American puts can
+  read it slightly low. Hidden until the first live run (Mon Dec 14 from 11 am ET). What's new line.
+- **Reporting only: `RISK_FREE` stays 4%** (a test pins it). Switching to the market rate would be a separate, deliberate
+  change (it moves every open practice option mark a little). Gates, grades, picks untouched.
+- Files: backend/v4/{ratecheck.py (new),seeder.py,methods.py}, backend/v4/tests/{test_ratecheck.py (new),test_methods.py},
+  frontend/src/lib/{methods.js,methods.test.mjs}, frontend/src/components/{MethodsPage,WhatsNew}.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

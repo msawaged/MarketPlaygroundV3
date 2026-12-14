@@ -81,6 +81,9 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   own call-spread price (tested). Labelled risk-neutral, not a forecast, no dividends, held to expiry; display only.
   Done 2026-12-05 later (Builder): open practice options trades show the same chances from today to expiry in the
   Portfolio (`strategy.position_odds`), with a gain measured against what the trade cost to open and the marks' own vols.
+- **The rate.** Every option price uses a flat 4% (`strategy.RISK_FREE`). Done 2026-12-14 (Builder): /methods shows
+  the rate SPY's and QQQ's own quotes imply (put-call parity across strikes = the box-spread rate, `ratecheck.py`, once
+  a trading day while open) beside it, and what the gap does to a 1-month ATM call and Close Call's odds. Reporting only.
 - **Statistics.** Out-of-sample only, embargoed, risk-matched; overlapping 90-day windows inflate t-stats (see the
   Newey-West proposal in feature_ideas.md). Never round a coin-flip into an "edge".
   Done 2026-12-05 (Builder): edge decay is monitored, not assumed away. Every dated research result carries `decay`

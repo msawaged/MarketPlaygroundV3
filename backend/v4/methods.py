@@ -48,7 +48,17 @@ def facts() -> dict:
         "options_feed": os.getenv("ALPACA_OPTIONS_FEED", "indicative"),
         # IEX closes vs the official (consolidated) ones, from the nightly check (backend/v4/feedcheck.py)
         "feedcheck": _feedcheck(),
+        # The flat rate above vs the one SPY's and QQQ's own options imply (backend/v4/ratecheck.py, once a trading day)
+        "ratecheck": _ratecheck(),
     }
+
+
+def _ratecheck():
+    try:
+        from . import ratecheck
+        return ratecheck.summary()
+    except Exception:
+        return None
 
 
 def _feedcheck():

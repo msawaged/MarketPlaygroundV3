@@ -1,0 +1,125 @@
+"""Is 4% the market's rate? (ratecheck): the rate SPY's and QQQ's own option quotes imply through put-call parity,
+on planted chains priced at a known rate with dividends. Reporting only: the app's pricing rate is untouched."""
+from __future__ import annotations
+
+import math
+from datetime import date, datetime, timedelta, timezone
+
+import pytest
+
+from backend.v4 import db, methods, ratecheck, strategy
+
+TODAY = date(2026, 12, 14)
+
+
+@pytest.fixture(autouse=True)
+def _db(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("MP_SQLITE_PATH", str(tmp_path / "t.db"))
+    db.reset_for_tests()
+    yield
+
+
+def _bs(kind, s, k, t, r, q, vol):
+    """European Black-Scholes-Merton with a dividend yield q (parity holds exactly)."""
+    sq = vol * math.sqrt(t)
+    d1 = (math.log(s / k) + (r - q + 0.5 * vol * vol) * t) / sq
+    d2 = d1 - sq
+    n = lambda x: 0.5 * (1 + math.erf(x / math.sqrt(2)))  # noqa: E731
+    if kind == "call":
+        return s * math.exp(-q * t) * n(d1) - k * math.exp(-r * t) * n(d2)
+    return k * math.exp(-r * t) * n(-d2) - s * math.exp(-q * t) * n(-d1)
+
+
+def _chain(spot, r, q=0.013, exps=(30, 58, 93), step=1.0, half_gap=0.02, stale=None, wide=False):
+    """Calls and puts at every `step` strike within 5% of spot, quoted mid +/- half_gap; `stale` = a strike whose
+    call quote is 3 dollars off; `wide` = every quote 40% wide (unusable)."""
+    rows = []
+    for d in exps:
+        e = TODAY + timedelta(days=d)
+        t = d / 365.0
+        k = math.floor(spot * 0.95)
+        while k <= spot * 1.05:
+            for kind in ("call", "put"):
+                m = _bs(kind, spot, k, t, r, q, 0.2 + 0.1 * (spot - k) / spot)
+                if stale is not None and k == stale and kind == "call":
+                    m += 3.0
+                g = 0.2 * m if wide else half_gap
+                rows.append({"type": kind, "strike": float(k), "expiration": e, "bid": round(m - g, 2),
+                             "ask": round(m + g, 2)})
+            k += step
+    return rows
+
+
+def _fetch(chains):
+    def chain(u, spot, mid, days=0, band=0.0):
+        lo, hi = mid - timedelta(days=days), mid + timedelta(days=days)
+        return [x for x in chains[u] if lo <= x["expiration"] <= hi and abs(x["strike"] / spot - 1) <= band]
+    return chain
+
+
+PRICES = {"SPY": 680.0, "QQQ": 610.0}
+years = lambda e: (e - TODAY).days / 365.0  # noqa: E731
+
+
+def test_parity_recovers_the_rate_with_dividends_and_skew():
+    rows = [x for x in _chain(680.0, 0.0375) if x["expiration"] == TODAY + timedelta(days=58)]
+    got = ratecheck.implied_rate(rows, 58 / 365.0, 680.0)
+    assert got and abs(got["rate"] - 0.0375) < 0.0006      # quotes rounded to the cent
+    assert got["strikes"] >= 50
+
+
+def test_a_stale_quote_is_dropped_and_wide_or_sparse_quotes_give_nothing():
+    rows = [x for x in _chain(680.0, 0.0375, stale=690.0) if x["expiration"] == TODAY + timedelta(days=93)]
+    got = ratecheck.implied_rate(rows, 93 / 365.0, 680.0)
+    assert got and abs(got["rate"] - 0.0375) < 0.0006
+    wide = [x for x in _chain(680.0, 0.0375, wide=True) if x["expiration"] == TODAY + timedelta(days=93)]
+    assert ratecheck.implied_rate(wide, 93 / 365.0, 680.0) is None
+    few = [x for x in rows if 676 <= x["strike"] <= 681]
+    assert ratecheck.implied_rate(few, 93 / 365.0, 680.0) is None
+
+
+def test_run_blends_both_underlyings_and_skips_near_expirations():
+    chains = {"SPY": _chain(680.0, 0.037, exps=(7, 30, 58, 93)), "QQQ": _chain(610.0, 0.039, exps=(30, 93, 150))}
+    out = ratecheck.run(_fetch(chains), lambda u: PRICES[u], years, TODAY)
+    spy, qqq = out["per"]
+    assert [x["days"] for x in spy["expirations"]] == [30, 58, 93]   # 7 days is too short
+    assert [x["days"] for x in qqq["expirations"]] == [30, 93]        # 150 days is past MAX_DAYS
+    assert abs(spy["rate"] - 0.037) < 0.0005 and abs(qqq["rate"] - 0.039) < 0.0005
+    assert 0.037 <= out["rate"] <= 0.039
+    assert out["used"] == strategy.RISK_FREE
+    # pricing at the higher flat rate makes a call dearer and the odds of a close above today's price higher
+    assert out["effect"]["call_pct"] > 0 and out["effect"]["odds_pts"] > 0
+
+
+def test_price_effect_matches_black_scholes():
+    e = ratecheck.price_effect(0.035, 0.04, vol=0.2, days=30)
+    t = 30 / 365.0
+    c_used, c_mkt = _bs("call", 100, 100, t, 0.04, 0, 0.2), _bs("call", 100, 100, t, 0.035, 0, 0.2)
+    assert abs(e["call_pct"] - (c_used / c_mkt - 1) * 100) < 0.01
+    assert ratecheck.price_effect(0.04, 0.04)["call_pct"] == 0
+
+
+def test_store_keeps_the_last_good_report_and_methods_shows_the_summary(monkeypatch):
+    chains = {"SPY": _chain(680.0, 0.037), "QQQ": _chain(610.0, 0.039)}
+    good = ratecheck.store(ratecheck.run(_fetch(chains), lambda u: PRICES[u], years, TODAY))
+    bad = ratecheck.store(ratecheck.run(_fetch({"SPY": [], "QQQ": []}), lambda u: PRICES[u], years, TODAY))
+    assert bad["rate"] == good["rate"] and bad["last_error"]["error"]
+    s = methods.facts()["ratecheck"]
+    assert s["day"] == "2026-12-14" and s["used"] == strategy.RISK_FREE
+    assert [p["underlying"] for p in s["per"]] == ["SPY", "QQQ"]
+    assert s["per"][0]["n"] == 3 and s["per"][0]["min_days"] == 30 and s["per"][0]["max_days"] == 93
+
+
+def test_due_once_a_trading_day_while_open():
+    ny = datetime(2026, 12, 14, 12, 5)
+    assert ratecheck.due(ny, open_now=False) == "market closed"
+    assert ratecheck.due(datetime(2026, 12, 14, 10, 5), open_now=True).startswith("before")
+    assert ratecheck.due(ny, open_now=True) is None
+    ratecheck.store({"at": datetime.now(timezone.utc).isoformat(), "day": "2026-12-14", "rate": 0.038, "per": []})
+    assert ratecheck.due(ny, open_now=True) == "already checked today"
+    assert ratecheck.due(datetime(2026, 12, 15, 12, 5), open_now=True) is None
+
+
+def test_the_app_still_prices_at_its_flat_rate():
+    assert strategy.RISK_FREE == 0.04   # the check reports; it never changes the pricing rate
