@@ -173,6 +173,7 @@ def test_practice_options_open_value_close_and_expire(tmp_path, monkeypatch):
     assert r["market_closed"] is False and "closed" not in r["message"]
     pos = po.positions("u9")
     assert len(pos) == 1 and abs(pos[0]["pnl"]) < 1e-6
+    assert pos[0]["open_spy"] == 100.0  # SPY's live price as it opened: where its S&P comparison starts
     spot["v"] = 115.0
     gain = po.positions("u9")[0]["pnl"]
     assert gain > 0

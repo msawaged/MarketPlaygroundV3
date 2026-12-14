@@ -260,3 +260,22 @@ def test_price_closes_falls_back_to_daily_closes_without_market_keys(monkeypatch
     benchmark._price_cache.clear()
     monkeypatch.setattr(benchmark.market, "daily_closes", lambda s: (DATES, CLOSES))
     assert benchmark.price_closes("SPY") == (DATES, CLOSES)
+
+
+def test_an_options_trade_starts_its_sp500_leg_at_spys_live_price_recorded_when_it_opened():
+    """Opened in pre-market at 8:30am ET Wed at the live price, with SPY at 609 then: a brand-new trade (no gain yet)
+    must start level with the S&P, not 'behind' by SPY's move from Tuesday's 606 close to 609."""
+    o = _spy_call_spread(opened_at="2026-11-11T13:30:00+00:00", open_spy=609.0, position_id="p", set_aside=500.0,
+                         pnl=0.0)
+    m = benchmark.option_match(o, 600.0, 1.0)
+    trade = {"id": "x", "cost": 500.0, "pnl": 0.0, "opened_at": o["opened_at"], "closed_at": None,
+             "position_type": "options", "match": m}
+    row = benchmark.compare([dict(trade, spy_open=609.0)], DATES, CLOSES, live=609.0)["rows"]["x"]
+    assert row["spy_gain"] == 0.0 and row["ahead"] == 0.0 and row["from"] == "2026-11-11"
+    # without the recorded price (trades opened before it was stored): the last close, as before
+    old = benchmark.compare([trade], DATES, CLOSES, live=609.0)["rows"]["x"]
+    assert old["from"] == "2026-11-10" and old["spy_gain"] > 0
+    # the Portfolio's options rows carry it through to the comparison
+    pf = {"positions": [], "closed_trades": [], "option_positions": [o]}
+    ts = benchmark._trades(pf)
+    assert ts[0]["spy_open"] == 609.0

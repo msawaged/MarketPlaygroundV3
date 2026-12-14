@@ -72,6 +72,13 @@ def init(conn) -> None:
     # Stock splits already applied to the trade (JSON list, see apply_split), so each is applied once.
     if "splits" not in cols:
         conn.execute("ALTER TABLE option_positions ADD COLUMN splits TEXT")
+    # SPY's live price the moment the trade opened (2026-12-14, Polish; NULL before): the S&P comparison starts there,
+    # from the same live price it ends at, so a brand-new trade starts level with the S&P. Rebuilding SPY's price at
+    # that moment (a 5-minute bar's open up to 5 minutes earlier, or the last close outside regular hours, while the
+    # trade itself opened at the live price, in pre-market or after-hours too) showed a trade "behind the S&P"
+    # before it could move.
+    if "open_spy" not in cols:
+        conn.execute("ALTER TABLE option_positions ADD COLUMN open_spy REAL")
 
 
 def _clean_legs(raw: list, ticker: str, keep_leg_vols: bool = False) -> list[dict]:
@@ -427,6 +434,11 @@ def open_trade(user_id: str, ticker: str, structure: str, legs_in: list, contrac
         raise PracticeError(f"Choose between 1 and {MAX_CONTRACTS} contracts.")
     q = quote(ticker, legs_in, vol_override, keep_leg_vols)
     need = q["unit_set_aside"] * contracts
+    try:  # SPY at the same moment and from the same live price as the S&P comparison's "now" (benchmark.py)
+        spy = float(market.latest_price("SPY"))
+        spy = spy if spy > 0 else None
+    except Exception:
+        spy = None
     eng = _engine()
     with eng._lock:
         eng._initialize_user(user_id)
@@ -439,10 +451,11 @@ def open_trade(user_id: str, ticker: str, structure: str, legs_in: list, contrac
             conn.execute("UPDATE users SET cash_balance = cash_balance - ?, buying_power = buying_power - ? WHERE user_id = ?",
                          (Decimal(str(round(need, 2))), Decimal(str(round(need, 2))), user_id))
             conn.execute("""INSERT INTO option_positions (position_id, user_id, ticker, structure, legs, contracts, entry_value,
-                            set_aside, vol, belief, status, opened_at, open_spot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            set_aside, vol, belief, status, opened_at, open_spot, open_spy)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                          (pid, user_id, q["ticker"], (structure or "Options")[:40], json.dumps(q["legs"]), contracts,
                           q["unit_value"], q["unit_set_aside"], q["vol"], (belief or "")[:300], "open",
-                          _now_utc(), q["spot"]))
+                          _now_utc(), q["spot"], spy))
     try:  # practice options open right away, even when the market is closed (unlike practice shares): say so
         closed = not market.clock().get("is_open", True)
     except Exception:
@@ -559,9 +572,9 @@ def _apply_splits(conn, rows: list) -> list:
     return out
 
 
-def _open_spot(r) -> Optional[float]:
+def _open_spot(r, col: str = "open_spot") -> Optional[float]:
     try:
-        v = r["open_spot"]
+        v = r[col]
     except (IndexError, KeyError):
         return None
     return float(v) if v else None
@@ -703,7 +716,8 @@ def positions(user_id: str) -> list[dict]:
                     "opened_at": r["opened_at"], "estimated": True, "settling": bool(done),
                     # for the risk card: the shares the trade acts like today, and the vol its marks use
                     "delta": round(unit_delta(mlegs, spot, r["vol"], on=exp) * r["contracts"], 1),
-                    "pricing_vol": r["vol"], "open_spot": _open_spot(r), "splits": _split_list(r),
+                    "pricing_vol": r["vol"], "open_spot": _open_spot(r), "open_spy": _open_spot(r, "open_spy"),
+                    "splits": _split_list(r),
                     "floored_puts": [] if done else floored_puts(mlegs, spot, r["vol"]),
                     # risk-neutral chances from here to expiration, on the same vols as the marks (display only)
                     "odds": None if done else _odds(mlegs, r["entry_value"], spot, r["vol"], r["contracts"]),
@@ -799,7 +813,8 @@ def closed(user_id: str, limit: int = 50) -> list[dict]:
                 "settle_price": round(float(settle), 2) if settle is not None else None,
                 "opened_at": opened.isoformat() if opened else r["opened_at"],
                 "closed_at": shut.isoformat() if shut else r["closed_at"], "estimated": True,
-                "pricing_vol": r["vol"], "open_spot": _open_spot(r), "splits": _split_list(r),
+                "pricing_vol": r["vol"], "open_spot": _open_spot(r), "open_spy": _open_spot(r, "open_spy"),
+                    "splits": _split_list(r),
             })
     return out
 

@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-14T13:00:00Z",
- "last_run": "Walked every public page on phone screens (clean) and checked the new Portfolio Greeks by hand: they add up. Fixed two small things there: the delta line showed '$23.00' for a delta of 23.4 (now '23.4 shares, +$23.40'), and the risk table called two different trades 'NVDA options' (now 'NVDA bull call spread' and 'NVDA cash-secured put').",
+ "updated_at": "2026-12-14T16:00:00Z",
+ "last_run": "Walked every public page on phone screens (clean) and checked a long put card, its new early-exercise line, the Portfolio risk card, the close quote and Close Call by hand: all add up. Fixed one misleading thing: a brand-new options trade could say it was 'behind the S&P by $328' seconds after opening, because the S&P side started from an older SPY price (the last close outside regular hours). New options trades now record SPY's price the moment they open, so they start level.",
  "working_on": "Nothing open.",
- "next": "Look at the new rate check on /methods once the market opens and Monday's first news cards; keep testing option strategies other runs haven't walked.",
+ "next": "Check a real options trade opened after hours on the live Portfolio reads 'even' at the start; keep walking option strategies other runs haven't.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

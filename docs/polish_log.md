@@ -3790,3 +3790,33 @@ carries `structure` for options). Display only. Files: frontend/src/lib/{greeks.
 frontend/src/components/PracticePage.jsx, backend/v4/risk.py, backend/v4/tests/test_risk.py.
 Noted, not changed: a fresh spread shows "about $946 set aside" / max loss $946 / max gain $1,804 against the card's
 $945 / $1,805 (leg prices rounded on the card, unrounded on the trade; $1, as with the CSP last run).
+
+## 2026-12-14 (~15:00-16:00 UTC = Mon 10-11 AM ET, market open; thirty-second run for Dec 10-14)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (/trending ~150 s to network-idle on a cold load). No new HQ
+messages (latest #3). /live: 55 beliefs today = 30 from news + 25 practised since midnight ET ✓; "graded" rows' ✓/✗
+match each call's direction ✓. /methods' new early-exercise paragraph agrees with the dividend paragraph (feed IVs are
+European fits to American prices, then re-fit with dividends) ✓.
+Signed in locally (offline server, throwaway SQLite) at 390 and 375: Options, Biggest upside, $5,000, 6 months ->
+NVDA Long Put $190 Jun 17, 2027 at $21.52 (BS at 39.8%: $21.51 ✓), 2 = $4,304 ✓, breakeven $168.48 ✓, -20% -> +$4,096 ✓,
+odds 40% / 44% = N(-d2) at 168.48 / N(d2) at 190 ✓; Greeks for 2: delta -90.5 sh, gamma 1.50, vega $104 ✓. Builder's
+new early-exercise line: tree premium $0.39 a share -> "$39 more a contract" ✓. Paper traded; Portfolio risk card: 10%
+S&P fall -> NVDA -20.4% -> put repriced +$4,550 ✓ (straight-line 90.5 x $37.74 = $3,415 ✓); Close quote: bid $18.92 x
+200 = $3,784, mid $3,823, $479 / $39 ✓. Close Call SPY $675 Thu Dec 24: $1,638.56 + $1,358.15 = $2,996.71 = $3,000 x
+e^(-4% x 10/365) ✓.
+Found: the brand-new long put read "Moved like a $34,162 short in the S&P 500 when it opened. That much S&P since:
++$328.39 (S&P -0.96%) · behind by $328", and the header "Behind by $328 ... 0 of 1 beat the index", seconds after it
+opened. Cause: the trade opens at the live price, and its S&P leg ends at SPY's live price, but the leg STARTS at SPY
+rebuilt for that moment: a 5-minute bar's open (up to 5 minutes earlier), or, outside 9:30-4, Friday's/yesterday's
+close, or the last close whenever the 5-minute bars can't be fetched (which is what the offline server shows, exaggerated
+by its synthetic prices). Practice options open right away at any hour, and since Dec 6 stocks trade 23/5, so a trade
+opened in pre-market or the evening was held against SPY's whole move since the last close before it could move.
+Changed: practice options record SPY's live price as they open (`option_positions.open_spy`, added like open_spot;
+same `market.latest_price` the comparison ends at). `benchmark._spy_open` starts the S&P leg there when it's stored,
+else the old rule (older trades unchanged). Portfolio footnote says so. Checked: a new NVDA bull call spread opened
+beside the old put reads "+$0.00 (+0.00%) · even with it" while the old trade keeps its old start. Files:
+backend/v4/{practice_options,benchmark}.py, backend/v4/tests/{test_benchmark,test_paper}.py,
+frontend/src/components/PracticePage.jsx.
+Noted, not changed: card $4,304 vs opened $4,302 (premium rounding, known); the per-strike card prices an in-the-money
+call at the put's IV (which carries the put's early-exercise premium), which the new early-exercise line doesn't mention.

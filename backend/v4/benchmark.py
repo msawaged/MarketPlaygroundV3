@@ -25,7 +25,10 @@ How it's measured (no look-ahead, daily data only):
   beta-matched, so in the summary's `risk` they count as above; shares without a beta (under ~6 months of prices) are
   left out of `risk` only. The dollar-for-dollar comparison stays the headline: it is what the money could have done.
 - the S&P leg runs from SPY's price when the trade opened to its price when it closed, or to SPY's live price if it's
-  still open. A moment inside regular hours (9:30-4pm New York) uses SPY's 5-minute bar it falls in (the bar's open,
+  still open. Options trades opened from 2026-12-14 record SPY's live price as they open ("open_spy"), the same live
+  price the leg ends at while they're open, so a new trade starts level with the S&P at any hour (they open at the
+  stock's live price even in pre-market or after-hours, when the rule below would start SPY at the last close).
+  Otherwise, a moment inside regular hours (9:30-4pm New York) uses SPY's 5-minute bar it falls in (the bar's open,
   so within 5 minutes and never later than the moment); a moment while the market is closed uses the last close before
   it. So a trade opened at 2pm is not charged with the S&P's move that morning (the old close-to-close rule did that,
   and showed a brand-new trade "behind the S&P" before it had a chance to move). If the 5-minute bars can't be
@@ -108,6 +111,19 @@ def level_at(ts, dates: list[str], closes: list[float], at: Optional[Callable] =
     return level_before(ts, dates, closes)
 
 
+def _spy_open(t: dict, dates: list[str], closes: list[float], at: Optional[Callable]) -> Optional[tuple[str, float]]:
+    """Where the trade's S&P leg starts: SPY's live price recorded the moment it opened ("spy_open", options trades
+    opened from 2026-12-14), else SPY rebuilt at that moment (level_at)."""
+    try:
+        s = float(t.get("spy_open") or 0)
+    except (TypeError, ValueError):
+        s = 0.0
+    day = _open_day(t.get("opened_at"))
+    if s > 0 and day is not None:
+        return day.isoformat(), s
+    return level_at(t.get("opened_at"), dates, closes, at)
+
+
 def compare(trades: list[dict], dates: list[str], closes: list[float], live: Optional[float],
             at: Optional[Callable] = None) -> dict:
     """trades: {id, cost, pnl, opened_at, closed_at (None = still open), position_type}.
@@ -121,7 +137,7 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
         opt = t.get("position_type") == "options"
         if opt and t.get("match") is None:
             continue  # an options trade is only compared at the S&P amount that moved like it (see the docstring)
-        a = level_at(t.get("opened_at"), dates, closes, at)
+        a = _spy_open(t, dates, closes, at)
         if a is None:
             continue
         if t.get("closed_at"):
@@ -190,12 +206,14 @@ def _trades(portfolio: dict) -> list[dict]:
                     "ticker": p.get("ticker")})
     for o in portfolio.get("option_positions") or []:
         out.append({"id": f"opt:{o.get('position_id')}", "cost": o.get("set_aside"), "pnl": o.get("pnl"),
-                    "opened_at": o.get("opened_at"), "closed_at": None, "position_type": "options", "_opt": o})
+                    "opened_at": o.get("opened_at"), "closed_at": None, "position_type": "options", "_opt": o,
+                    "spy_open": o.get("open_spy")})
     for c in portfolio.get("closed_trades") or []:
         out.append({"id": f"{c.get('kind')}:{c.get('id')}", "cost": c.get("cost"), "pnl": c.get("pnl"),
                     "opened_at": c.get("opened_at"), "closed_at": c.get("closed_at"),
                     "position_type": c.get("position_type") or c.get("kind"), "ticker": c.get("ticker"),
-                    "_opt": c if c.get("kind") == "options" else None})
+                    "_opt": c if c.get("kind") == "options" else None,
+                    "spy_open": c.get("open_spy") if c.get("kind") == "options" else None})
     return out
 
 

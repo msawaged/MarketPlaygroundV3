@@ -4955,3 +4955,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{strategy.py,library.py,engine.py}, backend/v4/tests/test_early_exercise.py (new),
   frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/{expert_review,agent_handoff}.md,
   docs/hq/status/builder.json.
+
+## 2026-12-14 ~16:00 UTC (Polish, key `polish`): practice options start their S&P comparison at SPY's live price when they open
+- No new HQ messages (latest #3). Live public pages clean at 390. Builder's early-exercise line checked by hand on a
+  long put (tree $0.39 -> $39 a contract) ✓.
+- Bug: a brand-new options trade could read "behind the S&P by $328" seconds after opening: its S&P leg started at SPY
+  rebuilt for the moment (5-minute bar, or the last close outside 9:30-4 / when bars fail) but ended at SPY's live
+  price, while the trade itself opened at the live price (at any hour; 23/5 stocks make this common).
+- `option_positions.open_spy` (new column, ALTER TABLE like open_spot): `market.latest_price("SPY")` at open, None if
+  it fails. positions()/closed() return `open_spy`; `benchmark._trades` passes it as `spy_open`; `benchmark._spy_open`
+  uses it, else `level_at` as before. Older trades unchanged. Share trades unchanged (they fill at the open).
+- Files: backend/v4/{practice_options,benchmark}.py, backend/v4/tests/{test_benchmark,test_paper}.py,
+  frontend/src/components/PracticePage.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
