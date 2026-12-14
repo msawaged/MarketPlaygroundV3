@@ -17,7 +17,9 @@ const PROPER = new Set(['iran', 'israel', 'china', 'canada', 'mexico', 'europe',
   // Nationalities and places the -ian / -ese rule misses; same list as backend seeder._PROPER.
   'american', 'african', 'asian', 'european', 'korean', 'chilean', 'mexican', 'british', 'spanish', 'irish',
   'danish', 'swedish', 'finnish', 'turkish', 'scottish', 'french', 'german', 'dutch', 'swiss', 'greek', 'thai',
-  'israeli', 'argentine', 'texas', 'california', 'florida']);
+  'israeli', 'argentine', 'texas', 'california', 'florida',
+  'venezuelan', 'cuban', 'kenyan', 'moroccan', 'filipino', 'pakistani', 'iraqi', 'qatari', 'kuwaiti', 'emirati',
+  'omani', 'yemeni', 'nepali', 'bangladeshi']);
 const NEGATED = /\b(not|no|never|won't|can't|cannot|don't|doesn't|isn't|aren't|wasn't|weren't|shouldn't|wouldn't)\b|n['’]t\b/i;
 
 // A plain describing word in front of a name ("Weaker North American car demand", "Stricter Indian tariffs",
@@ -51,7 +53,8 @@ export function lowerFirst(s) {
   // A capitalised second word makes a two-word name ("Hong Kong"), unless it's an acronym ("Cheaper AI chips").
   if (/[A-Z0-9]/.test(core.slice(1)) || bare !== core
       || (/^[A-Z]/.test(second) && !/^[A-Z0-9]{2}/.test(second) && !modifiesName(bare, second))
-      || PROPER.has(bare.toLowerCase()) || /(ian|ese)$/.test(bare)) return text;
+      || PROPER.has(bare.toLowerCase()) || /(ian|ese)$/.test(bare)
+      || (/n$/i.test(bare) && PROPER.has(bare.toLowerCase().slice(0, -1)))) return text; // Venezuelan, Korean
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 

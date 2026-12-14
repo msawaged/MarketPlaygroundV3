@@ -101,6 +101,9 @@ _PROPER = {
     "american", "african", "asian", "european", "korean", "chilean", "mexican", "british", "spanish", "irish",
     "danish", "swedish", "finnish", "turkish", "scottish", "french", "german", "dutch", "swiss", "greek", "thai",
     "israeli", "argentine", "texas", "california", "florida",
+    # Live Dec 8 and Dec 14: "I don't think venezuelan oil/gas output ..." (-an on a place, not -ian).
+    "venezuelan", "cuban", "kenyan", "moroccan", "filipino", "pakistani", "iraqi", "qatari", "kuwaiti", "emirati",
+    "omani", "yemeni", "nepali", "bangladeshi",
 }
 
 
@@ -162,6 +165,7 @@ def _lower_first(sentence: str, context: str = "") -> str:
             or (second[:1].isupper() and not re.match(r"[A-Z0-9]{2}", second)  # Hong Kong, Social Security (not "Cheaper AI")
                 and not _modifies_name(bare, second, context))                 # not "Weaker North American", "New African"
             or bare.lower() in _PROPER or re.search(r"(ian|ese)$", bare)       # common names, Canadian, Chinese
+            or (bare.lower().endswith("n") and bare.lower()[:-1] in _PROPER)  # a place + n: Venezuelan, Korean
             or _name_in(bare, context)):                                       # capitalised mid-sentence elsewhere
         return sentence
     return w[0].lower() + sentence[len(w[0]):] if w[0].isupper() else sentence

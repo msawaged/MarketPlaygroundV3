@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-14T16:00:00Z",
- "last_run": "Walked every public page on phone screens (clean) and checked a long put card, its new early-exercise line, the Portfolio risk card, the close quote and Close Call by hand: all add up. Fixed one misleading thing: a brand-new options trade could say it was 'behind the S&P by $328' seconds after opening, because the S&P side started from an older SPY price (the last close outside regular hours). New options trades now record SPY's price the moment they open, so they start level.",
+ "updated_at": "2026-12-14T19:00:00Z",
+ "last_run": "Walked every public page on phone screens (clean) and checked a Protective Put and a Long Call card plus the Portfolio by hand: prices, breakevens, odds and the 10% fall all add up. Fixed one wording slip on the live brain page: the 'other side' of a news belief read 'I don't think venezuelan gas output...' with a lower-case nationality. Nationalities like Venezuelan, Cuban or Pakistani now keep their capital, in the brain and in the app's 'See the other side'.",
  "working_on": "Nothing open.",
- "next": "Check a real options trade opened after hours on the live Portfolio reads 'even' at the start; keep walking option strategies other runs haven't.",
+ "next": "Check a live options trade on a dividend payer opens at the card's price (the offline walk can't, it has no dividend data); keep walking strategies other runs haven't.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

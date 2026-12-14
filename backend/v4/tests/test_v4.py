@@ -1624,6 +1624,11 @@ def test_opposite_side_keeps_names_and_acronyms_capitalised():
     assert f("Canadian plant closures will shift output") == "Canadian plant closures will shift output"
     assert f("Fresenius will win clinics", "rivals lose to Fresenius in China") == "Fresenius will win clinics"
     assert f("Cheap chips will spread") == "cheap chips will spread"
+    # Live Dec 8 / Dec 14: "I don't think venezuelan gas output will expand" (a place + n, not -ian / -ese).
+    assert f("Venezuelan gas output will expand") == "Venezuelan gas output will expand"
+    assert f("Cuban tourism will recover") == "Cuban tourism will recover"
+    assert f("Pakistani cement demand will rise") == "Pakistani cement demand will rise"
+    assert f("Green hydrogen will scale up") == "green hydrogen will scale up"
     assert f("A Democratic Congress will block it") == "a Democratic Congress will block it"
     assert f("Data center demand will rise") == "data center demand will rise"
     # Live Nov 21: "I don't think Tungsten supply outside China will tighten" (the summary named "the Sunrise Tungsten

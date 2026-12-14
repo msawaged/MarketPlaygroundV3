@@ -31,3 +31,8 @@ assert.equal(shortName('SPDR S&P 500 ETF Trust'), 'SPDR S&P 500 ETF Trust');
 assert.equal(shortName('The Southern Company'), 'The Southern Company');
 assert.equal(shortName(null), '');
 console.log('shortName ok');
+
+// Live Dec 8 / Dec 14: "I don't think venezuelan gas output will expand".
+assert.equal(oppositeOf('Venezuelan gas output will expand, giving Western oil majors new supply'),
+  "I don't think Venezuelan gas output will expand, giving Western oil majors new supply");
+assert.equal(lowerFirst('Green hydrogen will scale up'), 'green hydrogen will scale up');

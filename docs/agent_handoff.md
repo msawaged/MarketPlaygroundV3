@@ -5015,3 +5015,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   calls but 15 call dates, overlap_floor true). See docs/feature_ideas.md 2026-12-14.
 - Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/{research_ideas,feature_ideas,agent_handoff}.md,
   docs/hq/status/scout.json.
+
+## 2026-12-14 ~19:00 UTC (Polish, key `polish`): "Venezuelan" keeps its capital on the other side of a hunch
+- No new HQ messages (latest #3). Live public pages clean at 390; Protective Put and Long Call cards checked by hand.
+- /live showed "I don't think venezuelan gas output will expand" (also Dec 8). `seeder._lower_first` and
+  `lib/text.js lowerFirst` now keep a first word that is a listed place + "n" (Venezuelan, Korean), and both PROPER
+  lists add demonyms (Cuban, Kenyan, Pakistani, Qatari, Emirati, ...). Keep the two lists in step.
+- Files: backend/v4/seeder.py, backend/v4/tests/test_v4.py, frontend/src/lib/{text.js,text.test.mjs},
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

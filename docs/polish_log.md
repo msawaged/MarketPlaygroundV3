@@ -3820,3 +3820,28 @@ backend/v4/{practice_options,benchmark}.py, backend/v4/tests/{test_benchmark,tes
 frontend/src/components/PracticePage.jsx.
 Noted, not changed: card $4,304 vs opened $4,302 (premium rounding, known); the per-strike card prices an in-the-money
 call at the put's IV (which carries the put's early-exercise premium), which the new early-exercise line doesn't mention.
+
+## 2026-12-14 (~18:20-19:00 UTC = Mon 1:20-2 PM ET, market open; thirty-third run for Dec 10-14)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (/trending ~108 s to network-idle on a cold load). No new HQ
+messages (latest #3). /live: 33,158 real-time + 109,786 practice = 142,944 graded ✓; "vs S&P" DE -0.3% - β x -0.6% =
++0.1 ✓ (β 0.67).
+Signed in locally (offline server, throwaway SQLite) at 390: "AI chip demand keeps growing", Bold, $5,000, 3 months,
+Options, Protect what I own -> NVDA Protective Put $165 Mar 19, 2027 at $5.80 (BS at 39.8%, 95 days: $5.80 ✓): $18,500
++ $580 = $19,080 ✓, breakeven $190.80 ✓, worst case (185 - 165 + 5.80) x 100 = $2,580 ✓, ±20% -$2,580 / +$3,120 ✓,
+odds 42% / 30% ✓, delta 100 - 23.7 = +76 sh ✓; Portfolio 10% S&P fall repriced -$2,137 vs straight-line 76.3 x $37.74
+= $2,880 ✓. "Travel more next summer", Bold, $1,000, 6 months, Biggest upside -> DAL Long Call $56 Jun 17, 2027 $6.55,
+breakeven $62.55 ✓, +20% +$705 (108%) ✓, flat -$455 ✓, odds 35% / 46% ✓ (N(d2) with $0.30 dividends escrowed).
+Found: /live's "Just learned" showed "I don't think venezuelan gas output will expand, giving Western oil majors new
+supply" (learned 18:22 UTC today; the same slip on Dec 8, "venezuelan oil output"). The opposite-side writer keeps a
+first word's capital for listed names and -ian / -ese nationalities, but "Venezuelan" is a place + n, so it was
+lower-cased. A finance reader sees a broken proper noun on the brain's front page.
+Changed: `seeder._lower_first` and the app's `lib/text.js lowerFirst` (the Moving-now "other side") keep the capital
+when the word is a listed place + "n" (Venezuelan, Korean, Cuban ...), and both PROPER lists gain demonyms the rules
+miss (Venezuelan, Cuban, Kenyan, Moroccan, Filipino, Pakistani, Iraqi, Qatari, Kuwaiti, Emirati, Omani, Yemeni,
+Nepali, Bangladeshi). Beliefs already learned keep their text. Tests in test_v4.py and text.test.mjs.
+Noted, not changed: offline only, the DAL practice trade opened at $674 vs the card's $655 and said "prices are re-read
+from the latest quotes" though DAL hadn't moved; that's because the offline server has no market-data key, so
+`practice_options._divs` prices the trade without the $0.30 of dividends the card allows for. Live has the key; not a
+live bug, but the walk can't check that path offline.
