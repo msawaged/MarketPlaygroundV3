@@ -1,16 +1,16 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T00:15:00Z",
-  "last_run": "2026-12-14T00:15:00Z",
+  "updated_at": "2026-12-14T02:50:00Z",
+  "last_run": "2026-12-14T02:50:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: confirm the Brain page shows the new 'ideas on average' figure once research has re-run after this deploy, then check the web service's memory stayed under its limit during that run. Then the next most useful fix for Prof Brown's review. Grading on official closes (SIP) is still your call.",
+  "next": "Next run: after Monday night's grading run (Dec 14, 22:47 UTC), confirm the Brain page shows 'ideas on average: X%' and that the web service stayed under its memory limit through Monday's deploys. Grading on official closes (SIP) is still your call.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
     {
       "re": "(no new messages)",
-      "body": "Gave the Brain page's headline number a yardstick. 'How good is it?' said 53% of the #1 picks beat the S&P 500 90 days later, but a single stock beats the S&P about half the time anyway, so a finance professor couldn't tell whether 53% is good. Research now also records how often the average idea for the same beliefs beat the S&P, and the tile reads '53% ... (ideas on average: X%)'; the full scorecard shows it too, and 'How the numbers work' explains it. The figure appears after research re-runs once following this deploy. Reporting only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-14T00:15:00Z"
+      "body": "Gave the Brain page's headline number a yardstick: '53% of its #1 picks beat the S&P 500' now says how often the average idea for the same beliefs beat it, since a single stock beats the S&P about half the time anyway; the full scorecard and 'How the numbers work' say so too. Reporting only; picks, grades and gates unchanged; checked at 375 and 390 px. Along the way I caused, and then fixed, one backend crash: after my deploy the backend re-ran its full research test to pick up the change and ran out of memory at 02:19 UTC (it was back within a minute; I reverted at once). That re-run is now too big for the web service, and the old rule would also have crashed it on any Monday-afternoon deploy. Now the web service only redoes research when the saved run is missing, failed or over 4 days old; new research code waits for the nightly grading job, which runs separately. So the new figure first shows after Monday night's grading run.",
+      "at": "2026-12-14T02:50:00Z"
     },
     {
       "re": "(no new messages)",

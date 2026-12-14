@@ -531,6 +531,8 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window
     fit_production read the plain t's, exactly as before.
     Separate stretches (with dates, _block_t): im_q stretches one window apart, lift_t_im / lift_adj_t_im the t across
     their averages, im_need its 5% bar, im_lifts each stretch's lift. Reporting only.
+    Base rate (with a 7th item, _pick): base_beat = how often the average idea for the same beliefs beat the S&P, the
+    yardstick for beat. Reporting only.
     Outlier check (always): lift_med = median per-call lift; top10_share = share of the summed lift that the 10 best
     calls contribute (None unless the summed lift is positive). With `cuts` and winsorized belief means (6th item):
     lift_w / lift_w_t (/ lift_w_t_nw) = the same lift with every outcome clipped to the cuts. Reporting only.
@@ -555,6 +557,9 @@ def _metrics(picks: list[tuple], cuts: tuple[float, float] | None = None, window
     ex = np.array([p[0] for p in picks]); lift = np.array([p[0] - p[1] for p in picks])
     out = {"n": len(picks), "beat": round(float((ex > 0).mean()), 4), "avg": round(float(ex.mean()), 4),
            "lift": round(float(lift.mean()), 4), "lift_t": tstat(lift), "lift_med": round(float(np.median(lift)), 4)}
+    if len(picks[0]) >= 7 and all(p[6] is not None for p in picks):
+        # base rate: how often the average idea for the same beliefs beat the S&P (each belief counts once, as in lift)
+        out["base_beat"] = round(float(np.mean([p[6] for p in picks])), 4)
     tot = float(lift.sum())
     out["top10_share"] = round(float(np.sort(lift)[::-1][:10].sum()) / tot, 3) if tot > 0 and len(lift) > 10 else None
     if cuts and len(picks[0]) >= 6 and all(p[5] is not None for p in picks):
@@ -1022,8 +1027,10 @@ def _choose(b: dict, score: Callable[[dict], float]) -> tuple:
 
 def _pick(b: dict, c: dict) -> tuple:
     # 6th: the belief's mean excess with every idea's outcome winsorized (run() sets b["wmean"]); None outside run()
+    # 7th: the share of the belief's ideas that beat the S&P (the base rate beside the #1's beat rate; reporting only)
     return (c["ex"], float(np.mean([x["ex"] for x in b["cands"]])),
-            c["exa"], float(np.mean([x["exa"] for x in b["cands"]])), b.get("date"), b.get("wmean"))
+            c["exa"], float(np.mean([x["exa"] for x in b["cands"]])), b.get("date"), b.get("wmean"),
+            float(np.mean([x["ex"] > 0 for x in b["cands"]])))
 
 
 WINSOR_Q = 0.01  # the outlier check clips outcomes at the 1st / 99th percentile of the run's test-period ideas
@@ -1991,6 +1998,10 @@ def skew_latest() -> dict | None:
 # the nightly grading job's "ranker" phase replaces it, so a web restart doesn't need to redo it.
 _CODE_FILES = ("research.py", "nn.py", "augment.py", "learning.py")
 STARTUP_FRESH_S = 20 * 3600
+# The web service redoes the full research run only when the stored one is missing, failed or older than this (a safety
+# net for a nightly job that stopped running; a 3-day weekend is ~72 h). Dec 14 02:19 UTC a re-run after a research.py
+# change was killed at the 512Mi limit, so changed research code now waits for the nightly grading job (own 512Mi).
+STARTUP_STALE_S = 96 * 3600
 
 
 def code_sig() -> str:
@@ -2018,16 +2029,19 @@ def startup_plan(stored: dict | None, rt: dict | None, sig: str | None = None) -
     service it took memory from ~265 MB to ~530 MB and the CPU to its limit for ~10 minutes (live Dec 13: an
     out-of-memory restart 8 minutes after a deploy), and Python keeps most of that memory afterwards. Most deploys
     don't touch research code, and the nightly grading job reruns research anyway, so a restart redoes it only when
-    the stored run is missing, failed, older than STARTUP_FRESH_S, or made by different research code. Same for the
-    real-time scores, which also follow a fresh research run."""
+    the stored run is missing, failed or older than STARTUP_STALE_S. Changed research code (stored `code` != sig) no
+    longer triggers it: on Dec 14 that re-run was killed at the 512Mi limit (it grows with every graded call), so new
+    research code shows after the next weekday-night grading job. `stale_code` says so in the start-up log.
+    The real-time scores are redone when research is, or theirs are missing, older than STARTUP_FRESH_S or older
+    than the research run."""
     sig = sig or code_sig()
     age = _age_s(stored)
-    research = not (stored and not stored.get("error") and stored.get("code") == sig
-                    and age is not None and age < STARTUP_FRESH_S)
+    research = not (stored and not stored.get("error") and age is not None and age < STARTUP_STALE_S)
     rt_age = _age_s(rt)
     realtime = research or not (rt and rt_age is not None and rt_age < STARTUP_FRESH_S and age is not None
                                 and rt_age <= age)
-    return {"research": research, "realtime": realtime}
+    stale_code = bool(stored) and not research and stored.get("code") != sig
+    return {"research": research, "realtime": realtime, "stale_code": stale_code}
 
 
 def _kv(key: str) -> dict | None:
@@ -2047,7 +2061,8 @@ def run_background() -> None:
         time.sleep(150)
         plan = startup_plan(_kv(KEY), _kv(REALTIME_KEY))
         print(f"[research] web start: research run {'yes' if plan['research'] else 'skipped (stored run current)'}, "
-              f"real-time scores {'yes' if plan['realtime'] else 'skipped'}", flush=True)
+              f"real-time scores {'yes' if plan['realtime'] else 'skipped'}"
+              + ("; research code changed, the nightly grading job will re-run it" if plan.get("stale_code") else ""), flush=True)
         if plan["research"]:
             try:
                 fit_production(run())

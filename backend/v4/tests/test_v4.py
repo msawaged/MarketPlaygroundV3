@@ -2348,7 +2348,7 @@ def test_research_walk_forward_runs_and_stores(monkeypatch):
     assert db.query_one("SELECT v FROM kv_cache WHERE k = ?", (research.KEY,))
     # the stored run names the research code that made it, so a web restart can skip redoing it (startup_plan)
     assert out["code"] == research.code_sig()
-    assert research.startup_plan(out, None) == {"research": False, "realtime": True}
+    assert research.startup_plan(out, None) == {"research": False, "realtime": True, "stale_code": False}
     pb = out["luck"]["pbo"]  # "would we have picked the winner?" rides along (reporting only)
     assert pb.get("n_splits") == 70 and "app (current #1)" not in pb["winners"]
     assert set(out["luck"]["pbo_learned"].get("winners") or {}) <= set(r) - {"app (current #1)"}

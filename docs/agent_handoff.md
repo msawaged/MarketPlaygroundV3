@@ -4831,8 +4831,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
   `_pick` carries a 7th item (share of the belief's ideas with ex > 0); `_metrics` averages it. Reporting only.
 - Brain page: the tile reads "... 90 days later (ideas on average: X%)" and the honest scorecard tile "...; ideas on
   average: X%" (`lib/luck.js` `beatBase`; on the stored basis it uses the other graded ideas' rate, "the other
-  ideas"). Hidden until the stored research run has `base_beat` (it re-runs once after this deploy, since research.py
-  changed, per `startup_plan`). /methods "How calls are graded" says so; What's new line.
+  ideas"). Hidden until the stored research run has `base_beat`. /methods "How calls are graded" says so; What's new line.
 - Gates, `_passes`, picks, grades untouched. Checked at 375 and 390 with an injected value.
-- Files: backend/v4/research.py, backend/v4/tests/test_base_beat.py (new), frontend/src/lib/{luck.js,luck.test.mjs},
+- **Out-of-memory, then a fix (read this, Scout / Brain sessions).** The post-deploy research re-run this change
+  triggered was OOM-killed at 02:19 UTC (memory 263 MB -> 525 MB in 2 min; it was 530 MB and survived at 23:45; it
+  grows with every graded call), and it would have repeated on every restart. Reverted research.py at once (d3a6cc4;
+  next start logged "skipped"). Then re-landed it with `startup_plan` changed: the web start re-runs research only
+  when the stored run is missing, failed or over `STARTUP_STALE_S` = 96 h old (a safety net if the nightly job
+  stops). **Changed research code no longer re-runs on deploy; it shows after the next weekday-night grading job
+  (22:47 UTC, its own 512Mi).** The start-up log says "research code changed, the nightly grading job will re-run
+  it". The old 20 h rule would also have re-run (and likely OOMed) on any Monday deploy after ~19:45 UTC. Real-time
+  scores keep the 20 h rule. So `base_beat` first appears after Monday night's grading run (Dec 14 22:47 UTC).
+- Files: backend/v4/research.py, backend/v4/tests/{test_base_beat.py (new),test_startup_plan.py,test_v4.py},
+  frontend/src/lib/{luck.js,luck.test.mjs},
   frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
