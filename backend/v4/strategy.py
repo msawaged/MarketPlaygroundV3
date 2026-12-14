@@ -213,7 +213,7 @@ TREE_STEPS = 400
 
 def early_exercise_premium(spot: float, strike: float, t_years: float, vol: float, kind: str,
                            divs: Optional[list] = None, as_of: Optional[date] = None,
-                           steps: int = TREE_STEPS) -> float:
+                           steps: int = TREE_STEPS, rate: Optional[float] = None) -> float:
     """What the right to exercise early adds to an option, $ a share (2026-12-14): the American minus the European
     value on one Cox-Ross-Rubinstein binomial tree, at the same vol, RISK_FREE and cash dividends as bs_price.
 
@@ -221,8 +221,10 @@ def early_exercise_premium(spot: float, strike: float, t_years: float, vol: floa
     each node the price you could exercise against adds back the ones not yet paid (valued to that node). Taking the
     difference on one tree (a control variate) cancels most of the tree's own error, so bs_price + this premium is
     the American value. Puts: worth something whenever the rate is above zero. Calls: only with a dividend due.
-    Reporting only: no price in the app uses it."""
+    Reporting only: no price in the app uses it. `rate`: the rate to run the tree at (default RISK_FREE; ratecheck
+    passes the rate it is solving for)."""
     import numpy as np
+    r = RISK_FREE if rate is None else float(rate)
     if t_years <= 0 or vol <= 0 or strike <= 0 or spot <= 0:
         return 0.0
     ds = []  # (years from now to the ex-date, $ a share)
@@ -242,14 +244,14 @@ def early_exercise_premium(spot: float, strike: float, t_years: float, vol: floa
     dt = t_years / n
     u = math.exp(vol * math.sqrt(dt))
     dn = 1.0 / u
-    growth = math.exp(RISK_FREE * dt)
+    growth = math.exp(r * dt)
     p = (growth - dn) / (u - dn)
     if not 0.0 < p < 1.0:
         return 0.0
     disc = 1.0 / growth
 
     def to_come(t: float) -> float:  # value at time t of the dividends whose ex-date is after t
-        return sum(a * math.exp(-RISK_FREE * (tx - t)) for tx, a in ds if tx > t + 1e-12)
+        return sum(a * math.exp(-r * (tx - t)) for tx, a in ds if tx > t + 1e-12)
 
     s0 = spot - to_come(0.0)
     if s0 <= 0:

@@ -4984,3 +4984,23 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Murad asked for white-label/merch product research: doc "MuLabs white-label product finds"
   (https://claude.ai/artifact/M2v9dLnFpX1Hi9eCwBr46X). Nothing bought or ordered.
 - Files: site/products/merch/index.html, site/index.html, docs/agent_handoff.md, docs/hq/status/web.json.
+
+## 2026-12-14 ~18:40 UTC (Builder, key `builder`): rate check takes early-exercise value off American quotes
+- With the counts in, the 18:13 run showed it: SPY's 8 expirations
+  read the rate at -8% to -21% a year (QQQ -7% to +11%), each uncertain by 2-5 points. Listed options are American, and
+  in-the-money puts carry early-exercise value that bends call-minus-put down at high strikes; a binomial tree says
+  that alone tilts 1-2 month SPY readings by 9-15 points (the module had called it "small").
+- `ratecheck._implied(..., premium)` now takes the tree's early-exercise premium (`strategy.early_exercise_premium`,
+  new optional `rate=` arg, default RISK_FREE so nothing else changes) off each mid, at the strike's listed IV and the
+  fund's cash dividends (`market.cash_dividends` -> `dividend_schedule`), and solves for the rate at which the
+  corrected mids read back the same rate (secant; plain repetition diverges, the map's slope is ~3). SE = fit SE /
+  |slope - 1|. Each expiration keeps `raw` (uncorrected); a usable report keeps `raw` per fund. 200-step trees;
+  a full live-sized run takes ~12 s in the hourly cron. MAX_SE, MIN_STRIKES, MAX_GAP unchanged.
+- `summary()` returns `{"unread": True, "day", "typical_se", "max_se"}` when no check has read a rate; /methods
+  (`rateCheckText`) now says so ("too scattered to read it to within a point ... ±3.4 points") instead of hiding, and
+  on a good report says what the raw quotes would read and that early-exercise value comes off first.
+- **Reporting only: RISK_FREE stays 4%**; prices, odds, grades, gates untouched. Whether the corrected readings pass
+  the 1-point bar is up to the next live runs (hourly from 11 am ET until one passes); the quotes are Alpaca's
+  indicative feed, which may stay too scattered.
+- Files: backend/v4/{ratecheck,strategy,seeder}.py, backend/v4/tests/test_ratecheck.py,
+  frontend/src/lib/{methods.js,methods.test.mjs}, docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -88,5 +88,13 @@ console.log('methods tests passed');
   assert.match(one, /On Dec 14, SPY's own listed options implied 3\.68%/);
   assert.equal(methodsView(f).rateCheck, '');
   assert.equal(methodsView({ ...f, ratecheck: { ...rc, per: [] } }).rateCheck, '');
+  // the uncorrected reading, when the report has it
+  const raw = methodsView({ ...f, ratecheck: { ...rc, per: [{ ...rc.per[0], raw: -0.1123 }, { ...rc.per[1], raw: -0.0412 }] } }).rateCheck;
+  assert.match(raw, /Read straight off the quotes, it would come out -11\.23% \(SPY\) and -4\.12% \(QQQ\)\. So the check first takes/);
+  assert.doesNotMatch(t, /Read straight off/);
+  // no check has read a rate yet (Dec 14's first runs): say so instead of nothing
+  const un = methodsView({ ...f, ratecheck: { unread: true, day: '2026-12-14', used: 0.04, typical_se: 0.0273, max_se: 0.01 } }).rateCheck;
+  assert.match(un, /On Dec 14 their quotes were too scattered to read it to within a point \(each expiration's reading was uncertain by about ±2\.7 points, against a bar of ±1\), so there's no comparison yet\. The app keeps its flat 4%\./);
+  assert.match(methodsView({ ...f, ratecheck: { unread: true, day: '2026-12-14', used: 0.04 } }).rateCheck, /within a point, so there's no/);
 }
 console.log('rate check text tests passed');

@@ -6,9 +6,15 @@ Put-call parity: for one expiration, call - put = S e^{-qT} - K e^{-rT} at every
 fall in a straight line across strikes with slope -e^{-rT}. The slope gives the market's rate (the same rate a box
 spread locks in), and the dividends drop out with the intercept. Read at the middle of bid and ask, near the money
 (within BAND of the price), on expirations MIN_DAYS to MAX_DAYS out, while the market is open (outside hours the
-call and put quotes can be set at different moments). Listed SPY and QQQ options are American: a put deep enough in
-the money carries a little early-exercise value, which tilts the line and reads the rate a little low; near the money
-that is small, and the report says so.
+call and put quotes can be set at different moments).
+
+Listed SPY and QQQ options are American, and that is NOT small here (2026-12-14): a put's early-exercise value grows
+with how far it is in the money, which bends call-minus-put down at the high strikes. The first live runs read SPY's
+rate at -8% to -21% a year from the raw mids; a binomial tree says early exercise alone tilts the line by 9-15 points
+on 1-2 month SPY options. So each strike's mids are first turned into European ones: the tree's early-exercise
+premium (strategy.early_exercise_premium, at the strike's own listed vol and the fund's cash dividends) comes off the
+put, and off the call when a dividend is due. The premium depends on the rate being solved for, so the rate is the
+one at which the corrected mids read back that same rate (secant method). `raw` keeps the uncorrected reading.
 
 Reporting only: nothing here changes a price, odd, grade, pick or gate. The rate the app prices with stays
 strategy.RISK_FREE; /methods shows the two side by side."""
@@ -29,6 +35,8 @@ MIN_STRIKES = 8                   # call and put both quoted tightly at this man
 MAX_GAP = 0.10                    # a leg's bid/ask gap at most 10% of its mid (or 10 cents)
 FROM_HOUR = 11                    # New York time: quotes have settled after the open
 MAX_SE = 0.01                     # an expiration's rate is kept only if its standard error is under 1 point
+TREE_STEPS = 200                  # binomial steps for the early-exercise correction (premium differences, ~1 cent)
+ROUNDS = 4                        # secant rounds (x2) solving for the rate the corrected mids read back
 
 
 def _mid(r: dict) -> Optional[float]:
@@ -55,18 +63,59 @@ def _fit(pts: list[tuple[float, float]]) -> Optional[tuple[float, float, float]]
     return b, a, math.sqrt(sse / (n - 2) / sxx)
 
 
-def implied_rate(rows: list[dict], years: float, spot: float) -> Optional[dict]:
+def implied_rate(rows: list[dict], years: float, spot: float, premium: Optional[Callable] = None) -> Optional[dict]:
     """The rate one expiration's call and put quotes imply (put-call parity across strikes), or None when too few
-    strikes are quoted tightly enough. One pass drops strikes more than 4 typical errors off the line (a stale quote)."""
-    got = _implied(rows, years, spot)
+    strikes are quoted tightly enough. One pass drops strikes more than 4 typical errors off the line (a stale quote).
+    premium(strike, kind, vol, rate) -> $ a share of early-exercise value to take off each mid (American quotes);
+    None reads the mids as they are."""
+    got = _implied(rows, years, spot, premium)
     return got if "rate" in got else None
 
 
-def _implied(rows: list[dict], years: float, spot: float) -> dict:
+def _implied(rows: list[dict], years: float, spot: float, premium: Optional[Callable] = None) -> dict:
     """implied_rate, or on failure {"why": ...} with the counts that say where it fell short (2026-12-14: the first
     two live runs found no usable expiration for SPY or QQQ and stored nothing that said why)."""
     if years <= 0 or spot <= 0:
         return {"why": "no time left"}
+    raw = _fit_rate(rows, years, spot)
+    if premium is None or "rate" not in raw:
+        return raw
+    from .strategy import RISK_FREE
+    ivs = sorted(float(r["iv"]) for r in rows if r.get("iv"))
+    typical = ivs[len(ivs) // 2] if ivs else 0.2
+
+    def f(rate):  # the rate the mids read once the premium at `rate` comes off
+        return _fit_rate(rows, years, spot, lambda r: _prem(premium, r, typical, rate))
+
+    # Solve f(rate) = rate. The premium grows fast with the rate (f's slope is about 3 on 1-month SPY options), so
+    # plain repetition runs away from the answer; the secant method finds it in a few rounds.
+    r0, r1 = RISK_FREE, RISK_FREE + 0.01
+    g0, g1 = f(r0), f(r1)
+    for _ in range(ROUNDS * 2):
+        if "rate" not in g0 or "rate" not in g1:
+            bad = g0 if "rate" not in g0 else g1
+            return dict(bad, raw=raw["rate"])
+        h0, h1 = g0["rate"] - r0, g1["rate"] - r1
+        if h1 == h0:
+            break
+        slope = (g1["rate"] - g0["rate"]) / (r1 - r0)
+        if abs(h1) < 5e-5:
+            # a shift e in what the mids read moves the answer by e / (slope - 1)
+            se = g1["se"] / max(abs(slope - 1.0), 0.1)
+            return {"rate": round(r1, 5), "se": round(se, 5), "strikes": g1["strikes"], "raw": raw["rate"]}
+        r2 = r1 - h1 * (r1 - r0) / (h1 - h0)
+        if not -0.05 < r2 < 0.15:
+            break
+        r0, g0, r1, g1 = r1, g1, r2, f(r2)
+    return {"why": "early-exercise correction didn't settle", "raw": raw["rate"]}
+
+
+def _prem(premium: Callable, r: dict, typical: float, rate: float) -> float:
+    return float(premium(float(r["strike"]), r.get("type"), float(r.get("iv") or typical), rate) or 0.0)
+
+
+def _fit_rate(rows: list[dict], years: float, spot: float, adj: Optional[Callable] = None) -> dict:
+    """The parity fit on the mids (each less adj(row), when given: the early-exercise premium)."""
     calls, puts = {}, {}
     n_band = n_wide = 0
     for r in rows:
@@ -78,6 +127,8 @@ def _implied(rows: list[dict], years: float, spot: float) -> dict:
         if m is None:
             n_wide += 1
             continue
+        if adj is not None:
+            m -= adj(r)
         (calls if r.get("type") == "call" else puts)[k] = m
     pts = sorted((k, calls[k] - puts[k]) for k in calls if k in puts)
     diag = {"quotes": n_band, "loose": n_wide, "pairs": len(pts)}
@@ -105,14 +156,41 @@ def _implied(rows: list[dict], years: float, spot: float) -> dict:
     return {"rate": round(rate, 5), "se": round(se, 5), "strikes": len(pts)}
 
 
+def tree_premium(spot: float, t_years: float, divs: list, as_of: date) -> Callable:
+    """premium(strike, kind, vol, rate) for one expiration: the binomial tree's American minus European value."""
+    from .strategy import early_exercise_premium
+
+    def premium(k, kind, vol, rate):
+        return early_exercise_premium(spot, k, t_years, vol, kind, divs, as_of, steps=TREE_STEPS, rate=rate)
+    return premium
+
+
+def _upcoming(divs, today: date, exp: date) -> list:
+    """The fund's regular dividends with an ex-date before `exp` (declared, then projected at its usual cadence)."""
+    if not divs:
+        return []
+    from .strategy import dividend_schedule
+    try:
+        return [{"ex_date": d["ex_date"], "rate": d["rate"]} for d in dividend_schedule(divs, today, exp)["before"]]
+    except Exception:
+        return []
+
+
 def measure(u: str, chain: Optional[Callable] = None, price: Optional[Callable] = None,
-            years: Optional[Callable] = None, today: Optional[date] = None) -> dict:
-    """Every usable expiration of `u` MIN_DAYS..MAX_DAYS out, and their inverse-variance blend."""
+            years: Optional[Callable] = None, today: Optional[date] = None, divs: Optional[Callable] = None,
+            american: bool = True) -> dict:
+    """Every usable expiration of `u` MIN_DAYS..MAX_DAYS out, and their inverse-variance blend. american: take the
+    early-exercise premium off each mid first (see the module note)."""
     chain = chain or market.option_chain_near
     price = price or market.latest_price
     years = years or market.quote_years
+    divs = divs or market.cash_dividends
     today = today or market.now_ny().date()
     spot = float(price(u))
+    try:
+        paid = divs(u) or []
+    except Exception:
+        paid = []
     mid = today + timedelta(days=(MIN_DAYS + MAX_DAYS) // 2)
     rows = chain(u, spot, mid, days=(MAX_DAYS - MIN_DAYS) // 2, band=BAND) or []
     failed = not rows and chain is market.option_chain_near and market.option_feed_failed()
@@ -123,7 +201,9 @@ def measure(u: str, chain: Optional[Callable] = None, price: Optional[Callable] 
             by_exp.setdefault(e, []).append(r)
     exps, skipped = [], []
     for e in sorted(by_exp):
-        got = _implied(by_exp[e], years(e), spot)
+        t = years(e)
+        prem = tree_premium(spot, t, _upcoming(paid, today, e), today) if american else None
+        got = _implied(by_exp[e], t, spot, prem)
         row = {"expiration": e.isoformat(), "days": (e - today).days, **got}
         if "rate" in got and got["se"] < MAX_SE:
             exps.append(row)
@@ -138,6 +218,8 @@ def measure(u: str, chain: Optional[Callable] = None, price: Optional[Callable] 
     if exps:
         w = [1.0 / max(x["se"], 1e-5) ** 2 for x in exps]
         out["rate"] = round(sum(wi * x["rate"] for wi, x in zip(w, exps)) / sum(w), 5)
+        if all(x.get("raw") is not None for x in exps):  # what the mids read before the early-exercise correction
+            out["raw"] = round(sum(wi * x["raw"] for wi, x in zip(w, exps)) / sum(w), 5)
         out["se"] = round(1.0 / math.sqrt(sum(w)), 5)
         out["low"] = min(x["rate"] for x in exps)
         out["high"] = max(x["rate"] for x in exps)
@@ -167,13 +249,13 @@ def _n(x: float) -> float:
 
 
 def run(chain: Optional[Callable] = None, price: Optional[Callable] = None, years: Optional[Callable] = None,
-        today: Optional[date] = None) -> dict:
+        today: Optional[date] = None, divs: Optional[Callable] = None) -> dict:
     from .strategy import RISK_FREE
     now = datetime.now(timezone.utc).isoformat()
     per = []
     for u in UNDERLYINGS:
         try:
-            per.append(measure(u, chain, price, years, today))
+            per.append(measure(u, chain, price, years, today, divs))
         except Exception as e:  # one underlying failing shouldn't lose the other
             per.append({"underlying": u, "error": str(e)[:160], "expirations": []})
     ok = [p for p in per if p.get("rate") is not None]
@@ -233,11 +315,17 @@ def latest() -> Optional[dict]:
 
 
 def summary() -> Optional[dict]:
-    """The headline for /v4/methods: the blended rate, each underlying's, and the price effect of the gap."""
+    """The headline for /v4/methods: the blended rate, each underlying's, and the price effect of the gap. `raw`: what
+    the quotes read before the early-exercise correction. When no check has read a rate yet, {"unread": True, ...} with
+    how uncertain each expiration's reading was (the page says so instead of staying silent)."""
     r = latest()
-    if not r or r.get("error"):
+    if not r:
         return None
-    per = [{"underlying": p["underlying"], "rate": p["rate"], "low": p["low"], "high": p["high"],
+    if r.get("error"):
+        ses = sorted(x["se"] for p in r.get("per") or [] for x in p.get("skipped") or [] if x.get("se") is not None)
+        return {"unread": True, "day": r.get("day"), "used": r.get("used"),
+                "typical_se": ses[len(ses) // 2] if ses else None, "max_se": MAX_SE}
+    per = [{"underlying": p["underlying"], "rate": p["rate"], "low": p["low"], "high": p["high"], "raw": p.get("raw"),
             "n": len(p["expirations"]), "min_days": min(x["days"] for x in p["expirations"]),
             "max_days": max(x["days"] for x in p["expirations"])}
            for p in r.get("per") or [] if p.get("rate") is not None]

@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T14:45:00Z",
-  "last_run": "2026-12-14T14:45:00Z",
+  "updated_at": "2026-12-14T18:45:00Z",
+  "last_run": "2026-12-14T18:45:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: read the first live rate check on 'How the numbers work' (from 11 am ET today) and make sure SPY and QQQ each gave enough expirations; after Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
+  "next": "Next run: read the corrected rate check (hourly from 11 am ET until one passes). If the free quotes stay too scattered for the 1-point bar, say so plainly rather than loosen it. After Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-14T18:45:00Z",
+      "body": "Fixed the daily check of our flat 4% option rate against the market's. Its first live runs today read nothing, and a new record of why showed SPY's own options implying -8% to -21% a year. The cause: listed options are American, and the right to exercise early makes in-the-money puts dearer, which tilts the parity line enough to pull the reading down by 9-15 points (the code had assumed that effect was small). Now each option's early-exercise value (a binomial tree at its own volatility, with the fund's dividends) comes off its price first, and the rate is solved so the correction and the reading agree; a test checks it gets 4% back from American-priced quotes that read -4% raw. 'How the numbers work' no longer hides the check while it can't read a rate: it says the quotes were too scattered to read it to within a point, and by how much. Reporting only: prices stay at 4%, the 1-point bar is unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-14T14:45:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed an unexplained count on the Brain page. Under 'How good is it?' it said the #1's likely lead allows for luck 'across the 43 fixed rules we tested', while the luck check said 'We've tested 62 ways'. Nothing said where the other 19 went, and a finance professor would ask. Now it says '43 fixed rules among the 62 ways we tested', and the full scorecard names what's left out and why: 15 trained models and blends (fitted on the same calls, so they would count the same luck twice), the #1 as stored (it peeked at later results), 1 rule whose data is still filling in, and 2 ways no longer tested. 'How the numbers work' says so too. Wording only: the numbers, the luck bar, picks and gates are unchanged. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-13T14:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed a misleading label on the News page (the Polish agent's note). The news feed's time is when it posted a story, which can be days after the news: Sunday 4 AM it posted 'Birkenstock Shares Decline Following Annual Results', and the app marked BIRK's Friday move 'before this news' though the results were Friday's. Now when a story reports the share move itself, or its link is dated earlier than the post, the card no longer claims the move came first: it says 'news may predate this post' (or nothing, when the link shows the news came before that session). Other stories keep 'before this news'. Display only; picks, grading and gates unchanged. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-13T11:30:00Z"
     }
   ]
 }

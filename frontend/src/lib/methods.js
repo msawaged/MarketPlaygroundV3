@@ -73,10 +73,15 @@ const pct2 = (r) => `${(r * 100).toFixed(2)}%`;
 // (backend/v4/ratecheck.py), as one paragraph, or '' until there's a report.
 export function rateCheckText(rc) {
   const c = rc || {};
-  const per = (Array.isArray(c.per) ? c.per : []).filter((p) => num(p.rate) != null && num(p.n) > 0);
-  if (num(c.rate) == null || num(c.used) == null || !per.length) return '';
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(c.day || ''));
   const when = m ? `On ${MONTHS[+m[2] - 1]} ${+m[3]}` : 'On the last check';
+  if (c.unread && num(c.used) != null) {
+    // no check has read a rate yet: say so, and how far off each reading could be, rather than nothing
+    const se = num(c.typical_se) != null ? ` (each expiration's reading was uncertain by about ±${(c.typical_se * 100).toFixed(1)} points, against a bar of ±${+(num(c.max_se) ?? 0.01) * 100})` : '';
+    return `How close is that to the market's rate? Once a trading day we read the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money, after taking off what early exercise adds to each price). ${when} their quotes were too scattered to read it to within a point${se}, so there's no comparison yet. The app keeps its flat ${+(c.used * 100).toFixed(2)}%.`;
+  }
+  const per = (Array.isArray(c.per) ? c.per : []).filter((p) => num(p.rate) != null && num(p.n) > 0);
+  if (num(c.rate) == null || num(c.used) == null || !per.length) return '';
   const names = per.map((p) => p.underlying).join(per.length === 2 ? "'s and " : "'s, ") + "'s";
   const each = per.map((p) => `${p.underlying} ${pct2(p.rate)} on ${p.n} expiration${p.n === 1 ? '' : 's'} ${p.min_days === p.max_days ? `${p.min_days}` : `${p.min_days}–${p.max_days}`} days out`).join(', ');
   const gap = (c.used - c.rate) * 100;
@@ -89,7 +94,9 @@ export function rateCheckText(rc) {
     const odds = Math.abs(e.odds_pts) < 0.1 ? 'under 0.1 points' : `about ${Math.abs(e.odds_pts).toFixed(1)} points`;
     out.push(`Our ${usedTxt} is ${Math.abs(gap).toFixed(2)} points ${gap > 0 ? 'higher' : 'lower'}. That makes a ${e.days}-day at-the-money call about ${Math.abs(e.call_pct).toFixed(1)}% ${gap > 0 ? 'dearer' : 'cheaper'} (puts the other way) and moves Close Call's odds of a close above today's price by ${odds} (at ${Math.round(e.vol * 100)}% volatility).`);
   }
-  out.push('Listed SPY and QQQ options are American, and a put in the money carries a little early-exercise value, which can read this rate slightly low. The app keeps its flat rate; this is a check on it, re-read once a trading day.');
+  const raws = per.filter((p) => num(p.raw) != null);
+  const rawTxt = raws.length ? ` Read straight off the quotes, it would come out ${raws.map((p) => `${pct2(p.raw)} (${p.underlying})`).join(' and ')}.` : '';
+  out.push(`Listed SPY and QQQ options are American, and the right to exercise early makes in-the-money puts dearer, which drags this reading down by several points.${rawTxt} So the check first takes each option's early-exercise value (a binomial tree at its own volatility, with the fund's dividends) off its price. The app keeps its flat rate; this is a check on it, re-read once a trading day.`);
   return out.join(' ');
 }
 
