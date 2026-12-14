@@ -170,7 +170,9 @@ def _live_summary(live) -> dict | None:
             "ours": mix.get("avg"), "app": app.get("avg"), "need": live.get("need"),
             # where the n comes from (older stored checks lack these: the page then says nothing about them)
             "graded": live.get("graded"), "ranker_ordered": live.get("ranker_ordered"),
-            "missing_inputs": live.get("missing_inputs"), "checked_at": live.get("checked_at")}
+            "missing_inputs": live.get("missing_inputs"), "checked_at": live.get("checked_at"),
+            # "Settled yet?": a range on the lead that holds however often it's re-checked (research.gap_cs)
+            "gap_cs": live.get("gap_cs")}
 
 
 def _skill() -> dict:

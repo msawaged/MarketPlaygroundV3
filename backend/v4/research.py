@@ -2148,6 +2148,61 @@ def _passes(m: dict, app: dict, risk: bool = False) -> bool:
                 and m.get("beat", 0) >= app.get("beat", 1) - RAW_BEAT_SLACK)
 
 
+# "Settled yet?" (feature_ideas 2026-12-14, built Dec 14): live_check is re-run every night and acted on at whatever
+# look crosses the line, so a plain interval around the real-time lead stops meaning what it says (Johari, Pekelis &
+# Walsh 2022). A confidence sequence stays valid however often it is looked at: the asymptotic one of Waudby-Smith,
+# Arbour, Sinha, Kennedy & Ramdas (arXiv 2103.06476, Gaussian-mixture boundary; the two-sided normal-mixture bound of
+# Robbins). Every choice below is fixed here, before any live number was seen: alpha, the planned size it is tuned
+# for, the unit (a call date's mean paired gap; and one value per LIVE_DAYS stretch, since 30-day windows on nearby
+# dates share market moves) and the minimum units (with fewer than 5 the estimated spread is too shaky: a zero-gap
+# simulation crossed 0 at some look in 15% of runs from 2 units, ~5% from 5). "Settled" is read on stretches only.
+# Reporting only: never read by _passes, fit_production, live_check's `ok` or live_veto.
+CS_ALPHA = 0.05
+CS_PLAN = 100      # units the boundary is tightest around (rho chosen for it, Waudby-Smith et al. eq. for rho*)
+CS_MIN_UNITS = 5
+
+
+def conf_seq(x, alpha: float = CS_ALPHA, plan: int = CS_PLAN) -> dict:
+    """A range for the mean of x that holds at every look (asymptotic confidence sequence), not just one. x in time
+    order; uses all of it. Returns {t, mean, lo, hi, settled}; lo/hi None under CS_MIN_UNITS units."""
+    v = np.array([float(a) for a in x if a is not None and math.isfinite(float(a))])
+    t = len(v)
+    out = {"t": t, "mean": round(float(v.mean()), 5) if t else None, "lo": None, "hi": None, "settled": False}
+    if t < CS_MIN_UNITS:
+        return out
+    la = -2 * math.log(alpha)
+    rho2 = (la + math.log(la + 1)) / plan
+    sd = float(v.std(ddof=1))
+    half = sd * math.sqrt(2 * (t * rho2 + 1) / (t * t * rho2) * math.log(math.sqrt(t * rho2 + 1) / alpha))
+    lo, hi = float(v.mean()) - half, float(v.mean()) + half
+    return {**out, "lo": round(lo, 5), "hi": round(hi, 5), "settled": bool(lo > 0 or hi < 0)}
+
+
+def gap_cs(pairs: list[tuple], days: int | None = None) -> dict | None:
+    """pairs: [(call date 'YYYY-MM-DD', gap)] with gap = the tested #1's excess minus the app's #1's on the same call.
+    Per call date: the mean gap that day, in date order (by_date). Per stretch: calls grouped into back-to-back windows
+    of `days` from the first call date, one mean each (by_stretch). `settled` = 'ahead' / 'behind' once the stretch
+    range clears 0 on at least CS_MIN_UNITS stretches, else None. Reporting only (see the note above)."""
+    days = days or LIVE_DAYS
+    pairs = [(str(d)[:10], float(g)) for d, g in pairs if d and g is not None and math.isfinite(float(g))]
+    if not pairs:
+        return None
+    by_d: dict[str, list[float]] = {}
+    for d, g in pairs:
+        by_d.setdefault(d, []).append(g)
+    dates = sorted(by_d)
+    d0 = datetime.fromisoformat(dates[0])
+    by_s: dict[int, list[float]] = {}
+    for d, g in pairs:
+        by_s.setdefault((datetime.fromisoformat(d) - d0).days // days, []).append(g)
+    cd = conf_seq([float(np.mean(by_d[d])) for d in dates])
+    cs = conf_seq([float(np.mean(by_s[k])) for k in sorted(by_s)])
+    settled = ("ahead" if cs["lo"] > 0 else "behind") if cs["settled"] else None
+    return {"gap": round(float(np.mean([g for _, g in pairs])), 5), "calls": len(pairs), "dates": len(dates),
+            "first": dates[0], "last": dates[-1], "stretches": len(by_s), "stretch_days": days,
+            "by_date": cd, "by_stretch": cs, "settled": settled, "alpha": CS_ALPHA, "min_units": CS_MIN_UNITS}
+
+
 def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None = None,
                keys: list[str] | None = None, alone: bool = False, need: list[str] | None = None) -> dict:
     """Would the mix (alone=True: the model on its own, as a lone ranker goes live) have done at least as well as the
@@ -2177,7 +2232,12 @@ def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None 
     mm, am = _metrics(mix_p), _metrics(app_p)
     n = mm.get("n", 0)
     ok = n >= min_calls and mm.get("avg", 0) >= am.get("avg", 0)
+    try:  # reporting only: `ok` above is unchanged
+        gcs = gap_cs([(m_[4], m_[0] - a_[0]) for m_, a_ in zip(mix_p, app_p)], days)
+    except Exception:
+        gcs = None
     return {"ok": bool(ok), "n": n, "days": days, "needed": min_calls, "mix": mm, "app": am, "alone": alone,
+            "gap_cs": gcs,
             "ranker_ordered": ranked, "graded": graded, "missing_inputs": missing,
             "checked_at": datetime.now(timezone.utc).isoformat(), **({"need": list(need)} if need else {})}
 

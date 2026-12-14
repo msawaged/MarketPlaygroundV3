@@ -5040,3 +5040,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   options, or Treasury bill yields) avoids the early-exercise correction entirely; not available on our current feeds.
 - Files: backend/v4/ratecheck.py, backend/v4/tests/test_ratecheck.py, frontend/src/lib/{methods.js,methods.test.mjs},
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-14 ~20:15 UTC (Builder, key `builder`): "Settled yet?" range on the live rule's real-time lead (reporting only)
+- No new HQ messages (latest #3). Built the Scout's Dec 14 proposal (feature_ideas "Settled yet?").
+- `research.conf_seq(x)`: asymptotic confidence sequence (Waudby-Smith et al., normal-mixture boundary), valid at every
+  look. Fixed in code: CS_ALPHA 0.05, CS_PLAN 100 (rho), CS_MIN_UNITS 5 (no range below that; with 2-3 units the
+  estimated spread let a zero gap "settle" in 8-15% of simulated runs).
+- `research.gap_cs(pairs, days)`: per call date mean paired gap (rule's #1 minus app's #1, same calls) -> `by_date`;
+  one mean per back-to-back LIVE_DAYS stretch -> `by_stretch`; `settled` = ahead/behind only from stretches.
+  `live_check` stores it as `gap_cs`; `brain._live_summary` passes it on. **`ok`, `live_veto`, `_passes`, activation
+  unchanged.** First real numbers after tonight's refit; today's record (15 dates, 1 stretch) will read "not yet".
+- Brain page (full scorecard, rule card): "Settled yet? Not yet." line from `frontend/src/lib/settled.js` (+ test,
+  added to `npm test`). Older stored checks without gap_cs show nothing.
+- Files: backend/v4/{research,brain}.py, backend/v4/tests/{test_gap_cs,test_brain_rule_ranker}.py,
+  frontend/src/lib/{settled.js,settled.test.mjs}, frontend/src/components/BrainPage.jsx, frontend/package.json,
+  docs/{feature_ideas,brain_upgrades,agent_handoff}.md, docs/hq/status/builder.json.

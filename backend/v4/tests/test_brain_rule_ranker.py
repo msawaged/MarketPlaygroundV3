@@ -30,7 +30,7 @@ def test_rule_ranker_is_named_with_its_real_time_proof(monkeypatch):
     assert r["rule"] == "avoid right-skewed stocks (-z_rskew)"
     assert r["live"] == {"candidate": live["candidate"], "ok": True, "n": 312, "needed": 300, "days": 30, "alone": True,
                          "ours": 0.0061, "app": 0.0032, "need": ["rskew"],
-                         "graded": None, "ranker_ordered": 0, "missing_inputs": None, "checked_at": None}
+                         "graded": None, "ranker_ordered": 0, "missing_inputs": None, "checked_at": None, "gap_cs": None}
 
 
 def test_learned_model_has_no_rule_and_missing_live_is_none(monkeypatch):

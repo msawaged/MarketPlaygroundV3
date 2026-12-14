@@ -1195,3 +1195,18 @@ job, gate or data path is broken.
 **What would count as a win next week.** Unchanged: the rule's first live 7-day grades put the #1 ahead of the
 belief's other ideas over several call dates (preview +0.54%) and the CUSUM stays quiet. If they trail the app's old
 #1 (+0.23%), look first at the bullish-ETF #1s (watch item from Dec 10).
+
+## 2026-12-14 ~20:15 UTC (Builder, not the weekly session) — "Settled yet?": a range on the real-time proof's lead (reporting only)
+
+**What.** `research.live_check` now also stores `gap_cs`: an always-valid range (asymptotic confidence sequence,
+Waudby-Smith et al.) on the tested #1's real-time lead over the app's old #1, built per call date and per 30-day
+stretch. The proof is re-run every night; a plain interval re-checked that often would "prove" a zero lead in ~40%
+of runs (simulation in `test_gap_cs.py`), the range only ~5%. Fixed in code before any live number: alpha 0.05,
+tuned for ~100 units, at least 5 units for a range, and "settled" decided on stretches only (dates 30 days apart
+share market moves). Brain page (full scorecard, the rule's card): "Settled yet? Not yet." with the per-day range,
+the stretch count and what settling needs.
+
+**What it means.** Today's record (1,701 calls, 15 call dates Oct 28-Nov 11) is one 30-day stretch, so it can't be
+settled until 5 separate stretches exist (spring 2027 at the earliest). That is about how much the record can tell,
+not about the rule. **Not wired into `_passes`, `live_check.ok`, `live_veto` or activation.** Using it as a gate
+(e.g. veto only when "settled behind") would be a deliberate change for Murad to decide and log here.

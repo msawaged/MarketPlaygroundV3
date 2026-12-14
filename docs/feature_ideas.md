@@ -1161,7 +1161,7 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 ## 2026-12-14 — "Settled yet?": an always-valid range on the live rule's real-time lead, so nightly re-checks can't fool us
 - **Area:** brain (honesty of the live proof). Proposal only, reporting only. No change to `_passes`, `fit_production`,
   `live_check`'s `ok`, `live_veto`, ranker v2's activation rules or any real-money path.
-- **Status:** proposed
+- **Status:** built 2026-12-14, commit "Brain page: Settled yet? an always-valid range on the live rule's real-time lead" (Builder). Built as sketched (`research.conf_seq` / `gap_cs`, `live_check` stores `gap_cs`, `brain._live_summary` passes it, Brain page line via `lib/settled.js`), with these differences: no range under 5 units (a zero-gap simulation crossed 0 in 15% of runs from 2 units); "settled" is read on 30-day stretches only, and the per-date range is shown with a note that it is if anything too narrow; the 7-day preview was not changed.
 - **Problem:** the real-time proof that keeps ranker v2's rule live is a point comparison re-run every night, and the
   numbers shown beside it look far more certain than they are.
   - `research.live_check` sets `ok` when the rule's mean excess on graded real-time calls is >= the app's #1 on the same

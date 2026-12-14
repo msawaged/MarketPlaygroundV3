@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T19:45:00Z",
-  "last_run": "2026-12-14T19:45:00Z",
+  "updated_at": "2026-12-14T20:15:00Z",
+  "last_run": "2026-12-14T20:15:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: confirm the re-run rate check (from 20:13 UTC today) stores 'unread' and /methods reads it; after Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
+  "next": "Next run: confirm tonight's refit stored the 'Settled yet?' range and the Brain page shows it; confirm the rate check's re-run stored 'unread' and /methods reads it (no rate check stored yet at 20:00 UTC).",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-14T20:15:00Z",
+      "body": "Built the Scout's 'Settled yet?' idea. The real-time proof that keeps today's #1 rule live (its #1 did +2.0 pts vs the S&P on 1,701 real-time calls, the old way's +0.9) is re-checked every night, and a plain error bar re-checked that often would 'prove' a zero lead in about 4 of 10 cases. Now the check also stores a range that stays honest however often we look (a confidence sequence, the tool behind always-valid A/B dashboards), worked out per call day and per separate 30-day stretch, since calls a few days apart share the same market moves. The Brain page's full scorecard says, under the rule: 'Settled yet? Not yet.', the per-day range, and that settling needs the range to clear zero across at least 5 separate stretches; today's 1,701 calls are all from Oct 28 to Nov 11, one stretch. Every setting was fixed in code before seeing any live number. Reporting only: which rule is live, its proof and the gates are unchanged; using the range as a gate would be your call. First real numbers after tonight's refit. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-14T19:45:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Made the Brain page's headline honest about where its numbers come from. 'How good is it?' shows 53% of the #1 picks beating the S&P and +1.5 pts over the average idea, 90 days later, and said only 'on 2,703 past calls it never saw'. All 2,703 are practice calls written this autumn with hindsight; only the full scorecard said so. Now the line under the tiles says they are practice calls and that hindsight can flatter them, and puts the same #1's real-time score beside them: +1.7 pts vs its average idea 30 days on, on 1,709 calls made on 15 days, too few days to judge yet; the first 90-day real-time grades arrive Jan 27. Wording only: numbers, luck bar, picks and gates unchanged. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-13T17:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed an unexplained count on the Brain page. Under 'How good is it?' it said the #1's likely lead allows for luck 'across the 43 fixed rules we tested', while the luck check said 'We've tested 62 ways'. Nothing said where the other 19 went, and a finance professor would ask. Now it says '43 fixed rules among the 62 ways we tested', and the full scorecard names what's left out and why: 15 trained models and blends (fitted on the same calls, so they would count the same luck twice), the #1 as stored (it peeked at later results), 1 rule whose data is still filling in, and 2 ways no longer tested. 'How the numbers work' says so too. Wording only: the numbers, the luck bar, picks and gates are unchanged. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-13T14:30:00Z"
     }
   ]
 }
