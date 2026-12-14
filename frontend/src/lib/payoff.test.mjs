@@ -117,6 +117,8 @@ console.log('payoff tests passed');
   if (sizePosition(csp, 1000).note.indexOf('needs about') < 0) throw new Error('csp sizing note');
   const t1 = plainEnglish(csp, summarize(csp), 1, 'X', 1000).map((l) => l.text).join(' | ');
   if (!/set aside/.test(t1) || !/buy the shares at that price/.test(t1)) throw new Error('csp text ' + t1);
+  // the set-aside plus the premium is the strike's cash, and the line says so (8,800 alone doesn't buy 100 at $90)
+  if (!/collect about \$200 now and set aside \$8,800 of your own cash\. Together that's the \$9,000 to buy 100 shares at \$90/.test(t1)) throw new Error('csp sum ' + t1);
   const pp = buildModel({ type: 'Protective Put', vol: 0.3, trade_legs: [
     { instrument: 'stock', action: 'Buy', quantity: 100, ticker: 'X' },
     { instrument: 'option', action: 'Buy', option_type: 'Put', strike_price: 90, est_premium: 2, expiration: exp }] }, 100, T);

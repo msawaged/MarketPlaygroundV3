@@ -4894,3 +4894,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{ratecheck.py (new),seeder.py,methods.py}, backend/v4/tests/{test_ratecheck.py (new),test_methods.py},
   frontend/src/lib/{methods.js,methods.test.mjs}, frontend/src/components/{MethodsPage,WhatsNew}.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-14 ~09:55 UTC (Polish, key `polish`): cash-secured put deal line adds up
+- No new HQ messages from Murad (latest #3). Live public pages clean at 390; signed-in protective put, cash-secured put,
+  portfolio and Close Call sums re-checked locally, all add up.
+- The cash-secured put deal said "set aside $13,784 in case you have to buy 100 shares at $147.50" (100 x $147.50 =
+  $14,750). Now "...set aside $13,784 of your own cash. Together that's the $14,750 to buy 100 shares at $147.50 if you
+  have to." Sizing/capital numbers unchanged.
+- Frontend only. Files: frontend/src/lib/{payoff.js,payoff.test.mjs}, docs/{polish_log,agent_handoff}.md,
+  docs/hq/status/polish.json.

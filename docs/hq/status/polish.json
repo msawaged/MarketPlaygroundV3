@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-14T06:55:00Z",
- "last_run": "Walked every public page on phone screens (no errors, no sideways scroll) and re-checked option, portfolio and Close Call sums: they add up. Fixed two small things: typing more than $100,000 no longer claims your account 'holds $100,000' (it says that's what an account starts with), and big share counts now show a comma (1,724 shares).",
+ "updated_at": "2026-12-14T09:55:00Z",
+ "last_run": "Walked every public page on phone screens (no errors, no sideways scroll) and re-checked protective put, cash-secured put, portfolio and Close Call sums: they add up. Fixed one wording slip: the cash-secured put said you 'set aside $13,784 to buy 100 shares at $147.50', which doesn't add up; it now says that's your own cash and, with the $966 you collect, makes the $14,750 needed.",
  "working_on": "Nothing open.",
- "next": "Check Monday's first news cards and portfolio numbers once the market is open; keep testing odd amounts on trade cards.",
+ "next": "Check Monday's first news cards and the new rate check on /methods once the market is open; keep testing option strategies other runs haven't walked.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

@@ -309,7 +309,9 @@ export function plainEnglish(model, sum, units, ticker, amount) {
       lines.push({ tone: 'bad', text: `Worst case: −${$(Math.round(worst))} if it's at or above ${$(hi)} on ${date}.` });
       break;
     case 'Cash-Secured Put':
-      lines[0] = { tone: 'neutral', text: `You collect about ${$(Math.round(-model.netPremium * 100 * n))} now and set aside ${$(Math.round(cost))} in case you have to buy ${100 * n} shares at ${$(lo)}.` };
+      // The set-aside is the strike's cash minus the premium collected, so name both or the sum looks wrong
+      // ($13,784 doesn't buy 100 shares at $147.50; $13,784 + the $966 collected does).
+      lines[0] = { tone: 'neutral', text: `You collect about ${$(Math.round(-model.netPremium * 100 * n))} now and set aside ${$(Math.round(cost))} of your own cash. Together that's the ${$(Math.round(lo * 100 * n))} to buy ${(100 * n).toLocaleString('en-US')} shares at ${$(lo)} if you have to.` };
       lines.push({ tone: 'good', text: `Best case: keep the +${$(Math.round(best))} if ${ticker} is at or above ${$(lo)} on ${date}.` });
       lines.push({ tone: 'bad', text: `If it's below ${$(lo)} on ${date}, you buy the shares at that price (cheaper than today). You lose money only if it keeps falling past ${be}.` });
       return lines;

@@ -3744,3 +3744,24 @@ true of a brand-new account. (2) The deal and the size label read "(1724 shares)
 Changed: the cap line now reads "A practice account starts with $100,000, so this uses $100,000. Each idea then checks
 it against your spare cash." `shareCount` puts a thousands comma on 100+ shares ("1,724"). Frontend only
 (HowToTrade.jsx, lib/payoff.js + test).
+
+## 2026-12-14 (~09:30 UTC = Mon 4:30 AM ET, pre-market; thirtieth run for Dec 10-14)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow (/trending ~110 s on a cold start). No new HQ messages
+(latest #3).
+Live checks: /live practice grades 142,944 - 33,158 real-time = 109,786 ✓; Close Call welcome card questions/odds read
+sensibly (MSFT $440.23 vs $440 line, 55% yes).
+Signed in locally (offline server, throwaway SQLite) at 390: "AI chip demand keeps growing", $5,000, 6 months, Options,
+Protect what I own -> NVDA Protective Put $160 Jun 17, 2027 (Thursday: Juneteenth observed Fri Jun 18 ✓): 100 x $185 +
+$831 = $19,331 ✓, worst case $3,331 = ($185 - $160 + $8.31) x 100 ✓, breakeven $193.31 ✓. $1,000, 1 year, Earn income ->
+NVDA Cash-Secured Put $147.50 Dec 17, 2027: put $9.66 by Black-Scholes at 39.8% (~$9.63 by hand) ✓; chances 74% / 68%
+(d2 0.64 / 0.47) ✓; paper traded: delta 19.3 sh x $185 x 2.04 = $7,276 S&P match ✓, account beta 3.6% x 2.04 = 0.07 ✓.
+Close Call NVDA $185 Thu Dec 24: YES $247.60 + NO $251.86 = $499.46 = $500 x e^(-4% x 10/365) ✓.
+Found: the cash-secured put's deal said "You collect about $966 now and set aside $13,784 in case you have to buy 100
+shares at $147.50". 100 x $147.50 is $14,750, so the line's own numbers didn't add up for an expert reader (the
+$13,784 is the strike's cash net of the premium collected).
+Changed: "You collect about $966 now and set aside $13,784 of your own cash. Together that's the $14,750 to buy 100
+shares at $147.50 if you have to." (share count gets a thousands comma). Test pins the sum. Frontend only
+(lib/payoff.js + test). Checked at 375 with 2 contracts: $1,932 + $27,568 = $29,500 ✓.
+Noted, not changed: card shows $966 / $13,784 and the opened practice trade $965 / $13,785 (premium rounding, $1).
