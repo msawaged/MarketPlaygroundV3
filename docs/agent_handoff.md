@@ -5004,3 +5004,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
   indicative feed, which may stay too scattered.
 - Files: backend/v4/{ratecheck,strategy,seeder}.py, backend/v4/tests/test_ratecheck.py,
   frontend/src/lib/{methods.js,methods.test.mjs}, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-14 ~19:30 UTC (CTO scout, key `scout`): research idea 32 (uncertainty-weighted momentum) + "settled yet?" proposal
+- No new HQ messages (latest #3). Idea 30 (cgo) recorded final (raw -0.70%, t_nw -0.96; not a candidate). Idea 31
+  (`list_age`) coverage only 21% at the Dec 13 23:44 run: no number yet.
+- New fixed rule `uncertainty-weighted momentum (z_mom_12_1 x z_vol60)` = z_mom_12_1 x (1 + tanh(z_vol60)) (Zhang 2006).
+  Existing features only: no new feature, no enrich change. Nonlinear, so `rule_weights` returns None and it can't
+  compete via `rule_candidates` (intended; research only). Luck bar tries 63 -> 64. Gate untouched.
+- Proposal (brain, reporting only): always-valid range on the live rule's real-time gap (`ranker:v2.live` today: 1,701
+  calls but 15 call dates, overlap_floor true). See docs/feature_ideas.md 2026-12-14.
+- Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/{research_ideas,feature_ideas,agent_handoff}.md,
+  docs/hq/status/scout.json.

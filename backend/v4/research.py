@@ -1386,6 +1386,11 @@ def fixed_rules() -> dict:
         # listing, so every idea ties at z = 0; ties go to a pseudo-random draw (digits of the log price, ~1e-6 weight)
         # rather than to the first row, which could be the stored #1 and its look-ahead
         "avoid recent listings (z_list_age)": lambda f: f["z_list_age"] + 1e-6 * ((f["log_price"] * 1e4) % 1.0),
+        # idea log, added 2026-12-14: information uncertainty (Zhang 2006) — 12-1 momentum counted for more in the
+        # belief's more volatile stocks (where news sinks in slowest) and for less in its calmer ones: weight 1 + tanh(z_vol60),
+        # between 0 and 2, so it never flips the momentum sign. z_mom_12_1 is directional and z_vol60 is not, so for a
+        # bearish call it shorts the volatile losers (the paper's effect is mostly there)
+        "uncertainty-weighted momentum (z_mom_12_1 x z_vol60)": lambda f: f["z_mom_12_1"] * (1.0 + math.tanh(f["z_vol60"])),
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],

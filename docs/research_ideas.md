@@ -1170,7 +1170,15 @@ the app's (52.9%).
   32% of the time and -1.87% behind it where they differ (n_diff 1,842, t -2.96, t_nw -1.36). n_eff 617. So far it does
   not restate intermediate momentum (z_mom_12_7 +1.03%, t 3.02, ahead in 4 of 4) and does worse than it. Record as
   final once `cgo` is out of `provisional`.
-- **Result:** pending.
+- **Result (run 2026-12-13 23:44 UTC, n=2,703, `cgo` coverage 100%, out of provisional):** the paper's direction loses
+  slightly in our calls; nothing reliable. Raw lift **-0.70%** (beat 49.8%, t -2.12, t_nw -0.96, block t -0.93 on 7
+  stretches); risk-matched **-0.64%** (beat 51.4%, t -2.02, t_nw -1.00, block t -0.99). lift_w -0.27% (t -1.01, t_nw
+  -0.51), median call -0.22%. Ahead in 2 of 4 stretches (-3.23%, +0.37%, +1.23%, latest -1.19%); decay slope +1.43%
+  (t_nw 1.09). Same #1 as the app 32% of the time and -1.80% behind it where they differ (n_diff 1,844, t -2.86, t_nw
+  -1.25). n_eff 554. Shrunk toward the pack: -0.21%. It does not restate intermediate momentum (z_mom_12_7 +1.03%, ahead
+  in 4 of 4), and does worse than it, so in our calls the disposition-effect reading of momentum does not carry over to
+  ranking a belief's few ideas. Far under the luck bar (3.35). Not a candidate. z_cgo stays available to the learned
+  models; it sits in 2 of 5 folds of the equal-weight composite.
 
 ### 31. New issues puzzle: avoid recent listings (Ritter; Loughran & Ritter)
 - **Added:** 2026-12-13
@@ -1209,4 +1217,36 @@ the app's (52.9%).
   led in our test period, so a negative raw lift with a near-zero risk-matched lift would be volatility again.
 - **Note:** until enrich backfills older picks they read the neutral 2.5; trust the result once `list_age` is out of
   `provisional`. Backfilled after `cgo` in the same loop (dates only, very cheap).
+- **Check (run 2026-12-13 23:44 UTC):** `list_age` coverage only 21.1% of test-period calls (still provisional), so no
+  interim number is quoted. Backfill continues hourly with the other enrich work.
 - **Result:** pending.
+
+### 32. Information uncertainty: momentum counts for more in volatile stocks (Zhang)
+- **Added:** 2026-12-14
+- **Source:** Zhang (2006), "Information Uncertainty and Stock Returns", Journal of Finance 61(1), 105-137:
+  https://econpapers.repec.org/RePEc:bla:jfinan:v:61:y:2006:i:1:p:105-137 (paper:
+  https://www.cis.upenn.edu/~mkearns/finread/UncertaintyAndReturns.pdf). If price drift comes from investors
+  under-reacting to news, it should be bigger where it is hardest to tell what the news is worth. With six proxies
+  (size, age, analyst coverage, forecast dispersion, stock volatility, cash-flow volatility), momentum is stronger in
+  the high-uncertainty stocks. For stock volatility (weekly excess returns over a year), winners-minus-losers earns
+  2.63% a month in the most volatile quintile vs 0.63% in the calmest (difference 2.00%, t 5.62); most of it is on the
+  loser side (volatile losers -1.47% a month vs calm losers, t -3.04; volatile winners +0.53%, t 1.01). Related: Jiang,
+  Lee & Zhang (2005), "Information uncertainty and expected returns", Review of Accounting Studies.
+- **Why:** we test 12-1 momentum (+0.66% raw today) and high vol (+1.05%) as separate rules, but never the paper's
+  claim that the two interact: momentum should be trusted where the stock is volatile and mostly ignored where it is
+  calm. No new data needed.
+- **Computed as:** rule `uncertainty-weighted momentum (z_mom_12_1 x z_vol60)` = z_mom_12_1 x (1 + tanh(z_vol60)),
+  both z-scored within the belief as usual. The weight runs from 0 (the belief's calmest stock) to 2 (its most
+  volatile), so it scales momentum but never flips its sign. `mom_12_1` is directional and `vol60` is not, so for a
+  bearish call the rule shorts the volatile losers, where the paper finds most of the effect. Existing stored features
+  only (no new feature, no backfill, nothing for `research.enrich`). Differences from the paper: its volatility is a year
+  of weekly returns, ours is 60 sessions of daily returns (`vol60`); it sorts the cross-section into quintiles and holds
+  a month, we rank a belief's few ideas and hold ~90 days. Not linear (tanh), so `research.rule_weights` returns None:
+  this rule can be studied but cannot compete to order the live #1 through `rule_candidates` as written (that would need
+  a deliberate change).
+- **What to look at:** raw and risk-matched lift, t, t_nw, block t, lift_w, same_as_app / lift_diff, pos_blocks and the
+  luck bar (now 64 tries). Read it against "12-1 momentum (z_mom_12_1)" on the same calls: the paper's claim is that it
+  should beat plain momentum. If raw lift is up but risk-matched lift is not, the gain is the volatility tilt (high vol
+  led in our test period), not the interaction.
+- **Note:** reads only `mom_12_1` and `vol60`, both 100% filled, so the first run after deploy is final.
+- **Result:** pending (first run after the 2026-12-14 deploy).

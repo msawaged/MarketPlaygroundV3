@@ -8877,6 +8877,41 @@ def test_recent_listings_rule_and_enrich_backfill(monkeypatch):
     assert num["cgo"] == 0.1 and num["ltail"] == 0.05
 
 
+def test_uncertainty_weighted_momentum_rule():
+    # Zhang (2006): momentum is stronger where information uncertainty (here: volatility) is high
+    from backend.v4 import research
+    import datetime as _dt, random as _r
+    rule = research.fixed_rules()["uncertainty-weighted momentum (z_mom_12_1 x z_vol60)"]
+    assert research.rule_inputs(rule) == ["mom_12_1", "vol60"]
+    assert rule({"z_mom_12_1": 0.0, "z_vol60": 2.0}) == 0.0
+    # the weight stays in (0, 2): it scales momentum, never flips it
+    assert 0 < rule({"z_mom_12_1": 1.0, "z_vol60": -5.0}) < rule({"z_mom_12_1": 1.0, "z_vol60": 0.0}) == 1.0
+    assert rule({"z_mom_12_1": 1.0, "z_vol60": 5.0}) < 2.0 and rule({"z_mom_12_1": -1.0, "z_vol60": -5.0}) < 0
+    # same momentum: the more volatile winner ranks first, the more volatile loser ranks last
+    assert rule({"z_mom_12_1": 1.0, "z_vol60": 1.0}) > rule({"z_mom_12_1": 1.0, "z_vol60": -1.0})
+    assert rule({"z_mom_12_1": -1.0, "z_vol60": 1.0}) < rule({"z_mom_12_1": -1.0, "z_vol60": -1.0})
+    # planted: past return carries over only in the volatile stocks (calm ones are noise); the rule finds it and beats
+    # plain 12-1 momentum, which also leans on the calm stocks' meaningless past returns
+    rng = _r.Random(1214)
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-iu-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            vol, mom = (0.8 if q < 2 else 0.2), rng.gauss(0, 0.3)
+            ex = (0.1 * mom if vol > 0.5 else 0.0) * (-1 if bear else 1)
+            pid = f"p-iu-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0,
+                        db.dumps({"num": {"mom_12_1": mom, "vol60": vol + rng.uniform(-0.01, 0.01)}}), q))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.003), asof))
+    res = research.run(data=research.load())["results"]
+    r, plain = res["uncertainty-weighted momentum (z_mom_12_1 x z_vol60)"], res["12-1 momentum (z_mom_12_1)"]
+    assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3 and r["lift"] > plain["lift"]
+
+
 def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(monkeypatch):
     # live Sun 2026-12-13: fiscal.ai posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday and
     # BIRK's Friday drop read "before this news", though the results (and the drop) were Friday's

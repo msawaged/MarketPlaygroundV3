@@ -1157,3 +1157,58 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   must set it (and fall back to IEX, flagged, if SIP is refused). Twice the bar requests for the sample (keep it small;
   512Mi jobs). A switch changes feature levels mid-stream: training/serving skew until re-enriched, so never switch
   without the re-enrich and a note in brain_upgrades. Nothing here changes grades retroactively.
+
+## 2026-12-14 — "Settled yet?": an always-valid range on the live rule's real-time lead, so nightly re-checks can't fool us
+- **Area:** brain (honesty of the live proof). Proposal only, reporting only. No change to `_passes`, `fit_production`,
+  `live_check`'s `ok`, `live_veto`, ranker v2's activation rules or any real-money path.
+- **Status:** proposed
+- **Problem:** the real-time proof that keeps ranker v2's rule live is a point comparison re-run every night, and the
+  numbers shown beside it look far more certain than they are.
+  - `research.live_check` sets `ok` when the rule's mean excess on graded real-time calls is >= the app's #1 on the same
+    calls (`mm.avg >= am.avg`), with no error bar, and it is re-checked at every refit (kv `ranker:v2.live.checked_at`).
+    Looking at a running comparison every day and acting on the first look that crosses a line is the "peeking"
+    problem: fixed-sample p-values and intervals stop meaning what they say (Johari, Pekelis & Walsh). Here it cuts both
+    ways: a genuinely better rule gets vetoed on the first unlucky night, and a lead that crosses zero by chance reads as proof.
+  - The live record today (kv `ranker:v2.live`, Dec 13 23:45 UTC): **1,701** graded 30-day calls, rule **+1.98%**
+    vs the app's #1 **+0.85%**, lift t **7.68** and t_nw **7.68**, n_eff **1,701**. But those calls sit on only
+    **15 call dates, Oct 28 to Nov 11**: one 30-day market stretch. `overlap_floor` is true, i.e. the overlap-honest
+    error couldn't be measured and fell back to the plain one, so t_nw and n_eff are not overlap-honest here; the
+    block t-test has `im_q` = 1 stretch. The paired gap (rule minus app's #1, same calls) has no interval at all.
+    The Brain page and weekly notes quote these as "real-time proof" (brain_upgrades Dec 10-13).
+  - The live rule's own first grades land from Dec 15, and the weekly session will be reading them daily: the moment
+    repeated looks matter most.
+- **Source(s):**
+  - Johari, Pekelis & Walsh, "Always Valid Inference: Bringing Sequential Analysis to A/B Testing" (Optimizely; Operations
+    Research 2022): https://arxiv.org/abs/1512.04922 — with continuous monitoring, standard p-values and confidence
+    intervals become "wholly unreliable"; always-valid p-values / intervals stay valid whenever you stop.
+  - Howard, Ramdas, McAuliffe & Sekhon, "Time-uniform, nonparametric, nonasymptotic confidence sequences", Annals of
+    Statistics 49(2), 2021: https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.short
+  - Waudby-Smith, Arbour, Sinha, Kennedy & Ramdas, "Time-uniform central limit theory and asymptotic confidence
+    sequences": https://arxiv.org/abs/2103.06476 — a CLT-style confidence sequence (Gaussian-mixture boundary,
+    mean +/- sigma * sqrt(2(t rho^2 + 1) / (t^2 rho^2) * log(sqrt(t rho^2 + 1) / alpha)), with t samples and a tuning
+    rho; check the exact form against the paper before coding). This is the standard tool behind "always-valid" A/B
+    dashboards (e.g. Eppo, Optimizely's stats engine).
+- **Build sketch (S-M):**
+  - `backend/v4/research.py`: a small pure function `conf_seq(x: list[float], alpha=0.05, rho=None) -> {lo, hi, mean,
+    t, settled}` (asymptotic CS from Waudby-Smith et al.; rho picked once, fixed in code, for a planned ~100 units).
+  - The unit is the **call date**, not the call: per date, the mean paired gap (rule's #1 excess minus the app's #1
+    excess on the same calls), in date order. Dates are not independent either (30-day windows overlap), so also
+    report it on non-overlapping stretches (one value per `LIVE_DAYS` window) and say which is shown; with 15 dates
+    the range will be wide, which is the point.
+  - `live_check` adds `gap_cs` (reporting only) next to `mix` / `app`; `ok` and `live_veto` unchanged. Same for the
+    7-day preview the weekly session reads. Brain page (`luck.js` real-time block): one line, e.g. "Real-time lead
+    +1.1 pts; range that holds however often we look: -0.9 to +3.1 — not settled yet (15 call days, one market stretch)."
+  - `docs/brain_upgrades.md` note: what the range means, and that a future gate change based on it is Murad's call.
+  - Test: simulated zero-gap stream checked after every new date for 1,000 runs: the CS excludes 0 at some look in
+    under ~5% of runs, while a plain 95% CI re-checked the same way does so far more often; a real +1% gap gets
+    "settled" eventually.
+  - Data: only what `load(days=..., live_only=True)` already returns. No new feature, no new job (computed in the
+    refit). Memory trivial.
+- **How we'd know it worked:** the Brain page and weekly notes quote a range that stays honest under daily re-checks;
+  when the live rule's own grades come in, the weekly session can say "settled ahead / settled behind / not settled"
+  instead of reading a single number. Sanity: today's record should read "not settled" or barely settled once the
+  per-stretch unit is used (one stretch), which matches the overlap_floor warning already in the data.
+- **Risks:** a wide range may look like bad news; the wording must say it is about how much the record can tell, not
+  about the rule. Picking the unit (date vs stretch) and rho after seeing the data would itself be peeking: fix them
+  in code before the first run. The asymptotic CS is approximate with few dates; say so under ~30. Must not be wired
+  into `_passes`, `live_check.ok` or `live_veto` without a deliberate brain_upgrades decision.
