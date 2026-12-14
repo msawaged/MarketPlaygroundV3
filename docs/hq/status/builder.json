@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T11:50:00Z",
-  "last_run": "2026-12-14T11:50:00Z",
+  "updated_at": "2026-12-14T14:45:00Z",
+  "last_run": "2026-12-14T14:45:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: read the first live rate check on 'How the numbers work' (Mon from 11 am ET) and make sure SPY and QQQ each gave enough expirations; after Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
+  "next": "Next run: read the first live rate check on 'How the numbers work' (from 11 am ET today) and make sure SPY and QQQ each gave enough expirations; after Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-14T14:45:00Z",
+      "body": "Option cards now say how much early exercise is worth instead of calling it 'small'. Listed US options can be exercised early, but cards price them as European (Black-Scholes, never below what exercising pays), and the card's early-exercise panel said that leaves out 'the small extra early exercise adds to a put', with no number. A derivatives reviewer like Prof Brown would ask how small. Now a binomial tree (the same volatility, 4% rate and dividends) sizes it for each option, a share and for the whole trade, e.g. NVDA bear put spread: '$0.33 a share on the $185 put and $0.13 on the $162.50 put ... about $20 more a contract'. Where a strike is priced at its own listed volatility, the card says its price already includes early exercise (the quotes' volatilities come from American prices). Reporting only: prices, odds and grades unchanged. A test checks the tree against the textbook American put. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-14T11:50:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed a misleading label on the News page (the Polish agent's note). The news feed's time is when it posted a story, which can be days after the news: Sunday 4 AM it posted 'Birkenstock Shares Decline Following Annual Results', and the app marked BIRK's Friday move 'before this news' though the results were Friday's. Now when a story reports the share move itself, or its link is dated earlier than the post, the card no longer claims the move came first: it says 'news may predate this post' (or nothing, when the link shows the news came before that session). Other stories keep 'before this news'. Display only; picks, grading and gates unchanged. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-13T11:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed the hours the app states on the market's 1 pm early-close days. Close Call offers Thu Dec 24 (Christmas Eve, the market closes at 1 pm), right in Prof Brown's review window. Its date row already said it settles at the 1 pm close, but 'If you traded this for real' said shares trade 'after the 4 pm close', and every 'options trade only in regular hours (9:30 am-4 pm ET)' line in the app (opening a practice options trade, Price check, the Portfolio's sell and close boxes, Close Call's quote notes) and the Portfolio's market status would have said 4 pm that day. Now they all say 1 pm (after-hours 1-5 pm) on early-close days, from one list the backend and the screens share, with a test that keeps them in step. 'How the numbers work' says the 1 pm close is that day's official close. Wording only: grading, settlement and odds unchanged. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-13T08:40:00Z"
     }
   ]
 }

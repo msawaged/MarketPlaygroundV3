@@ -180,7 +180,7 @@ def exercise_notes(legs: list[dict], ticker: str = "") -> list[str]:
     notes = ["These are American-style options: they can be exercised any day before expiration, not only at the end. "
              "Max loss, max gain and the scenarios are values at expiration; before then the trade is worth whatever it sells for. "
              + ("Because a put can be exercised any day, its price here never goes below what exercising it pays (strike minus stock "
-                "price); above that floor prices are Black-Scholes, which leaves out the small extra early exercise adds to a put. "
+                "price); above that floor prices are Black-Scholes, which leaves out what exercising early can add to a put. "
                 if any(kind(l) == "put" for l in opts) else "")
              + "Prices here assume no dividends, so if " + t + " pays one before expiration, calls read a little high "
              "and puts a little low."]

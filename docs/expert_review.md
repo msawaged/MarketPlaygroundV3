@@ -67,6 +67,11 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   `unit_delta` and the chart's today-curve follow (a floored put = -100 shares). A bound, not a full American price:
   the early-exercise premium above the floor is left out and the card's exercise note says so. Close Call (settles at
   the close) and research grading (`structure_return`) keep plain Black-Scholes.
+  Done 2026-12-14 (Builder): the left-out premium is sized, not called "small". `strategy.early_exercise_premium` =
+  American minus European on one CRR tree (400 steps, same vol / 4% / escrowed dividends; Hull's S=K=50, r=10%, 40%,
+  5-month put checks at 4.28). Each live card's early-exercise panel says what it adds a share per leg and for the
+  trade (`with_early_exercise`). Legs priced at their own listed IV (per-strike cards, OTM side) already hold it (the
+  feed's IVs are European fits to American prices) and are named as such. Reporting only: prices unchanged.
 - **Portfolio risk with options.** Done 2026-12-05 (Builder): the risk card counts option trades at their delta
   exposure (delta shares x stock price x the stock's beta) in beta and volatility, and for the 10% market fall reprices
   each trade at spot x (1 + beta x -10%) with the Portfolio's own marks instead of a straight-line delta, so a long

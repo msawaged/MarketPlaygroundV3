@@ -4934,3 +4934,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
   "NVDA options" twice. `risk.measure()["largest"]` gains `structure` for options only (shares' dict unchanged).
 - Display only. Files: frontend/src/lib/{greeks.js,greeks.test.mjs}, frontend/src/components/PracticePage.jsx,
   backend/v4/{risk.py,tests/test_risk.py}, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-14 ~14:45 UTC (Builder, key `builder`): option cards size the early-exercise premium they leave out
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; picked an expert-review gap: cards price
+  American options as Black-Scholes with an exercise floor, and the early-exercise panel called what that leaves out
+  "the small extra early exercise adds" with no number. A derivatives reviewer will ask how small.
+- `strategy.early_exercise_premium`: American minus European on one Cox-Ross-Rubinstein tree (TREE_STEPS 400, numpy,
+  ~5 ms a leg), same vol, RISK_FREE and escrowed cash dividends as bs_price (exercise value adds back dividends still to
+  come). Calls: 0 unless a dividend is due. `early_exercise(trade, price, as_of)` per leg: legs on per-strike cards
+  priced at their OWN listed IV (put below spot / call at or above) are `in_price` (the feed's IVs are European fits
+  to American prices); other legs are missing max(0, BS + premium - option_value). `net` = $ for one set of contracts.
+  `with_early_exercise` adds `trade["early_exercise"]` and a note after the first exercise note (after the dividend
+  note when there is one). Wired in engine `mk` for live cards, after the odds.
+- library's first exercise note no longer says "small". /methods paragraph; What's new line; expert_review.md.
+- **Reporting only**: prices, odds, Greeks, practice marks, Close Call and grading unchanged.
+- Test `test_early_exercise.py` (Hull's American put 4.28; tree converged vs 2,500 steps; >= exercise value; calls
+  only with dividends; one-vol vs per-strike legs; note sign for debit / credit trades; note order).
+- Checked locally at 390 and 375 (offline server, local-only account): NVDA bear put spread $185/$162.50 shows
+  "$0.33 a share on the $185 put and $0.13 on the $162.50 put ... about $20 more a contract".
+- Files: backend/v4/{strategy.py,library.py,engine.py}, backend/v4/tests/test_early_exercise.py (new),
+  frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/{expert_review,agent_handoff}.md,
+  docs/hq/status/builder.json.

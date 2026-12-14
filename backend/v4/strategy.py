@@ -184,7 +184,7 @@ def option_value(spot: float, strike: float, t_years: float, vol: float, kind: s
     $37.84 would be an arbitrage. Likewise a call on a stock about to pay a big dividend can be worth less as a
     European than stock price - strike; an American call is exercised before the ex-date instead. With no dividends a
     call is worth at least S - K e^(-rT) > S - K, so that floor never binds. Bounded below, not a full American
-    price: the small extra early exercise adds above the floor is left out (said in the app). Used for idea cards and
+    price: what early exercise adds above the floor is left out (each card sizes it: early_exercise). Used for idea cards and
     practice marks; research grading (structure_return) and Close Call (a contract that settles at the close on
     expiry) keep plain bs_price with no dividends."""
     p = bs_price(spot, strike, t_years, vol, kind, div)
@@ -206,6 +206,164 @@ def leg_div(leg: dict, as_of: date) -> float:
     if not leg.get("divs") or not leg.get("expiration"):
         return 0.0
     return div_pv(leg["divs"], as_of, date.fromisoformat(str(leg["expiration"])[:10]))
+
+
+TREE_STEPS = 400
+
+
+def early_exercise_premium(spot: float, strike: float, t_years: float, vol: float, kind: str,
+                           divs: Optional[list] = None, as_of: Optional[date] = None,
+                           steps: int = TREE_STEPS) -> float:
+    """What the right to exercise early adds to an option, $ a share (2026-12-14): the American minus the European
+    value on one Cox-Ross-Rubinstein binomial tree, at the same vol, RISK_FREE and cash dividends as bs_price.
+
+    Dividends are escrowed, as in bs_price: the tree runs on the stock price less the dividends still to come, and at
+    each node the price you could exercise against adds back the ones not yet paid (valued to that node). Taking the
+    difference on one tree (a control variate) cancels most of the tree's own error, so bs_price + this premium is
+    the American value. Puts: worth something whenever the rate is above zero. Calls: only with a dividend due.
+    Reporting only: no price in the app uses it."""
+    import numpy as np
+    if t_years <= 0 or vol <= 0 or strike <= 0 or spot <= 0:
+        return 0.0
+    ds = []  # (years from now to the ex-date, $ a share)
+    for d in divs or []:
+        try:
+            ex = d["ex_date"] if isinstance(d["ex_date"], date) else date.fromisoformat(str(d["ex_date"])[:10])
+            rate = float(d["rate"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if as_of is not None and rate > 0:
+            tx = (ex - as_of).days / 365.0
+            if 0 < tx <= t_years:
+                ds.append((tx, rate))
+    if kind == "call" and not ds:
+        return 0.0  # no dividend: never worth exercising a call early
+    n = max(50, int(steps))
+    dt = t_years / n
+    u = math.exp(vol * math.sqrt(dt))
+    dn = 1.0 / u
+    growth = math.exp(RISK_FREE * dt)
+    p = (growth - dn) / (u - dn)
+    if not 0.0 < p < 1.0:
+        return 0.0
+    disc = 1.0 / growth
+
+    def to_come(t: float) -> float:  # value at time t of the dividends whose ex-date is after t
+        return sum(a * math.exp(-RISK_FREE * (tx - t)) for tx, a in ds if tx > t + 1e-12)
+
+    s0 = spot - to_come(0.0)
+    if s0 <= 0:
+        return 0.0
+    sign = 1.0 if kind == "call" else -1.0
+    j = np.arange(n + 1)
+    st = s0 * u ** (n - 2 * j)  # escrowed price at expiry: every dividend paid by then
+    eu = np.maximum(sign * (st - strike), 0.0)
+    am = eu.copy()
+    for i in range(n - 1, -1, -1):
+        eu = disc * (p * eu[:-1] + (1 - p) * eu[1:])
+        am = disc * (p * am[:-1] + (1 - p) * am[1:])
+        full = s0 * u ** (i - 2 * np.arange(i + 1)) + to_come(i * dt)
+        am = np.maximum(am, sign * (full - strike))
+    return max(0.0, float(am[0] - eu[0]))
+
+
+def early_exercise(trade: dict, price: float, as_of: date) -> Optional[dict]:
+    """How much the card's prices leave out by pricing American options as European with a floor (option_value), per
+    option leg and for one unit of the trade (2026-12-14, reporting only; prices, odds, Greeks and grading unchanged).
+
+    A leg's vol read from its OWN listed price (per-strike cards: puts below the stock price, calls at or above it,
+    price_at_strike_vols) already has early exercise in it: the feed backs its implied vols out of American prices with
+    a European formula, so Black-Scholes at that vol gives back the listed price. Those legs are "in_price". Every
+    other leg (a put at or above the stock price on a per-strike card, which takes the call's vol; any leg on a one-vol
+    or past-volatility card) is missing max(0, Black-Scholes + premium - option_value). "net" = $ for one unit of the
+    trade (x100 x contracts, + for legs bought): what counting it would add to the trade's net cost. None if no
+    option legs."""
+    legs = [l for l in trade.get("trade_legs") or [] if l.get("instrument") == "option" and l.get("strike_price")]
+    if not legs or price <= 0:
+        return None
+    per_strike = trade.get("vol_source") == "implied_strike"
+    base = float(trade.get("vol") or 0)
+    out, net = [], 0.0
+    for l in legs:
+        k, kind = float(l["strike_price"]), str(l.get("option_type", "")).lower()
+        exp = date.fromisoformat(str(l["expiration"])[:10])
+        t = max((exp - as_of).days, 1) / 365.0
+        v = float(l.get("vol") or base)
+        if v <= 0 or kind not in ("call", "put"):
+            continue
+        d = leg_div(l, as_of)
+        prem = early_exercise_premium(price, k, t, v, kind, l.get("divs"), as_of)
+        in_price = per_strike and kind == ("put" if k < price else "call") and bool(l.get("vol"))
+        missing = 0.0 if in_price else max(0.0, bs_price(price, k, t, v, kind, d) + prem
+                                          - option_value(price, k, t, v, kind, d))
+        q = int(l.get("quantity", 1))
+        if not in_price:
+            net += (1 if l.get("action") == "Buy" else -1) * missing * 100 * q
+        out.append({"strike": k, "kind": kind, "action": l.get("action"), "quantity": q,
+                    "premium": round(prem, 4), "missing": round(missing, 4), "in_price": in_price})
+    if not out:
+        return None
+    return {"legs": out, "net": round(net, 2), "steps": TREE_STEPS}
+
+
+def _cents(x: float) -> str:
+    return f"${x:,.2f}"
+
+
+def early_exercise_note(trade: dict, ticker: str = "") -> Optional[str]:
+    """The card's sentence for early_exercise (the trade's "early_exercise"): what it would add, a share and for the
+    trade, and which legs already have it in their price. None when there's nothing worth a line (no puts and no
+    dividend-paying calls, or every leg's premium under half a cent)."""
+    ee = trade.get("early_exercise")
+    if not ee:
+        return None
+    legs = [l for l in ee["legs"] if l["premium"] >= 0.005]
+    if not legs:
+        if not any(l["kind"] == "put" for l in ee["legs"]):
+            return None
+        return ("How much does early exercise add? Less than a cent a share on each option here (a binomial tree at "
+                "the same volatility and dividends), so pricing them as European changes nothing you'd see.")
+    name = lambda l: f"{library._k(l['strike'])} {l['kind']}"
+    miss = [l for l in legs if not l["in_price"] and l["missing"] >= 0.005]
+    has = [l for l in legs if l["in_price"]]
+    parts = []
+    if miss:
+        each = " and ".join(f"{_cents(l['missing'])}{' a share' if i == 0 else ''} on the {name(l)}"
+                            for i, l in enumerate(miss))
+        net = float(ee["net"])
+        debit = float(trade.get("net_cost") or 0) >= 0
+        per = " a contract" if all(l["quantity"] == 1 for l in ee["legs"]) else " for one set of contracts"
+        amt = f"${abs(net):,.0f}"
+        if abs(net) < 0.5:
+            whole = "Across the trade they about cancel out."
+        elif debit:
+            whole = f"Counted, the trade would cost about {amt} {'more' if net > 0 else 'less'}{per}."
+        else:
+            whole = f"Counted, the trade would collect about {amt} {'less' if net > 0 else 'more'}{per}."
+        parts.append(f"How much does early exercise add? A binomial tree at the same volatility and dividends puts it at "
+                     f"{each}. The price here leaves that out: it is Black-Scholes, with the exercise floor. {whole}")
+    if has:
+        lead = "" if miss else "How much does early exercise add? "
+        names = " and ".join(name(l) for l in has)
+        one = len(has) == 1
+        parts.append(f"{lead}The {names}{' is' if one else ' are'} priced at {'its' if one else 'their'} own listed "
+                     f"volatility, which already has early exercise in it (worth about "
+                     + ", ".join(_cents(l["premium"]) for l in has) + " a share), so the price shown does too.")
+    return " ".join(parts) if parts else None
+
+
+def with_early_exercise(trade: dict, ticker: str, price: float, as_of: date) -> dict:
+    """The card with "early_exercise" and its note, placed after the first exercise note (and the dividend note)."""
+    ee = early_exercise(trade, price, as_of)
+    if not ee:
+        return trade
+    out = dict(trade, early_exercise=ee)
+    note = early_exercise_note(out, ticker)
+    ex = list(out.get("exercise") or [])
+    if note and ex:
+        ex.insert(2 if out.get("dividends") and len(ex) > 1 else 1, note)
+        out["exercise"] = ex
+    return out
 
 
 def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date, floor: bool = True) -> Optional[dict]:

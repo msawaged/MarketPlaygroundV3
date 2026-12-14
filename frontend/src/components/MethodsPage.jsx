@@ -158,7 +158,12 @@ export default function MethodsPage() {
         {v.rateCheck && <p>{v.rateCheck}</p>}
         <p>Listed US options can be exercised early, so an option is never priced below what exercising it pays
           (the larger of Black-Scholes and, for a put, strike minus price; for a call, price minus strike, which matters
-          only just before a large dividend). That is a floor, not a full American price.</p>
+          only just before a large dividend). That is a floor, not a full American price. Each card sizes what it
+          leaves out: a binomial tree (400 steps, the same volatility, rate and dividends) gives the American value, and
+          the card's early-exercise panel says how much that adds a share and to the whole trade. A strike priced at its
+          own listed volatility already has early exercise in it (the quote feed backs its volatilities out of American
+          prices with a European formula), so only the other strikes are missing it. Reporting only: prices stay as
+          above.</p>
         <p>Dividends are counted. The share price usually drops by the dividend on its ex-date, so each option is priced on
           the stock price less the dividends due before it expires, valued today (the escrowed-dividend model): calls
           cost less and puts more. Declared ex-dates count as announced; later ones are projected from the stock's usual
