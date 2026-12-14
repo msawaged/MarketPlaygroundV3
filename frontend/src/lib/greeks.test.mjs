@@ -10,7 +10,8 @@ assert.equal(signedUsd(-0.004), '$0');   // no "−$0.00"
 const rows = greeksRows({ delta: 41.6, gamma: -1.234, theta: -5.25, vega: 18.3 }, 'NVDA');
 assert.deepEqual(rows.map((r) => r.k), ['Delta', 'Gamma', 'Theta', 'Vega']);
 assert.equal(rows[0].v, '+42 sh');
-assert.match(rows[0].t, /owning 42 shares: about \+\$42\.00 if NVDA rises \$1/);
+assert.match(rows[0].t, /owning 41\.6 shares: about \+\$41\.60 if NVDA rises \$1/);  // the delta itself, not the rounded share count
+assert.match(greeksRows({ delta: -1234.4, gamma: 0, theta: 0, vega: 0 }, "SPY")[0].t, /being short 1,234 shares: about −\$1,234 if SPY rises \$1/);
 assert.equal(rows[1].v, '−1.2');
 assert.match(rows[1].t, /against you/);
 assert.equal(rows[2].v, '−$5.25/day');

@@ -326,6 +326,8 @@ function RiskCard({ r }) {
   const b2 = (v) => Number(v).toFixed(2);
   const p1 = (v) => `${Number(v).toFixed(1)}%`;
   const signedBeta = (v) => (Math.abs(v) < 0.005 ? '0.00' : `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`);
+  // Name the strategy ("NVDA bull call spread"), so two options trades on one stock can be told apart.
+  const optLabel = (st) => (st ? String(st).toLowerCase() : 'options');
   const stocks = r.rows.filter((x) => x.kind !== 'options');
   const left = [];
   if (r.unmeasured?.length) left.push(`${r.unmeasured.join(', ')} ${r.unmeasured.length === 1 ? "doesn't" : "don't"} have 6 months of prices yet`);
@@ -355,7 +357,7 @@ function RiskCard({ r }) {
         </p>
       )}
       <p className="mt-1.5 text-sm text-slate-300">
-        Largest holding: <b className="text-slate-100">{r.largest.ticker}{r.largest.kind === 'options' ? ' options' : r.largest.kind === 'short' ? ' (short)' : ''}</b>, {p1(r.largest.pct)} of your account. Cash: {p1(r.cash_pct)}.
+        Largest holding: <b className="text-slate-100">{r.largest.ticker}{r.largest.kind === 'options' ? ` ${optLabel(r.largest.structure)}` : r.largest.kind === 'short' ? ' (short)' : ''}</b>, {p1(r.largest.pct)} of your account. Cash: {p1(r.cash_pct)}.
         {r.holdings > 1 && r.effective_n != null && <> Your {n(r.holdings, 'holding')} are sized like about {r.effective_n.toFixed(1)} equal ones.</>}
       </p>
       <table className="mt-3 w-full text-xs tabular-nums">
@@ -371,7 +373,7 @@ function RiskCard({ r }) {
           {r.rows.map((x, i) => (
             <Fragment key={`${x.ticker}-${x.kind}-${i}`}>
               <tr className="border-t border-slate-800">
-                <td className="py-1 font-bold text-slate-100">{x.ticker}{x.kind === 'options' ? <span className="font-normal text-slate-400"> options</span> : x.kind === 'short' ? <span className="font-normal text-slate-400"> short</span> : null}</td>
+                <td className="py-1 font-bold text-slate-100">{x.ticker}{x.kind === 'options' ? <span className="font-normal text-slate-400"> {optLabel(x.structure)}</span> : x.kind === 'short' ? <span className="font-normal text-slate-400"> short</span> : null}</td>
                 <td className="py-1 text-right">{p1(Math.abs(x.weight))}</td>
                 <td className="py-1 text-right">{x.beta != null ? b2(x.beta) : '—'}</td>
                 <td className="py-1 text-right">{x.vol != null ? p1(x.vol) : '—'}</td>

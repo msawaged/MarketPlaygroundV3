@@ -4924,3 +4924,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
   frontend/src/lib/{greeks.js,greeks.test.mjs} (new), frontend/package.json (test list),
   frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, docs/expert_review.md, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-14 ~13:00 UTC (Polish, key `polish`): Greeks delta row says the real delta; risk table names each options trade
+- No new HQ messages (latest #3). Live public pages clean at 390. Builder's new Portfolio Greeks checked by hand
+  (CSP + bull call spread, offline server): every number adds up.
+- Delta row: "Moves like owning 23.4 shares: about +$23.40 if NVDA rises $1" (was "23 shares: +$23.00", the rounded
+  count shown with cents). `lib/greeks.js` greeksRows; the "+23 sh" chip is unchanged.
+- Risk card: options rows and "Largest holding" read "NVDA bull call spread" / "NVDA cash-secured put" instead of
+  "NVDA options" twice. `risk.measure()["largest"]` gains `structure` for options only (shares' dict unchanged).
+- Display only. Files: frontend/src/lib/{greeks.js,greeks.test.mjs}, frontend/src/components/PracticePage.jsx,
+  backend/v4/{risk.py,tests/test_risk.py}, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

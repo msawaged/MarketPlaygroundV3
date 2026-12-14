@@ -78,6 +78,9 @@ def test_options_without_a_delta_count_in_size_only_and_empty_accounts_show_noth
     assert r["options_pct"] == 10.0 and r["holdings"] == 2 and r["beta"] == 0.2
     assert r["effective_n"] == 2.0 and r["options_measured"] == 0 and r["options_unmeasured_pct"] == 10.0
     assert risk.measure(_pf([], 100000, 100000), bars) is None
+    # the largest holding names an options trade's strategy (the Portfolio says "LO call spread", not just "options")
+    r = risk.measure(_pf([], 100000, 80000, opts=[{"ticker": "LO", "structure": "call spread", "value": 20000}]), bars)
+    assert r["largest"] == {"ticker": "LO", "kind": "options", "pct": 20.0, "structure": "call spread"}
     # market data down: rows still show, nothing measured, no crash
     r = risk.measure(_pf([{"ticker": "HI", "market_value": 10000}], 100000, 90000), lambda t: 1 / 0)
     assert r["beta"] is None and r["shock_usd"] is None and r["vol"] is None and r["unmeasured"] == ["HI"]

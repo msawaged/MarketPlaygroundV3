@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-14T09:55:00Z",
- "last_run": "Walked every public page on phone screens (no errors, no sideways scroll) and re-checked protective put, cash-secured put, portfolio and Close Call sums: they add up. Fixed one wording slip: the cash-secured put said you 'set aside $13,784 to buy 100 shares at $147.50', which doesn't add up; it now says that's your own cash and, with the $966 you collect, makes the $14,750 needed.",
+ "updated_at": "2026-12-14T13:00:00Z",
+ "last_run": "Walked every public page on phone screens (clean) and checked the new Portfolio Greeks by hand: they add up. Fixed two small things there: the delta line showed '$23.00' for a delta of 23.4 (now '23.4 shares, +$23.40'), and the risk table called two different trades 'NVDA options' (now 'NVDA bull call spread' and 'NVDA cash-secured put').",
  "working_on": "Nothing open.",
- "next": "Check Monday's first news cards and the new rate check on /methods once the market is open; keep testing option strategies other runs haven't walked.",
+ "next": "Look at the new rate check on /methods once the market opens and Monday's first news cards; keep testing option strategies other runs haven't walked.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

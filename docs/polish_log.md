@@ -3765,3 +3765,28 @@ Changed: "You collect about $966 now and set aside $13,784 of your own cash. Tog
 shares at $147.50 if you have to." (share count gets a thousands comma). Test pins the sum. Frontend only
 (lib/payoff.js + test). Checked at 375 with 2 contracts: $1,932 + $27,568 = $29,500 ✓.
 Noted, not changed: card shows $966 / $13,784 and the opened practice trade $965 / $13,785 (premium rounding, $1).
+
+## 2026-12-14 (~12:30 UTC = Mon 7:30 AM ET, pre-market; thirty-first run for Dec 10-14)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow. /methods and /hot-trades once logged CORS failures while
+the backend restarted for the 11:45 Greeks deploy; a re-run 30 s later was clean (API 200 in 0.8 s). No new HQ messages
+(latest #3).
+Signed in locally (offline server, throwaway SQLite) at 390 and 375, walking the new Portfolio Greeks: "chip stocks will
+keep rising", Bold, $1,000, 3 months, Options, Biggest upside -> NVDA Bull Call Spread $185/$212.50 Mar 19, 2027 (a
+Friday): $15.85 - $6.40 = $945 ✓, max gain $1,805 ✓, breakeven $194.45 ✓; odds 38% / 23% / 52% match N(d2) at 39.8% vol,
+95 days ✓. Careful, 6 months, Earn income -> NVDA CSP $160 Jun 17, 2027 ✓. Both paper traded. Greeks by hand: CSP delta
++23.4 sh (1 - N(0.73)), gamma 0.58 sh/$, vega -$40.4 per point ✓; spread gamma 0.0105 - 0.0092 = 0.13 sh/$ ✓; book
+theta +3.78 - 1.37 = +$2.41 ✓, vega -40.38 + 4.49 = -$35.89 ✓, $4,329 + $4,866 = $9,195 of stock ✓; risk card beta
+0.09 + 0.10 = 0.19 ✓, 10% fall -1,400 - 762 = -$2,162 ✓, effective holdings 16.1^2 / (15.2^2 + 0.9^2) = 1.1 ✓.
+Found: (1) the Delta row said "Moves like owning 23 shares: about +$23.00 if NVDA rises $1" for a delta of 23.4: the
+dollar figure was the rounded share count dressed up with cents (an expert reads "$23.00" as exact; it's $23.40).
+(2) The risk card listed two rows both labelled "NVDA options" (15.2% and 0.9%), and "Largest holding: NVDA options",
+so with two options trades on one stock you couldn't tell which row was which trade.
+Changed: the Delta row now uses the delta itself: "Moves like owning 23.4 shares: about +$23.40 if NVDA rises $1"
+(whole shares from 100 up, "1,234 shares ... −$1,234"); the label chip still says "+23 sh". The risk table and the
+largest-holding line name the strategy: "NVDA cash-secured put", "NVDA bull call spread" (`risk.measure`'s `largest`
+carries `structure` for options). Display only. Files: frontend/src/lib/{greeks.js,greeks.test.mjs},
+frontend/src/components/PracticePage.jsx, backend/v4/risk.py, backend/v4/tests/test_risk.py.
+Noted, not changed: a fresh spread shows "about $946 set aside" / max loss $946 / max gain $1,804 against the card's
+$945 / $1,805 (leg prices rounded on the card, unrounded on the trade; $1, as with the CSP last run).

@@ -22,11 +22,13 @@ export function greeksRows(g, ticker, fixedVol = false) {
   if (!g) return [];
   const d = Number(g.delta) || 0, ga = Number(g.gamma) || 0, th = Number(g.theta) || 0, ve = Number(g.vega) || 0;
   const sh = Math.abs(Math.round(d));
+  // The explanation uses the delta itself (23.4 shares, +$23.40), not the rounded count in the label.
+  const shTxt = Math.abs(d) >= 100 ? Math.round(Math.abs(d)).toLocaleString('en-US') : Math.abs(d).toFixed(1);
   const gd = Math.abs(ga) >= 10 ? 0 : Math.abs(ga) >= 1 ? 1 : 2;
   return [
     { k: 'Delta', v: `${signedNum(d)} sh`, t: sh === 0
       ? `About neutral: a $1 move in ${ticker} changes it by less than 50 cents.`
-      : `Moves like ${d < 0 ? 'being short' : 'owning'} ${sh} share${sh === 1 ? '' : 's'}: about ${signedUsd(Math.round(d))} if ${ticker} rises $1.` },
+      : `Moves like ${d < 0 ? 'being short' : 'owning'} ${shTxt} shares: about ${signedUsd(d)} if ${ticker} rises $1.` },
     { k: 'Gamma', v: signedNum(ga, gd), t: `Delta changes by about ${Math.abs(ga).toFixed(gd)} shares for each $1 ${ticker} moves${ga < -0.005 ? ', against you' : ''}.` },
     { k: 'Theta', v: `${signedUsd(th)}/day`, t: th < 0
       ? `Time decay: about ${signedUsd(th)} a day if ${ticker} and volatility stay put.`
