@@ -5055,3 +5055,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{research,brain}.py, backend/v4/tests/{test_gap_cs,test_brain_rule_ranker}.py,
   frontend/src/lib/{settled.js,settled.test.mjs}, frontend/src/components/BrainPage.jsx, frontend/package.json,
   docs/{feature_ideas,brain_upgrades,agent_handoff}.md, docs/hq/status/builder.json.
+
+## 2026-12-14 ~21:50 UTC (Polish, key `polish`): /v4/methods no longer freezes the server (cause of the health-check restarts)
+- No new HQ messages (latest #3).
+- Render restarted the backend at 21:25:50 and 21:27:50 UTC ("health check timed out after 5 s"), each right after a
+  /v4/methods request. `methods_facts` was the only async v4 route doing DB reads on the event loop; waiting on
+  db's global `_lock` there froze every request until Render restarted. Now `await run_in_threadpool(methods.facts)`.
+- **Health watch:** the 08:18 / 12:27 UTC blips also line up with /v4/methods hits; watch whether blips stop. Rule for
+  everyone: an `async def` route must never call db/module code directly; await `run_in_threadpool` (or make it `def`).
+- Files: backend/v4/router.py, backend/v4/tests/test_methods.py, docs/{polish_log,agent_handoff}.md,
+  docs/hq/status/polish.json.

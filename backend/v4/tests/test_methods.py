@@ -57,3 +57,48 @@ def test_methods_page_states_the_rule_gate_the_code_runs():
     assert "{v.steadyMin} of {v.blocks} stretches" in page
     assert "fixed rule from our research list" in page
     assert "a luck bar that raises the bar for every way ever tried" not in page  # the old 'reporting only' wording
+
+
+def test_methods_route_does_not_block_the_event_loop():
+    """methods.facts() reads the DB through db's global lock. While another thread holds that lock (a long background
+    query), /v4/methods must wait off the event loop, so other requests (/health, which Render probes with a 5 s
+    timeout) still answer. Before the fix it waited inside the loop and Render restarted the server."""
+    import asyncio
+    import threading
+    import time
+
+    import httpx
+
+    from backend.app import app
+    from backend.v4 import db
+
+    db.query_one("SELECT 1 AS x")  # schema ready before the lock is taken
+    held, release = threading.Event(), threading.Event()
+
+    def hold():
+        with db._lock:
+            held.set()
+            release.wait(5)
+
+    t = threading.Thread(target=hold)
+    t.start()
+    held.wait(2)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+            t0 = time.monotonic()  # before /v4/methods: a blocked loop would stall everything after this line
+            slow = asyncio.create_task(c.get("/v4/methods"))
+            await asyncio.sleep(0.2)
+            h = await asyncio.wait_for(c.get("/health"), 3)
+            took = time.monotonic() - t0
+            release.set()
+            m = await slow
+            return h.status_code, took, m.status_code
+
+    try:
+        h, took, m = asyncio.run(go())
+    finally:
+        release.set()
+        t.join()
+    assert h == 200 and took < 1.5
+    assert m == 200

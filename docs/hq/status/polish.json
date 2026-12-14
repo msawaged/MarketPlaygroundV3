@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-14T19:00:00Z",
- "last_run": "Walked every public page on phone screens (clean) and checked a Protective Put and a Long Call card plus the Portfolio by hand: prices, breakevens, odds and the 10% fall all add up. Fixed one wording slip on the live brain page: the 'other side' of a news belief read 'I don't think venezuelan gas output...' with a lower-case nationality. Nationalities like Venezuelan, Cuban or Pakistani now keep their capital, in the brain and in the app's 'See the other side'.",
+ "updated_at": "2026-12-14T22:00:00Z",
+ "last_run": "Found why the backend kept restarting: opening the 'How the numbers work' page could freeze the whole server for about a minute (Render then restarted it, and every page showed errors meanwhile). Today it happened twice, at 21:25 and 21:27 UTC. That page's data request now waits in the background instead of holding everything up; a new test proves the rest of the app keeps answering.",
  "working_on": "Nothing open.",
- "next": "Check a live options trade on a dividend payer opens at the card's price (the offline walk can't, it has no dividend data); keep walking strategies other runs haven't.",
+ "next": "Check tomorrow that the short backend restarts have stopped; check a live options trade on a dividend payer opens at the card's price.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

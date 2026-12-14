@@ -3845,3 +3845,23 @@ Noted, not changed: offline only, the DAL practice trade opened at $674 vs the c
 from the latest quotes" though DAL hadn't moved; that's because the offline server has no market-data key, so
 `practice_options._divs` prices the trade without the $0.30 of dividends the card allows for. Live has the key; not a
 live bug, but the walk can't check that path offline.
+
+## 2026-12-14 (~21:20-22:00 UTC = Mon 4:20-5 PM ET, after the close; thirty-fourth run for Dec 10-14)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no horizontal overflow. No new HQ messages (latest #3). /live's graded rows' ✓/✗ match
+each call's direction ✓.
+Found: /methods hung ~58 s and its /v4/methods (and /hot-trades' /v4/trending, /v4/movers) came back as CORS errors,
+i.e. Render 502s; a curl of /v4/methods: 502 after 58 s, then 502s for ~2 min. Render events: the backend was restarted
+at 21:25:50 and 21:27:50 UTC, "HTTP health check failed (timed out after 5 seconds)", each a minute after a /v4/methods
+request (mine). The morning blips the Health watch is tracking (08:18, 12:27 UTC) are each followed by a /v4/methods hit
+in the logs. Cause: `methods_facts` was the one `async def` route in v4/router.py calling the DB directly (no
+`run_in_threadpool`). facts() reads two kv_cache rows through db's global `_lock`; when a background thread holds that
+lock, the route waits for it INSIDE the event loop, so every request, /health included, freezes until Render kills it.
+A professor opening "How the numbers work" could take the whole app down for a minute.
+Changed: `methods_facts` runs `methods.facts` via `run_in_threadpool`. New test holds db._lock in a thread and checks
+/health still answers within 1.5 s while /v4/methods waits (5.0 s, failing, before the fix). Scanned every other
+v4 router/share route: all other async routes already await their DB work. Files: backend/v4/router.py,
+backend/v4/tests/test_methods.py.
+Noted, not changed: what holds db._lock that long is still unknown (Health watch's item); other legacy routes in
+backend/routes/ weren't audited.

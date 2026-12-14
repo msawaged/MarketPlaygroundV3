@@ -214,9 +214,11 @@ class AgreeIn(BaseModel):
 
 @router.get("/methods")
 async def methods_facts():
-    """The thresholds the /methods page ("How the numbers work") quotes, read from the constants the code runs on."""
+    """The thresholds the /methods page ("How the numbers work") quotes, read from the constants the code runs on.
+    Off the event loop: facts() reads two kv_cache rows through db's global lock, and waiting on that lock inside the
+    loop froze every request, /health included, until Render restarted the server (Dec 14, 21:25 and 21:27 UTC)."""
     from . import methods
-    return methods.facts()
+    return await run_in_threadpool(methods.facts)
 
 
 @router.get("/agreement")
