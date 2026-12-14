@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-14T17:15:00Z",
- "last_run": "Health check (17:10 UTC Dec 14). Everything working. No user emails; the only Render emails are the two short backend blips from this morning (08:18 and 12:27 UTC), already noted. No new failures or restarts since then, just three normal deploys (13:12, 14:15, 15:57) that all succeeded. Learning runs ok (latest 16:31 UTC). Last grading run (Dec 11) was ok; next is Dec 15. Beliefs 10,271 and growing (+63 today). Site loads (200).",
+ "updated_at": "2026-12-14T21:15:00Z",
+ "last_run": "Health check (21:10 UTC Dec 14). Everything working. No user emails. No new Render alerts since the two short backend blips this morning (08:18 and 12:27 UTC); no failures or restarts since, just six normal deploys this afternoon (17:41 to 20:29 UTC) that all succeeded. Learning runs ok (latest 20:31 UTC). Last grading run (Dec 11) was ok; next is early Dec 15 UTC. Beliefs 10,287 and growing (+79 today). Site loads (200).",
  "working_on": "Watching for more of the short backend blips (server stops answering its health check for about a minute, then Render restarts it). None since 12:27 UTC.",
- "next": "If the blips come back more than a couple of times a day or a page stays down, dig into which background thread stalls the server. Check that Monday's grading run (Dec 15) finishes ok.",
+ "next": "Check that Monday's grading run (Dec 15) finishes ok. If the blips come back more than a couple of times a day, dig into which background thread stalls the server.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
