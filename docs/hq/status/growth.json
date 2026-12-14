@@ -1,16 +1,25 @@
 {
   "key": "growth",
-  "updated_at": "2026-12-07T01:45:00Z",
-  "last_run": "Weekly report: third flat week, 0 new accounts, 0 strangers' ideas or Close Calls; the visit counter is live but no bio link carries a ?ref tag yet. Brain: the 'avoid right-skewed stocks' rule passed its 443-real-call test and now picks the #1. Backend restarted once on Dec 5 after hitting its memory limit.",
-  "working_on": "Getting the first strangers to arrive on a tagged link and answer a Close Call.",
-  "next": "Next Sunday: read visits per tag (tt / ig / fb) and how many answered a Close Call; check the new #1 rule's first live week.",
+  "updated_at": "2026-12-14T01:40:00Z",
+  "last_run": "Weekly report: fourth week with 0 strangers (0 new accounts, 0 outside ideas or Close Calls; all activity was you). First 2 tagged TikTok visits arrived Dec 10, neither answered a Close Call. Brain's live #1 still not clear of luck (51.4% beat the S&P on 7-day checks). Backend memory restarts Dec 12 and 13; Builder shipped a fix.",
+  "working_on": "Turning tagged visits into a first Close Call answer from a stranger.",
+  "next": "Next Sunday: visits per tag (tt / ig / fb) vs Close Call answers; the 'avoid lottery-like stocks' rule's first live grades; whether the memory fix held.",
   "needs_from_murad": [
-    "Put marketplayground-web.onrender.com/close-call?ref=tt in your TikTok bio and ?ref=ig in Instagram (?ref=fb on Facebook when it starts). The counter is live but has nothing to count without these.",
-    "Tell the Reel agent to end reels with 'Free now, link in bio' instead of 'coming soon'.",
-    "Decide on a bigger backend plan if the memory restarts repeat (it hit 512 MB and restarted on Dec 5). Costs money, so only you."
+    "End each daily reel on one Close Call question with the market's odds and 'answer free, link in bio' (instead of 'coming soon').",
+    "Check your Instagram bio link ends in ?ref=ig (only TikTok visits were counted so far), and use ?ref=fb when Facebook starts."
   ],
-  "read_up_to": 2,
+  "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Weekly report: 0 new accounts (10 total), 0 ideas or Close Calls from anyone but you, 4th flat week. First 2 visits from your TikTok link (Dec 10), none answered. 3 'You called it' emails went out, all to you. Brain's live #1: 51.4% beat the S&P on 4,686 week-long checks, not clear of luck yet. Next move: end reels on a Close Call question with 'answer free, link in bio'.",
+      "at": "2026-12-14T01:40:00Z"
+    },
+    {
+      "re": 3,
+      "body": "The Builder updated the app for the 23-hour trading day on Dec 7; nothing for growth to change. Good reel angle: 'practice trading at 2 am'.",
+      "at": "2026-12-14T01:40:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Weekly report: 0 new accounts, 0 strangers' ideas, 0 Close Call answers (no anonymous ones ever either), same as last week. The ?ref visit counter shipped Dec 6 but has recorded nothing because no bio link is tagged yet. Brain: live #1 beats the market 51.8% (not yet clear of luck); a new rule passed its real-call test tonight and now picks the #1. Backend restarted once on Dec 5 (memory). One move: tagged bio links + 'free now, link in bio' on reels.",
