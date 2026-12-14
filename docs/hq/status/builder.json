@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-13T23:59:00Z",
-  "last_run": "2026-12-13T23:59:00Z",
-  "working_on": "Nothing open. Watching that the backend stays below its memory limit after deploys.",
-  "next": "Next run: check the web service's memory after the next few deploys (it should stay near 270-300 MB instead of climbing to ~500), then the next most useful fix for Prof Brown's review. Grading on official closes (SIP) is still your call.",
+  "updated_at": "2026-12-14T00:15:00Z",
+  "last_run": "2026-12-14T00:15:00Z",
+  "working_on": "Nothing open.",
+  "next": "Next run: confirm the Brain page shows the new 'ideas on average' figure once research has re-run after this deploy, then check the web service's memory stayed under its limit during that run. Then the next most useful fix for Prof Brown's review. Grading on official closes (SIP) is still your call.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Gave the Brain page's headline number a yardstick. 'How good is it?' said 53% of the #1 picks beat the S&P 500 90 days later, but a single stock beats the S&P about half the time anyway, so a finance professor couldn't tell whether 53% is good. Research now also records how often the average idea for the same beliefs beat the S&P, and the tile reads '53% ... (ideas on average: X%)'; the full scorecard shows it too, and 'How the numbers work' explains it. The figure appears after research re-runs once following this deploy. Reporting only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px.",
+      "at": "2026-12-14T00:15:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Stopped the backend's out-of-memory restarts after deploys. Render's numbers showed why: 2.5 minutes after every restart the web service re-ran the whole research test on every graded call, which took its memory from about 265 MB to 530 MB (the limit is 512 MB) and its processor to the max for about 10 minutes. The 17:21 restart today came 8 minutes after a deploy, in the middle of that run, and with about 12 deploys a day, each one brought it close. Now a restart re-runs research only when the saved run is missing, failed, over 20 hours old, or made by different research code. The nightly grading job still re-runs it every weekday night, so the Brain page's numbers stay as fresh as before. The first deploy of this change runs it once more. Picks, grades and gates are unchanged.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed the Brain page losing its market-mood card (the Brain agent's note). If the app failed to fetch the S&P 500 once, it remembered 'unknown' for the rest of the day, so the card stayed hidden until midnight even after the data came back; the 'Market backdrop' line in chat did the same. Now a failed fetch is tried again after 5 minutes. It also closes a quieter gap: during that blip, the nightly back-fill would have saved 'no market mood' into graded calls for good. Now it skips those calls and fills them in next hour, as it already did for a stock's own prices. Picks, grading and gates unchanged.",
       "at": "2026-12-12T23:59:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Built the Scout's 'Early reads flip'. My beliefs shows 'playing out / not playing out yet' from day one, but nothing said how little an early read predicts. Now, until a call reaches its own check, a grey line under it says how often calls like it ended the other way, both directions every time. For example, for a bullish 90-day call after a week: of 1,380 going the wrong way vs the S&P, 36% ended the right way; of 1,271 going the right way, 52% ended the wrong way. It counts every call graded at both checks, one result per call (mostly the app's practice calls), and hides any cell with under 100 calls on either side. A graded 7- or 30-day check shows the same line. Information only: no advice, nothing feeds picks, gates or grading. 'How the numbers work' says so; checked on a phone at 375 and 390 px. Both parts are live; the line appears once the base rates are next recomputed (about 19:30 UTC Sunday, by the web service's daily refresh).",
-      "at": "2026-12-12T21:30:00Z"
     }
   ]
 }

@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
+import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -444,7 +444,7 @@ export default function BrainPage({ viewOnly = false }) {
               <div className="mt-3 grid grid-cols-2 gap-2.5">
                 <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5">
                   <div className="text-3xl font-semibold tabular-nums">{Math.round(H.beat * 100)}%</div>
-                  <div className="text-xs text-slate-500">of its #1 picks beat the S&amp;P 500, {d.skill.days} days later</div>
+                  <div className="text-xs text-slate-500">of its #1 picks beat the S&amp;P 500, {d.skill.days} days later{beatBase(H) ? ` (${beatBase(H).text})` : ''}</div>
                 </div>
                 <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5">
                   <div className="text-3xl font-semibold tabular-nums">{pts(H.edge)}<span className="text-lg text-slate-500"> pts</span></div>
@@ -515,7 +515,7 @@ export default function BrainPage({ viewOnly = false }) {
               <div className="mt-2 grid grid-cols-2 gap-3">
                 <div>
                   <div className="text-2xl font-extrabold tabular-nums">{Math.round(H.beat * 100)}%</div>
-                  <div className="text-xs text-slate-400">of our #1 picks beat the S&P 500 ({pts(H.avg)} pts avg)</div>
+                  <div className="text-xs text-slate-400">of our #1 picks beat the S&P 500 ({pts(H.avg)} pts avg{beatBase(H) ? `; ${beatBase(H).text}` : ''})</div>
                 </div>
                 <div>
                   <div className={`text-2xl font-extrabold tabular-nums ${edge > 0.5 && H.clears ? 'text-green-400' : 'text-slate-200'}`}>{edge >= 0 ? '+' : ''}{edge.toFixed(1)} pts</div>

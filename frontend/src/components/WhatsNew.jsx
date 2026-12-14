@@ -3,8 +3,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 13';
+export const UPDATED = 'Dec 14';
 export const UPDATES = [
+  "New: the Brain page's '53% of its #1 picks beat the S&P' now shows how often the average idea for the same beliefs beat it, so the number has a yardstick",
   "New: 'How the numbers work' now says how far our price feed (IEX, one exchange) is from the official closing prices, measured every night on the stocks our ideas name, and how many recent grades would change side on the official closes",
   "Fixed: the Brain page's 'How good is it?' now says its numbers come from practice calls (written with hindsight on past dates) and shows the same #1's score on calls made in real time beside them",
   "Fixed: the Brain page's likely size of the #1's lead said '43 fixed rules' beside '62 ways we tested' with no reason. It now says which ways it leaves out and why (trained models, blends, the stored #1)",

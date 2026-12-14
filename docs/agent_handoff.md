@@ -4822,3 +4822,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
   longer wrap mid-label at 375.
 - Frontend only. Files: frontend/src/components/WelcomePage.jsx, docs/{polish_log,agent_handoff}.md,
   docs/hq/status/polish.json.
+
+## 2026-12-14 ~00:15 UTC (Builder, key `builder`): Brain page's beat rate gets a yardstick
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; picked a misleading-by-omission number.
+- "How good is it?" said "53% of its #1 picks beat the S&P 500" with no base rate. A single stock beats the S&P about
+  half the time anyway, so a finance reader can't tell if 53% is good. Research now records `base_beat` on every
+  result: how often the average idea for the same beliefs beat the S&P (each belief once, the same beliefs as the lift).
+  `_pick` carries a 7th item (share of the belief's ideas with ex > 0); `_metrics` averages it. Reporting only.
+- Brain page: the tile reads "... 90 days later (ideas on average: X%)" and the honest scorecard tile "...; ideas on
+  average: X%" (`lib/luck.js` `beatBase`; on the stored basis it uses the other graded ideas' rate, "the other
+  ideas"). Hidden until the stored research run has `base_beat` (it re-runs once after this deploy, since research.py
+  changed, per `startup_plan`). /methods "How calls are graded" says so; What's new line.
+- Gates, `_passes`, picks, grades untouched. Checked at 375 and 390 with an injected value.
+- Files: backend/v4/research.py, backend/v4/tests/test_base_beat.py (new), frontend/src/lib/{luck.js,luck.test.mjs},
+  frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.

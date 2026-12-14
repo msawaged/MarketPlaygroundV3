@@ -433,25 +433,40 @@ export function scoreHeadline(sk) {
   if (!top) return null;
   const rest = sk.rest || { beat_rate: 0, avg_excess: 0, n: 0 };
   const L = sk.luck || {}, bar = num(L.bar_ever) ?? 3.3;
-  const stored = { n: top.n, beat: top.beat_rate, avg: top.avg_excess, edge: (top.avg_excess || 0) - (rest.avg_excess || 0) };
+  const stored = { n: top.n, beat: top.beat_rate, avg: top.avg_excess, edge: (top.avg_excess || 0) - (rest.avg_excess || 0),
+    restBeat: rest.n > 0 ? rest.beat_rate : null };
   const r = sk.ranker || {};
   const pit0 = r.old_pit, old = r.old;
   const pit = pit0?.n > 0 && num(pit0.beat) != null && num(pit0.avg) != null && old && (old.lift || 0) > (pit0.lift || 0) + 0.002 ? pit0 : null;
   const o = r.oos;
   if (r.active && r.mix === false && o?.n > 0 && num(o.beat) != null && num(o.avg) != null && num(o.lift) != null) {
     const t = num(o.lift_t_nw) ?? num(o.lift_t);
-    return { basis: 'ranker', n: o.n, beat: o.beat, avg: o.avg, edge: o.lift, edge_t: t, clears: t != null && t >= bar, stored, pit };
+    return { basis: 'ranker', n: o.n, beat: o.beat, base: num(o.base_beat), avg: o.avg, edge: o.lift, edge_t: t, clears: t != null && t >= bar, stored, pit };
   }
   if (pit) {
     const t = num(pit.lift_t_nw) ?? num(pit.lift_t);
     return {
-      basis: 'nopeek', n: pit.n, beat: pit.beat, avg: pit.avg, edge: num(pit.lift) ?? 0, edge_t: t,
+      basis: 'nopeek', n: pit.n, beat: pit.beat, base: num(pit.base_beat), avg: pit.avg, edge: num(pit.lift) ?? 0, edge_t: t,
       clears: t != null && t >= bar, stored, pit,
     };
   }
   // As stored: clear of luck unless the luck check says overlapping calls, counted honestly, don't clear it.
   const clears = !(L.app_t_nw != null && !L.app_clears_nw);
   return { basis: 'stored', ...stored, edge_t: num(L.app_t_nw) ?? num(L.app_t), clears, stored, pit: null };
+}
+
+/**
+ * The yardstick beside the #1's beat rate: "53%" alone can't be read, since a single stock beats the S&P about half the
+ * time anyway. On research's test calls (basis ranker / nopeek) it is base_beat, how often the average idea for the
+ * same beliefs beat the S&P; on the stored picks, the beat rate of the other graded ideas. null when not known yet.
+ * Returns {pct, text} with the rounded percentages as shown, so "53% vs 51%" reads the same as the tiles.
+ */
+export function beatBase(H) {
+  if (!H) return null;
+  const v = H.basis === 'stored' ? num(H.restBeat) : num(H.base);
+  if (v == null || !(v > 0 && v < 1)) return null;
+  const pct = Math.round(v * 100);
+  return { pct, text: H.basis === 'stored' ? `the other ideas: ${pct}%` : `ideas on average: ${pct}%` };
 }
 
 /**

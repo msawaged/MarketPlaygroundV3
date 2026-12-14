@@ -80,7 +80,8 @@ export default function MethodsPage() {
           how far the stock moved, up or down, minus how far the S&amp;P moved. "Beat the S&amp;P" means that number is
           above zero.</p>
         <p>A ranking's "lead" is its #1's grade minus the average idea for the same belief. That separates picking well
-          from the belief simply being right. Research reads the {v.researchDays}-day grade, on rising and falling ideas
+          from the belief simply being right. A single stock beats the S&amp;P about half the time anyway, so the Brain
+          page puts the #1's beat rate beside how often the average idea for the same beliefs beat it. Research reads the {v.researchDays}-day grade, on rising and falling ideas
           only: a single stock outmoves the index most of the time, so big-move ideas would look like skill.</p>
         <p>Calls made in real time start from the live price when the call was made, so their grades are price change
           only. Practice calls (below) are graded on the adjusted history, so dividends count. The Brain page's

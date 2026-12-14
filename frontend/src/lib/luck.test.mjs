@@ -542,3 +542,16 @@ console.log('stretch view ok');
   assert.equal(headlineNotes({}), null);
 }
 console.log('headline notes ok');
+
+// The yardstick beside the #1's beat rate: base_beat on research's test calls, the other ideas' rate on stored picks.
+{
+  const { beatBase } = await import('./luck.js');
+  assert.deepEqual(beatBase({ basis: 'ranker', beat: 0.5342, base: 0.5061 }), { pct: 51, text: 'ideas on average: 51%' });
+  assert.deepEqual(beatBase({ basis: 'nopeek', base: 0.4949 }), { pct: 49, text: 'ideas on average: 49%' });
+  assert.deepEqual(beatBase({ basis: 'stored', restBeat: 0.513 }), { pct: 51, text: 'the other ideas: 51%' });
+  assert.equal(beatBase({ basis: 'ranker', base: null }), null);   // research run from before base_beat existed
+  assert.equal(beatBase({ basis: 'ranker' }), null);
+  assert.equal(beatBase({ basis: 'stored', restBeat: 0 }), null);  // no other ideas graded
+  assert.equal(beatBase(null), null);
+}
+console.log('beat base ok');
