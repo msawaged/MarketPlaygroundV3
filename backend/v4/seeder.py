@@ -513,7 +513,7 @@ def main() -> None:
             print(f"option vol log failed: {e}")
         try:  # once a trading day while the market is open: is 4% the rate SPY's and QQQ's options imply? (reporting only)
             from . import ratecheck
-            print("rate check:", json.dumps(ratecheck.daily(), default=str)[:400])
+            print("rate check:", json.dumps(ratecheck.daily(), default=str)[:1500])
         except Exception as e:
             print(f"rate check failed: {e}")
         try:  # Yes / No: grade expired questions; once a trading day the brain asks its own

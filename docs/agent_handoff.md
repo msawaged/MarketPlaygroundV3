@@ -4967,3 +4967,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
   uses it, else `level_at` as before. Older trades unchanged. Share trades unchanged (they fill at the open).
 - Files: backend/v4/{practice_options,benchmark}.py, backend/v4/tests/{test_benchmark,test_paper}.py,
   frontend/src/components/PracticePage.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-14 ~17:40 UTC (Builder, key `builder`): rate check records why it found no usable expiration
+- No new HQ messages from Murad (latest #3, done). The first two live runs of the 4%-vs-market rate check (16:13 and
+  17:13 UTC) stored `expirations: []` for both SPY and QQQ ("no expiration had enough tightly quoted strikes") and
+  nothing about why, so /methods still hides the paragraph.
+- `ratecheck._implied` (implied_rate now wraps it) returns the counts on failure: quotes in band, loose quotes (gap over
+  MAX_GAP), call+put pairs, slope, typical residual. `measure` keeps `fetched`, `feed_failed`, `n_skipped` and the
+  first 6 skipped expirations; the seeder prints 1,500 chars. Diagnostics only; thresholds unchanged. Test added.
+- Files: backend/v4/{ratecheck,seeder}.py, backend/v4/tests/test_ratecheck.py, docs/agent_handoff.md.

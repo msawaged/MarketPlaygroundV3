@@ -58,23 +58,34 @@ def _fit(pts: list[tuple[float, float]]) -> Optional[tuple[float, float, float]]
 def implied_rate(rows: list[dict], years: float, spot: float) -> Optional[dict]:
     """The rate one expiration's call and put quotes imply (put-call parity across strikes), or None when too few
     strikes are quoted tightly enough. One pass drops strikes more than 4 typical errors off the line (a stale quote)."""
+    got = _implied(rows, years, spot)
+    return got if "rate" in got else None
+
+
+def _implied(rows: list[dict], years: float, spot: float) -> dict:
+    """implied_rate, or on failure {"why": ...} with the counts that say where it fell short (2026-12-14: the first
+    two live runs found no usable expiration for SPY or QQQ and stored nothing that said why)."""
     if years <= 0 or spot <= 0:
-        return None
+        return {"why": "no time left"}
     calls, puts = {}, {}
+    n_band = n_wide = 0
     for r in rows:
         k = float(r.get("strike") or 0)
         if k <= 0 or abs(k / spot - 1) > BAND:
             continue
+        n_band += 1
         m = _mid(r)
         if m is None:
+            n_wide += 1
             continue
         (calls if r.get("type") == "call" else puts)[k] = m
     pts = sorted((k, calls[k] - puts[k]) for k in calls if k in puts)
+    diag = {"quotes": n_band, "loose": n_wide, "pairs": len(pts)}
     if len(pts) < MIN_STRIKES:
-        return None
+        return {"why": "too few strikes with a tight call and put", **diag}
     fit = _fit(pts)
     if not fit:
-        return None
+        return {"why": "no fit", **diag}
     b, a, _ = fit
     res = sorted(abs(y - a - b * x) for x, y in pts)
     typ = res[len(res) // 2] / 0.6745 if res[len(res) // 2] > 0 else 0.0
@@ -83,11 +94,12 @@ def implied_rate(rows: list[dict], years: float, spot: float) -> Optional[dict]:
         if len(kept) >= MIN_STRIKES and len(kept) < len(pts):
             pts, fit = kept, _fit(kept)
             if not fit:
-                return None
+                return {"why": "no fit", **diag}
             b, a, _ = fit
     disc = -b
+    diag.update(slope=round(b, 5), resid=round(typ, 4))
     if not 0.5 < disc < 1.05:
-        return None
+        return {"why": "slope out of range", **diag}
     rate = -math.log(disc) / years
     se = fit[2] / (disc * years)
     return {"rate": round(rate, 5), "se": round(se, 5), "strikes": len(pts)}
@@ -103,17 +115,26 @@ def measure(u: str, chain: Optional[Callable] = None, price: Optional[Callable] 
     spot = float(price(u))
     mid = today + timedelta(days=(MIN_DAYS + MAX_DAYS) // 2)
     rows = chain(u, spot, mid, days=(MAX_DAYS - MIN_DAYS) // 2, band=BAND) or []
+    failed = not rows and chain is market.option_chain_near and market.option_feed_failed()
     by_exp: dict[date, list] = {}
     for r in rows:
         e = r.get("expiration")
         if isinstance(e, date) and MIN_DAYS <= (e - today).days <= MAX_DAYS:
             by_exp.setdefault(e, []).append(r)
-    exps = []
+    exps, skipped = [], []
     for e in sorted(by_exp):
-        got = implied_rate(by_exp[e], years(e), spot)
-        if got and got["se"] < MAX_SE:
-            exps.append({"expiration": e.isoformat(), "days": (e - today).days, **got})
-    out = {"underlying": u, "spot": round(spot, 2), "expirations": exps}
+        got = _implied(by_exp[e], years(e), spot)
+        row = {"expiration": e.isoformat(), "days": (e - today).days, **got}
+        if "rate" in got and got["se"] < MAX_SE:
+            exps.append(row)
+        else:
+            if "rate" in got:
+                row["why"] = "too noisy"
+            skipped.append(row)
+    out = {"underlying": u, "spot": round(spot, 2), "expirations": exps,
+           # where it fell short, for the logs and the next session: how many quotes came back, how many expirations
+           # they covered, and each skipped expiration's counts (the first few; the page never shows these)
+           "fetched": len(rows), "feed_failed": bool(failed), "skipped": skipped[:6], "n_skipped": len(skipped)}
     if exps:
         w = [1.0 / max(x["se"], 1e-5) ** 2 for x in exps]
         out["rate"] = round(sum(wi * x["rate"] for wi, x in zip(w, exps)) / sum(w), 5)

@@ -123,3 +123,23 @@ def test_due_once_a_trading_day_while_open():
 
 def test_the_app_still_prices_at_its_flat_rate():
     assert strategy.RISK_FREE == 0.04   # the check reports; it never changes the pricing rate
+
+
+def test_a_failed_run_says_where_each_expiration_fell_short():
+    """2026-12-14: the first live runs stored 'expirations: []' for SPY and QQQ and nothing about why. Now each
+    underlying keeps how many quotes came back and, per skipped expiration, the counts that fell short."""
+    spy = _chain(680.0, 0.037, exps=(30,), wide=True) + [
+        x for x in _chain(680.0, 0.037, exps=(58,)) if 676 <= x["strike"] <= 681]
+    out = ratecheck.run(_fetch({"SPY": spy, "QQQ": []}), lambda u: PRICES[u], years, TODAY)
+    assert out["error"]
+    s, q = out["per"]
+    assert s["fetched"] > 0 and s["n_skipped"] == 2 and not s["feed_failed"]
+    wide, few = s["skipped"]
+    assert wide["days"] == 30 and wide["pairs"] == 0 and wide["loose"] == wide["quotes"] > 0
+    assert few["days"] == 58 and 0 < few["pairs"] < ratecheck.MIN_STRIKES and few["loose"] == 0
+    assert "tight" in few["why"]
+    assert q["fetched"] == 0 and q["skipped"] == []
+    # a usable run keeps the same fields, and the page's summary is unchanged
+    ok = ratecheck.run(_fetch({"SPY": _chain(680.0, 0.037), "QQQ": _chain(610.0, 0.039)}), lambda u: PRICES[u],
+                       years, TODAY)
+    assert ok["per"][0]["n_skipped"] == 0 and ok["rate"]
