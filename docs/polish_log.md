@@ -3722,3 +3722,25 @@ the same. `onOptRaw` only changed the count when at least one contract fit.
 Changed: an amount too small for one contract now sets the count to 1, the minimum (as the card already starts when a
 $100 budget is set), and the line reads "... more than $300. The smallest trade is 1 contract." Frontend only
 (StrategyCard.jsx). Checked at 390: 2% -> 3 contracts, then 0.3% -> 1 contract, $599, deal text "You pay about $599".
+
+## 2026-12-14 (~06:30 UTC = Mon 1:30 AM ET, market closed; twenty-ninth run for Dec 10-14)
+
+Walked /welcome, /trending, /live, /story (all 6 slides), /account, /close-call, /brain, /methods, /hot-trades,
+/journey, /my on the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow. /hot-trades once logged
+CORS failures on /v4/movers and /v4/trending during a backend cold start (62 s); a reload was clean and the API
+answered 200. No new HQ messages (latest #3).
+Live checks: "Last market grading 45h ago" matches outcomes (last graded hour 2026-12-12T09, 1,380 + 3 = "1,383
+picks") ✓; next grading Tue 12:13 AM ET ✓; the Expro/Baker Hughes deal was announced Sun Dec 13, so XPRO -6.9% / FTI
+-4.0% "on Fri, before this news" is right ✓.
+Signed in locally (offline server, throwaway SQLite) at 390: bearish "Earn income", $500, 3 months -> DAL Bear Call
+Spread $60/$65: $3.03 - $1.48 = $155 credit, max loss $345, breakeven $61.55 ✓. Paper traded: set aside $343 (credit
+re-read $157) ✓; "$1,394 short" = 18.8 x $58 x 1.28 ✓; close quote $3.55 - $1.87 = $168, loss $11, mid $162 ✓.
+Close Call SPY $675 Thu Dec 24: $546.45 + $453.55 = $1,000 ✓. 375-wide overflow scan of /portfolio, /my, /yes-no,
+/account, /basket-builder, /brain, /live, /methods, /trending: clean.
+Found (typed amount $250,000, Shares): (1) the amount step said "The practice account holds $100,000, so this uses
+$100,000" and the card below then said "That's more than your $98,657 of spare practice cash": the first line is only
+true of a brand-new account. (2) The deal and the size label read "(1724 shares)" / "1724 shares" next to
+"buys 1,724.1379 shares".
+Changed: the cap line now reads "A practice account starts with $100,000, so this uses $100,000. Each idea then checks
+it against your spare cash." `shareCount` puts a thousands comma on 100+ shares ("1,724"). Frontend only
+(HowToTrade.jsx, lib/payoff.js + test).

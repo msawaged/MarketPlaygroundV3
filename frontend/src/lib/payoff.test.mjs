@@ -146,7 +146,7 @@ console.log('payoff tests passed');
 // share counts match the dollar amount (no '17 shares' beside 'about 17.24 shares')
 {
   const { shareCount } = await import('./payoff.js');
-  if (shareCount(1000 / 58) !== '17.24' || shareCount(10) !== '10' || shareCount(250.4) !== '250') throw new Error('shareCount');
+  if (shareCount(1000 / 58) !== '17.24' || shareCount(10) !== '10' || shareCount(250.4) !== '250' || shareCount(100000 / 58) !== '1,724') throw new Error('shareCount');
 }
 
 // Protective Put / Collar: say what is new money for someone who already owns the shares (the options alone)

@@ -4867,3 +4867,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Frontend only; numbers, grading, gates unchanged. Checked at 375 and 390 with the live scorecard routed in.
 - Files: frontend/src/lib/closeCallTeaser{.js,.test.mjs}, frontend/src/components/WhatsNew.jsx,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-14 ~06:50 UTC (Polish, key `polish`): amount-cap wording and share-count commas
+- No new HQ messages from Murad (latest #3). Live public pages clean at 390; signed-in card/portfolio/Close Call sums
+  re-checked locally, all add up.
+- Typed amount over $100,000: the line said "The practice account holds $100,000" (false once the account has moved);
+  now "A practice account starts with $100,000, so this uses $100,000. Each idea then checks it against your spare
+  cash." `payoff.shareCount` now formats 100+ shares with a comma ("1,724 shares").
+- Frontend only. Files: frontend/src/components/chat/HowToTrade.jsx, frontend/src/lib/{payoff.js,payoff.test.mjs},
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

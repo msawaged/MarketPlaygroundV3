@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-14T03:50:00Z",
- "last_run": "Walked every public page on phone-sized screens (no errors, no sideways scroll) and re-did the Brain scorecard sums: they add up. Fixed one thing on the options card: after typing a smaller amount than one contract costs, it kept showing the bigger trade from before (3 contracts) under a line saying one contract doesn't fit. It now drops to 1 contract and says that's the smallest trade.",
+ "updated_at": "2026-12-14T06:55:00Z",
+ "last_run": "Walked every public page on phone screens (no errors, no sideways scroll) and re-checked option, portfolio and Close Call sums: they add up. Fixed two small things: typing more than $100,000 no longer claims your account 'holds $100,000' (it says that's what an account starts with), and big share counts now show a comma (1,724 shares).",
  "working_on": "Nothing open.",
- "next": "Check Monday's first news cards label Friday's moves correctly; look at Close Call odds once Wednesday's questions settle; keep testing the trade cards with odd amounts.",
+ "next": "Check Monday's first news cards and portfolio numbers once the market is open; keep testing odd amounts on trade cards.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

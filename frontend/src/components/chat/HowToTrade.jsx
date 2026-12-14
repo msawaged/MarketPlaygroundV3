@@ -58,7 +58,7 @@ export default function HowToTrade({ belief, onPick, saved }) {
           className="w-28 bg-transparent text-right font-bold text-white placeholder:text-slate-500 focus:outline-none" />
       </label>
       {typed && Math.round(Number(typed)) < 10 && <p className="text-[11px] text-amber-200 mt-1">The smallest amount is $10.</p>}
-      {Number(typed) > MAX_BUDGET && <p className="text-[11px] text-amber-200 mt-1">The practice account holds ${MAX_BUDGET.toLocaleString()}, so this uses ${MAX_BUDGET.toLocaleString()}.</p>}
+      {Number(typed) > MAX_BUDGET && <p className="text-[11px] text-amber-200 mt-1">A practice account starts with ${MAX_BUDGET.toLocaleString()}, so this uses ${MAX_BUDGET.toLocaleString()}. Each idea then checks it against your spare cash.</p>}
       <Chips label="For how long?" value={days} onChange={setDays} items={TIMES.map((t) => ({ v: t.d, l: t.l }))} />
       {!pickStyle ? (
         <div className="mt-3">

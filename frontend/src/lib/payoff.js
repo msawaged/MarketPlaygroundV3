@@ -60,7 +60,8 @@ export function divWords(legs) {
 
 // Share counts: two decimals under 100 shares (17.24, not 17, so it matches the dollar amount), no trailing zeros.
 export function shareCount(n) {
-  return n < 100 ? String(Number(n.toFixed(2))) : n.toFixed(0);
+  // Thousands get a comma ("1,724"), like the "buys 1,724.1379 shares" line beside it.
+  return n < 100 ? String(Number(n.toFixed(2))) : Math.round(n).toLocaleString('en-US');
 }
 
 // Calendar days from today (New York date) to the expiration date, the way a trader counts them and the server prices
