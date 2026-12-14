@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-14T00:45:00Z",
- "last_run": "Walked 11 public pages on a phone-sized screen (no errors, no sideways scroll) and re-did the options card, portfolio and Close Call numbers on a local signed-in copy: they all add up. One rough edge: someone not logged in who taps 'Invest in this' on a news story landed on a sign-up page showing an unrelated travel example. That page now shows the idea they tapped.",
+ "updated_at": "2026-12-14T03:50:00Z",
+ "last_run": "Walked every public page on phone-sized screens (no errors, no sideways scroll) and re-did the Brain scorecard sums: they add up. Fixed one thing on the options card: after typing a smaller amount than one contract costs, it kept showing the bigger trade from before (3 contracts) under a line saying one contract doesn't fit. It now drops to 1 contract and says that's the smallest trade.",
  "working_on": "Nothing open.",
- "next": "Confirm Monday pre-market news cards label Friday's move correctly; keep watching news links and story text; look at Close Call odds once Wednesday's questions settle.",
+ "next": "Check Monday's first news cards label Friday's moves correctly; look at Close Call odds once Wednesday's questions settle; keep testing the trade cards with odd amounts.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

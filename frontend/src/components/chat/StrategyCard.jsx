@@ -231,8 +231,12 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   const optFit = contractsFor(optBudget, model?.capitalPerUnit || 0);
   const onOptRaw = (v) => {
     setOptRaw(v);
-    const n = contractsFor(toDollars(optMode, v, acct?.value || 0), model?.capitalPerUnit || 0);
+    const usd = toDollars(optMode, v, acct?.value || 0);
+    const n = contractsFor(usd, model?.capitalPerUnit || 0);
+    // an amount too small for one contract drops the count to the minimum, 1: left alone, "$200" kept showing the
+    // 3 contracts ($1,797) of the "$2,000" typed before, beside "One contract needs $599, more than $200"
     if (n >= 1) setContracts(n);
+    else if (usd > 0) setContracts(1);
   };
   // keep the same money when switching ($1,500 of a $100,000 account <-> 1.5%), like the shares box; the % gets as
   // many decimals as it needs to still fit the same number of contracts
@@ -540,7 +544,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
               <SizeInput title="Spend" mode={optMode} onMode={onOptMode} raw={optRaw} onRaw={onOptRaw}
                 picks={contractPicks(model.capitalPerUnit, { accountValue: acct?.value || 0, cash: acct ? acct.cash : null, fallback: { usd: AMOUNTS, pct: PCTS } })}>
                 {!optRaw ? 'Type dollars or a % of your account and we fit whole contracts to it, or set the count below.'
-                  : optFit < 1 ? `One contract needs ${money(model.capitalPerUnit)}, more than ${money(optBudget)}.`
+                  : optFit < 1 ? `One contract needs ${money(model.capitalPerUnit)}, more than ${money(optBudget)}. The smallest trade is 1 contract.`
                   : `${money(optBudget)} fits ${optFit} contract${optFit > 1 ? 's' : ''} (${money(optFit * model.capitalPerUnit)}), leaving ${money(optBudget - optFit * model.capitalPerUnit)} unspent.`}
               </SizeInput>
               <div>

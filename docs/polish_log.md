@@ -3701,3 +3701,24 @@ keep their own cards). Footer links no longer break inside a label. Frontend onl
 Noted, not changed: stored movers betas still look extreme for staples/energy (WMT -0.01, COST -0.18, XOM -0.5, CF
 -0.97) and chips (AMD 3.38, MU 3.48); the code (risk.stats, matched dates) is right and the feed check says IEX and
 official-close betas agree, so it is the data, but a finance reader may ask.
+
+## 2026-12-14 (~03:30 UTC = Sun Dec 13 10:30 PM ET, market closed; twenty-eighth run for Dec 10-13)
+
+Walked /welcome, /trending (+ the battery 30s story, all slides), /live (full scorecard open), /story, /account,
+/close-call, /brain, /methods, /hot-trades, /journey, /my, /terms, /privacy, /learning, /reel, /verify, /reset on the
+live site at 390x844, and the public ones again at 375 checking every element's right edge: no page errors, no 4xx/5xx
+(except /learning's owner-only 403, which the page handles), no horizontal overflow (/trending ~60 s once on a cold
+start). No new HQ messages (latest #3).
+Live checks: FLNC -0.6% - 3.6 x 0.3% = -1.7 ✓; scorecard confidence split (270 x 0.1 + 136 x -1.8 + 71 x 1.3) / 477 =
+-0.3 ✓; fading line +2.2 (Dec '24) -1.0/yr to +0.6 (Jul '26) ✓; likely size 1.5 x 51% = +0.8 ✓; leader 2.8 - 2.0 = 0.8 and
+2.8 - 0.9 = 1.9 ✓; first 90-day grades Jan 27 (Oct 28 + 90 = Jan 26 close, graded overnight) ✓.
+Signed in locally (offline server, throwaway SQLite) at 390: "chip stocks will keep rising", $100, 1 month, Options,
+Limit my risk -> NVDA Bull Call Spread $185/$202.50 Jan 15, 2027: $9.15 - $3.16 = $599 ✓, max gain $1,151 ✓,
+breakeven $190.99 ✓, chart $111-$259 = ±40% ✓; Spend 2% = $2,000 fits 3 ($1,797, $203 unspent) ✓.
+Found: on the options card, typing a smaller Spend after a larger one left the old count. 2% (3 contracts, $1,797) then
+0.3% showed "One contract needs $599, more than $300." right above "3 contracts, $1,797 total, worst case $1,797": the
+card said the money didn't cover one contract while sizing the trade at three. Deleting digits ("2000" -> "200") did
+the same. `onOptRaw` only changed the count when at least one contract fit.
+Changed: an amount too small for one contract now sets the count to 1, the minimum (as the card already starts when a
+$100 budget is set), and the line reads "... more than $300. The smallest trade is 1 contract." Frontend only
+(StrategyCard.jsx). Checked at 390: 2% -> 3 contracts, then 0.3% -> 1 contract, $599, deal text "You pay about $599".

@@ -4845,3 +4845,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/research.py, backend/v4/tests/{test_base_beat.py (new),test_startup_plan.py,test_v4.py},
   frontend/src/lib/{luck.js,luck.test.mjs},
   frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-14 ~03:45 UTC (Polish, key `polish`): options card count follows a smaller Spend
+- No new HQ messages from Murad (latest #3). Live public pages clean at 375 and 390; scorecard sums re-checked.
+- Options card: typing a Spend too small for one contract after a larger one kept the old count (3 contracts, $1,797
+  beside "One contract needs $599, more than $300"). `onOptRaw` now drops the count to 1 in that case; the line adds
+  "The smallest trade is 1 contract."
+- Frontend only. Files: frontend/src/components/chat/StrategyCard.jsx, docs/{polish_log,agent_handoff}.md,
+  docs/hq/status/polish.json.
