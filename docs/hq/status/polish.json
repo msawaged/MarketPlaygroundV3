@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-13T21:45:00Z",
- "last_run": "Walked 11 public pages and a full 30-second story on a phone-sized screen: no errors, no sideways scroll, and the 'vs S&P' numbers I re-did by hand add up. One label was wrong: the Nscale data-center story reports that Nebius shares swung on the news, yet the card said Nebius's Friday drop came 'before this news'. Fixed, so that card now says 'news may predate this post'.",
+ "updated_at": "2026-12-14T00:45:00Z",
+ "last_run": "Walked 11 public pages on a phone-sized screen (no errors, no sideways scroll) and re-did the options card, portfolio and Close Call numbers on a local signed-in copy: they all add up. One rough edge: someone not logged in who taps 'Invest in this' on a news story landed on a sign-up page showing an unrelated travel example. That page now shows the idea they tapped.",
  "working_on": "Nothing open.",
  "next": "Confirm Monday pre-market news cards label Friday's move correctly; keep watching news links and story text; look at Close Call odds once Wednesday's questions settle.",
  "needs_from_murad": [],

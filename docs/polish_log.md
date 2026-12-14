@@ -3678,3 +3678,26 @@ Changed: `is_recap` also counts "share/stock price" + a move noun (volatility, s
 ...) unless a forecast word sits in the 6 words before it ("could trigger share price swings"), and the verbs
 swing/swung/whipsaw; the same forecast-word check now also guards the verb form ("could send shares falling"). That card now reads "news may predate this post". Checked by hand against all ~150 archived
 stories: only the Nscale one changes. Tests in test_v4.py. Backend only (backend/v4/movers.py).
+
+## 2026-12-14 (~00:30 UTC = Sun Dec 13 7:30 PM ET, market closed; twenty-seventh run for Dec 10-13)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /journey, /my on the
+live site at 390x844: no page errors, no console errors, no 4xx/5xx, no horizontal overflow (/trending 50 s once on a
+cold start). No new HQ messages (latest #3).
+Signed in locally (offline server, throwaway SQLite) at 390: "restaurants will struggle as people eat out less",
+$1,000, 1 month, Options -> CMG Bear Put Spread $38/$35 Jan 15, 2027: $1.52 - $0.44 = $108 each, 9 = $972 ✓, max gain
+9 x $192 = $1,728 ✓, breakeven $36.92 ✓; $38 put = $1.52 by Black-Scholes at 35%, 33 days ✓; delta -247 sh ✓; chances
+40/22/49% ✓. Paper traded: Portfolio "$10,760 short" = 246.2 x $38 x 1.15 ✓, beta -0.11 = -9.4% x 1.15 ✓. Shares
+(Careful, Not sure): NVDA $1,000 = 5.4054 sh ✓, chart ±30% = $130/$241 ✓. Close Call SPY $675 Thu Dec 24: $543.42 +
+$455.38 ≤ $1,000, breakevens $675.43 / $675.45 ✓. Account page clean.
+Found: logged out, tapping "Invest in this →" on the AI-data-center story (or "See the other side") lands on /welcome
+?next=/chat?b=AI data center buildout will slow... and the page showed the stock example "People will travel more next
+summer · Delta · Booking": nothing about the idea they tapped, so the tap looked lost. At 375 the footer links also
+wrapped mid-label ("Today's / news", "Watch the / brain").
+Changed: when next is /chat?b=<belief>, /welcome shows "Your idea: “<belief>”" and "Next: the real stocks it moves,
+ready to try with practice money." in place of the example (other next targets unchanged; Close Call and shared calls
+keep their own cards). Footer links no longer break inside a label. Frontend only (WelcomePage.jsx). Checked at 375 and
+390: no overflow; "Create a free account" / "Log in" keep the same next.
+Noted, not changed: stored movers betas still look extreme for staples/energy (WMT -0.01, COST -0.18, XOM -0.5, CF
+-0.97) and chips (AMD 3.38, MU 3.48); the code (risk.stats, matched dates) is right and the feed check says IEX and
+official-close betas agree, so it is the data, but a finance reader may ask.

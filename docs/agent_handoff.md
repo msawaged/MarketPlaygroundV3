@@ -4813,3 +4813,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Gates, `_passes`, `fit_production`, picks and grades unchanged. No screens changed.
 - Files: backend/v4/research.py, backend/v4/tests/{test_startup_plan.py (new),test_v4.py}, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-14 ~00:40 UTC (Polish, key `polish`): /welcome shows the idea a logged-out visitor tapped
+- No new HQ messages from Murad (latest #3). Live public pages clean at 390; signed-in card/portfolio/Close Call
+  numbers re-checked locally, all add up.
+- Logged out, "Invest in this" / "See the other side" on /trending go to /welcome?next=/chat?b=<belief>, which showed
+  the generic travel example. Now it shows "Your idea: “<belief>”" (WelcomePage `beliefFromNext`); footer links no
+  longer wrap mid-label at 375.
+- Frontend only. Files: frontend/src/components/WelcomePage.jsx, docs/{polish_log,agent_handoff}.md,
+  docs/hq/status/polish.json.

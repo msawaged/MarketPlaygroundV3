@@ -54,6 +54,17 @@ function CloseCallPreview({ t }) {
   );
 }
 
+// Came from a "Invest in this" / "See the other side" tap (next=/chat?b=<belief>): show that belief, so the first
+// screen is about the idea they tapped, not an unrelated example.
+export function beliefFromNext(next) {
+  try {
+    const u = new URL(next, 'https://x.invalid');
+    if (u.pathname !== '/chat') return '';
+    const b = (u.searchParams.get('b') || '').trim();
+    return b.length > 200 ? `${b.slice(0, 197).trimEnd()}…` : b;
+  } catch { return ''; }
+}
+
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export default function WelcomePage() {
@@ -64,6 +75,7 @@ export default function WelcomePage() {
   const [card, setCard] = useState(null);
   useEffect(() => { if (shared) getShareCard(shared).then(setCard).catch(() => {}); }, [shared]);
   const forCC = !shared && wantsCloseCall(next);
+  const belief = !shared && !forCC ? beliefFromNext(next) : '';
   const [cc, setCc] = useState(null);
   useEffect(() => { if (forCC) yesnoScorecard().then((sc) => setCc(teaser(sc, localToday()))).catch(() => {}); }, [forCC]);
   const go = (mode) => navigate(`/account?${mode ? `mode=${mode}&` : ''}next=${encodeURIComponent(next)}`);
@@ -75,7 +87,13 @@ export default function WelcomePage() {
           <h1 className="text-[3.2rem] leading-[0.95]">{card ? <>What's<br />your call?</> : forCC ? <>Will it close<br /><span className="mp-gradient-text">above?</span></> : <>Got an idea?<br /><span className="mp-gradient-text">Trade it.</span></>}</h1>
           <p className="mt-4 text-slate-400">{forCC ? 'Close Call: pick a stock, a price and a day. See the market\'s odds, answer yes or no, practice free.' : 'Type a hunch about the world. Get the real stocks it moves. Practice free.'}</p>
           <div className="mt-8">
-            {card ? <SharedCall c={card} /> : forCC ? (cc && <CloseCallPreview t={cc} />) : (
+            {card ? <SharedCall c={card} /> : forCC ? (cc && <CloseCallPreview t={cc} />) : belief ? (
+            <div className="w-full rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-left" aria-label="Your idea">
+              <div className="text-xs text-slate-500">Your idea</div>
+              <div className="mt-1 text-[15px] break-words">“{belief}”</div>
+              <div className="mt-2 text-sm text-slate-400">Next: the real stocks it moves, ready to try with practice money.</div>
+            </div>
+            ) : (
             /* An example, so nobody mistakes this for a yes/no betting app */
             <div className="w-full rounded-2xl border border-slate-800 bg-slate-900 text-left" aria-label="Example">
               <div className="px-4 py-3 border-b border-slate-800 text-[15px]">“People will travel more next summer”</div>
@@ -93,7 +111,7 @@ export default function WelcomePage() {
           <button onClick={() => go('')} className="py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold">Create a free account</button>
           <button onClick={() => go('login')} className="py-3.5 rounded-xl border border-slate-700 hover:border-slate-500 font-semibold">Log in</button>
         </div>
-        <div className="mt-5 flex justify-center gap-5 text-sm text-slate-400">
+        <div className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-slate-400 whitespace-nowrap">
           <button onClick={() => navigate('/trending')} className="hover:text-white">Today's news</button>
           <button onClick={() => navigate('/brain')} className="hover:text-white">Watch the brain</button>
           <a href="/terms" className="hover:text-white">Terms</a>
