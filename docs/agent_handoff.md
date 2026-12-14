@@ -5023,3 +5023,20 @@ and anything the others must know. Keep entries to a few lines; details go in th
   lists add demonyms (Cuban, Kenyan, Pakistani, Qatari, Emirati, ...). Keep the two lists in step.
 - Files: backend/v4/seeder.py, backend/v4/tests/test_v4.py, frontend/src/lib/{text.js,text.test.mjs},
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-14 ~19:45 UTC (Builder, key `builder`): rate check counts its own correction as error (KEY -> v2)
+- The first corrected live run (19:13 UTC) moved SPY's readings 16-24 points, from -10..-15% to +4.4..+8.3%, and two
+  passed the 1-point bar on the fit's noise alone, storing a blended 7.6% that /methods would have shown. A correction
+  that size (resting on the feed's IVs, which are European fits to American prices, and on projected dividends) is
+  only so exact, so the 7.6% wasn't a trustworthy number.
+- `measure`: each corrected expiration's `se` = sqrt(fit_se^2 + (MODEL_ERR x |rate - raw|)^2), MODEL_ERR = 0.15;
+  `fit_se` kept. With SPY's ~20-point corrections this can't pass the bar, which is the honest outcome for now.
+- KEY bumped to `ratecheck:v2` so v1's over-trusted 7.6% is dropped (store() keeps the last good report forever
+  otherwise); the hourly job re-runs today.
+- `summary()` unread adds `typical_move` and per-fund `ranges` of the corrected readings; /methods says early exercise
+  pulled the readings down by about N points, the corrected range, and that there's no comparison yet. Tests: the
+  autouse fixture sets MODEL_ERR 0 for the fit tests; a new test checks the allowance with 0.15.
+- **Reporting only, RISK_FREE 4% unchanged.** If someone wants a real check later: a European-style source (SPX
+  options, or Treasury bill yields) avoids the early-exercise correction entirely; not available on our current feeds.
+- Files: backend/v4/ratecheck.py, backend/v4/tests/test_ratecheck.py, frontend/src/lib/{methods.js,methods.test.mjs},
+  docs/agent_handoff.md, docs/hq/status/builder.json.

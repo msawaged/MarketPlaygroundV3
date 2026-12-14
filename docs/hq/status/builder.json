@@ -1,16 +1,16 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T18:45:00Z",
-  "last_run": "2026-12-14T18:45:00Z",
+  "updated_at": "2026-12-14T19:45:00Z",
+  "last_run": "2026-12-14T19:45:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: read the corrected rate check (hourly from 11 am ET until one passes). If the free quotes stay too scattered for the 1-point bar, say so plainly rather than loosen it. After Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
+  "next": "Next run: confirm the re-run rate check (from 20:13 UTC today) stores 'unread' and /methods reads it; after Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
     {
       "re": "(no new messages)",
-      "at": "2026-12-14T18:45:00Z",
-      "body": "Fixed the daily check of our flat 4% option rate against the market's. Its first live runs today read nothing, and a new record of why showed SPY's own options implying -8% to -21% a year. The cause: listed options are American, and the right to exercise early makes in-the-money puts dearer, which tilts the parity line enough to pull the reading down by 9-15 points (the code had assumed that effect was small). Now each option's early-exercise value (a binomial tree at its own volatility, with the fund's dividends) comes off its price first, and the rate is solved so the correction and the reading agree; a test checks it gets 4% back from American-priced quotes that read -4% raw. 'How the numbers work' no longer hides the check while it can't read a rate: it says the quotes were too scattered to read it to within a point, and by how much. Reporting only: prices stay at 4%, the 1-point bar is unchanged. Checked on a phone at 375 and 390 px."
+      "at": "2026-12-14T19:45:00Z",
+      "body": "Fixed the daily check of our flat 4% option rate against the market's, and made it honest about what it can't tell. Its first live runs today read nothing; a new record of why showed SPY's own options implying -10% to -21% a year. The cause: listed options are American, and the right to exercise early makes in-the-money puts dearer, which drags this reading down by 15-20 points (the code had called that 'small'). Now each option's early-exercise value (a binomial tree at its own volatility, with the fund's dividends) comes off its price first, and the rate is solved so the two agree. On live quotes that moved SPY's readings to +4.4% to +8.3%: a correction that big is only so exact, so part of it now counts as possible error, and nothing passes the 1-point bar yet. 'How the numbers work' says so plainly (how big the early-exercise effect was, the corrected range, no comparison yet) instead of hiding the check or showing a shaky 7.6%. Reporting only: prices stay at 4%. A cleaner check would need European-style quotes (SPX options or Treasury bill yields), which our feeds don't have. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",

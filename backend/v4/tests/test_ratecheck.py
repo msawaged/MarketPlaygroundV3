@@ -17,6 +17,8 @@ def _db(tmp_path, monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setenv("MP_SQLITE_PATH", str(tmp_path / "t.db"))
     db.reset_for_tests()
+    # most tests check the fit itself; the allowance for the correction's own error is tested on its own below
+    monkeypatch.setattr(ratecheck, "MODEL_ERR", 0.0)
     yield
 
 
@@ -194,3 +196,21 @@ def test_a_check_that_never_read_a_rate_says_so_with_how_uncertain_it_was():
     assert all(x["why"] == "too noisy" for x in out["per"][0]["skipped"])
     s = methods.facts()["ratecheck"]
     assert s["unread"] and s["day"] == out["day"] and s["typical_se"] > ratecheck.MAX_SE and s["max_se"] == 0.01
+
+
+def test_a_big_early_exercise_correction_counts_against_the_one_point_bar(monkeypatch):
+    """Live Dec 14 19:13: the correction moved SPY's readings 16-24 points (to +4..+8%), and two passed on the fit's
+    noise alone with a blended 7.6%. A share of the move now counts as error, so a big correction can't pass, and the
+    page gets the corrected readings' range instead of a rate."""
+    monkeypatch.setattr(ratecheck, "MODEL_ERR", 0.15)
+    out = ratecheck.store(ratecheck.run(_fetch({"SPY": _am(680.0, 0.04, exps=(32, 74)), "QQQ": []}),
+                                        lambda u: PRICES[u], years, TODAY, lambda u: DIVS))
+    assert out["error"]
+    for x in out["per"][0]["skipped"]:
+        assert x["fit_se"] < ratecheck.MAX_SE <= x["se"]
+        assert abs(x["se"] - 0.15 * abs(x["rate"] - x["raw"])) < x["fit_se"] + 1e-5
+    s = methods.facts()["ratecheck"]
+    assert s["unread"] and s["typical_move"] > 0.05
+    (rng,) = s["ranges"]
+    assert rng["underlying"] == "SPY" and rng["n"] == 2 and 0.035 < rng["low"] <= rng["high"] < 0.045
+    assert ratecheck.KEY == "ratecheck:v2"

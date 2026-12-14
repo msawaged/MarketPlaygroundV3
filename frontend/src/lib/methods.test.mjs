@@ -96,5 +96,10 @@ console.log('methods tests passed');
   const un = methodsView({ ...f, ratecheck: { unread: true, day: '2026-12-14', used: 0.04, typical_se: 0.0273, max_se: 0.01 } }).rateCheck;
   assert.match(un, /On Dec 14 their quotes were too scattered to read it to within a point \(each expiration's reading was uncertain by about ±2\.7 points, against a bar of ±1\), so there's no comparison yet\. The app keeps its flat 4%\./);
   assert.match(methodsView({ ...f, ratecheck: { unread: true, day: '2026-12-14', used: 0.04 } }).rateCheck, /within a point, so there's no/);
+  // a big early-exercise correction: say how big, and the corrected readings' range
+  const big = methodsView({ ...f, ratecheck: { unread: true, day: '2026-12-14', used: 0.04, typical_se: 0.03, max_se: 0.01, typical_move: 0.2091,
+    ranges: [{ underlying: 'SPY', low: 0.04401, high: 0.08326, n: 8 }, { underlying: 'QQQ', low: 0.0512, high: 0.0512, n: 1 }] } }).rateCheck;
+  assert.match(big, /which on Dec 14 pulled the readings down by about 21 points\./);
+  assert.match(big, /After it, SPY's readings ran from 4\.40% to 8\.33% and QQQ's one reading was 5\.12%: not close enough to say how near 4% is \(we want each reading within ±1 point\)\. So there's no comparison yet; the app keeps its flat 4%\./);
 }
 console.log('rate check text tests passed');

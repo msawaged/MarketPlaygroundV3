@@ -76,9 +76,16 @@ export function rateCheckText(rc) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(c.day || ''));
   const when = m ? `On ${MONTHS[+m[2] - 1]} ${+m[3]}` : 'On the last check';
   if (c.unread && num(c.used) != null) {
-    // no check has read a rate yet: say so, and how far off each reading could be, rather than nothing
-    const se = num(c.typical_se) != null ? ` (each expiration's reading was uncertain by about ±${(c.typical_se * 100).toFixed(1)} points, against a bar of ±${+(num(c.max_se) ?? 0.01) * 100})` : '';
-    return `How close is that to the market's rate? Once a trading day we read the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money, after taking off what early exercise adds to each price). ${when} their quotes were too scattered to read it to within a point${se}, so there's no comparison yet. The app keeps its flat ${+(c.used * 100).toFixed(2)}%.`;
+    // no check has read a rate yet: say so, and why, rather than nothing
+    const flat = `${+(c.used * 100).toFixed(2)}%`;
+    const bar = +(num(c.max_se) ?? 0.01) * 100;
+    const ranges = (Array.isArray(c.ranges) ? c.ranges : []).filter((r) => num(r.low) != null && num(r.high) != null);
+    if (num(c.typical_move) != null && c.typical_move >= 0.01) {
+      const spread = ranges.length ? ` After it, ${ranges.map((r) => `${r.n === 1 ? `${r.underlying}'s one reading was ${pct2(r.low)}` : `${r.underlying}'s readings ran from ${pct2(r.low)} to ${pct2(r.high)}`}`).join(' and ')}: ` : ' After it, ';
+      return `How close is that to the market's rate? Once a trading day we read the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money). Those options are American: the right to exercise early makes in-the-money puts dearer, which ${when.replace(/^On/, 'on')} pulled the readings down by about ${Math.round(c.typical_move * 100)} points. We take that value off each price first (a binomial tree at each strike's volatility), but a correction that size is only so exact, and we count part of it as possible error.${spread}not close enough to say how near ${flat} is (we want each reading within ±${bar} point${bar === 1 ? '' : 's'}). So there's no comparison yet; the app keeps its flat ${flat}.`;
+    }
+    const se = num(c.typical_se) != null ? ` (each expiration's reading was uncertain by about ±${(c.typical_se * 100).toFixed(1)} points, against a bar of ±${bar})` : '';
+    return `How close is that to the market's rate? Once a trading day we read the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money, after taking off what early exercise adds to each price). ${when} their quotes were too scattered to read it to within a point${se}, so there's no comparison yet. The app keeps its flat ${flat}.`;
   }
   const per = (Array.isArray(c.per) ? c.per : []).filter((p) => num(p.rate) != null && num(p.n) > 0);
   if (num(c.rate) == null || num(c.used) == null || !per.length) return '';

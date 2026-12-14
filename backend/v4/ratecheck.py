@@ -27,7 +27,7 @@ from typing import Callable, Optional
 
 from . import db, market
 
-KEY = "ratecheck:v1"
+KEY = "ratecheck:v2"   # v2 (2026-12-14): early-exercise correction; v1 held one over-trusted corrected reading
 UNDERLYINGS = ("SPY", "QQQ")
 MIN_DAYS, MAX_DAYS = 20, 120      # calendar days to expiration: long enough that the rate moves prices measurably
 BAND = 0.04                       # strikes within 4% of the price
@@ -36,6 +36,7 @@ MAX_GAP = 0.10                    # a leg's bid/ask gap at most 10% of its mid (
 FROM_HOUR = 11                    # New York time: quotes have settled after the open
 MAX_SE = 0.01                     # an expiration's rate is kept only if its standard error is under 1 point
 TREE_STEPS = 200                  # binomial steps for the early-exercise correction (premium differences, ~1 cent)
+MODEL_ERR = 0.15                  # share of the early-exercise correction counted as its own error (see measure)
 ROUNDS = 4                        # secant rounds (x2) solving for the rate the corrected mids read back
 
 
@@ -205,6 +206,15 @@ def measure(u: str, chain: Optional[Callable] = None, price: Optional[Callable] 
         prem = tree_premium(spot, t, _upcoming(paid, today, e), today) if american else None
         got = _implied(by_exp[e], t, spot, prem)
         row = {"expiration": e.isoformat(), "days": (e - today).days, **got}
+        if "rate" in got and got.get("raw") is not None:
+            # The correction rests on each strike's listed vol (backed out of American prices with a European formula)
+            # and on projected dividends, so it is only so exact. Live Dec 14 19:13: it moved SPY's readings by 16-24
+            # points, from -10..-15% to +4..+8%. Counting MODEL_ERR of the move as error keeps a big correction from
+            # passing the 1-point bar on the fit's noise alone.
+            fit_se = got["se"]
+            row["fit_se"] = fit_se
+            row["se"] = round(math.sqrt(fit_se ** 2 + (MODEL_ERR * (got["rate"] - got["raw"])) ** 2), 5)
+            got = row
         if "rate" in got and got["se"] < MAX_SE:
             exps.append(row)
         else:
@@ -323,8 +333,17 @@ def summary() -> Optional[dict]:
         return None
     if r.get("error"):
         ses = sorted(x["se"] for p in r.get("per") or [] for x in p.get("skipped") or [] if x.get("se") is not None)
+        moves = sorted(abs(x["rate"] - x["raw"]) for p in r.get("per") or [] for x in p.get("skipped") or []
+                       if x.get("rate") is not None and x.get("raw") is not None)
         return {"unread": True, "day": r.get("day"), "used": r.get("used"),
-                "typical_se": ses[len(ses) // 2] if ses else None, "max_se": MAX_SE}
+                "typical_se": ses[len(ses) // 2] if ses else None, "max_se": MAX_SE,
+                "typical_move": moves[len(moves) // 2] if moves else None,
+                # the corrected readings' range, per fund with at least one
+                "ranges": [{"underlying": p["underlying"], "low": min(x["rate"] for x in got), "high": max(x["rate"] for x in got),
+                            "n": len(got)}
+                           for p in r.get("per") or []
+                           for got in [[x for x in p.get("skipped") or [] if x.get("rate") is not None and x.get("raw") is not None]]
+                           if got]}
     per = [{"underlying": p["underlying"], "rate": p["rate"], "low": p["low"], "high": p["high"], "raw": p.get("raw"),
             "n": len(p["expirations"]), "min_days": min(x["days"] for x in p["expirations"]),
             "max_days": max(x["days"] for x in p["expirations"])}
