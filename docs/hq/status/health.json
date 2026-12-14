@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-14T13:25:00Z",
- "last_run": "Health check (13:20 UTC Dec 14). Everything working. No user emails. Learning runs all ok (latest 12:31 UTC). Last grading run (Dec 11) was ok; next is Dec 15 (weekend gap is normal). Beliefs 10,259 and growing (+51 today). Site loads (200). Backend memory steady at 220-280 MB of 512 MB, no memory restarts since 02:19.",
- "working_on": "Two short backend blips today (08:18 and 12:27 UTC): the server stopped answering its health check for about a minute, Render restarted it, and it was back within 15 seconds each time. Not memory (about 250 MB both times) and no error in the logs. The 08:18 one came two minutes after a deploy with no visitor traffic, so it looks like a startup background job briefly hogging the server. Not a safe small fix without more evidence, so I'm watching.",
- "next": "If these blips keep happening (more than a couple a day) or a page stays down, dig into which background thread stalls the server (brain warmer, research, lineages, exits). Also check Monday's grading run (Dec 15) and the 22:47 UTC research re-run don't run out of memory.",
+ "updated_at": "2026-12-14T17:15:00Z",
+ "last_run": "Health check (17:10 UTC Dec 14). Everything working. No user emails; the only Render emails are the two short backend blips from this morning (08:18 and 12:27 UTC), already noted. No new failures or restarts since then, just three normal deploys (13:12, 14:15, 15:57) that all succeeded. Learning runs ok (latest 16:31 UTC). Last grading run (Dec 11) was ok; next is Dec 15. Beliefs 10,271 and growing (+63 today). Site loads (200).",
+ "working_on": "Watching for more of the short backend blips (server stops answering its health check for about a minute, then Render restarts it). None since 12:27 UTC.",
+ "next": "If the blips come back more than a couple of times a day or a page stays down, dig into which background thread stalls the server. Check that Monday's grading run (Dec 15) finishes ok.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
