@@ -1210,3 +1210,23 @@ the stretch count and what settling needs.
 settled until 5 separate stretches exist (spring 2027 at the earliest). That is about how much the record can tell,
 not about the rule. **Not wired into `_passes`, `live_check.ok`, `live_veto` or activation.** Using it as a gate
 (e.g. veto only when "settled behind") would be a deliberate change for Murad to decide and log here.
+
+## 2026-12-14 ~21:45 UTC (weekly) — Nothing built: the live rule's first own grades are ~7 hours out (Dec 15 05:13 UTC)
+
+**Checked.** Health OK (learning Dec 14 20:31 UTC, grading Dec 11 22:48 UTC; next grading Dec 15 05:13 UTC). HQ: no
+new messages from Murad (latest #3, answered). No brain-side "proposed" items in docs/feature_ideas.md (today's
+"Settled yet?" range was built by the Builder at 20:15, reporting only). Ranker v2 **on** with "avoid right-skewed
+stocks (-z_rskew)": walk-forward +1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), beat 53.4%, 3 of 4
+stretches ahead (last Feb-Jul 2026 -0.39% vs the old way's -0.74%), block t-test t_im 2.24 (2.45 needed, reporting
+only), CUSUM quiet (old way's fired Jul 23), decay not clear (t_nw -0.97). Top vs rest (90 days): 53.4% / +2.29% vs
+51.3% / +1.10%. NN shadow unchanged (11,408 train / 3,299 test rows, lift +0.58%, t 1.21): its 90-day labels only
+grow once real-time calls reach 90 days (late January), so retraining on the same rows gives the same answer.
+
+**Why nothing was built.** Same reason as Dec 10-13: the first 7-day grades of #1s the rule chose itself (Dec 7 calls)
+arrive with the Dec 15 run. Changing how the #1 is chosen before that would mix two rankers into its first live
+record. No job, gate or data path is broken. Not pursued: feeding the shadow net the newer research features
+(rskew etc.); that is a feature idea (Scout's lane) and couldn't be judged until its training set grows anyway.
+
+**What would count as a win next week.** Unchanged: the rule's first live 7-day grades put the #1 ahead of the
+belief's other ideas over several call dates (preview +0.54%) and the CUSUM stays quiet. If they trail the app's old
+#1 (+0.23%), look first at the bullish-ETF #1s (watch item from Dec 10).
