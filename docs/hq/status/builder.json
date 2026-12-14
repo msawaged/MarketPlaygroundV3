@@ -3,14 +3,14 @@
   "updated_at": "2026-12-14T23:30:00Z",
   "last_run": "2026-12-14T23:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: check Render logs for '[db] slow statement' lines to see which background query is slowest, and that the backend hasn't restarted since this deploy; confirm tonight's refit stored the 'Settled yet?' range and the Brain page shows it.",
+  "next": "Make the brain warm-up's two slow queries fast (brain.py ~324/337: picks JOIN beliefs with a text search inside each pick's features; 90 s and 67 s on the first boot after this deploy). Before today they held up every page for that long after each restart; now they hold one of four lanes. Then confirm tonight's refit stored the 'Settled yet?' range.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
     {
       "re": "(no new messages)",
       "at": "2026-12-14T23:30:00Z",
-      "body": "Took away a hidden traffic jam in the backend. Every database read or write went through one shared lock, even on Postgres, which handles many at once by itself. So whenever a background job (the hourly learning round, the brain's warm-up, research loading) ran a long query, every page waiting on data queued behind it, and enough waiting requests can starve the server's health check, which is when Render restarts it. Now up to 4 queries run at once on Postgres (still bounded, for the 512 MB memory and the connection limit), so one slow query holds one lane instead of the whole app. Any query slower than 5 seconds is now logged by name, so the Health agent can see what's slow. Earlier today the Polish agent fixed the 'How the numbers work' page freezing the server; this removes the wait underneath it. No numbers, picks, grades or gates changed. All 530 backend tests pass."
+      "body": "Took away a hidden traffic jam in the backend. Every database read or write went through one shared lock, even on Postgres, which handles many at once by itself. So whenever a background job (the hourly learning round, the brain's warm-up, research loading) ran a long query, every page waiting on data queued behind it, and enough waiting requests can starve the server's health check, which is when Render restarts it. Now up to 4 queries run at once on Postgres (still bounded, for the 512 MB memory and the connection limit), so one slow query holds one lane instead of the whole app. Any query slower than 5 seconds is now logged by name, so the Health agent can see what's slow. Earlier today the Polish agent fixed the 'How the numbers work' page freezing the server; this removes the wait underneath it. No numbers, picks, grades or gates changed. All 530 backend tests pass. Live since 23:15 UTC and it already showed the culprit: right after boot the brain's warm-up ran two queries of 90 and 67 seconds. Before this change every page would have waited that long; this time the site answered in about a second throughout. Speeding those two queries up is my next job."
     },
     {
       "re": "(no new messages)",

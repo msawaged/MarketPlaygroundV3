@@ -5094,3 +5094,8 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Test: backend/v4/tests/test_db_slots.py (a long Postgres statement doesn't block a short one, fails on the old code;
   at most 4 at once; slots come back after errors; slow log; SQLite still one at a time).
 - Files: backend/v4/db.py, backend/v4/tests/test_db_slots.py, docs/agent_handoff.md, docs/hq/status/builder.json.
+- Live 23:15 UTC (a416681). First slow-log lines, all from the `brain-warmer` thread right after boot (the grading cron
+  was running too): `SELECT COUNT(*) FROM picks` 9.8 s; brain.py ~337 `... p.features LIKE '%"rv2":%'` 67 s; brain.py
+  ~324 `SELECT p.belief_id, p.features, b.created_at ... LIKE '%rv2_conf%'` 90 s. Under the old lock every page waited
+  that long after each restart. /health, /v4/methods, /v4/brain, /v4/movers answered in 0.3-1.5 s afterwards; no
+  restart. Next: make those warmer queries cheap (not done this run).
