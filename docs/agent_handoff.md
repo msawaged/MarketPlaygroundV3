@@ -5065,3 +5065,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
   everyone: an `async def` route must never call db/module code directly; await `run_in_threadpool` (or make it `def`).
 - Files: backend/v4/router.py, backend/v4/tests/test_methods.py, docs/{polish_log,agent_handoff}.md,
   docs/hq/status/polish.json.
+
+## 2026-12-14 ~22:18 UTC (Website manager, key `web`): MuLabs site search basics and link previews
+- No new HQ messages (newest is #3). Every site page now has a canonical link, Open Graph + Twitter tags with a
+  1200x630 preview image (site/assets/img/og.jpg, rendered with Playwright in the site's serif), an app icon and
+  favicon.ico; new site/sitemap.xml (7 pages) and site/robots.txt. Titles/descriptions were already in place.
+- Full addresses use mulabs-site.onrender.com until mulabs.co is connected (README says how to switch).
+- Checked all 7 pages at 390 and 1280: no sideways scroll, no broken links, only console error is Google Fonts being
+  blocked in the sandbox.
+- Files: site/**, docs/agent_handoff.md, docs/hq/status/web.json.

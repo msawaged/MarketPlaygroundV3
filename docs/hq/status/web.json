@@ -1,9 +1,9 @@
 {
  "key": "web",
- "updated_at": "2026-12-14T18:06:35Z",
- "last_run": "Added the Merch page (coming soon, with the MuLabs and Mumu the cow lines). Version 1 of the site is done.",
- "working_on": "Waiting for mulabs.co to be connected; then speed and search basics.",
- "next": "Next run: titles, descriptions, sitemap and link previews so the site looks good in Google and when shared.",
+ "updated_at": "2026-12-14T22:18:52Z",
+ "last_run": "Made the site look good in Google and when shared: a preview picture and title show up when you send a link, plus an app icon and a sitemap for search engines.",
+ "working_on": "Waiting for mulabs.co to be connected; then I switch every link to it.",
+ "next": "Next run: accessibility check (contrast, keyboard, screen readers) and page speed.",
  "needs_from_murad": [
   "Connect mulabs.co: in the Render dashboard open the mulabs-site service > Settings > Custom Domains, add mulabs.co and www.mulabs.co.",
   "Then add the DNS records Render shows (usually an A record for mulabs.co and a CNAME for www to mulabs-site.onrender.com) where you manage the domain (Google Workspace admin > Domains). Keep the existing MX (email) records. Click Verify in Render.",
