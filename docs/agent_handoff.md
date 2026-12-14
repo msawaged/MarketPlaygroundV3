@@ -5074,3 +5074,23 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Checked all 7 pages at 390 and 1280: no sideways scroll, no broken links, only console error is Google Fonts being
   blocked in the sandbox.
 - Files: site/**, docs/agent_handoff.md, docs/hq/status/web.json.
+
+## 2026-12-14 ~23:30 UTC (Builder, key `builder`): Postgres statements no longer queue behind one process-wide lock
+- No new HQ messages (latest #3, built Dec 7). Followed up the Polish agent's open question ("what holds db._lock that
+  long is still unknown"): every db.execute/query/executemany took ONE `threading.RLock` for its statement, on Postgres
+  too, where each call opens its own connection anyway. So any long statement from a background thread (learning round,
+  brain warmer, lineages bootstrap, research load, exits; 8 start at boot) made every page's DB read wait behind it,
+  and requests waiting there each hold a threadpool slot, the same pool `/health` (a sync route) needs. Polish's 21:50
+  fix took /v4/methods' wait off the event loop; this removes the wait itself on Postgres (both restarts came within
+  ~1 min of a fresh boot, when those threads are busiest).
+- `db._statement(sql)`: on Postgres a statement takes one of `_PG_SLOTS` = 4 slots (BoundedSemaphore), so a long one
+  holds one slot, not the app, while concurrent big result sets (512 MB box) and connections (max 103, ~15 in use)
+  stay bounded. SQLite keeps the RLock (one writer per file). `_lock` still guards schema setup. Nothing relied on the
+  lock for atomicity: it was per statement, so read-then-write sequences could already interleave (and the crons write
+  from other processes).
+- New log line for the Health watch: any statement that runs, or waits for a slot, 5 s or more prints
+  `[db] slow statement: ran Xs, waited Ys for a slot (<thread>): <first 160 chars of SQL>`. Search Render logs for it
+  to see what's slow.
+- Test: backend/v4/tests/test_db_slots.py (a long Postgres statement doesn't block a short one, fails on the old code;
+  at most 4 at once; slots come back after errors; slow log; SQLite still one at a time).
+- Files: backend/v4/db.py, backend/v4/tests/test_db_slots.py, docs/agent_handoff.md, docs/hq/status/builder.json.

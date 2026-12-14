@@ -19,11 +19,20 @@ import json
 import os
 import sqlite3
 import threading
+import time
 from contextlib import contextmanager
 from typing import Any, Iterable, Optional
 
 _DEFAULT_SQLITE = os.path.join(os.path.dirname(__file__), "data", "marketplayground.db")
+# SQLite: one statement at a time in this process (one file, one writer).
+# Postgres: every statement opens its own connection and the server handles concurrency, so a process-wide lock only
+# made every page wait behind whatever background query was running (a learning round, a research load). Postgres
+# statements instead share a few slots (_PG_SLOTS), so a long one holds one slot, not the whole app, while the number
+# of big result sets in memory at once (512 MB box) and of connections stays bounded. _lock still guards schema setup.
 _lock = threading.RLock()
+_PG_SLOTS = 4
+_pg_slots = threading.BoundedSemaphore(_PG_SLOTS)
+_SLOW_SECONDS = 5.0  # statements (or waits for a slot) longer than this are logged, so a stall can be traced
 _initialized: set[str] = set()
 
 
@@ -83,10 +92,26 @@ def _run(cur, sql: str, params: Iterable[Any]) -> None:
         cur.execute(_sql(sql, has_params=False))
 
 
+@contextmanager
+def _statement(sql: str):
+    """Hold the right gate for one statement (see _lock / _pg_slots) and log it if it, or the wait for it, was slow."""
+    gate = _pg_slots if is_postgres() else _lock
+    t0 = time.monotonic()
+    with gate:
+        t1 = time.monotonic()
+        try:
+            yield
+        finally:
+            ran, waited = time.monotonic() - t1, t1 - t0
+            if ran >= _SLOW_SECONDS or waited >= _SLOW_SECONDS:
+                print(f"[db] slow statement: ran {ran:.1f}s, waited {waited:.1f}s for a slot "
+                      f"({threading.current_thread().name}): {' '.join(sql.split())[:160]}")
+
+
 def execute(sql: str, params: Iterable[Any] = ()) -> int:
     """Run one statement; returns the number of rows it changed."""
     ensure_schema()
-    with _lock, connect() as conn:
+    with _statement(sql), connect() as conn:
         cur = conn.cursor()
         _run(cur, sql, params)
         return int(cur.rowcount or 0) if cur.rowcount is not None and cur.rowcount >= 0 else 0
@@ -97,14 +122,14 @@ def executemany(sql: str, rows: Iterable[Iterable[Any]]) -> None:
     if not rows:
         return
     ensure_schema()
-    with _lock, connect() as conn:
+    with _statement(sql), connect() as conn:
         cur = conn.cursor()
         cur.executemany(_sql(sql), rows)
 
 
 def query(sql: str, params: Iterable[Any] = ()) -> list[dict]:
     ensure_schema()
-    with _lock, connect() as conn:
+    with _statement(sql), connect() as conn:
         cur = conn.cursor()
         _run(cur, sql, params)
         if cur.description is None:

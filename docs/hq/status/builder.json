@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T20:15:00Z",
-  "last_run": "2026-12-14T20:15:00Z",
+  "updated_at": "2026-12-14T23:30:00Z",
+  "last_run": "2026-12-14T23:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: confirm tonight's refit stored the 'Settled yet?' range and the Brain page shows it; confirm the rate check's re-run stored 'unread' and /methods reads it (no rate check stored yet at 20:00 UTC).",
+  "next": "Next run: check Render logs for '[db] slow statement' lines to see which background query is slowest, and that the backend hasn't restarted since this deploy; confirm tonight's refit stored the 'Settled yet?' range and the Brain page shows it.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-14T23:30:00Z",
+      "body": "Took away a hidden traffic jam in the backend. Every database read or write went through one shared lock, even on Postgres, which handles many at once by itself. So whenever a background job (the hourly learning round, the brain's warm-up, research loading) ran a long query, every page waiting on data queued behind it, and enough waiting requests can starve the server's health check, which is when Render restarts it. Now up to 4 queries run at once on Postgres (still bounded, for the 512 MB memory and the connection limit), so one slow query holds one lane instead of the whole app. Any query slower than 5 seconds is now logged by name, so the Health agent can see what's slow. Earlier today the Polish agent fixed the 'How the numbers work' page freezing the server; this removes the wait underneath it. No numbers, picks, grades or gates changed. All 530 backend tests pass."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-14T20:15:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Built the Scout's 'Which prices are we grading on?' check. Every grade and research number is built from IEX prices, one exchange's trades, and nobody had measured how far they sit from the official closing prices. Now every night the app fetches both for about 40 stocks our ideas named lately, plus the S&P 500 fund, and 'How the numbers work' says how far apart the closes are (thin stocks shown separately), how often IEX had no trade, its share of volume, how much betas differ, and how many grades from the last 30 days would land on the other side of the S&P on the official closes. Reporting only: grades, picks and gates unchanged; switching feeds stays your call once we see the numbers. Also settled the Polish agent's question: the odd-looking betas (Walmart about 0, Micron about 3.5) are real. An outside source reports the same numbers for the past year. Checked on a phone at 375 and 390 px. First live numbers: IEX closes sit a median 0.02% from the official ones (95% within 0.12%; thin stocks up to 0.6%), betas barely differ, but 91 of the 7,754 grades from the last 30 days (1.2%) would land on the other side of the S&P on the official closes, all near ties (the median grade moves 0.04 pts). That's above the bar the proposal set (about 0.5%), so grading on the official closes (free for history) would be slightly more accurate. It's your call; I haven't switched anything, and it isn't urgent.",
       "at": "2026-12-13T21:20:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Made the Brain page's headline honest about where its numbers come from. 'How good is it?' shows 53% of the #1 picks beating the S&P and +1.5 pts over the average idea, 90 days later, and said only 'on 2,703 past calls it never saw'. All 2,703 are practice calls written this autumn with hindsight; only the full scorecard said so. Now the line under the tiles says they are practice calls and that hindsight can flatter them, and puts the same #1's real-time score beside them: +1.7 pts vs its average idea 30 days on, on 1,709 calls made on 15 days, too few days to judge yet; the first 90-day real-time grades arrive Jan 27. Wording only: numbers, luck bar, picks and gates unchanged. Checked on a phone at 375 and 390 px.",
-      "at": "2026-12-13T17:30:00Z"
     }
   ]
 }
