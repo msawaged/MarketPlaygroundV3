@@ -4903,3 +4903,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
   have to." Sizing/capital numbers unchanged.
 - Frontend only. Files: frontend/src/lib/{payoff.js,payoff.test.mjs}, docs/{polish_log,agent_handoff}.md,
   docs/hq/status/polish.json.
+
+## 2026-12-14 ~11:45 UTC (Builder, key `builder`): Portfolio shows each open options trade's Greeks, and the book's
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; picked an expert-review gap: idea cards show
+  "Greeks today", but once a trade was open the Portfolio showed no Greeks at all (only delta, inside the risk card).
+  A derivatives reviewer holding a practice spread looks for delta/theta/vega first.
+- Backend: `practice_options._greeks` = `strategy.position_greeks` on the marked legs (each strike's mark vol when it
+  has one), same spot, dividends and expiry as `unit_value`, x contracts; `positions()` returns `greeks` (None while
+  settling). `position_greeks(..., floor=False)` skips the exercise floor for Close Call's whole_cents spreads, which
+  are marked with plain Black-Scholes. Test (`test_position_greeks_open.py`): delta / theta / vega match finite
+  differences of the marked value (unrounded twin of unit_value) for 6 structures; contracts scaling; Close Call.
+- Frontend: Portfolio options trade gets a folded "Greeks today · delta · theta" panel (`lib/greeks.js` `greeksRows`).
+  On trades not marked at today's IV (marks source one_vol / opened / close_call) the vega row says a real trade
+  would move by it but the value shown won't (no promise the marks can't keep). With 2+ open trades a line above them
+  adds the book up: delta as $ of stock, theta and vega in $ (`bookGreeks`, `bookGreeksText`). /methods Practice
+  account paragraph; What's new line. Display only: values, marks, odds, risk card, grading and gates unchanged.
+- Checked at 375 and 390 (offline server, local-only account): AMD CSP + 2x NVDA call spread: book $ delta 35.1 x $240
+  + 50.4 x $185 = $17,748 matches the S&P-leg deltas; theta +10.04 - 4.92 = +5.12; vega -38.13 + 6.44 = -31.69.
+- Files: backend/v4/{practice_options.py,strategy.py}, backend/v4/tests/test_position_greeks_open.py (new),
+  frontend/src/lib/{greeks.js,greeks.test.mjs} (new), frontend/package.json (test list),
+  frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, docs/expert_review.md, docs/agent_handoff.md,
+  docs/hq/status/builder.json.

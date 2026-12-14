@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T08:50:00Z",
-  "last_run": "2026-12-14T08:50:00Z",
+  "updated_at": "2026-12-14T11:50:00Z",
+  "last_run": "2026-12-14T11:50:00Z",
   "working_on": "Nothing open.",
   "next": "Next run: read the first live rate check on 'How the numbers work' (Mon from 11 am ET) and make sure SPY and QQQ each gave enough expirations; after Monday night's grading run, confirm the Brain page shows 'ideas on average: X%'.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-14T11:50:00Z",
+      "body": "Gave open practice options trades their Greeks. Idea cards showed delta, gamma, theta and vega, but once you opened the trade the Portfolio showed none of them, and a derivatives reviewer like Prof Brown holding a practice spread looks for those first. Now each open options trade has a folded 'Greeks today' panel (delta and theta in its title), worked out from the same model, price, volatilities, dividends and days left as the trade's shown value, for all its contracts. A test checks they match how that value actually moves. Where a trade is marked at the volatility it opened at, the vega line says a real trade would move by it but the value shown here won't. With two or more trades, a line adds up the whole options book (delta as dollars of stock, theta and vega in dollars). Display only: values, odds and grades unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-14T08:50:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Fixed the hours the app states on the market's 1 pm early-close days. Close Call offers Thu Dec 24 (Christmas Eve, the market closes at 1 pm), right in Prof Brown's review window. Its date row already said it settles at the 1 pm close, but 'If you traded this for real' said shares trade 'after the 4 pm close', and every 'options trade only in regular hours (9:30 am-4 pm ET)' line in the app (opening a practice options trade, Price check, the Portfolio's sell and close boxes, Close Call's quote notes) and the Portfolio's market status would have said 4 pm that day. Now they all say 1 pm (after-hours 1-5 pm) on early-close days, from one list the backend and the screens share, with a test that keeps them in step. 'How the numbers work' says the 1 pm close is that day's official close. Wording only: grading, settlement and odds unchanged. Checked on a phone at 375 and 390 px.",
       "at": "2026-12-13T08:40:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed a quiet waste the Polish agent spotted on the news page. When a news refresh came back with no usable stories (for example Claude picked companies but none passed the fit checks), the app kept showing the old stories but forgot it had checked, so every later visit started another minute-long refresh and another paid Claude call. Now it keeps the old stories, which still say how old they are, and remembers the check, so the next refresh waits the usual 30 minutes. Nothing a visitor sees changes except 'last checked for news' being right; picks, grading and gates unchanged.",
-      "at": "2026-12-13T03:30:00Z"
     }
   ]
 }

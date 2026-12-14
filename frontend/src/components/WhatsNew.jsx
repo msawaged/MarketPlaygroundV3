@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 14';
 export const UPDATES = [
+  "New: each open options trade in the Portfolio shows its Greeks today (delta, gamma, theta, vega) from the same model as its value, and a line adds up your whole options book",
   "New: 'How the numbers work' now checks the 4% interest rate every option price uses against the rate SPY's and QQQ's own options imply, once a trading day, and says what the gap does to prices and Close Call's odds",
   "Fixed: Close Call's welcome card said the market's favourite came true 64% with nothing to judge it by. It now gives the odds it had (58% on average), whether that gap beats luck, and that the brain's odds have trailed the market's",
   "New: the Brain page's '53% of its #1 picks beat the S&P' now shows how often the average idea for the same beliefs beat it, so the number has a yardstick",

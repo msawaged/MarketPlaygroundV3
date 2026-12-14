@@ -208,13 +208,14 @@ def leg_div(leg: dict, as_of: date) -> float:
     return div_pv(leg["divs"], as_of, date.fromisoformat(str(leg["expiration"])[:10]))
 
 
-def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date) -> Optional[dict]:
+def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date, floor: bool = True) -> Optional[dict]:
     """
     Black-Scholes Greeks of one unit of the position (options x100, stock legs in shares), at the same spot,
     vol, dividends (each leg's "divs", see leg_div) and time to expiry the card's prices use. An option priced at its
     exercise value (option_value's floor) counts as -100 shares (put) or +100 (call) with no gamma, theta or vega, the
     slope of the price the card shows. delta: share-equivalents; gamma: change in delta per $1 move;
     theta: $ per calendar day; vega: $ per 1 vol point. None if there are no option legs.
+    floor=False: plain Black-Scholes throughout, for Close Call's spreads, which are marked without the floor.
     """
     opts = [l for l in legs if l.get("instrument") == "option"]
     if not opts or spot <= 0 or vol <= 0:
@@ -240,10 +241,10 @@ def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date) -> O
         d2 = d1 - sq
         pdf = math.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi)
         decay = -s * pdf * lv / (2 * math.sqrt(t))
-        if kind == "put" and put_floored(spot, k, t, lv, dv):
+        if floor and kind == "put" and put_floored(spot, k, t, lv, dv):
             delta += m * -1.0  # priced at its exercise value (option_value): moves 1:1 with the stock, no time value
             continue
-        if kind == "call" and call_floored(spot, k, t, lv, dv):
+        if floor and kind == "call" and call_floored(spot, k, t, lv, dv):
             delta += m * 1.0
             continue
         if kind == "call":

@@ -15,6 +15,7 @@ import { marksText } from '../lib/marks';
 import { positionEarlyRead } from '../lib/earlyRead';
 import { useEarlyRead } from './chat/HowSure';
 import { regularHours } from '../lib/marketHours.js';
+import { greeksRows, bookGreeks, bookGreeksText } from '../lib/greeks';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -435,6 +436,37 @@ function OpenOdds({ o }) {
   );
 }
 
+// Greeks of an open options trade today (practice_options._greeks), on the same price, vols, dividends and expiry
+// its estimated value uses, for the whole trade (all its contracts). Folded by default; the summary carries delta
+// and theta, the two a holder watches.
+function OpenGreeks({ o }) {
+  const g = o.greeks;
+  if (!g) return null;
+  const rows = greeksRows(g, o.ticker, o.marks?.source !== 'today');
+  const vols = g.per_leg_vols ? "each strike's own volatility, as this trade is marked" : `the ${((Number(o.pricing_vol) || 0) * 100).toFixed(1)}% volatility this trade is marked at`;
+  return (
+    <details className="group mt-2 rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2">
+      <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-300">
+        <span>Greeks today <span className="font-normal text-slate-400">· delta {rows[0].v} · theta {rows[2].v}</span></span>
+        <span className="text-slate-500 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
+      </summary>
+      <dl className="mt-2 grid grid-cols-2 gap-1.5">
+        {rows.map((r) => (
+          <div key={r.k} className="rounded-md bg-slate-900/50 p-2">
+            <dt className="text-[10px] text-slate-500">{r.k}</dt>
+            <dd className="text-sm font-bold tabular-nums text-slate-100">{r.v}</dd>
+            <dd className="text-[10.5px] leading-snug text-slate-400 mt-0.5">{r.t}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-1.5 text-[10.5px] leading-snug text-slate-500">
+        {o.contracts === 1 ? 'For 1 contract' : `For all ${o.contracts} contracts`}: Black-Scholes at {vols}, {o.ticker} at {usd(o.spot, 2)}, {g.days} day{g.days === 1 ? '' : 's'} to expiry,
+        a {((g.rate ?? 0.04) * 100).toFixed(1)}% risk-free rate and {o.divs_ahead?.length ? `allowing for ${divWords([{ instrument: 'option', divs: o.divs_ahead }])}` : 'no dividends'}: the same model as the trade's estimated value, so they say how that value moves. They change as the price moves and time passes.
+      </p>
+    </details>
+  );
+}
+
 // Shown when Close is tapped on an options trade: what the listed quotes would pay for it, beside the practice estimate.
 function ExitQuote({ id }) {
   const [q, setQ] = useState(undefined);
@@ -824,6 +856,7 @@ export default function PracticePage() {
       </div>
 
       {opts.length > 0 && <div className="mt-6 text-xs text-slate-400 font-semibold">Your options trades</div>}
+      {bookGreeks(opts) && <p className="mt-1 text-[11px] leading-snug text-slate-400">{bookGreeksText(bookGreeks(opts))} Each trade's Greeks are under it.</p>}
       <div className="mt-2 space-y-3">
         {opts.map((o) => {
           return (
@@ -850,6 +883,7 @@ export default function PracticePage() {
                 <p className="mt-2 text-[11px] text-slate-400">{o.floored_puts.map((f) => `The $${f.strike.toLocaleString(undefined, { maximumFractionDigits: 2 })} put ${f.action === 'Buy' ? 'you own' : "you're short"}`).join(' and the ')} {o.floored_puts.length > 1 ? 'are' : 'is'} priced at what exercising {o.floored_puts.length > 1 ? 'them' : 'it'} pays today ({o.floored_puts.map((f) => `${usd(f.exercise_value, 2)} a share`).join(', ')}: strike minus {o.ticker}'s price). Black-Scholes would put {o.floored_puts.length > 1 ? 'them' : 'it'} a little below that, but a listed put can be exercised any day, so it's worth at least this.{o.floored_puts.some((f) => f.action !== 'Buy') ? ' A short put this deep in the money can be assigned early.' : ''}</p>
               )}
               {!o.settling && <OpenOdds o={o} />}
+              {!o.settling && <OpenGreeks o={o} />}
               {!o.settling && marksText(o.marks, o.pricing_vol) && <p className="mt-2 text-[11px] text-slate-400">{marksText(o.marks, o.pricing_vol)}</p>}
               {(o.divs_ahead?.length > 0 || Math.abs(Number(o.stock_dividends) || 0) >= 0.005) && (
                 <p className="mt-1 text-[11px] text-slate-400">

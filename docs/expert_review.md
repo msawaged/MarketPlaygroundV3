@@ -74,6 +74,9 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   Done 2026-12-05 later (Builder): "You vs the S&P 500" no longer compares an options trade with the same cash in
   SPY (that counts leverage as skill). Each options trade's S&P leg is its delta at the open x the opening stock
   price x the stock's beta: a static hedge set at the start, labelled as a first-order match.
+  Done 2026-12-14 (Builder): each open practice options trade in the Portfolio shows its Greeks today
+  (`practice_options._greeks`, same model/vols/dividends as its mark; vega flagged where marks keep opening vols) and
+  a line adds up the book (delta as $ of stock, theta and vega in $).
 - **Probability of profit.** Done 2026-12-05 (Builder): option cards show the risk-neutral chances of ending with a
   gain, at max gain and at max loss (`strategy.expiry_odds`), read from the card's own vols: one-vol cards are lognormal
   at that vol; per-strike cards use a straight line through the legs' vols (flat outside) with the digital's skew term,

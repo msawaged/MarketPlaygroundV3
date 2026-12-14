@@ -221,6 +221,12 @@ export default function MethodsPage() {
           implied volatility today, so a change in volatility shows in the gain; when a strike has no usable quote (or
           it moved more than twofold), the volatilities it opened at. A trade opened at one volatility for every strike
           keeps it, and so do Close Call's spreads. The Portfolio says which, under each trade.</p>
+        <p>Each open options trade also shows its Greeks today (delta, gamma, theta, vega) for all its contracts, from the
+          same Black-Scholes model, price, volatilities, dividends and days left as its estimated value, so they say how
+          that value moves. A put marked at its exercise value counts as 100 shares short with no time value. Vega is
+          what a 1-point rise in implied volatility does to a real trade; on a trade marked at the volatility it opened
+          at, the value shown here won't move with it, and the trade says so. With two or more open trades, a line adds
+          them up: delta as dollars of stock (shares of different stocks don't add), theta and vega in dollars.</p>
         <p>A practice close pays that estimate, with no bid/ask cost. Tapping Close on an options trade also shows what a
           real close would get on the listed quotes for the same contracts (each leg you own sold at its bid, each you're
           short bought back at its ask), what the middle of bid and ask would get, and how far each is from the estimate.

@@ -635,6 +635,23 @@ def _odds(legs: list[dict], entry_value: float, spot: float, vol: float, contrac
         return None
 
 
+def _greeks(legs: list[dict], spot: float, vol: float, contracts: int) -> Optional[dict]:
+    """Greeks of the whole trade today (strategy.position_greeks x contracts), at the same spot, vols (each strike's
+    mark when it has one), dividends and expiry its marks use, so delta and theta match how the shown value moves.
+    Close Call's spreads (whole_cents) are marked with plain Black-Scholes, so their Greeks skip the exercise floor."""
+    try:
+        from .strategy import position_greeks
+        g = position_greeks(legs, spot, float(vol), market.today(), floor=not any(l.get("whole_cents") for l in legs))
+    except Exception:
+        return None
+    if not g:
+        return None
+    n = int(contracts or 1)
+    return {"delta": round(g["delta"] * n, 1), "gamma": round(g["gamma"] * n, 2), "theta": round(g["theta"] * n, 2),
+            "vega": round(g["vega"] * n, 2), "days": g["days"], "rate": g["rate"],
+            "per_leg_vols": all(l.get("vol") for l in legs if l.get("instrument") == "option")}
+
+
 def positions(user_id: str) -> list[dict]:
     """Open option trades with what they're worth now. Trades past expiration settle here, at the expiration-day
     close; until that close is in, they show as 'settling' at their value at today's price."""
@@ -690,6 +707,8 @@ def positions(user_id: str) -> list[dict]:
                     "floored_puts": [] if done else floored_puts(mlegs, spot, r["vol"]),
                     # risk-neutral chances from here to expiration, on the same vols as the marks (display only)
                     "odds": None if done else _odds(mlegs, r["entry_value"], spot, r["vol"], r["contracts"]),
+                    # Greeks of the whole trade today, on the marks' own vols (display only)
+                    "greeks": None if done else _greeks(mlegs, spot, r["vol"], r["contracts"]),
                 })
     return out
 
