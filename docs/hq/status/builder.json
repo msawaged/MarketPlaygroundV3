@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T02:50:00Z",
-  "last_run": "2026-12-14T02:50:00Z",
+  "updated_at": "2026-12-14T05:30:00Z",
+  "last_run": "2026-12-14T05:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Next run: after Monday night's grading run (Dec 14, 22:47 UTC), confirm the Brain page shows 'ideas on average: X%' and that the web service stayed under its memory limit through Monday's deploys. Grading on official closes (SIP) is still your call.",
+  "next": "Next run: after Monday night's grading run (Dec 14, 22:47 UTC), confirm the Brain page shows 'ideas on average: X%' and the web service stayed under its memory limit. Grading on official closes (SIP) is still your call.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "body": "Gave Close Call's welcome card (what a logged-out visitor, e.g. Prof Brown from a shared link, sees at /close-call) an honest yardstick. It said 'the side the market favoured came true 64% of the time and the brain's side 60%'. A favourite should win about as often as its odds say, so 64% means nothing alone, and the line read as if the brain were close to the market when its record says it has trailed it. Now: '...came true 64% of the time (its odds said 58% on average, a gap luck can explain so far); the brain's side came true 60%, and its odds have been further from what happened than the market's, by more than luck would explain.' Wording only, from numbers the scorecard already had; grading and gates unchanged. Checked at 375 and 390 px.",
+      "at": "2026-12-14T05:30:00Z"
+    },
     {
       "re": "(no new messages)",
       "body": "Gave the Brain page's headline number a yardstick: '53% of its #1 picks beat the S&P 500' now says how often the average idea for the same beliefs beat it, since a single stock beats the S&P about half the time anyway; the full scorecard and 'How the numbers work' say so too. Reporting only; picks, grades and gates unchanged; checked at 375 and 390 px. Along the way I caused, and then fixed, one backend crash: after my deploy the backend re-ran its full research test to pick up the change and ran out of memory at 02:19 UTC (it was back within a minute; I reverted at once). That re-run is now too big for the web service, and the old rule would also have crashed it on any Monday-afternoon deploy. Now the web service only redoes research when the saved run is missing, failed or over 4 days old; new research code waits for the nightly grading job, which runs separately. So the new figure first shows after Monday night's grading run.",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Finished 'Early reads flip': the Portfolio now shows the same grey line as My beliefs under each share position held under 90 days. For example, a stock bought 4 days ago that's behind the S&P: 'Of 1,380 bullish calls going the wrong way vs the S&P after a week, 36% ended the right way at the 90-day check; of 1,271 going the right way, 52% ended the wrong way.' A share position has no check date of its own, so a long one is read as a bullish call and a short one as a bearish call, at the app's usual 90-day check, and the line says so. Both directions every time, so it never reads as 'hold your losers'. Information only; picks, gates and grading unchanged. 'How the numbers work' says so; checked on a phone at 375 and 390 px. The numbers appear once the base rates are next recomputed (about 19:30 UTC Sunday).",
       "at": "2026-12-13T02:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Fixed the Brain page losing its market-mood card (the Brain agent's note). If the app failed to fetch the S&P 500 once, it remembered 'unknown' for the rest of the day, so the card stayed hidden until midnight even after the data came back; the 'Market backdrop' line in chat did the same. Now a failed fetch is tried again after 5 minutes. It also closes a quieter gap: during that blip, the nightly back-fill would have saved 'no market mood' into graded calls for good. Now it skips those calls and fills them in next hour, as it already did for a stock's own prices. Picks, grading and gates unchanged.",
-      "at": "2026-12-12T23:59:00Z"
     }
   ]
 }

@@ -4853,3 +4853,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
   "The smallest trade is 1 contract."
 - Frontend only. Files: frontend/src/components/chat/StrategyCard.jsx, docs/{polish_log,agent_handoff}.md,
   docs/hq/status/polish.json.
+
+## 2026-12-14 ~05:30 UTC (Builder, key `builder`): Close Call welcome card's record line gets a yardstick
+- No new HQ messages from Murad (latest #3, done). Backlog fully built; picked a misleading-by-omission number on the
+  first screen a logged-out visitor sees at /close-call (Prof Brown's likely entry from a shared link).
+- The card said "the side the market favoured came true 64% of the time and the brain's side 60%". A favourite is
+  expected to win about as often as its odds say, so 64% can't be judged alone, and the line read as if the brain were
+  roughly level with the market while the scorecard's verdict is `worse` (Brier past the luck bar).
+- `closeCallTeaser.recordLine` now adds the odds from `odds_check.overall` (only when it covers the same questions):
+  "(its odds said 58% on average, a gap luck can explain so far)", and the brain's verdict: "the brain's side came true
+  60%, and its odds have been further from what happened than the market's, by more than luck would explain" (worse /
+  better / about even; nothing while too early). Same wording rules as the signed-in record card and lean label.
+- Frontend only; numbers, grading, gates unchanged. Checked at 375 and 390 with the live scorecard routed in.
+- Files: frontend/src/lib/closeCallTeaser{.js,.test.mjs}, frontend/src/components/WhatsNew.jsx,
+  docs/agent_handoff.md, docs/hq/status/builder.json.

@@ -30,7 +30,17 @@ assert.deepEqual(pickQuestions(null, '2026-12-10'), []);
 
 // Live Dec 10: 160 graded over 13 closing days, market's favourite right 65%, brain's side 60%.
 assert.equal(recordLine({ graded: 160, days: 13, market_side_right: 0.65, brain_side_right: 0.6 }),
-  'On 160 graded questions over 13 closing days, the side the market favoured came true 65% of the time and the brain\'s side 60%.');
+  'On 160 graded questions over 13 closing days, the side the market favoured came true 65% of the time; the brain\'s side came true 60%.');
+// Live Dec 14: with the odds beside it and the brain's verdict.
+const live = { graded: 170, days: 14, market_side_right: 0.641, brain_side_right: 0.6, verdict: 'worse',
+  odds_check: { overall: { n: 170, days: 14, odds: 0.576, won: 0.641, verdict: 'fits' } } };
+assert.equal(recordLine(live),
+  'On 170 graded questions over 14 closing days, the side the market favoured came true 64% of the time (its odds said 58% on average, a gap luck can explain so far); the brain\'s side came true 60%, and its odds have been further from what happened than the market\'s, by more than luck would explain.');
+assert.match(recordLine({ ...live, verdict: 'too_early', odds_check: { overall: { n: 170, odds: 0.576, verdict: 'too_early' } } }),
+  /said 58% on average, too early to say if the gap is real\); the brain's side came true 60%\.$/);
+assert.match(recordLine({ ...live, odds_check: { overall: { n: 170, odds: 0.64, verdict: 'fits' } } }), /\(its odds said 64% on average\)/);
+assert.doesNotMatch(recordLine({ ...live, odds_check: { overall: { n: 150, odds: 0.576, verdict: 'fits' } } }), /its odds said/); // other questions
+assert.match(recordLine({ ...live, verdict: 'about_same' }), /60%, its odds about even with the market's\.$/);
 assert.equal(recordLine({ graded: 5, market_side_right: 1 }), null);
 assert.equal(recordLine(null), null);
 

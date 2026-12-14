@@ -35,11 +35,31 @@ export function pickQuestions(recent, today, n = 3) {
 }
 
 // One plain line on how the odds have held up. Only once there are enough graded questions to say anything.
+// "Came true 64%" alone can't be judged: a favourite is expected to win about as often as its odds say, so the line
+// gives the odds beside it (odds_check.overall, the same questions) and whether the gap is more than luck, and says
+// which way the brain's record points (scorecard verdict, Brier with each closing day counted once).
 export function recordLine(sc, min = 20) {
   if (!sc || !(sc.graded >= min) || sc.market_side_right == null) return null;
   const days = sc.days ? ` over ${sc.days} closing days` : '';
-  const brain = sc.brain_side_right != null ? ` and the brain's side ${pc(sc.brain_side_right)}` : '';
-  return `On ${sc.graded} graded questions${days}, the side the market favoured came true ${pc(sc.market_side_right)} of the time${brain}.`;
+  const o = sc.odds_check && sc.odds_check.overall;
+  let yard = '';
+  if (o && o.n === sc.graded && o.odds != null) {
+    const gap = Math.round(Number(sc.market_side_right) * 100) - Math.round(Number(o.odds) * 100);
+    const why = gap === 0 ? ''
+      : o.verdict === 'fits' ? ', a gap luck can explain so far'
+        : o.verdict === 'too_early' ? ', too early to say if the gap is real'
+          : o.verdict === 'favourites_won_more' || o.verdict === 'favourites_won_less' ? ', a gap bigger than luck explains, on a short record'
+            : '';
+    yard = ` (its odds said ${pc(o.odds)} on average${why})`;
+  }
+  let brain = '';
+  if (sc.brain_side_right != null) {
+    const lean = sc.verdict === 'worse' ? `, and its odds have been further from what happened than the market's, by more than luck would explain`
+      : sc.verdict === 'better' ? `, and its odds have been closer to what happened than the market's, by more than luck would explain`
+        : sc.verdict === 'about_same' ? `, its odds about even with the market's` : '';
+    brain = `; the brain's side came true ${pc(sc.brain_side_right)}${lean}`;
+  }
+  return `On ${sc.graded} graded questions${days}, the side the market favoured came true ${pc(sc.market_side_right)} of the time${yard}${brain}.`;
 }
 
 export function teaser(sc, today, n = 3) {
