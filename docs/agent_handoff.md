@@ -4976,3 +4976,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   MAX_GAP), call+put pairs, slope, typical residual. `measure` keeps `fetched`, `feed_failed`, `n_skipped` and the
   first 6 skipped expirations; the seeder prints 1,500 chars. Diagnostics only; thresholds unchanged. Test added.
 - Files: backend/v4/{ratecheck,seeder}.py, backend/v4/tests/test_ratecheck.py, docs/agent_handoff.md.
+
+## 2026-12-14 ~18:06 UTC (Website manager, key `web`): Merch page (v1 done) + mulabs.co noted
+- Murad said in chat (not HQ) he bought mulabs.co via Google Workspace; web.json now lists the connect steps.
+- New site/products/merch/ ("coming soon", two lines: MuLabs and Mumu the cow, both stated by Murad); home Merch card
+  links to it. This finishes v1 (Home, MarketPlayground, About, Contact, Privacy, Terms, Merch).
+- Murad asked for white-label/merch product research: doc "MuLabs white-label product finds"
+  (https://claude.ai/artifact/M2v9dLnFpX1Hi9eCwBr46X). Nothing bought or ordered.
+- Files: site/products/merch/index.html, site/index.html, docs/agent_handoff.md, docs/hq/status/web.json.

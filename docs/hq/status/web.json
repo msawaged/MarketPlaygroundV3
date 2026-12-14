@@ -1,9 +1,9 @@
 {
  "key": "web",
- "updated_at": "2026-12-14T17:54:16Z",
- "last_run": "Added Privacy and Terms pages to the MuLabs site. They explain this site in plain words and link to the MarketPlayground app's own policies.",
- "working_on": "The Merch page (marked coming soon).",
- "next": "Next run: Merch page, which finishes version 1 of the site. Then speed, search basics and your ideas.",
+ "updated_at": "2026-12-14T18:06:35Z",
+ "last_run": "Added the Merch page (coming soon, with the MuLabs and Mumu the cow lines). Version 1 of the site is done.",
+ "working_on": "Waiting for mulabs.co to be connected; then speed and search basics.",
+ "next": "Next run: titles, descriptions, sitemap and link previews so the site looks good in Google and when shared.",
  "needs_from_murad": [
   "Connect mulabs.co: in the Render dashboard open the mulabs-site service > Settings > Custom Domains, add mulabs.co and www.mulabs.co.",
   "Then add the DNS records Render shows (usually an A record for mulabs.co and a CNAME for www to mulabs-site.onrender.com) where you manage the domain (Google Workspace admin > Domains). Keep the existing MX (email) records. Click Verify in Render.",
@@ -12,6 +12,11 @@
  ],
  "read_up_to": 3,
  "replies": [
+  {
+   "re": "chat",
+   "body": "Merch: I wrote 'MuLabs white-label product finds' with the best picks (a MarketPlayground desk display, artist merch, tap cards) and a 30-day plan. The site's Merch page is live as coming soon.",
+   "at": "2026-12-14T18:06:35Z"
+  },
   {
    "re": "chat",
    "body": "Got it: you bought mulabs.co. Steps to connect it are in my needs list. Tell me when it's connected and I'll switch the site's links to it.",
