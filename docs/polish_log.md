@@ -3865,3 +3865,24 @@ v4 router/share route: all other async routes already await their DB work. Files
 backend/v4/tests/test_methods.py.
 Noted, not changed: what holds db._lock that long is still unknown (Health watch's item); other legacy routes in
 backend/routes/ weren't audited.
+
+## 2026-12-15 (~00:25-01:10 UTC = Mon 7:25-8:10 PM ET, after hours; thirty-fifth run for Dec 10-15)
+
+Walked /welcome, /trending, /live, /story (all 6 slides), /account, /close-call, /brain, /methods, /hot-trades, /my on
+the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page loaded in under 11 s. No new HQ
+messages (latest #3). Moving now: META -4.1% today, β 1.4, S&P -1.1% -> -4.1 + 1.4 x 1.1 = -2.6 pts ✓. Close Call record
+checked against yesno_calls: 170 graded over 14 closing days, favourite came true 109/170 = 64% ✓, favourite's average
+odds 58% ✓, brain's side 101/169 = 60% ✓.
+Signed in locally (offline server, throwaway SQLite) at 390: "Restaurants will struggle as people cook at home more"
+(the offline stub reads it bullish), $500, 6 months, Options, Limit my risk -> CMG Bull Call Spread $38/$45 Jun 17, 2027:
+$38 call at 35% vol, 185 days, 4%: BS $4.12 (card $4.11) ✓; 2 x ($4.11 - $1.71) = $480 ✓, max gain 2 x ($7 - $2.40) x 100
+= $920 ✓, breakeven $40.40 ✓, ±20% -$480 / +$920 ✓, delta (0.58 - 0.32) x 200 = +53 sh ✓. Shares $1,000 -> queued for
+the open (after hours) ✓; Portfolio holds $1,000 for it ✓; My beliefs dedupes the two runs ✓.
+Found: every share card's size box said "$1,000 buys 26.3157 shares at $38.00 · ..." and right under it "26.32 shares",
+two different-looking numbers for the same order (the order and the Portfolio use 26.3157).
+Changed: StrategyCard's share path no longer prints the rounded share-count note when the line above already gives the
+exact count (the note stays for the options path and for a card without a price). File:
+frontend/src/components/chat/StrategyCard.jsx.
+Audit (left open by the 21:50 run): every public legacy route (strategy, basket, paper-trading, market-ticker) is a
+plain `def`, so it runs in the threadpool, and /c/* share routes await their work; nothing else can freeze the event
+loop the way /v4/methods did. The one `async def` legacy route (execute_live) is admin-only real money: not touched.

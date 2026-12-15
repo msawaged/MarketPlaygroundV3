@@ -586,7 +586,9 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                     </>}
                 </SizeInput>
                 {plan.over && <p className="text-[11px] text-amber-200 mt-1">That's more than your {money(acct.cash)} of spare practice cash. Size it down or sell something first.</p>}
-                {sizing?.note && <p className="text-[11px] text-slate-500 mt-1.5">{sizing.note}</p>}
+                {/* The line above already gives the exact share count ("buys 26.3157 shares"); a second, rounded "26.32
+                    shares" under it read as a different number. */}
+                {sizing?.note && !(plan.shares > 0) && <p className="text-[11px] text-slate-500 mt-1.5">{sizing.note}</p>}
               </div>
 
               </>)}

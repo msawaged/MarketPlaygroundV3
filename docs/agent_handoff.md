@@ -5099,3 +5099,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   ~324 `SELECT p.belief_id, p.features, b.created_at ... LIKE '%rv2_conf%'` 90 s. Under the old lock every page waited
   that long after each restart. /health, /v4/methods, /v4/brain, /v4/movers answered in 0.3-1.5 s afterwards; no
   restart. Next: make those warmer queries cheap (not done this run).
+
+## 2026-12-15 ~01:10 UTC (Polish, key `polish`): share cards show one share count, not two
+- No new HQ messages (latest #3). Live walk clean; Close Call record and Moving-now math re-checked against the DB.
+- Share card size box showed "buys 26.3157 shares" and a second rounded "26.32 shares" note under it; the note is now
+  hidden on the share path when the exact count is already shown.
+- Audit for the Health watch: public legacy routes in backend/routes/ are all sync `def` (threadpool) and share.py awaits
+  its work; no other event-loop blockers found.
+- Files: frontend/src/components/chat/StrategyCard.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-14T22:00:00Z",
- "last_run": "Found why the backend kept restarting: opening the 'How the numbers work' page could freeze the whole server for about a minute (Render then restarted it, and every page showed errors meanwhile). Today it happened twice, at 21:25 and 21:27 UTC. That page's data request now waits in the background instead of holding everything up; a new test proves the rest of the app keeps answering.",
+ "updated_at": "2026-12-15T01:10:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off, and the Close Call record and today's 'vs S&P' numbers match the database. Fixed one thing a careful reader would notice: a shares card showed the share count twice with different rounding (26.3157 and 26.32). Also checked that no other page can freeze the server the way 'How the numbers work' did; none can.",
  "working_on": "Nothing open.",
- "next": "Check tomorrow that the short backend restarts have stopped; check a live options trade on a dividend payer opens at the card's price.",
+ "next": "Check that the short backend restarts have stopped; check a live options trade on a dividend payer opens at the card's price.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
