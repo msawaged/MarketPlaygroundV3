@@ -1,5 +1,7 @@
 /* MuLabs shared stylesheet: every page uses this one file. */
-:root{--bg:#111110;--panel:#1a1a19;--line:#2a2a28;--ink:#f7f5f0;--quiet:#a8a49b;--accent:#5b6cf0;--accent-ink:#8e9af7;
+/* Instrument Serif (SIL Open Font License), served from our own site so pages load faster and no outside font server is called. */
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/instrument-serif-400.woff2) format("woff2")}
+:root{--bg:#111110;--panel:#1a1a19;--line:#2a2a28;--ink:#f7f5f0;--quiet:#a8a49b;--accent:#5b6cf0;--accent-ink:#8e9af7;--accent-btn:#4f5fe6;
 --serif:"Instrument Serif",ui-serif,Georgia,serif;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--wrap:1040px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -36,8 +38,8 @@ h3{font-size:28px;margin-bottom:6px}
 @media (min-width:720px){.section{padding:72px 0}}
 
 /* buttons */
-.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;font-size:15px}
-.btn:hover{background:#4a5be0}
+.btn{display:inline-block;background:var(--accent-btn);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;font-size:15px}
+.btn:hover{background:#4555d8}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn.ghost:hover{border-color:var(--quiet)}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -70,8 +72,12 @@ em.accent{color:var(--accent-ink)}
 .steps strong,.points strong{color:var(--ink);font-weight:600}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:16px;margin-top:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .shots figure{margin:0;scroll-snap-align:start}
+.shots:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:18px}
 .shots img{border:1px solid var(--line);border-radius:18px}
 .shots figcaption{font-size:14px;color:var(--quiet);margin-top:10px}
 @media (max-width:719px){.shots{grid-template-columns:repeat(3,72%);margin-right:-16px;padding-right:16px}}
 .stat{font:400 26px/1.2 var(--serif);margin:28px 0 0;max-width:680px}
 .stat .fine{font-family:var(--sans);display:block;margin-top:6px}
+
+/* accessibility */
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}.shots{scroll-snap-type:none}}

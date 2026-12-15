@@ -16,3 +16,10 @@ commit site changes with "[skip render]" and deploy only this site with Render t
   icon `assets/img/apple-touch-icon.png`; `favicon.ico`, `sitemap.xml` and `robots.txt` sit at the root.
 - They use the full address https://mulabs-site.onrender.com. When mulabs.co is connected, replace that address
   everywhere in `site/` (one find-and-replace) and redeploy. A new page needs the same head tags and a sitemap line.
+
+## Fonts and accessibility
+- The headline font (Instrument Serif, SIL Open Font License) is served from `assets/fonts/` and preloaded in every page
+  head; there is no call to Google Fonts. A new page copies the same preload line.
+- Buttons use `--accent-btn` (#4f5fe6), a touch darker than the brand indigo so white button text passes WCAG AA
+  contrast. Scrollable rows (like the screenshots) get `tabindex="0"`, `role="region"` and an `aria-label`.
+- Check: every page passes axe-core (WCAG 2.1 AA + best practice) at 390 and 1280 wide.

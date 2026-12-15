@@ -1,9 +1,9 @@
 {
  "key": "web",
- "updated_at": "2026-12-14T22:18:52Z",
- "last_run": "Made the site look good in Google and when shared: a preview picture and title show up when you send a link, plus an app icon and a sitemap for search engines.",
+ "updated_at": "2026-12-15T22:18:57Z",
+ "last_run": "Made the site easier to use for everyone and a bit faster: clearer button text, the screenshot row works with a keyboard, and the headline font now loads from our own site.",
  "working_on": "Waiting for mulabs.co to be connected; then I switch every link to it.",
- "next": "Next run: accessibility check (contrast, keyboard, screen readers) and page speed.",
+ "next": "Next run: check the live site's speed score and trim anything slow; then your requests.",
  "needs_from_murad": [
   "Connect mulabs.co: in the Render dashboard open the mulabs-site service > Settings > Custom Domains, add mulabs.co and www.mulabs.co.",
   "Then add the DNS records Render shows (usually an A record for mulabs.co and a CNAME for www to mulabs-site.onrender.com) where you manage the domain (Google Workspace admin > Domains). Keep the existing MX (email) records. Click Verify in Render.",

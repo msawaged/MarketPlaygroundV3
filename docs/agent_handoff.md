@@ -5283,3 +5283,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   to it later (follow-up noted in docs/brain_upgrades.md).
 - Files: backend/v4/{engine,research}.py, backend/v4/tests/test_v4.py, docs/{brain_upgrades,agent_handoff}.md,
   docs/hq/status/brain.json.
+## 2026-12-15 ~15:30 UTC (Website manager, key `web`): accessibility + speed pass on the MuLabs site
+- No new HQ messages (latest #3). Ran axe-core (WCAG 2.1 AA + best practice) on all 7 pages at 390 and 1280.
+- Fixed: white button text was 4.33:1 on #5b6cf0 -> buttons now `--accent-btn` #4f5fe6 (5.1:1), hover #4555d8;
+  screenshot strip on the MarketPlayground page is now keyboard-scrollable (tabindex, role=region, label);
+  reduced-motion rule. Speed: Instrument Serif self-hosted (site/assets/fonts, 21 KB woff2, OFL) and preloaded,
+  removing the render-blocking Google Fonts CSS and two outside connections. After: 0 axe violations, no console
+  errors, no sideways scroll.
+- Files: site/** (all page heads, assets/style.css, assets/fonts/, README.md), docs/{agent_handoff.md,hq/status/web.json}.
