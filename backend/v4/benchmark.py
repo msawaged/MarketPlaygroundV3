@@ -111,6 +111,13 @@ def level_at(ts, dates: list[str], closes: list[float], at: Optional[Callable] =
     return level_before(ts, dates, closes)
 
 
+def _num(v) -> float:
+    try:
+        return float(v or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _spy_open(t: dict, dates: list[str], closes: list[float], at: Optional[Callable]) -> Optional[tuple[str, float]]:
     """Where the trade's S&P leg starts: SPY's live price recorded the moment it opened ("spy_open", options trades
     opened from 2026-12-14), else SPY rebuilt at that moment (level_at)."""
@@ -176,6 +183,8 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
         "open": sum(1 for t in used if not t.get("closed_at")),
         "skipped_short": sum(1 for t in trades if t.get("position_type") == "short"),
         "options_matched": sum(1 for t in used if t.get("position_type") == "options"),
+        # options trades opened before SPY's live price was recorded at the open (Dec 14 2026): their start is rebuilt
+        "options_rebuilt": sum(1 for t in used if t.get("position_type") == "options" and not _num(t.get("spy_open"))),
         "options_unmatched": sum(1 for t in trades if t.get("position_type") == "options" and t.get("match") is None
                                  and (t.get("cost") or 0) > 0 and t.get("pnl") is not None),
         "since": min(rows[t["id"]]["from"] for t in used)}}

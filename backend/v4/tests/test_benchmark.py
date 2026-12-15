@@ -279,3 +279,17 @@ def test_an_options_trade_starts_its_sp500_leg_at_spys_live_price_recorded_when_
     pf = {"positions": [], "closed_trades": [], "option_positions": [o]}
     ts = benchmark._trades(pf)
     assert ts[0]["spy_open"] == 609.0
+
+
+def test_summary_counts_options_trades_whose_sp500_start_is_rebuilt():
+    """The Portfolio only mentions the older 'rebuilt from SPY's 5-minute bar or last close' start for options trades
+    when some were opened before SPY's live price was recorded (Dec 14 2026)."""
+    o = _spy_call_spread(opened_at="2026-11-11T13:30:00+00:00", open_spy=609.0, position_id="p", set_aside=500.0,
+                         pnl=0.0)
+    m = benchmark.option_match(o, 600.0, 1.0)
+    trade = {"id": "x", "cost": 500.0, "pnl": 0.0, "opened_at": o["opened_at"], "closed_at": None,
+             "position_type": "options", "match": m}
+    new = benchmark.compare([dict(trade, spy_open=609.0)], DATES, CLOSES, live=609.0)["summary"]
+    assert new["options_matched"] == 1 and new["options_rebuilt"] == 0
+    both = benchmark.compare([dict(trade, spy_open=609.0), dict(trade, id="y")], DATES, CLOSES, live=609.0)["summary"]
+    assert both["options_matched"] == 2 and both["options_rebuilt"] == 1

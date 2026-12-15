@@ -3886,3 +3886,33 @@ frontend/src/components/chat/StrategyCard.jsx.
 Audit (left open by the 21:50 run): every public legacy route (strategy, basket, paper-trading, market-ticker) is a
 plain `def`, so it runs in the threadpool, and /c/* share routes await their work; nothing else can freeze the event
 loop the way /v4/methods did. The one `async def` legacy route (execute_live) is admin-only real money: not touched.
+
+## 2026-12-15 (~03:25-04:50 UTC = Mon 10:25-11:50 PM ET, after hours; thirty-sixth run for Dec 10-15)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in under 12 s. No new HQ messages (latest #3).
+Moving now spot checks (stock move minus β x S&P -1.1%): UPS -0.9 -> -0.1 (β 0.73), META -4.1 -> -2.6 (β 1.36),
+IRDM +0.8 -> +2.1 (β 1.18): all consistent. Close Call teaser: AVGO $360.79 vs $360 strike, 7 days, 52% yes ≈ N(d2)
+50.7% plus the usual skew lift ✓.
+Signed in locally (offline server, throwaway SQLite, clock forced open) at 375 and 390: "People will travel less next
+year as fuel costs spike", Careful, $5,000, 1 year, Options, Limit my risk -> DAL Bear Put Spread $58/$44 Dec 17, 2027:
+$6.26 - $1.35 = $4.91 ✓, max gain 10 x ($14 - $4.91) x 100 = $9,090 ✓, breakeven $53.09 ✓; put-call parity at $58:
+call $7.97 - put $6.26 = $1.71 vs 58 - 58e^-0.04 less ~$0.58 of dividends (PV) ≈ $1.69 ✓. Portfolio: 264.9 sh x $58 x β 1.28
+= $19,668 S&P short ✓, account beta -15.4% x 1.28 = -0.20 ✓, odds 41% gain / 20% max gain / 49% max loss with
+breakeven $53.25 coherent ✓. "Chip makers will crash", Bold, $1,000, 3 months, Let the AI decide -> NVDA Bear Put Spread
+narrowed to $160/$185 to fit: $13.95 - $4.42 = $9.53 ✓, $1,547 / $175.47 ✓. Close Call SPY $675 Thu Dec 24 (1 pm ET
+early close noted) ✓.
+Found: Portfolio's "You vs the S&P 500" note read "Options trades opened since Dec 14 record SPY's live price ...
+Otherwise, during market hours that's SPY's price within 5 minutes ..." to every user, including ones whose only trade
+opened today: a changelog date in the user's explanation, and an "Otherwise" rule that applied to none of their trades.
+A professor in late December would stop on "since Dec 14".
+Changed: the benchmark summary now counts `options_rebuilt` (options trades with no recorded SPY open price). The note
+says "Options trades record SPY's live price the moment they open ..."; the 5-minute-bar / last-close rule is only
+stated for the trades it covers ("For shares", "For options trades opened before Dec 14, 2026", or both), and the
+"Shares are compared with the same money" sentence only shows when there are shares (otherwise "SPY is an S&P 500
+fund."). Checked both variants on the local Portfolio. Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py,
+frontend/src/components/PracticePage.jsx.
+Noted, not changed (offline only): a share trade opened with the clock forced open showed "Same money in the S&P 500:
+-$9.61" at once, because the offline server has no 5-minute bars so SPY's start falls back to the last close; live has
+the bars. The offline DAL put spread again opened below the card ($4,750 vs $4,910), the known missing-dividends gap.
+Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv, 533 passed).

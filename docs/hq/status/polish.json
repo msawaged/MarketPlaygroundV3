@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-15T01:10:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off, and the Close Call record and today's 'vs S&P' numbers match the database. Fixed one thing a careful reader would notice: a shares card showed the share count twice with different rounding (26.3157 and 26.32). Also checked that no other page can freeze the server the way 'How the numbers work' did; none can.",
+ "updated_at": "2026-12-15T04:20:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off, and the 'vs S&P' and Close Call odds check out. Re-checked options cards, Portfolio and Close Call math on a signed-in test copy: all correct. Cleaned up one confusing note on Portfolio: it told every user 'options trades opened since Dec 14' plus a rule that didn't apply to their trades; it now only explains the rules that apply to what they hold.",
  "working_on": "Nothing open.",
- "next": "Check that the short backend restarts have stopped; check a live options trade on a dividend payer opens at the card's price.",
+ "next": "Check a live options trade on a dividend payer opens at the card's price; keep an eye on whether the short backend restarts have stopped.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

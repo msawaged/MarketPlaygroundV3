@@ -215,6 +215,11 @@ function BenchmarkCard({ b }) {
   const ahead = b.ahead >= 0;
   const opts = b.options_matched || 0;
   const unmatched = b.options_unmatched || 0;
+  // Where the other trades' S&P leg starts: shares, and options trades opened before Dec 14 2026 (no live SPY price
+  // was recorded then), use SPY rebuilt at that moment. Only say so when there are such trades.
+  const shares = Math.max(0, (b.trades || 0) - opts), rebuilt = b.options_rebuilt || 0;
+  const older = `options trade${rebuilt === 1 ? '' : 's'} opened before Dec 14, 2026`;
+  const rebuiltFor = !opts ? '' : shares && rebuilt ? `For shares, and ${older}` : shares ? 'For shares' : rebuilt ? `For ${older}` : '';
   return (
     <Card className="mt-4">
       <div className="text-xs text-slate-400 font-semibold">You vs the S&amp;P 500</div>
@@ -236,10 +241,11 @@ function BenchmarkCard({ b }) {
       </p>
       <p className="mt-1.5 text-[11px] text-slate-500">
         {opts
-          ? <>Shares are compared with the same money in {b.symbol}, an S&amp;P 500 fund. An options trade moves like more (or less) stock than the cash it ties up, so {opts === 1 ? 'your options trade' : `each of your ${opts} options trades`} is compared with the amount of {b.symbol} that moved like it when it opened: the shares it acted like then (its <Term k="delta">delta</Term>) × the stock's price × the stock's <Term k="beta">beta</Term>. {opts === 1 ? 'Its' : 'Each one\'s'} delta changes as the stock moves and time passes, so that's a match at the start, not for the whole trade. </>
+          ? <>{shares ? <>Shares are compared with the same money in {b.symbol}, an S&amp;P 500 fund. </> : <>{b.symbol} is an S&amp;P 500 fund. </>}An options trade moves like more (or less) stock than the cash it ties up, so {opts === 1 ? 'your options trade' : `each of your ${opts} options trades`} is compared with the amount of {b.symbol} that moved like it when it opened: the shares it acted like then (its <Term k="delta">delta</Term>) × the stock's price × the stock's <Term k="beta">beta</Term>. {opts === 1 ? 'Its' : 'Each one\'s'} delta changes as the stock moves and time passes, so that's a match at the start, not for the whole trade. </>
           : <>Each trade's money is compared with {b.symbol}, an S&amp;P 500 fund, </>}
         {opts ? 'Each comparison runs ' : ''}from {b.symbol}'s price when the trade opened to its price when it closed (or now).
-        {' '}{opts ? <>Options trades opened since Dec 14 record {b.symbol}'s live price the moment they open, so a new one starts level with the S&amp;P at any hour. Otherwise, during</> : 'During'} market hours that's {b.symbol}'s price within 5 minutes of the trade; while the market is closed, its last close. Cash you didn't invest isn't counted{b.skipped_short ? '; shorts are left out' : ''}{unmatched ? `; ${unmatched} options trade${unmatched === 1 ? ' is' : 's are'} left out (its stock has under 6 months of prices to measure a beta, or its opening price isn't known)` : ''}. Both sides are price changes only: dividends, yours or {b.symbol}'s, aren't counted.
+        {' '}{opts ? <>Options trades record {b.symbol}'s live price the moment they open, so a new one starts level with the S&amp;P at any hour. </> : ''}
+        {rebuiltFor ? `${rebuiltFor}, during` : opts ? '' : 'During'}{rebuiltFor || !opts ? <> market hours that's {b.symbol}'s price within 5 minutes of the trade; while the market is closed, its last close. </> : ''}Cash you didn't invest isn't counted{b.skipped_short ? '; shorts are left out' : ''}{unmatched ? `; ${unmatched} options trade${unmatched === 1 ? ' is' : 's are'} left out (its stock has under 6 months of prices to measure a beta, or its opening price isn't known)` : ''}. Both sides are price changes only: dividends, yours or {b.symbol}'s, aren't counted.
       </p>
       {b.risk && <RiskAllowed r={b.risk} symbol={b.symbol} />}
     </Card>

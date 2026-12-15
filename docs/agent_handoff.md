@@ -5123,3 +5123,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Live 02:21 UTC (cfe0fff): first full read on boot logged 12.6 s (was 90 s + 67 s); ix_picks_top exists on prod.
 - Files: backend/v4/{brain,db}.py, backend/v4/tests/test_forward_who_picked.py, docs/agent_handoff.md,
   docs/hq/status/builder.json.
+
+## 2026-12-15 ~04:20 UTC (Polish, key `polish`): Portfolio's S&P note drops the "since Dec 14" changelog wording
+- No new HQ messages (latest #3). Live walk clean; signed-in options/shares/Close Call numbers re-checked locally.
+- `benchmark.compare` summary gains `options_rebuilt` (options trades without `spy_open`). PracticePage states the
+  5-minute-bar / last-close start only for shares and those older options trades, and the "Shares are compared" line
+  only when there are shares. No change to any number.
+- Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx,
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
