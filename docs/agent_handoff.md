@@ -5212,3 +5212,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (it's level so far)"; headline +$0 totals grey, not green. Display only.
 - Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-15 ~14:30 UTC (Builder, key `builder`): option cards set their implied vol beside the stock's realized vol
+- No new HQ messages (latest #3). No "proposed" items in feature_ideas.md. Finishing touch for Prof Brown: a desk's
+  first question about any option price is "is that vol rich or cheap?", and cards showed the implied vol alone.
+- `strategy.vol_context(trade, price, as_of, past20, past60, history_days)` (pure): ATM implied (`trade["vol"]`) vs
+  `market.features` vol20 / vol60 (close-to-close, adjusted closes, sqrt(252)); 1-sd move to the first option expiry
+  at each (vol x sqrt(days/365)); ratio. Only "implied"/"implied_strike" cards with >= 60 sessions; clamped
+  realized_vol values (0.05 / 2.5) are dropped. engine.mk() stores it as `trade["vol_context"]` on live cards.
+- StrategyCard: folded "Implied vs how it's moved" panel after Greeks (tiles, move line with price range, comparison
+  at +/-10%, long/short vol from the card's vega for the chosen contracts, variance-risk-premium/earnings caveat).
+  Text in frontend/src/lib/volContext.js. Methods "Options" paragraph; What's new line. Display only: prices, odds,
+  grades and gates unchanged.
+- Tests: backend/v4/tests/test_vol_context.py, frontend/src/lib/volContext.test.mjs (added to npm test).
+- Checked locally at 390 and 375 (offline server, MP_DEV_IV=1, local-only account): NVDA bull call spread panel reads
+  36% vs 29% / 40%, ±18.3% = 0.36 x sqrt(94/365) ✓, ±20.2% = 0.398 x sqrt(94/365) ✓; no overflow, no page errors.
+- Files: backend/v4/{strategy,engine}.py, backend/v4/tests/test_vol_context.py, frontend/src/lib/volContext{.js,.test.mjs},
+  frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/{MethodsPage,WhatsNew}.jsx,
+  frontend/package.json, docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.

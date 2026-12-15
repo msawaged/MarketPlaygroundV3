@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 15';
 export const UPDATES = [
+  "New: option cards set the volatility they're priced at beside how much the stock has actually moved (past 20 and 60 days), the typical move each implies by expiry, and whether the trade owns or sells volatility",
   "New: 'How the numbers work' now sets the 4% interest rate every option price uses beside the Treasury's own 1- and 3-month bill yields, re-read daily, and says what the gap does to prices",
   "New: each open options trade in the Portfolio has a 'What if it moves?' grid: its gain if the stock jumped up or down today and at expiry, fully re-priced, plus a 5-point volatility shift",
   "New: each open options trade in the Portfolio says where its gain came from: the stock's move, time passing and volatility, adding up to the gain shown",

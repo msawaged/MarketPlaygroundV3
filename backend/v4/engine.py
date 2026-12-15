@@ -412,6 +412,14 @@ def process_belief(
                         t_["odds"] = odds
                 except Exception as e:
                     print(f"[engine] odds {v['ticker']}: {e}")
+                try:  # the implied vol it's priced at beside how much the stock has actually moved (display only)
+                    vc = strategy.vol_context(t_, float(v["price"]), date.fromisoformat(v["entry_date"]),
+                                              v["mkt"].get("vol20"), v["mkt"].get("vol60"),
+                                              int(v["mkt"].get("history_days") or 0))
+                    if vc:
+                        t_["vol_context"] = vc
+                except Exception as e:
+                    print(f"[engine] vol context {v['ticker']}: {e}")
                 try:  # what pricing American options as European (with the floor) leaves out, sized by a tree
                     t_ = strategy.with_early_exercise(t_, v["ticker"], float(v["price"]),
                                                       date.fromisoformat(v["entry_date"]))

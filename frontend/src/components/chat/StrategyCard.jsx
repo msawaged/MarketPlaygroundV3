@@ -18,6 +18,7 @@ import PriceCheck from './PriceCheck';
 import StrategyGuide from './StrategyGuide';
 import { shortName } from '../../lib/text';
 import { publicOrigin, publicHost } from '../../lib/native';
+import { volTitle, volTiles, volMoveLine, volCompare, volStance, VOL_NOTE } from '../../lib/volContext';
 
 const PLAIN = {
   'Buy Stock': 'Own the shares. You gain if the price rises; your risk is what you put in.',
@@ -688,6 +689,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
               </>)}
               {isOptions && pick.trade?.odds && <OddsPanel odds={pick.trade.odds} trade={pick.trade} />}
               {isOptions && pick.trade?.greeks && <GreeksPanel g={pick.trade.greeks} n={contracts} ticker={pick.ticker} vols={strikeVols(pick.trade)} divs={divWords(pick.trade.trade_legs)} />}
+              {isOptions && pick.trade?.vol_context && <VolPanel vc={pick.trade.vol_context} vega={pick.trade.greeks?.vega} n={contracts} ticker={pick.ticker} today={pick.entry_date} />}
               {isOptions && pick.trade?.exercise?.length > 0 && (
                 <details className="group rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 -mt-1">
                   <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
@@ -723,6 +725,30 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
         For education, not investment advice. Prices are delayed; option prices are estimates. You can lose what you invest.
       </div>
     </motion.div>
+  );
+}
+
+// The implied vol the card is priced at beside how much the stock has moved (backend strategy.vol_context).
+function VolPanel({ vc, vega, n, ticker, today }) {
+  return (
+    <details className="group rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 -mt-1">
+      <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
+        <span>Implied vs how it's moved <span className="font-normal text-slate-400">· {volTitle(vc)}</span></span>
+        <span className="text-slate-500 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
+      </summary>
+      <dl className={`mt-2 grid gap-2 ${vc.past20 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {volTiles(vc).map((x) => (
+          <div key={x.k} className="rounded-md bg-slate-900/50 p-2 text-center">
+            <dt className="text-[10px] text-slate-500">{x.k}</dt>
+            <dd className="text-base font-bold tabular-nums text-slate-100">{x.v}</dd>
+            <dd className="text-[10px] leading-snug text-slate-500">{x.s}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-[11px] leading-relaxed text-slate-300 mt-2">{volMoveLine(vc, ticker, today)} {volCompare(vc, ticker)}</p>
+      <p className="text-[11px] leading-relaxed text-slate-300 mt-1.5">{volStance(vega, n)}</p>
+      <p className="text-[10.5px] leading-snug text-slate-500 mt-2">{VOL_NOTE}</p>
+    </details>
   );
 }
 

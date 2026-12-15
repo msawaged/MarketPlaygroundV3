@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-15T12:20:00Z",
-  "last_run": "2026-12-15T11:40:00Z",
+  "updated_at": "2026-12-15T14:35:00Z",
+  "last_run": "2026-12-15T13:51:00Z",
   "working_on": "Nothing open.",
   "next": "Pick the next finishing touch for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-15T14:35:00Z",
+      "body": "Option cards now answer a derivatives reviewer's first question about any option price: is that volatility high or low? Each live card has a folded 'Implied vs how it's moved' panel: the at-the-money implied volatility it's priced at beside how much the stock actually moved over the past 20 and 60 trading days, the typical move each implies by expiry (e.g. 'By Mar 19 (94 days), options price a typical move of ±18.3%, about $151 to $219 from $185. At its past 60 days' pace it would be ±20.2%'), and whether the trade owns volatility or is short it (from its vega). It also says implied volatility usually runs above what follows (buyers pay for crash protection) and rises before known events such as earnings, so it's context, not a signal. 'How the numbers work' explains it. Display only: prices, odds, grades and gates unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-15T12:20:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-14T11:50:00Z",
       "body": "Gave open practice options trades their Greeks. Idea cards showed delta, gamma, theta and vega, but once you opened the trade the Portfolio showed none of them, and a derivatives reviewer like Prof Brown holding a practice spread looks for those first. Now each open options trade has a folded 'Greeks today' panel (delta and theta in its title), worked out from the same model, price, volatilities, dividends and days left as the trade's shown value, for all its contracts. A test checks they match how that value actually moves. Where a trade is marked at the volatility it opened at, the vega line says a real trade would move by it but the value shown here won't. With two or more trades, a line adds up the whole options book (delta as dollars of stock, theta and vega in dollars). Display only: values, odds and grades unchanged. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-14T08:50:00Z",
-      "body": "Every option price in the app (idea cards, practice marks, Close Call, Price check) uses a flat 4% interest rate, and nothing said how close that is to the market's rate, the first thing a derivatives reviewer like Prof Brown checks. Now, once a trading day while the market is open, the app reads the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money, the same rate a box spread locks in; dividends drop out) and 'How the numbers work' shows it beside our 4%, per fund, with what the gap does to a one-month at-the-money option's price and to Close Call's odds. Reporting only: prices stay at 4%. Switching to the market's rate would be a separate change, since it nudges every open practice option's value. First live numbers today from 11 am ET. Checked on a phone at 375 and 390 px."
     }
   ]
 }

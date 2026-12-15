@@ -157,6 +157,14 @@ export default function MethodsPage() {
           the at-the-money implied volatility for every strike; otherwise the stock's past volatility.</p>
         {v.rateCheck && <p>{v.rateCheck}</p>}
         {v.billRate && <p>{v.billRate}</p>}
+        <p>Is that volatility high or low? Each live card's "Implied vs how it's moved" panel sets the at-the-money implied
+          volatility it is priced at beside how much the stock has actually moved: the standard deviation of its daily
+          close-to-close log returns over the last 20 and 60 sessions, annualized (times the square root of 252), from
+          the same adjusted daily closes the app grades on. It turns each into a typical move to expiry (one standard
+          deviation, the volatility times the square root of the calendar days left over 365), and says from the sign of
+          the trade's vega whether the trade owns volatility or is short it. Implied volatility has on average run above
+          the moves that followed (the variance risk premium), and past moves leave out known events ahead such as
+          earnings, so the panel is context, not a signal. Display only: prices, odds and grades are unchanged.</p>
         <p>Listed US options can be exercised early, so an option is never priced below what exercising it pays
           (the larger of Black-Scholes and, for a put, strike minus price; for a call, price minus strike, which matters
           only just before a large dividend). That is a floor, not a full American price. Each card sizes what it

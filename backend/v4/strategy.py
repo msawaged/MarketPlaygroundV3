@@ -766,6 +766,39 @@ def chance_above(spot: float, x: float, t_years: float, vol_at) -> float:
     return min(1.0, max(0.0, p))
 
 
+PAST_VOL_DAYS = 60   # the past window the card's implied volatility is set beside (market.features "vol60")
+
+
+def vol_context(trade: dict, price: float, as_of: date, past20: Optional[float], past60: Optional[float],
+                history_days: int = 0) -> Optional[dict]:
+    """Pure, display only (2026-12-15): the volatility a live option card is priced at, beside how much the stock has
+    actually moved. A desk's first question about any option price is "is that vol rich or cheap?", and the card
+    showed the implied vol alone.
+    implied: the card's at-the-money implied vol (trade["vol"]: the ATM call nearest the card's expiry, the base the
+    per-strike vols are read around). past20 / past60: close-to-close volatility of the stock's daily log returns over
+    the last 20 / 60 sessions, annualized (market.realized_vol on the adjusted daily closes, as of the card's date).
+    move_*: one standard deviation of the stock's return to the first option expiry, vol x sqrt(calendar days / 365),
+    at the implied vol and at the past-60-day pace; ratio = implied / past60. Only for cards priced off listed options
+    ("implied" / "implied_strike"): a card priced at the past volatility has nothing to compare. None without 60
+    sessions of history (realized_vol would quietly use fewer) or with an implausible input."""
+    if trade.get("vol_source") not in ("implied", "implied_strike"):
+        return None
+    opts = [l for l in trade.get("trade_legs") or [] if l.get("instrument") == "option"]
+    iv = float(trade.get("vol") or 0)
+    if not opts or price <= 0 or not past60 or history_days < PAST_VOL_DAYS or not (0.03 < iv < 4.0):
+        return None
+    p60 = float(past60)
+    if not (0.05 < p60 < 2.5):   # realized_vol clamps to [0.05, 2.5]: a clamped value isn't a measurement
+        return None
+    days = max((date.fromisoformat(opts[0]["expiration"]) - as_of).days, 1)
+    rt = math.sqrt(days / 365.0)
+    p20 = float(past20) if past20 and 0.05 < float(past20) < 2.5 else None
+    return {"implied": round(iv, 4), "past20": round(p20, 4) if p20 else None, "past60": round(p60, 4),
+            "days": days, "expiration": opts[0]["expiration"],
+            "move_implied": round(iv * rt, 4), "move_past": round(p60 * rt, 4),
+            "ratio": round(iv / p60, 3), "price": round(float(price), 2)}
+
+
 def expiry_odds(trade: dict, price: float, as_of: date) -> Optional[dict]:
     """The risk-neutral chances behind an option card: that it ends with a gain at expiration, that it pays its
     full max gain, and that it loses its full max loss (in %), read from the vols the card's own prices use.

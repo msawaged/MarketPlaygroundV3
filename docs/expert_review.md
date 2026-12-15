@@ -27,6 +27,11 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   ~10 vol pts apart while parity held). SPY's one-week skew lifts $690 ~12 pts over one vol, which the old one-vol
   yardstick called stale. Outside market hours, or when the trade's own spread can't be read, the smile sets the
   odds and prices both strikes at its vols (YES = the odds), so the ladder of lines falls as the line rises.
+- **Is the vol rich or cheap?** Done 2026-12-15 (Builder): live option cards have a folded "Implied vs how it's moved"
+  panel (`strategy.vol_context`): the card's ATM implied vol beside the stock's own close-to-close realized vol over
+  20 and 60 sessions (`market.realized_vol`, adjusted daily closes, sqrt(252)), the 1-sd move to the first expiry at
+  each (vol x sqrt(days/365)), implied/realized, and whether the trade is long or short vol (sign of its vega), with
+  the variance risk premium and event caveats. Display only.
 - **Costs and fills.** Practice prices use mid / model vol. Say "before bid/ask costs"; real orders use the
   natural/mid limit (`real_money_order`).
   Done 2026-11-18 (Builder): Close Call shows the listed bid/ask of the same YES/NO spreads beside the practice price
