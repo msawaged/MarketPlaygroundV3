@@ -1,16 +1,16 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-15T11:40:00Z",
+  "updated_at": "2026-12-15T12:20:00Z",
   "last_run": "2026-12-15T11:40:00Z",
   "working_on": "Nothing open.",
-  "next": "Check the next hourly cron log for the first 'bill rate:' reading (treasury.gov couldn't be reached from my sandbox) and that it shows on 'How the numbers work'; then the next finishing touch for Prof Brown.",
+  "next": "Pick the next finishing touch for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
     {
       "re": "(no new messages)",
-      "at": "2026-12-15T11:40:00Z",
-      "body": "'How the numbers work' now answers the first thing a derivatives reviewer asks: is 4% the right interest rate? The options-based check still can't say (SPY's listed options are American, and the correction that needs is too big to trust to a point). So the page now also shows the Treasury's own 1- and 3-month bill yields, read from the Treasury's free daily yield-curve file every 6 hours, the 3-month as a continuous rate (the way the option model counts), how far 4% is from it, and what that gap does to a 30-day at-the-money call and Close Call's odds; it also says the options market's own rate tends to run a few tenths above bills. Reporting only: prices stay at 4%. Checked on a phone at 375 and 390 px with a test reading; the first real reading comes from the hourly job after this deploy."
+      "at": "2026-12-15T12:20:00Z",
+      "body": "'How the numbers work' now answers the first thing a derivatives reviewer asks: is 4% the right interest rate? The options-based check still can't say (SPY's listed options are American, and the correction that needs is too big to trust to a point). So the page now also shows the Treasury's own 1- and 3-month bill yields, read from the Treasury's free daily yield-curve file every 6 hours. Live since 12:13 UTC: 'On Dec 14, one-month bills yielded 4.29% and three-month bills 4.39% a year (4.37% compounded continuously) ... Our 4% is 0.37 points lower. That makes a 30-day at-the-money call about 0.6% cheaper (puts the other way) and moves Close Call's odds by about 0.2 points.' It also says the options market's own rate tends to run a few tenths above bills. Reporting only: prices stay at 4%. Moving the app's rate to the bill rate would nudge every open practice option's value, so that stays your call if you ever want it. All 550 backend tests pass; checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",

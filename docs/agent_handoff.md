@@ -5200,7 +5200,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Frontend: `billRateText` in frontend/src/lib/methods.js, a paragraph after the rate check in Options; when bills are
   shown, the rate check's unread text says "So that check gives no comparison yet." (not "there's no comparison").
   What's new line. Reporting only: prices stay at 4%.
-- NOT verified from the sandbox (treasury.gov is blocked here): the live fetch. If the "bill rate:" line in the cron
+- Live fetch confirmed 12:13 UTC (Dec 14: 1 Mo 4.29%, 3 Mo 4.39% = 4.37% cc; 4% is 0.37 pts low). If the "bill rate:" line in the cron
   log shows an error (format or a block), fix `URL` / `parse`; the page stays silent until a good reading.
 - Tests: backend/v4/tests/test_billrate.py (+ test_methods allows the new key), frontend/src/lib/methods.test.mjs. All 550 backend tests pass.
 - Files: backend/v4/{billrate,methods,seeder}.py, backend/v4/tests/test_billrate.py, frontend/src/lib/methods{.js,.test.mjs},
