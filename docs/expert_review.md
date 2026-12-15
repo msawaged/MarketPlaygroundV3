@@ -100,6 +100,11 @@ What a derivatives desk will check first (fix or label honestly; never hide):
 - **The rate.** Every option price uses a flat 4% (`strategy.RISK_FREE`). Done 2026-12-14 (Builder): /methods shows
   the rate SPY's and QQQ's own quotes imply (put-call parity across strikes = the box-spread rate, `ratecheck.py`, once
   a trading day while open) beside it, and what the gap does to a 1-month ATM call and Close Call's odds. Reporting only.
+  Done 2026-12-15 (Builder): the plain yardstick too. The options reading needs an early-exercise correction too big
+  to trust to a point, so /methods also shows the Treasury's own 1- and 3-month CMT bill yields (`billrate.py`, the
+  Treasury's free daily yield-curve CSV, fetched every 6 h by the hourly job), the 3-month as a continuous rate
+  (ln(1 + y t) / t), the gap to 4% and its effect on a 30-day ATM call and Close Call's odds, and that box-spread rates
+  run a few tenths above bills. Reporting only.
 - **Statistics.** Out-of-sample only, embargoed, risk-matched; overlapping 90-day windows inflate t-stats (see the
   Newey-West proposal in feature_ideas.md). Never round a coin-flip into an "edge".
   Done 2026-12-05 (Builder): edge decay is monitored, not assumed away. Every dated research result carries `decay`

@@ -42,7 +42,7 @@ assert.match(v.optionsFeed, /tight enough to use/);
 // Nothing loaded (or the request failed): no guessed numbers anywhere.
 const e = methodsView(null);
 for (const [k, val] of Object.entries(e)) {
-  if (k === 'stockFeed' || k === 'optionsFeed' || k === 'feedCheck' || k === 'rateCheck') continue; // feedCheck: '' (hidden) until a report loads
+  if (k === 'stockFeed' || k === 'optionsFeed' || k === 'feedCheck' || k === 'rateCheck' || k === 'billRate') continue; // feedCheck: '' (hidden) until a report loads
   assert.ok(String(val).includes('…'), `${k} should read … before the facts load, got ${val}`);
 }
 assert.equal(listDays([90]), '90 days');
@@ -101,5 +101,24 @@ console.log('methods tests passed');
     ranges: [{ underlying: 'SPY', low: 0.04401, high: 0.08326, n: 8 }, { underlying: 'QQQ', low: 0.0512, high: 0.0512, n: 1 }] } }).rateCheck;
   assert.match(big, /which on Dec 14 pulled the readings down by about 21 points\./);
   assert.match(big, /After it, SPY's readings ran from 4\.40% to 8\.33% and QQQ's one reading was 5\.12%: not close enough to say how near 4% is \(we want each reading within ±1 point\)\. So there's no comparison yet; the app keeps its flat 4%\./);
+}
+// The Treasury bill yardstick (billrate)
+{
+  const br = { day: '2026-12-14', used: 0.04, m1: 0.0371, m3: 0.0366, m1_cc: 0.03704, m3_cc: 0.03643,
+    effect: { call_pct: 1.21, odds_pts: 0.07, vol: 0.2, days: 30 } };
+  const t = methodsView({ ...f, billrate: br }).billRate;
+  assert.match(t, /On Dec 14, one-month bills yielded 3\.71% and three-month bills 3\.66% a year \(the Treasury's daily yield curve, quoted as simple interest; 3\.64% compounded continuously/);
+  assert.match(t, /Our 4% is 0\.36 points higher\. That makes a 30-day at-the-money call about 1\.2% dearer \(puts the other way\) and moves Close Call's odds of a close above today's price by under 0\.1 points \(at 20% volatility\)\./);
+  assert.match(t, /the app keeps its flat 4%/);
+  assert.match(methodsView({ ...f, billrate: { ...br, m3_cc: 0.0396 } }).billRate, /That's about the same as the 4% we use\./);
+  assert.equal(methodsView(f).billRate, '');
+  assert.equal(methodsView({ ...f, billrate: { ...br, m3: null } }).billRate, '');
+  // with the bills shown, the options check no longer says there's no comparison at all
+  const un = { unread: true, day: '2026-12-14', used: 0.04, typical_se: 0.03, max_se: 0.01, typical_move: 0.17,
+    ranges: [{ underlying: 'SPY', low: 0.045, high: 0.078, n: 8 }] };
+  const both = methodsView({ ...f, ratecheck: un, billrate: br });
+  assert.match(both.rateCheck, /So that check gives no comparison yet\.$/);
+  assert.doesNotMatch(both.rateCheck, /no comparison yet; the app keeps/);
+  assert.match(methodsView({ ...f, ratecheck: { unread: true, day: '2026-12-14', used: 0.04 }, billrate: br }).rateCheck, /so that check gives no comparison yet\.$/);
 }
 console.log('rate check text tests passed');

@@ -5187,3 +5187,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   expiry, so a two-expiry trade gets wrong Greeks (a calendar shows 0/0/0). Unreachable today (library.py excludes them).
 - Files: frontend/src/lib/scenarios{.js,.test.mjs}, frontend/src/components/chat/PayoffChart.jsx,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-15 ~11:30 UTC (Builder, key `builder`): /methods sets the flat 4% beside the Treasury's own bill yields
+- No new HQ messages (latest #3); no "proposed" items in feature_ideas.md. Finishing touch for Prof Brown: the rate
+  check (ratecheck.py) still says "no comparison yet" (SPY's parity readings, after the early-exercise correction,
+  4.5%-7.8%), so the first question a desk asks, "is 4% right?", had no answer on the page.
+- New `backend/v4/billrate.py`: the Treasury's daily par yield curve CSV (home.treasury.gov, free, no key), "1 Mo" and
+  "3 Mo" columns read by name; continuous equivalents ln(1 + y t) / t; `ratecheck.price_effect` at the 3-month vs
+  `strategy.RISK_FREE`. Hourly seeder hook `billrate.daily()` fetches at most every 6 h (a failed try counts; the last
+  good reading is kept, kv_cache `billrate:v1`). Early January falls back to last year's file. `methods.facts()["billrate"]`
+  (None if never read, failed, or over 10 days old).
+- Frontend: `billRateText` in frontend/src/lib/methods.js, a paragraph after the rate check in Options; when bills are
+  shown, the rate check's unread text says "So that check gives no comparison yet." (not "there's no comparison").
+  What's new line. Reporting only: prices stay at 4%.
+- NOT verified from the sandbox (treasury.gov is blocked here): the live fetch. If the "bill rate:" line in the cron
+  log shows an error (format or a block), fix `URL` / `parse`; the page stays silent until a good reading.
+- Tests: backend/v4/tests/test_billrate.py (+ test_methods allows the new key), frontend/src/lib/methods.test.mjs. All 550 backend tests pass.
+- Files: backend/v4/{billrate,methods,seeder}.py, backend/v4/tests/test_billrate.py, frontend/src/lib/methods{.js,.test.mjs},
+  frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.

@@ -71,7 +71,7 @@ const pct2 = (r) => `${(r * 100).toFixed(2)}%`;
 
 // The daily check of the flat risk-free rate against the one SPY's and QQQ's own options imply
 // (backend/v4/ratecheck.py), as one paragraph, or '' until there's a report.
-export function rateCheckText(rc) {
+export function rateCheckText(rc, hasBills = false) {
   const c = rc || {};
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(c.day || ''));
   const when = m ? `On ${MONTHS[+m[2] - 1]} ${+m[3]}` : 'On the last check';
@@ -82,10 +82,10 @@ export function rateCheckText(rc) {
     const ranges = (Array.isArray(c.ranges) ? c.ranges : []).filter((r) => num(r.low) != null && num(r.high) != null);
     if (num(c.typical_move) != null && c.typical_move >= 0.01) {
       const spread = ranges.length ? ` After it, ${ranges.map((r) => `${r.n === 1 ? `${r.underlying}'s one reading was ${pct2(r.low)}` : `${r.underlying}'s readings ran from ${pct2(r.low)} to ${pct2(r.high)}`}`).join(' and ')}: ` : ' After it, ';
-      return `How close is that to the market's rate? Once a trading day we read the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money). Those options are American: the right to exercise early makes in-the-money puts dearer, which ${when.replace(/^On/, 'on')} pulled the readings down by about ${Math.round(c.typical_move * 100)} points. We take that value off each price first (a binomial tree at each strike's volatility), but a correction that size is only so exact, and we count part of it as possible error.${spread}not close enough to say how near ${flat} is (we want each reading within ±${bar} point${bar === 1 ? '' : 's'}). So there's no comparison yet; the app keeps its flat ${flat}.`;
+      return `How close is that to the market's rate? Once a trading day we read the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money). Those options are American: the right to exercise early makes in-the-money puts dearer, which ${when.replace(/^On/, 'on')} pulled the readings down by about ${Math.round(c.typical_move * 100)} points. We take that value off each price first (a binomial tree at each strike's volatility), but a correction that size is only so exact, and we count part of it as possible error.${spread}not close enough to say how near ${flat} is (we want each reading within ±${bar} point${bar === 1 ? '' : 's'}). ${hasBills ? 'So that check gives no comparison yet.' : `So there's no comparison yet; the app keeps its flat ${flat}.`}`;
     }
     const se = num(c.typical_se) != null ? ` (each expiration's reading was uncertain by about ±${(c.typical_se * 100).toFixed(1)} points, against a bar of ±${bar})` : '';
-    return `How close is that to the market's rate? Once a trading day we read the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money, after taking off what early exercise adds to each price). ${when} their quotes were too scattered to read it to within a point${se}, so there's no comparison yet. The app keeps its flat ${flat}.`;
+    return `How close is that to the market's rate? Once a trading day we read the rate SPY's and QQQ's own listed options imply (put-call parity across strikes near the money, after taking off what early exercise adds to each price). ${when} their quotes were too scattered to read it to within a point${se}, ${hasBills ? 'so that check gives no comparison yet.' : `so there's no comparison yet. The app keeps its flat ${flat}.`}`;
   }
   const per = (Array.isArray(c.per) ? c.per : []).filter((p) => num(p.rate) != null && num(p.n) > 0);
   if (num(c.rate) == null || num(c.used) == null || !per.length) return '';
@@ -104,6 +104,29 @@ export function rateCheckText(rc) {
   const raws = per.filter((p) => num(p.raw) != null);
   const rawTxt = raws.length ? ` Read straight off the quotes, it would come out ${raws.map((p) => `${pct2(p.raw)} (${p.underlying})`).join(' and ')}.` : '';
   out.push(`Listed SPY and QQQ options are American, and the right to exercise early makes in-the-money puts dearer, which drags this reading down by several points.${rawTxt} So the check first takes each option's early-exercise value (a binomial tree at its own volatility, with the fund's dividends) off its price. The app keeps its flat rate; this is a check on it, re-read once a trading day.`);
+  return out.join(' ');
+}
+
+// The plain yardstick for the flat rate: the Treasury's own 1- and 3-month bill yields (backend/v4/billrate.py),
+// as one paragraph, or '' until there's a reading.
+export function billRateText(br) {
+  const b = br || {};
+  if ([b.m1, b.m3, b.m3_cc, b.used].some((x) => num(x) == null)) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(b.day || ''));
+  const when = m ? `On ${MONTHS[+m[2] - 1]} ${+m[3]}` : 'On the latest trading day';
+  const usedTxt = `${+(b.used * 100).toFixed(2)}%`;
+  const out = [`The plainer yardstick is the Treasury's own bills. ${when}, one-month bills yielded ${pct2(b.m1)} and three-month bills ${pct2(b.m3)} a year (the Treasury's daily yield curve, quoted as simple interest; ${pct2(b.m3_cc)} compounded continuously, the way the option model counts it).`];
+  const gap = (b.used - b.m3_cc) * 100;
+  const e = b.effect || {};
+  if (Math.abs(gap) < 0.1) {
+    out.push(`That's about the same as the ${usedTxt} we use.`);
+  } else if (num(e.call_pct) != null && num(e.odds_pts) != null) {
+    const odds = Math.abs(e.odds_pts) < 0.1 ? 'under 0.1 points' : `about ${Math.abs(e.odds_pts).toFixed(1)} points`;
+    out.push(`Our ${usedTxt} is ${Math.abs(gap).toFixed(2)} points ${gap > 0 ? 'higher' : 'lower'}. That makes a ${e.days}-day at-the-money call about ${Math.abs(e.call_pct).toFixed(1)}% ${gap > 0 ? 'dearer' : 'cheaper'} (puts the other way) and moves Close Call's odds of a close above today's price by ${odds} (at ${Math.round(e.vol * 100)}% volatility).`);
+  } else {
+    out.push(`Our ${usedTxt} is ${Math.abs(gap).toFixed(2)} points ${gap > 0 ? 'higher' : 'lower'}.`);
+  }
+  out.push(`Bills are not quite the options market's own rate: traders fund positions nearer bank borrowing rates, and the rate a box spread locks in has tended to run a few tenths of a point above bills. Reporting only: the app keeps its flat ${usedTxt}, and this is re-read every trading day.`);
   return out.join(' ');
 }
 
@@ -129,7 +152,8 @@ export function methodsView(f) {
     steadyMin: num(x.steady_min) ?? DOTS,
     pbo: num(x.pbo_blocks) ?? DOTS,
     riskFree: pct(x.risk_free_pct),
-    rateCheck: rateCheckText(x.ratecheck),
+    rateCheck: rateCheckText(x.ratecheck, !!billRateText(x.billrate)),
+    billRate: billRateText(x.billrate),
     minDays: num(x.min_days_to_expiry) ?? DOTS,
     skewBand: pct(x.yesno_skew_band_pct),
     tilt: tiltText(num(x.yesno_max_tilt)),

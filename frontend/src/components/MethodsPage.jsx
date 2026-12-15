@@ -156,6 +156,7 @@ export default function MethodsPage() {
           says which: each strike's own implied volatility from listed options (so the skew is in the price); otherwise
           the at-the-money implied volatility for every strike; otherwise the stock's past volatility.</p>
         {v.rateCheck && <p>{v.rateCheck}</p>}
+        {v.billRate && <p>{v.billRate}</p>}
         <p>Listed US options can be exercised early, so an option is never priced below what exercising it pays
           (the larger of Black-Scholes and, for a put, strike minus price; for a call, price minus strike, which matters
           only just before a large dividend). That is a floor, not a full American price. Each card sizes what it

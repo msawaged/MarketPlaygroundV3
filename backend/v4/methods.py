@@ -50,7 +50,17 @@ def facts() -> dict:
         "feedcheck": _feedcheck(),
         # The flat rate above vs the one SPY's and QQQ's own options imply (backend/v4/ratecheck.py, once a trading day)
         "ratecheck": _ratecheck(),
+        # The Treasury's own 1- and 3-month bill yields (backend/v4/billrate.py, the plain yardstick for the 4%)
+        "billrate": _billrate(),
     }
+
+
+def _billrate():
+    try:
+        from . import billrate
+        return billrate.summary()
+    except Exception:
+        return None
 
 
 def _ratecheck():

@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 15';
 export const UPDATES = [
+  "New: 'How the numbers work' now sets the 4% interest rate every option price uses beside the Treasury's own 1- and 3-month bill yields, re-read daily, and says what the gap does to prices",
   "New: each open options trade in the Portfolio has a 'What if it moves?' grid: its gain if the stock jumped up or down today and at expiry, fully re-priced, plus a 5-point volatility shift",
   "New: each open options trade in the Portfolio says where its gain came from: the stock's move, time passing and volatility, adding up to the gain shown",
   "New: option cards now say how much early exercise adds (a binomial tree at the card's own volatility), a share and for the whole trade, instead of calling it small",

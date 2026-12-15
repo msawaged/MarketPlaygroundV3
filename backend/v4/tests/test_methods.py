@@ -27,7 +27,7 @@ def test_methods_facts_are_the_live_constants():
         if k == "feedcheck":  # the nightly IEX-vs-official-close report: None until it has run, else a flat dict
             assert v is None or all(isinstance(x, (int, float, str, type(None))) for x in v.values()), k
             continue
-        if k == "ratecheck":  # the daily rate check: None until it has run (test_ratecheck covers its contents)
+        if k in ("ratecheck", "billrate"):  # daily rate checks: None until they have run (their own tests cover contents)
             assert v is None or isinstance(v, dict), k
             continue
         assert isinstance(v, (int, float, str, list)), k

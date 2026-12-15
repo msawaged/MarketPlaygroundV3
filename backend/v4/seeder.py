@@ -520,6 +520,11 @@ def main() -> None:
             print("rate check:", json.dumps(ratecheck.daily(), default=str)[:1500])
         except Exception as e:
             print(f"rate check failed: {e}")
+        try:  # every 6 hours: the Treasury's 1- and 3-month bill yields beside our flat 4% (reporting only)
+            from . import billrate
+            print("bill rate:", json.dumps(billrate.daily(), default=str)[:600])
+        except Exception as e:
+            print(f"bill rate failed: {e}")
         try:  # Yes / No: grade expired questions; once a trading day the brain asks its own
             from . import yesno
             print("yes/no:", yesno.daily())
