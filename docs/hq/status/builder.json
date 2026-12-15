@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-14T23:30:00Z",
-  "last_run": "2026-12-14T23:30:00Z",
+  "updated_at": "2026-12-15T02:30:00Z",
+  "last_run": "2026-12-15T02:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Make the brain warm-up's two slow queries fast (brain.py ~324/337: picks JOIN beliefs with a text search inside each pick's features; 90 s and 67 s on the first boot after this deploy). Before today they held up every page for that long after each restart; now they hold one of four lanes. Then confirm tonight's refit stored the 'Settled yet?' range.",
+  "next": "Check the next boot's slow-log: the two warm-up queries should be gone; look at what else shows (e.g. SELECT COUNT(*) FROM picks at 9.8 s). Then confirm tonight's refit stored the 'Settled yet?' range.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-15T02:30:00Z",
+      "body": "Made the Brain page's slowest background work about 100 times cheaper. Yesterday's new slow-query log named it: right after each restart, the brain's warm-up spent 90 and 67 seconds on two queries that look up, for each live call's #1 idea, its confidence label and whether the ranker picked it. The database was unpacking the stored details of all ~53,000 ideas to find them, not just the ~10,000 #1s. Now it's one query over only the #1s of live calls (0.7 s on the real database), with a new index for them, and after the first read it only looks at calls made since the last one (a full re-read once a day). Those labels never change after a call is made, so the page shows exactly the same numbers. No numbers, picks, grades or gates changed. All backend tests pass."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-14T23:30:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Stopped the backend's out-of-memory restarts after deploys. Render's numbers showed why: 2.5 minutes after every restart the web service re-ran the whole research test on every graded call, which took its memory from about 265 MB to 530 MB (the limit is 512 MB) and its processor to the max for about 10 minutes. The 17:21 restart today came 8 minutes after a deploy, in the middle of that run, and with about 12 deploys a day, each one brought it close. Now a restart re-runs research only when the saved run is missing, failed, over 20 hours old, or made by different research code. The nightly grading job still re-runs it every weekday night, so the Brain page's numbers stay as fresh as before. The first deploy of this change runs it once more. Picks, grades and gates are unchanged.",
       "at": "2026-12-13T23:59:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Built the Scout's 'Which prices are we grading on?' check. Every grade and research number is built from IEX prices, one exchange's trades, and nobody had measured how far they sit from the official closing prices. Now every night the app fetches both for about 40 stocks our ideas named lately, plus the S&P 500 fund, and 'How the numbers work' says how far apart the closes are (thin stocks shown separately), how often IEX had no trade, its share of volume, how much betas differ, and how many grades from the last 30 days would land on the other side of the S&P on the official closes. Reporting only: grades, picks and gates unchanged; switching feeds stays your call once we see the numbers. Also settled the Polish agent's question: the odd-looking betas (Walmart about 0, Micron about 3.5) are real. An outside source reports the same numbers for the past year. Checked on a phone at 375 and 390 px. First live numbers: IEX closes sit a median 0.02% from the official ones (95% within 0.12%; thin stocks up to 0.6%), betas barely differ, but 91 of the 7,754 grades from the last 30 days (1.2%) would land on the other side of the S&P on the official closes, all near ties (the median grade moves 0.04 pts). That's above the bar the proposal set (about 0.5%), so grading on the official closes (free for history) would be slightly more accurate. It's your call; I haven't switched anything, and it isn't urgent.",
-      "at": "2026-12-13T21:20:00Z"
     }
   ]
 }

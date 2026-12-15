@@ -50,3 +50,29 @@ def test_forward_ranked_ignores_a_ranker_score_on_a_lower_idea():
         db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
                    (f"w-x-{j}", 7, "2026-11-12", 10.0, 0.0, 0.0, 0.01 * j, "2026-11-12"))
     assert brain._forward()["by_days"]["7"]["ranked"] == 0
+
+
+def test_top_flags_reads_new_calls_incrementally_and_matches_a_full_read(monkeypatch):
+    # The warm-up reads each live call's #1 labels once, then only calls made since (brain._top_flags).
+    _add("i-1", "2026-11-03", {"num": {}, "rv2": 0.2, "rv2_conf": "high"})
+    _add("i-2", "2026-11-04", {"num": {}, "rv2_conf": ""})                     # an empty label doesn't count
+    conf, first, ranked = brain._top_flags()
+    assert conf == {"i-1": "high"} and first == "2026-11-03" and ranked == {"i-1"}
+    seen = []
+    real = db.query
+    monkeypatch.setattr(db, "query", lambda sql, params=(): seen.append(params) or real(sql, params))
+    _add("i-3", "2026-11-05", {"num": {}, "rv2": -0.1, "rv2_conf": "low"})
+    _add("i-4", "2026-11-05", {"num": {}, "rv2": 0.5}, src="seed_backfill")   # practice: never counted
+    conf, first, ranked = brain._top_flags()
+    assert seen and seen[-1] == ("2026-11-04T09:00:00",)                       # only since the newest seen, less 6 h
+    assert conf == {"i-1": "high", "i-3": "low"} and first == "2026-11-03" and ranked == {"i-1", "i-3"}
+    monkeypatch.setattr(brain, "TOP_FULL_EVERY", 0)                             # a full re-read agrees
+    assert brain._top_flags() == (conf, first, ranked)
+
+
+def test_top_flags_start_over_on_another_database(tmp_path, monkeypatch):
+    _add("j-1", "2026-11-03", {"num": {}, "rv2": 0.2, "rv2_conf": "mid"})
+    assert brain._top_flags()[2] == {"j-1"}
+    monkeypatch.setenv("MP_SQLITE_PATH", str(tmp_path / "other.db"))
+    db.reset_for_tests()
+    assert brain._top_flags() == ({}, None, set())

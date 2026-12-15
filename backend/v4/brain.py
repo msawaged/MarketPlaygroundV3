@@ -6,6 +6,8 @@ Cached 60 seconds.
 from __future__ import annotations
 
 import json
+import os
+import re
 import threading
 import time
 from collections import defaultdict
@@ -304,6 +306,67 @@ def _safe_trendlab():
         return None
 
 
+# What each live call's #1 carried when it was made: its confidence label ("rv2_conf") and whether ranker v2 ordered it
+# ("rv2"). The engine writes both once, when the call is made (research's enrichment later adds numbers and keeps
+# them), so they're read incrementally. Two text searches through every pick's features were the brain warm-up's
+# slowest queries (90 s and 67 s right after a boot on Dec 14): Postgres unpacked all ~53,000 picks' features, not
+# just the ~10,000 #1s. Now: one pass over only the #1 picks of live calls (partial index ix_picks_top), and after
+# that only calls made since the newest one seen (with an overlap), plus a full re-read once a day.
+_TOP = {"key": None, "since": None, "full_at": 0.0, "conf": {}, "first": {}, "ranked": set()}
+_TOP_LOCK = threading.Lock()
+TOP_OVERLAP_H = 6       # re-read calls this close to the newest one seen (a call's picks are saved just after it)
+TOP_FULL_EVERY = 86400  # seconds between full re-reads
+_CONF_RE = re.compile(r'"rv2_conf"\s*:\s*"([^"]*)"')
+
+
+def _top_key() -> str:
+    return db._url() or os.getenv("MP_SQLITE_PATH", db._DEFAULT_SQLITE)
+
+
+def _top_from(since: str) -> str:
+    """since minus TOP_OVERLAP_H hours, as text comparable with created_at."""
+    try:
+        t = datetime.fromisoformat(since.replace("Z", "+00:00"))
+        return (t - timedelta(hours=TOP_OVERLAP_H)).strftime("%Y-%m-%dT%H:%M:%S")
+    except Exception:
+        return since[:10]
+
+
+def _top_flags() -> tuple[dict, str | None, set]:
+    """(belief_id -> confidence label, first day a label was recorded, belief_ids whose #1 ranker v2 ordered),
+    for live calls (never seed_backfill). Same tests as before: a "rv2" key on the #1; a label only when non-empty."""
+    with _TOP_LOCK:
+        key = _top_key()
+        full = _TOP["key"] != key or _TOP["since"] is None or time.time() - _TOP["full_at"] >= TOP_FULL_EVERY
+        sql = """SELECT p.belief_id, p.features, b.created_at FROM beliefs b
+                 JOIN picks p ON p.belief_id = b.id AND p.final_rank = 0
+                 WHERE b.source <> 'seed_backfill'"""
+        if full:
+            conf, first, ranked, since = {}, {}, set(), None
+            rows = db.query(sql)
+        else:
+            conf, first, ranked, since = dict(_TOP["conf"]), dict(_TOP["first"]), set(_TOP["ranked"]), _TOP["since"]
+            rows = db.query(sql + " AND b.created_at >= ?", (_top_from(since),))
+        for r in rows:
+            bid, f, t = r["belief_id"], str(r.get("features") or ""), str(r.get("created_at") or "")
+            if t and (since is None or t > since):
+                since = t
+            if '"rv2":' in f:  # text check, as the old LIKE did, without parsing every pick's JSON
+                ranked.add(bid)
+            if "rv2_conf" in f:
+                m = _CONF_RE.search(f)
+                c = m.group(1) if m else (db.loads(f, {}) or {}).get("rv2_conf")
+                if c:
+                    conf[bid] = c
+                    if t[:10]:
+                        first[bid] = t[:10]
+        del rows
+        _TOP.update({"key": key, "since": since, "conf": conf, "first": first, "ranked": ranked})
+        if full:
+            _TOP["full_at"] = time.time()
+        return dict(conf), (min(first.values()) if first else None), set(ranked)
+
+
 def _forward() -> dict:
     """The live forward test: calls made in real time (never backfill, so no hindsight anywhere), directional ideas
     only. Per checkpoint: how the #1 pick did vs the S&P 500 and vs the average of the same belief's other ideas.
@@ -318,23 +381,11 @@ def _forward() -> dict:
     # Confidence labels started later than the forward test, so the by-confidence split covers only the newer calls.
     # "all" in each by_confidence day is the same subset taken together, so the page can show what the split adds
     # up to (the headline above it covers every live call and is a different, larger sample).
-    conf, conf_first = {}, None
-    for r in db.query(
-            """SELECT p.belief_id, p.features, b.created_at FROM picks p JOIN beliefs b ON b.id = p.belief_id
-               WHERE b.source <> 'seed_backfill' AND p.final_rank = 0 AND p.features LIKE '%rv2_conf%'"""):
-        c = (db.loads(r["features"], {}) or {}).get("rv2_conf")
-        if c:
-            conf[r["belief_id"]] = c
-            t0 = str(r.get("created_at") or "")[:10]
-            if t0 and (conf_first is None or t0 < conf_first):
-                conf_first = t0
-    out["confidence_since"] = conf_first
     # Who ordered each call's #1 when it was made: the engine stores "rv2" on the picks only while ranker v2 (a trained
     # model, or since Dec 5 a fixed research rule) orders them; otherwise it was the old way. The forward test grades
     # the #1 as shown, so the page says how many of its calls each one picked instead of implying today's #1 made them.
-    ranked = {r["belief_id"] for r in db.query(
-        """SELECT p.belief_id FROM picks p JOIN beliefs b ON b.id = p.belief_id
-           WHERE b.source <> 'seed_backfill' AND p.final_rank = 0 AND p.features LIKE '%"rv2":%'""")}
+    conf, conf_first, ranked = _top_flags()
+    out["confidence_since"] = conf_first
     groups: dict = {}
     made: dict = {}
     for r in rows:

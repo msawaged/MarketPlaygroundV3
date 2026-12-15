@@ -205,6 +205,8 @@ def _schema() -> list[str]:
         "CREATE INDEX IF NOT EXISTS ix_beliefs_created ON beliefs(created_at)",
         "CREATE INDEX IF NOT EXISTS ix_beliefs_source ON beliefs(source)",
         "CREATE INDEX IF NOT EXISTS ix_picks_ticker ON picks(ticker)",
+        # each call's #1 idea (brain._top_flags reads only those; a seq scan unpacked every pick's features)
+        "CREATE INDEX IF NOT EXISTS ix_picks_top ON picks(belief_id) WHERE final_rank = 0",
         """CREATE TABLE IF NOT EXISTS pick_themes (
             pick_id TEXT NOT NULL REFERENCES picks(id),
             theme TEXT NOT NULL,

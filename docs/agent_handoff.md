@@ -5107,3 +5107,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Audit for the Health watch: public legacy routes in backend/routes/ are all sync `def` (threadpool) and share.py awaits
   its work; no other event-loop blockers found.
 - Files: frontend/src/components/chat/StrategyCard.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-15 ~02:30 UTC (Builder, key `builder`): brain warm-up's two slow queries made cheap
+- No new HQ messages (latest #3). Followed up my own slow-log finding: brain.py `_forward` read the #1's confidence
+  label and "rv2" flag with two `p.features LIKE '%...%'` scans (90 s and 67 s after the Dec 14 23:15 boot). EXPLAIN
+  showed why: Postgres ran the LIKE before `final_rank = 0`, so it unpacked all ~53,000 picks' TOASTed features
+  (24 s for one of them on a quiet DB, ~226k buffers).
+- `brain._top_flags()`: ONE query, beliefs JOIN picks ON final_rank = 0, live calls only, no LIKE (0.7 s on prod per
+  EXPLAIN ANALYZE); labels pulled with a regex/text check (same tests as before: "rv2" key present; label non-empty).
+  Cached per DB target; later builds read only calls with created_at >= newest seen minus 6 h, full re-read daily.
+  Safe because the engine writes rv2/rv2_conf once at call time and research enrichment keeps them.
+- New partial index `ix_picks_top ON picks(belief_id) WHERE final_rank = 0` (db._schema, next to the other picks indexes).
+- Output of /v4/brain unchanged (existing forward tests pass untouched). Reporting/perf only; no gates touched.
+- Test: backend/v4/tests/test_forward_who_picked.py (incremental read == full read; new DB starts over).
+- Files: backend/v4/{brain,db}.py, backend/v4/tests/test_forward_who_picked.py, docs/agent_handoff.md,
+  docs/hq/status/builder.json.
