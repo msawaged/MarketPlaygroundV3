@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-15T04:20:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off, and the 'vs S&P' and Close Call odds check out. Re-checked options cards, Portfolio and Close Call math on a signed-in test copy: all correct. Cleaned up one confusing note on Portfolio: it told every user 'options trades opened since Dec 14' plus a rule that didn't apply to their trades; it now only explains the rules that apply to what they hold.",
+ "updated_at": "2026-12-15T07:20:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off; Close Call record and 'vs S&P' numbers check out against the database. On a signed-in test copy, opened an NVDA cash-secured put and re-did every number by hand (price, breakeven, odds, Greeks): all correct. Tidied the new 'where the gain came from' panel so a trade opened minutes ago no longer says 'gain' over $0.00 or 'moved from $185.00 to $185.00'.",
  "working_on": "Nothing open.",
- "next": "Check a live options trade on a dividend payer opens at the card's price; keep an eye on whether the short backend restarts have stopped.",
+ "next": "Keep walking signed-in screens with different strategies (income and protective trades) and watch the new Portfolio panels as real trades age.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

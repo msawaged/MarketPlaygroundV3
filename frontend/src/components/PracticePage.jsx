@@ -16,7 +16,7 @@ import { positionEarlyRead } from '../lib/earlyRead';
 import { useEarlyRead } from './chat/HowSure';
 import { regularHours } from '../lib/marketHours.js';
 import { greeksRows, bookGreeks, bookGreeksText } from '../lib/greeks';
-import { explainRows, explainSummary, explainNote, explainMoney } from '../lib/pnlExplain';
+import { explainRows, explainSummary, explainNote, explainMoney, explainTitle } from '../lib/pnlExplain';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -456,7 +456,7 @@ function OpenExplain({ o }) {
   return (
     <details className="group mt-2 rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2">
       <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-300">
-        <span>Where the {e.total < 0 ? 'loss' : 'gain'} came from{sum && <span className="font-normal text-slate-400">{sum.split(' · ').map((x) => <Fragment key={x}> · <span className="whitespace-nowrap">{x}</span></Fragment>)}</span>}</span>
+        <span>{explainTitle(e)}{sum && <span className="font-normal text-slate-400">{sum.split(' · ').map((x) => <Fragment key={x}> · <span className="whitespace-nowrap">{x}</span></Fragment>)}</span>}</span>
         <span className="text-slate-500 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
       </summary>
       <div className="mt-2 rounded-md bg-slate-900/50 px-2.5 py-1.5 text-[11.5px]">

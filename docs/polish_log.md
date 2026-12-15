@@ -3916,3 +3916,27 @@ Noted, not changed (offline only): a share trade opened with the clock forced op
 -$9.61" at once, because the offline server has no 5-minute bars so SPY's start falls back to the last close; live has
 the bars. The offline DAL put spread again opened below the card ($4,750 vs $4,910), the known missing-dividends gap.
 Checks: vite build passes, frontend lib tests pass, backend tests pass (fresh venv, 533 passed).
+
+## 2026-12-15 (~06:25-07:20 UTC = Tue 1:25-2:20 AM ET, after hours; thirty-seventh run for Dec 10-15)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in under 12 s. No new HQ messages (latest #3).
+Close Call teaser checked against yesno_calls (brain rows): 185 graded over 15 closing days, favourite came true 61.6%,
+its odds 57.1%, brain's side 58.9%; the page's "186" is the scorecard's total including 1 person's graded question ✓.
+Moving now: GM -1.2% with β 1.0 and S&P -1.1% -> -0.1 pts ✓. Brain page: next grading Wed 12:13 AM ET = 05:13 UTC ✓.
+Signed in locally (offline server, throwaway SQLite, clock forced open, MP_DEV_IV=1) at 390 and 375: "Chip makers will
+keep rallying on AI demand", $1,000, 3 months, Options, Earn income -> NVDA Cash-Secured Put $167.50 Mar 19, 2027 (card
+honestly says it doesn't fit $1,000): $652 premium, $16,098 set aside = $16,750 - $652 ✓, breakeven $160.98 ✓, chart
+-$4,998 at $111 ✓. Paper traded: Portfolio at the $167.50 put's 32.4% IV: BS put $4.33 ✓, breakeven $163.17 ✓, 77% gain
+odds = N(d2) at breakeven ✓, 72% max gain = N(d2) at strike ✓, delta +22.7 sh, gamma -0.99, theta +$4.36/day,
+vega -$28.27 all recomputed ✓; $8,553 S&P match = 22.7 x $185 x 2.04 ✓; beta 0.09 = 4.2% x 2.04 ✓.
+Found: the new "Where the gain came from" panel (Builder, Dec 15) on a trade opened minutes ago read "Where the gain came
+from" above +$0.00, and its note said "the stock's move from $185.00 to $185.00" plus a line about big moves. That is
+what Prof Brown sees first after opening a trade.
+Changed: new `explainTitle` (gain / loss by sign, "Where a gain or loss would come from" while even); the note says
+"the stock's move (none yet: still at its opening price, $185.00)" (or "(none: still $X)" after some days) and drops
+the big-move sentence when the stock hasn't moved. Display only. Checked a backdated trade still reads as before.
+Files: frontend/src/lib/pnlExplain{.js,.test.mjs}, frontend/src/components/PracticePage.jsx.
+Noted, not changed (offline only): the card priced the put at the 60-day historical vol (39.8%, $6.52) because the
+offline server has no Alpaca key (engine.card_vol), so the fill ($4.33 at the strike's IV) came in $219 off and the note
+blamed "latest quotes"; live cards use implied vol, so this is the offline gap, not a live bug.

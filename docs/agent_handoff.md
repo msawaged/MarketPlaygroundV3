@@ -5149,3 +5149,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/practice_options.py, backend/v4/tests/test_pnl_explain.py, frontend/src/lib/pnlExplain{.js,.test.mjs},
   frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json, docs/agent_handoff.md,
   docs/expert_review.md, docs/hq/status/builder.json.
+
+## 2026-12-15 ~07:20 UTC (Polish, key `polish`): P&L-explain panel reads right on a just-opened trade
+- No new HQ messages (latest #3). Live walk clean; Close Call record, Moving now and NVDA cash-secured put card /
+  Portfolio / Greeks numbers re-checked (locally for the signed-in part).
+- Builder's "Where the gain came from" panel: neutral title while the total is $0 (`explainTitle`), and no "move from
+  $185.00 to $185.00" in the note when the stock hasn't moved. Display only; Builder's numbers untouched.
+- Files: frontend/src/lib/pnlExplain{.js,.test.mjs}, frontend/src/components/PracticePage.jsx,
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

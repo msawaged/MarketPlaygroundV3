@@ -39,10 +39,19 @@ export function explainNote(e, marksSource) {
   const vol = marksSource === 'today'
     ? "then each strike's implied volatility moving from when it opened to today's"
     : 'with no step for volatility: this trade is marked at the volatilities it opened at, so a change in them doesn\'t show in its value';
+  // A trade looked at right after it opened usually hasn't moved: say so rather than "a move from $185.00 to $185.00".
+  const still = Math.abs(Number(e.spot) - Number(e.open_spot)) < 0.005;
   const first = days > 0
-    ? `first ${days} day${days === 1 ? '' : 's'} passing at the opening price (${px(e.open_spot)}) and volatilities, then the stock's move to ${px(e.spot)}, `
-    : `the stock's move from ${px(e.open_spot)} to ${px(e.spot)}, `;
-  return `Re-priced in steps with the same model as the trade's value: ${first}${vol}. The order matters a little: after a big move, how much time costs depends on where the stock is.`;
+    ? `first ${days} day${days === 1 ? '' : 's'} passing at the opening price (${px(e.open_spot)}) and volatilities, then ${still ? `the stock's move (none: still ${px(e.spot)})` : `the stock's move to ${px(e.spot)}`}, `
+    : still ? `the stock's move (none yet: still at its opening price, ${px(e.spot)}), ` : `the stock's move from ${px(e.open_spot)} to ${px(e.spot)}, `;
+  return `Re-priced in steps with the same model as the trade's value: ${first}${vol}.${still ? '' : ' The order matters a little: after a big move, how much time costs depends on where the stock is.'}`;
+}
+
+// The panel's title: "gain" or "loss" by the sign of the total, and neutral wording while it's still even (a trade
+// opened minutes ago would otherwise read "Where the gain came from" above +$0.00).
+export function explainTitle(e) {
+  const t = Number(e?.total) || 0;
+  return t > 0.004 ? 'Where the gain came from' : t < -0.004 ? 'Where the loss came from' : 'Where a gain or loss would come from';
 }
 
 export { money as explainMoney };
