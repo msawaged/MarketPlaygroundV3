@@ -106,7 +106,7 @@ def test_a_trade_within_50_cents_of_the_sp500_is_even_not_a_win():
     trades = [{"id": "e", "cost": 70.0, "pnl": 0.2, "opened_at": "2026-11-09T22:00:00+00:00",
                "closed_at": None, "position_type": "options", "match": {"amount": 70.0}}]
     s = benchmark.compare(trades, DATES, CLOSES, live=600.6)["summary"]
-    assert abs(s["ahead"]) < benchmark.EVEN and s["beat"] == 0
+    assert abs(s["ahead"]) < benchmark.EVEN and s["beat"] == 0 and s["even"] == 1
     trades[0]["pnl"] = 5.0
     assert benchmark.compare(trades, DATES, CLOSES, live=600.6)["summary"]["beat"] == 1
 
@@ -197,7 +197,7 @@ def test_shares_also_held_against_their_beta_times_the_money_in_the_sp500():
     assert "ahead_beta" not in r["rows"]["n"] and "ahead_beta" not in r["rows"]["b"]
     risk = r["summary"]["risk"]
     # a (50 vs 60) + b (options already matched: -40 vs 100); n has no beta and is left out of this view only
-    assert risk == {"trades": 2, "gain": 10.0, "spy_gain": 160.0, "ahead": -150.0, "beat": 0,
+    assert risk == {"trades": 2, "gain": 10.0, "spy_gain": 160.0, "ahead": -150.0, "beat": 0, "even": 0,
                     "shares": 1, "shares_unmeasured": 1}
     assert r["summary"]["trades"] == 3 and r["summary"]["gain"] == 20.0        # headline still counts every trade
     # no share with a beta: no separate view (it would only repeat the headline)

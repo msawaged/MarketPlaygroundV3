@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-15T10:00:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off. Checked the new 'What if it moves?' table on five kinds of options trades by hand: every number is right. Fixed dates a year away that were shown without the year (on Dec 15 a December 2027 option said 'At expiry, Dec 17', which reads as two days away), on that table and on the card's chart.",
+ "updated_at": "2026-12-15T13:30:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off. Checked the new Treasury bill paragraph on the methods page by hand: the numbers are right. Fixed the Portfolio's 'You vs the S&P 500' card right after a first trade: it said '0 of 1 beat the index' with a green +$0, which read like a loss and a gain at once; it now says the trade is level so far and shows $0 in grey.",
  "working_on": "Nothing open.",
- "next": "Keep walking signed-in screens and watch the new Portfolio panels as real trades age; re-check dates around the new year.",
+ "next": "Keep walking signed-in screens; re-check dates and early-close wording around Christmas Eve (1 pm close) and the new year.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

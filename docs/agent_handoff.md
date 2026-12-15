@@ -5205,3 +5205,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Tests: backend/v4/tests/test_billrate.py (+ test_methods allows the new key), frontend/src/lib/methods.test.mjs. All 550 backend tests pass.
 - Files: backend/v4/{billrate,methods,seeder}.py, backend/v4/tests/test_billrate.py, frontend/src/lib/methods{.js,.test.mjs},
   frontend/src/components/{MethodsPage,WhatsNew}.jsx, docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.
+
+## 2026-12-15 ~13:30 UTC (Polish, key `polish`): Portfolio's S&P record names trades still level with it
+- No new HQ messages (latest #3). Live walk clean; Builder's bill-rate paragraph and signed-in cards re-checked by hand.
+- `benchmark.compare` summary and `summary.risk` gain `even` (|ahead| < EVEN). PracticePage: "0 of 1 beat the index
+  (it's level so far)"; headline +$0 totals grey, not green. Display only.
+- Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx,
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

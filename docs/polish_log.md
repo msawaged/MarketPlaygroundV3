@@ -3962,3 +3962,27 @@ Files: frontend/src/lib/scenarios{.js,.test.mjs}, frontend/src/components/chat/P
 Noted, not changed: `strategy.position_greeks` uses the first option's expiry for every leg, so a calendar spread
 (opened by raw API) shows delta/theta/vega 0. Not user-reachable: library.py excludes calendars/diagonals and Close
 Call is single-expiry. Worth fixing (per-leg time) if calendars are ever added.
+
+## 2026-12-15 (~12:20-13:30 UTC = Tue 7:20-8:30 AM ET, pre-market; thirty-ninth run for Dec 10-15)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in under 10 s. No new HQ messages (latest #3).
+Builder's new bill-rate paragraph on /methods checked by hand: 3-month 4.39% -> ln(1 + 0.0439 x 0.25)/0.25 = 4.37% cc ✓,
+0.37 pts above 4% ✓; 30-day ATM call ~0.6% cheaper (rho/price at 20% vol) ✓; Close Call odds ~0.2 pts ✓. Moving now:
+"vs S&P" = move - beta x (-1.1%) checked on ZIM, MATX, TSLA, BA ✓. Close Call: open questions Dec 15-24 ungraded, all
+earlier expiries graded (yesno_calls) ✓.
+Signed in locally (offline server, throwaway SQLite, MP_DEV_IV=1, clock forced open) at 390 and 375: CMG Bull Call
+Spread $38/$43 Mar 19, 2027: $2.86 - $1.12 = $1.74 x 500 = $870 ✓, max gain $1,630 ✓, breakeven $39.74 ✓; filled at
+$855 -> max gain $1,645, breakeven $39.71 ✓; 49% max loss = N(-d2) at $38 ✓; $9,032 S&P match = 206.7 x $38 x 1.15 ✓.
+DAL $56 call Dec 17, 2027 x5 ($4,455): -$3,455 at $58 ✓, breakeven $64.91 ✓. Shares by % of account (0.5% = $500,
+$98,645 cash left) ✓. Basket builder and My beliefs render clean.
+Found: Portfolio's "You vs the S&P 500" right after a first trade read "+$0" in green under both columns and "0 of 1 beat
+the index." A trade opened a minute ago is level with the S&P (the card itself says "Even"), but "0 of 1 beat" reads as
+a loss record, and a green $0 reads as a gain.
+Changed: `benchmark.compare` summary (and its risk-allowed view) gains `even` (trades within 50 cents of their S&P leg,
+the same EVEN line the "even" label uses). The Portfolio says "0 of 1 beat the index (it's level so far)" / "1 of 2 beat
+the index (1 level so far)" / "(all 3 level so far)", same on "Allowing for risk"; the two headline totals are grey when
+they round to $0. Display only: no gain, grade or comparison changed.
+Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (550 passed; test_benchmark re-run
+after the edit, 13 passed).

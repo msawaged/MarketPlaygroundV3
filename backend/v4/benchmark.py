@@ -180,6 +180,8 @@ def compare(trades: list[dict], dates: list[str], closes: list[float], live: Opt
         "symbol": SYMBOL, "trades": len(used), "money": round(money, 2),
         "gain": round(gain, 2), "spy_gain": round(spy_gain, 2), "ahead": round(gain - spy_gain, 2),
         "beat": sum(1 for t in used if rows[t["id"]]["ahead"] >= EVEN),  # under 50 cents ahead reads "even", not a win
+        # within 50 cents either way: a just-opened trade, so "0 of 1 beat the index" doesn't read as a loss
+        "even": sum(1 for t in used if abs(rows[t["id"]]["ahead"]) < EVEN),
         "open": sum(1 for t in used if not t.get("closed_at")),
         "skipped_short": sum(1 for t in trades if t.get("position_type") == "short"),
         "options_matched": sum(1 for t in used if t.get("position_type") == "options"),
@@ -203,6 +205,7 @@ def _risk_summary(used: list[dict], rows: dict) -> Optional[dict]:
     spy = round(sum(leg(t) for t in inn), 2)
     return {"trades": len(inn), "gain": gain, "spy_gain": spy, "ahead": round(gain - spy, 2),
             "beat": sum(1 for t in inn if float(t["pnl"]) - leg(t) >= EVEN),
+            "even": sum(1 for t in inn if abs(float(t["pnl"]) - leg(t)) < EVEN),
             "shares": len(measured), "shares_unmeasured": len(shares) - len(measured)}
 
 

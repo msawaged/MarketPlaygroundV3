@@ -205,6 +205,11 @@ function SpyLine({ v, ticker }) {
 // "1.25", or "−0.97" with a real minus sign (a stock that has tended to move against the S&P).
 const betaText = (b) => `${Number(b) < 0 ? '−' : ''}${Math.abs(Number(b)).toFixed(2)}`;
 
+// "0 of 1 beat the index" on a trade opened a minute ago reads like a loss: name the ones still level with it.
+const evenTail = (x) => (!x.even ? '' : ` (${x.even === x.trades ? (x.trades === 1 ? "it's" : `all ${x.trades}`) : x.even} level so far)`);
+// A total that rounds to $0 is neither a gain nor a loss: grey, not green.
+const zeroTone = (v) => (Math.abs(Number(v) || 0) < 0.5 ? 'text-slate-200' : Number(v) > 0 ? 'text-green-300' : 'text-red-300');
+
 function AheadText({ ahead }) {
   if (isEven(ahead)) return <span className="whitespace-nowrap text-slate-400">even with it</span>;
   return <span className={`whitespace-nowrap ${ahead >= 0 ? 'text-green-400/70' : 'text-red-400/70'}`}>{ahead >= 0 ? 'ahead' : 'behind'} by {usd(Math.abs(ahead))}</span>;
@@ -228,18 +233,18 @@ function BenchmarkCard({ b }) {
       <div className="mt-2 grid grid-cols-2 gap-3">
         <div>
           <div className="text-[11px] text-slate-400">Your trades</div>
-          <div className={`text-xl font-extrabold tabular-nums ${b.gain >= 0 ? 'text-green-300' : 'text-red-300'}`}>{signed(b.gain, 0)}</div>
+          <div className={`text-xl font-extrabold tabular-nums ${zeroTone(b.gain)}`}>{signed(b.gain, 0)}</div>
         </div>
         <div>
           <div className="text-[11px] text-slate-400">{opts ? 'The S&P 500 instead' : 'Same money in the S&P 500'}</div>
-          <div className={`text-xl font-extrabold tabular-nums ${b.spy_gain >= 0 ? 'text-green-300' : 'text-red-300'}`}>{signed(b.spy_gain, 0)}</div>
+          <div className={`text-xl font-extrabold tabular-nums ${zeroTone(b.spy_gain)}`}>{signed(b.spy_gain, 0)}</div>
         </div>
       </div>
       <p className="mt-2 text-sm">
         {isEven(b.ahead)
           ? <b className="text-slate-200">Even with the S&amp;P 500</b>
           : <b className={ahead ? 'text-green-300' : 'text-red-300'}>{ahead ? 'Ahead' : 'Behind'} by {usd(Math.abs(b.ahead))}</b>}
-        <span className="text-slate-300"> on {usd(b.money)} put to work in {b.trades} trade{b.trades === 1 ? '' : 's'}{b.open ? ` (${b.open} still open)` : ''}. {b.beat} of {b.trades} beat the index.</span>
+        <span className="text-slate-300"> on {usd(b.money)} put to work in {b.trades} trade{b.trades === 1 ? '' : 's'}{b.open ? ` (${b.open} still open)` : ''}. {b.beat} of {b.trades} beat the index{evenTail(b)}.</span>
       </p>
       <p className="mt-1.5 text-[11px] text-slate-500">
         {opts
@@ -265,7 +270,7 @@ function RiskAllowed({ r, symbol }) {
         {isEven(r.ahead)
           ? <b className="text-slate-200">Even with the S&amp;P 500</b>
           : <b className={r.ahead >= 0 ? 'text-green-300' : 'text-red-300'}>{r.ahead >= 0 ? 'Ahead' : 'Behind'} by {usd(Math.abs(r.ahead))}</b>}
-        <span className="text-slate-300">: {signed(r.gain, 0)} vs {signed(r.spy_gain, 0)} in the S&amp;P. {r.beat} of {r.trades} beat it.</span>
+        <span className="text-slate-300">: {signed(r.gain, 0)} vs {signed(r.spy_gain, 0)} in the S&amp;P. {r.beat} of {r.trades} beat it{evenTail(r)}.</span>
       </p>
       <p className="mt-1.5 text-[11px] text-slate-500">
         A stock that has tended to move 2% for each 1% the S&amp;P moves carries twice the market's risk, so it should gain about twice as much in a rising market just for that (and lose twice as much in a falling one). Here each share trade is compared with its money × its stock's beta in {symbol} instead{r.trades > r.shares ? '; options trades are already matched this way' : ''}. What's left is what your picks made beyond the market risk they carried (Jensen's alpha, in dollars; interest on cash is left out).{left ? ` ${left} share trade${left === 1 ? ' is' : 's are'} left out here (no beta measured, usually under 6 months of prices).` : ''}
