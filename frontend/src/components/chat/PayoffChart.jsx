@@ -14,8 +14,10 @@ function fmtDate(iso) {
 
 function addDays(days) {
   const d = new Date();
+  const year = d.getFullYear();
   d.setDate(d.getDate() + days);
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  // Next year's date names its year: in December, "on Dec 20" for a date a year out reads as this week.
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() !== year ? { year: 'numeric' } : {}) });
 }
 
 export default function PayoffChart({ model, units = 1, ticker, sizeLabel }) {

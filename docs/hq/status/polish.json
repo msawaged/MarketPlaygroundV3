@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-15T07:20:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off; Close Call record and 'vs S&P' numbers check out against the database. On a signed-in test copy, opened an NVDA cash-secured put and re-did every number by hand (price, breakeven, odds, Greeks): all correct. Tidied the new 'where the gain came from' panel so a trade opened minutes ago no longer says 'gain' over $0.00 or 'moved from $185.00 to $185.00'.",
+ "updated_at": "2026-12-15T10:00:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off. Checked the new 'What if it moves?' table on five kinds of options trades by hand: every number is right. Fixed dates a year away that were shown without the year (on Dec 15 a December 2027 option said 'At expiry, Dec 17', which reads as two days away), on that table and on the card's chart.",
  "working_on": "Nothing open.",
- "next": "Keep walking signed-in screens with different strategies (income and protective trades) and watch the new Portfolio panels as real trades age.",
+ "next": "Keep walking signed-in screens and watch the new Portfolio panels as real trades age; re-check dates around the new year.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

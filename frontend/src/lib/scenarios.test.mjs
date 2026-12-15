@@ -25,7 +25,10 @@ assert.equal(rows[0].price, '$70.00');
 assert.equal(scenarioRows(null), null);
 
 assert.equal(scenarioSummary(sc), '−15% −$521 · +15% +$640');
-assert.equal(scenarioHeads(sc, 'NVDA').expiry, 'At expiry, Feb 12');
+assert.equal(scenarioHeads(sc, 'NVDA', new Date('2027-01-05T12:00:00')).expiry, 'At expiry, Feb 12');
+// a different year keeps its year: on Dec 15, 2026, a Dec 17, 2027 expiry must not read as two days away
+assert.equal(scenarioHeads({ ...sc, expiration: '2027-12-17' }, 'AMD', new Date('2026-12-15T12:00:00')).expiry, 'At expiry, Dec 17, 2027');
+assert.equal(scenarioHeads(sc, 'NVDA', new Date('2026-12-15T12:00:00')).expiry, 'At expiry, Feb 12, 2027');
 
 assert.match(scenarioVolLine(sc, 'today').replace(/\u2060/g, ''), /rose 5 points today: \+\$61; if it fell 5: −\$59\.$/);
 assert.match(scenarioVolLine(sc, 'one_vol'), /won't move with them/);
@@ -36,5 +39,8 @@ assert.match(note, /one is about 12\.1%/);
 assert.match(note, /to Feb 12, 2027/);
 assert.doesNotMatch(note, /dividends its shares/);
 assert.match(scenarioNote({ ...sc, later_divs: 50, mixed_expiry: true }, 'KO'), /plus \$50 of dividends.*expire on different days/);
+// a calendar: the expiry column doesn't claim every option is at its exercise value
+assert.match(scenarioNote({ ...sc, mixed_expiry: true }, 'CMG'), /each option expiring that day is worth what exercising pays at that close, and the later ones are still priced by the model/);
+assert.doesNotMatch(scenarioNote({ ...sc, mixed_expiry: true }, 'CMG'), /"At expiry": each option is worth/);
 
 console.log('scenarios ok');

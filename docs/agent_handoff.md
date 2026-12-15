@@ -5176,3 +5176,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/practice_options.py, backend/v4/tests/test_scenarios.py, frontend/src/lib/scenarios{.js,.test.mjs},
   frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json, docs/expert_review.md,
   docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-15 ~10:00 UTC (Polish, key `polish`): dates a year out name their year (What-if grid, card chart)
+- No new HQ messages (latest #3). Live walk clean. Builder's "What if <ticker> moves?" grid re-checked by hand on 5
+  structures locally (iron condor, cash-secured put, covered call, long call, calendar): all expiry/now cells correct.
+- `scenarioHeads(sc, ticker, today)` keeps the year unless the expiry is this year (was always dropped: a Dec 17, 2027
+  call read "At expiry, Dec 17" on Dec 15, 2026). PayoffChart's chosen-date label adds the year when it's next year.
+  Mixed-expiry note no longer says every option is at exercise value. Display only.
+- Not changed, for whoever adds calendars/diagonals: `strategy.position_greeks` prices every leg to the FIRST option
+  expiry, so a two-expiry trade gets wrong Greeks (a calendar shows 0/0/0). Unreachable today (library.py excludes them).
+- Files: frontend/src/lib/scenarios{.js,.test.mjs}, frontend/src/components/chat/PayoffChart.jsx,
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

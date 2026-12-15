@@ -3940,3 +3940,25 @@ Files: frontend/src/lib/pnlExplain{.js,.test.mjs}, frontend/src/components/Pract
 Noted, not changed (offline only): the card priced the put at the 60-day historical vol (39.8%, $6.52) because the
 offline server has no Alpaca key (engine.card_vol), so the fill ($4.33 at the strike's IV) came in $219 off and the note
 blamed "latest quotes"; live cards use implied vol, so this is the offline gap, not a live bug.
+
+## 2026-12-15 (~09:20-10:10 UTC = Tue 4:20-5:10 AM ET, after hours; thirty-eighth run for Dec 10-15)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in under 10 s. No new HQ messages (latest #3).
+Focus: Builder's new "What if <ticker> moves?" grid (08:45 entry). Locally (offline server, throwaway SQLite, MP_DEV_IV=1,
+clock forced open) opened 5 practice options trades and checked every expiry column by hand: SPY iron condor $630/$650/
+$710/$730 Jan 15: credit $812, max loss $1,188 at $629 and $731 ✓; NVDA $170 cash-secured put: $496 premium, $157.25 ->
+-$1,275 + $496 = -$779 ✓, $129.50 -> -$3,554 ✓; DAL covered call $62: cost $55.19, $281 at $58, cap $681 ✓; AMD $260
+call x2 ($22.08): $276 -> -$1,216, $312 -> +$5,984 ✓; vol +/-5 pts on the AMD call +$960/-$958 ≈ vega $192 x 5 ✓.
+Portfolio roll-up: $30,098 of stock = Σ delta x price ✓, +$11.70/day = Σ theta ✓, +$107 per vol pt = Σ vega ✓.
+Found: (1) the grid's column header dropped the year: on Dec 15, 2026 the AMD Dec 17, 2027 call read "At expiry, Dec 17",
+i.e. two days away; every "1 year" options card lands on this. (2) The card chart's P&L line did the same for a chosen
+date next year ("If NVDA is $185 on Oct 11: ..."). (3) With options on two expiries, the note said "each option is worth
+what exercising pays" then corrected itself a sentence later.
+Changed: `scenarioHeads` keeps the year unless the expiry is this calendar year ("At expiry, Jan 15, 2027"; fits at 375);
+PayoffChart's `addDays` adds the year when the chosen date is in another year ("Oct 11, 2027 · 67 days left"); mixed-
+expiry note now says the options expiring that day are at exercise value and the later ones still model-priced.
+Files: frontend/src/lib/scenarios{.js,.test.mjs}, frontend/src/components/chat/PayoffChart.jsx.
+Noted, not changed: `strategy.position_greeks` uses the first option's expiry for every leg, so a calendar spread
+(opened by raw API) shows delta/theta/vega 0. Not user-reachable: library.py excludes calendars/diagonals and Close
+Call is single-expiry. Worth fixing (per-leg time) if calendars are ever added.

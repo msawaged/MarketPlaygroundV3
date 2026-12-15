@@ -41,8 +41,12 @@ export function scenarioSummary(sc) {
   return `${pctTxt(down.move)} ${whole(down.now)} · ${pctTxt(up.move)} ${whole(up.now)}`;
 }
 
-export function scenarioHeads(sc, ticker) {
-  return { price: `${ticker} at`, now: 'If today', expiry: `At expiry, ${day(sc.expiration).replace(/, \d{4}$/, '')}` };
+// The expiry column names its year unless it's this year: on Dec 15, 2026 "At expiry, Dec 17" reads as two days away
+// for a December 2027 option.
+export function scenarioHeads(sc, ticker, today = new Date()) {
+  const sameYear = String(sc.expiration).slice(0, 4) === String(today.getFullYear());
+  const d = day(sc.expiration);
+  return { price: `${ticker} at`, now: 'If today', expiry: `At expiry, ${sameYear ? d.replace(/, \d{4}$/, '') : d}` };
 }
 
 export function scenarioVolLine(sc, marksSource) {
@@ -58,9 +62,9 @@ export function scenarioNote(sc, ticker) {
   const sd = Math.round((Number(sc.sd) || 0) * 1000) / 10;
   const parts = [
     `Gain since it opened, all contracts, with the whole trade re-priced on the same model as its value (Greeks are slopes at today's price and miss the curve).`,
-    `"If today": ${ticker} jumps there now and each strike keeps today's volatility. "At expiry": each option is worth what exercising pays at that close${Number(sc.later_divs) ? `, plus ${whole(sc.later_divs).replace('+', '')} of dividends its shares would still be paid by then` : ''}.`,
+    `"If today": ${ticker} jumps there now and each strike keeps today's volatility. "At expiry": ${sc.mixed_expiry ? 'each option expiring that day is worth what exercising pays at that close, and the later ones are still priced by the model' : 'each option is worth what exercising pays at that close'}${Number(sc.later_divs) ? `, plus ${whole(sc.later_divs).replace('+', '')} of dividends its shares would still be paid by then` : ''}.`,
     `The moves are sized to the trade: about half, one and two standard deviations of ${ticker} to ${day(sc.expiration)} (one is about ${sd}%, from its implied volatility), not odds or a forecast.`,
   ];
-  if (sc.mixed_expiry) parts.push('Its options expire on different days; "At expiry" is the first, with the later ones still priced by the model.');
+  if (sc.mixed_expiry) parts.push('Its options expire on different days; "At expiry" is the first of them.');
   return parts.join(' ');
 }
