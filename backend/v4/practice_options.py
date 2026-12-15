@@ -698,6 +698,98 @@ def pnl_explain(open_legs: list[dict], marked_legs: list[dict], entry_value: flo
             "open_spot": round(open_spot, 2), "spot": round(spot, 2)}
 
 
+# "What if" (2026-12-15): Greeks are slopes at today's price, so they say little about a big move on a trade with
+# curvature (a short put, a condor). A desk reads a scenario grid instead: the whole trade re-priced, not
+# approximated, at a few stock prices, now and at expiration. Same unit_value as the marks, so the "now" row at 0%
+# is the gain the Portfolio shows. Moves are sized to the trade's own volatility (about half, one and two standard
+# deviations of the stock to expiration, rounded to a plain percent), so a one-week SPY spread isn't shown a 20%
+# crash and a long-dated NVDA call isn't shown only 5%. Volatilities stay at each strike's mark (sticky strike).
+# Display only: values, marks and gains are unchanged.
+NICE_MOVES = (0.01, 0.02, 0.03, 0.05, 0.075, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50)
+VOL_SHIFT = 0.05  # +/- 5 volatility points, on every strike at once
+
+
+def scenario_moves(sd: float) -> list[float]:
+    """Pure: three plain stock moves (fractions), near 0.5, 1 and 2 standard deviations `sd`, each larger than
+    the last, from NICE_MOVES."""
+    out = []
+    for target in (0.5 * sd, sd, 2 * sd):
+        pool = [m for m in NICE_MOVES if not out or m > out[-1]]
+        if not pool:
+            break
+        out.append(min(pool, key=lambda m: abs(math.log(m / max(target, 1e-4)))))
+    return out
+
+
+def _future_stock_divs(legs: list[dict], on: date, until: date) -> float:
+    """Dollars one unit's stock legs would still be paid (bought) or charged (sold) in the dividends its option legs
+    are priced with, ex-date after `on` and on or before `until`. Only legs paid dividends (div_from) count."""
+    if not any(l.get("instrument") == "stock" and l.get("div_from") for l in legs):
+        return 0.0
+    ahead = {}
+    for l in legs:
+        for d in (l.get("divs") or []) if l.get("instrument") == "option" else []:
+            if on.isoformat() < str(d.get("ex_date", "")) <= until.isoformat():
+                ahead[d["ex_date"]] = float(d.get("rate") or 0)
+    per_share = sum(ahead.values())
+    return sum((1 if l["action"] == "Buy" else -1) * float(l.get("quantity", 100)) * per_share
+               for l in legs if l.get("instrument") == "stock" and l.get("div_from"))
+
+
+def scenarios(marked_legs: list[dict], entry_value: float, spot: float, vol: float, on: date, contracts: int,
+              stock_divs: float = 0.0) -> Optional[dict]:
+    """Pure: the trade's gain since it opened (all contracts, $) if the stock were at each of a few prices, re-priced
+    with unit_value: "now" (today, at today's marks' vols) and at the first option expiration (each option worth
+    what exercising pays, plus the dividends its shares would still be paid by then). Also the gain now if every
+    strike's volatility rose or fell VOL_SHIFT. None if the trade has no option legs left or no price."""
+    opts = [l for l in marked_legs if l.get("instrument") == "option"]
+    try:
+        spot = float(spot or 0)
+        vol = float(vol or 0)
+    except (TypeError, ValueError):
+        return None
+    if not opts or spot <= 0 or vol <= 0:
+        return None
+    exp = min(date.fromisoformat(str(l["expiration"])[:10]) for l in opts)
+    days = (exp - on).days
+    if days <= 0:
+        return None
+    n = int(contracts or 1)
+    entry = float(entry_value)
+    vols = [float(l.get("vol") or vol) for l in opts]
+    sd = (sum(vols) / len(vols)) * math.sqrt(days / 365.0)
+    moves = scenario_moves(sd)
+    later = _future_stock_divs(marked_legs, on, exp)
+
+    def gain(legs, s, when, extra=0.0):
+        return round((unit_value(legs, s, vol, on=when) + stock_divs + extra - entry) * n, 2)
+
+    rows = []
+    for m in [-x for x in reversed(moves)] + [0.0] + moves:
+        s = spot * (1 + m)
+        rows.append({"move": m, "price": round(s, 2), "now": gain(marked_legs, s, on), "expiry": gain(marked_legs, s, exp, later)})
+
+    def shifted(dv):
+        return [dict(l, vol=max(0.01, float(l.get("vol") or vol) + dv)) if l.get("instrument") == "option" else l
+                for l in marked_legs]
+
+    now = gain(marked_legs, spot, on)
+    return {"rows": rows, "expiration": exp.isoformat(), "days": days, "sd": round(sd, 4),
+            "now": now, "vol_shift": VOL_SHIFT,
+            "vol_up": round(gain(shifted(VOL_SHIFT), spot, on) - now, 2),
+            "vol_down": round(gain(shifted(-VOL_SHIFT), spot, on) - now, 2),
+            "mixed_expiry": len({l["expiration"] for l in opts}) > 1,
+            "later_divs": round(later * n, 2)}
+
+
+def _scenarios(r, mlegs: list[dict], spot: float, sdiv: float) -> Optional[dict]:
+    try:
+        return scenarios(mlegs, r["entry_value"], spot, float(r["vol"]), market.today(), r["contracts"], sdiv)
+    except Exception as e:
+        print(f"[practice_options] scenarios {r['position_id']}: {e}")
+        return None
+
+
 def _explain(r, legs: list[dict], mlegs: list[dict], spot: float, on: date, sdiv: float) -> Optional[dict]:
     try:
         from backend.paper_trading import _ny_day
@@ -768,6 +860,8 @@ def positions(user_id: str) -> list[dict]:
                     "greeks": None if done else _greeks(mlegs, spot, r["vol"], r["contracts"]),
                     # the gain since the open split into time, the stock's move, volatility and dividends (display only)
                     "explain": None if done else _explain(r, legs, mlegs, spot, exp or market.today(), sdiv),
+                    # the gain if the stock were at a few prices, now and at expiration, fully re-priced (display only)
+                    "scenarios": None if done else _scenarios(r, mlegs, spot, sdiv),
                 })
     return out
 

@@ -5,6 +5,7 @@ import React from 'react';
 
 export const UPDATED = 'Dec 15';
 export const UPDATES = [
+  "New: each open options trade in the Portfolio has a 'What if it moves?' grid: its gain if the stock jumped up or down today and at expiry, fully re-priced, plus a 5-point volatility shift",
   "New: each open options trade in the Portfolio says where its gain came from: the stock's move, time passing and volatility, adding up to the gain shown",
   "New: option cards now say how much early exercise adds (a binomial tree at the card's own volatility), a share and for the whole trade, instead of calling it small",
   "New: each open options trade in the Portfolio shows its Greeks today (delta, gamma, theta, vega) from the same model as its value, and a line adds up your whole options book",

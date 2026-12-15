@@ -17,6 +17,7 @@ import { useEarlyRead } from './chat/HowSure';
 import { regularHours } from '../lib/marketHours.js';
 import { greeksRows, bookGreeks, bookGreeksText } from '../lib/greeks';
 import { explainRows, explainSummary, explainNote, explainMoney, explainTitle } from '../lib/pnlExplain';
+import { scenarioRows, scenarioSummary, scenarioHeads, scenarioVolLine, scenarioNote } from '../lib/scenarios';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -476,6 +477,44 @@ function OpenExplain({ o }) {
   );
 }
 
+// "What if" grid for an open options trade (practice_options.scenarios): the gain since it opened if the stock were at
+// a few prices, fully re-priced today and at expiration. Folded; the title carries the ~1 sd moves either way, today.
+function OpenScenarios({ o }) {
+  const sc = o.scenarios;
+  const rows = scenarioRows(sc);
+  if (!rows) return null;
+  const h = scenarioHeads(sc, o.ticker);
+  const tone = (v) => (v > 0.5 ? 'text-green-300' : v < -0.5 ? 'text-red-300' : 'text-slate-300');
+  return (
+    <details className="group mt-2 rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2">
+      <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-300">
+        <span>What if {o.ticker} moves?{' '}<span className="font-normal text-slate-400">{scenarioSummary(sc).split(' · ').map((x, i) => <Fragment key={x}>{i ? ' · ' : '· '}<span className="whitespace-nowrap">{x}</span></Fragment>)}</span></span>
+        <span className="text-slate-500 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
+      </summary>
+      <table className="mt-2 w-full text-[11.5px] tabular-nums">
+        <thead>
+          <tr className="text-[10px] text-slate-500 text-left">
+            <th className="font-semibold pb-1">{h.price}</th>
+            <th className="font-semibold pb-1 text-right">{h.now}</th>
+            <th className="font-semibold pb-1 text-right">{h.expiry}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key} className={`border-t border-slate-800 ${r.here ? 'bg-slate-900/60' : ''}`}>
+              <td className="py-1 pr-2 text-slate-300"><span className={r.here ? 'font-semibold text-slate-100' : ''}>{r.move}</span> <span className="text-slate-500">{r.price}</span></td>
+              <td className={`py-1 text-right font-semibold ${tone(r.nowV)}`}>{r.now}</td>
+              <td className={`py-1 text-right font-semibold ${tone(r.expiryV)}`}>{r.expiry}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-1.5 text-[11px] leading-snug text-slate-300">{scenarioVolLine(sc, o.marks?.source)}</p>
+      <p className="mt-1 text-[10.5px] leading-snug text-slate-500">{scenarioNote(sc, o.ticker)} Estimates from the model, not quotes.</p>
+    </details>
+  );
+}
+
 // Greeks of an open options trade today (practice_options._greeks), on the same price, vols, dividends and expiry
 // its estimated value uses, for the whole trade (all its contracts). Folded by default; the summary carries delta
 // and theta, the two a holder watches.
@@ -925,6 +964,7 @@ export default function PracticePage() {
               {!o.settling && <OpenOdds o={o} />}
               {!o.settling && <OpenExplain o={o} />}
               {!o.settling && <OpenGreeks o={o} />}
+              {!o.settling && <OpenScenarios o={o} />}
               {!o.settling && marksText(o.marks, o.pricing_vol) && <p className="mt-2 text-[11px] text-slate-400">{marksText(o.marks, o.pricing_vol)}</p>}
               {(o.divs_ahead?.length > 0 || Math.abs(Number(o.stock_dividends) || 0) >= 0.005) && (
                 <p className="mt-1 text-[11px] text-slate-400">

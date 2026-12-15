@@ -85,6 +85,11 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   Done 2026-12-15 (Builder): P&L explain. Each open trade's gain since the open is split by re-pricing in steps on the
   same model (time at the opening price and vols, then the stock's move, then vols to today's marks, plus dividends on
   its shares; `practice_options.pnl_explain`), adding up to the shown gain to the cent; the order is stated.
+  Done 2026-12-15 later (Builder): scenario grid. Greeks are local, so each open practice options trade also has a
+  folded "What if <ticker> moves?" panel (`practice_options.scenarios`): the whole trade re-priced with the same
+  `unit_value` as its mark at +/- about 0.5, 1 and 2 sd moves to expiry (rounded to plain percents), "if today"
+  (sticky strike) and at the first expiry (intrinsic, plus dividends its shares would still be paid), plus a +/- 5
+  vol-point shift. The 0% "if today" cell is the gain shown.
 - **Probability of profit.** Done 2026-12-05 (Builder): option cards show the risk-neutral chances of ending with a
   gain, at max gain and at max loss (`strategy.expiry_odds`), read from the card's own vols: one-vol cards are lognormal
   at that vol; per-strike cards use a straight line through the legs' vols (flat outside) with the digital's skew term,

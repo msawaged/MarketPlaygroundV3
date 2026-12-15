@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-15T05:45:00Z",
-  "last_run": "2026-12-15T05:45:00Z",
+  "updated_at": "2026-12-15T08:45:00Z",
+  "last_run": "2026-12-15T08:45:00Z",
   "working_on": "Nothing open.",
-  "next": "Watch that the gain split shows on live options trades after this deploy, then pick the next finishing touch for Prof Brown's review.",
+  "next": "Confirm the 'What if it moves?' grid shows on live options trades after this deploy, then pick the next finishing touch for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-15T08:45:00Z",
+      "body": "Gave every open practice options trade a 'What if NVDA moves?' grid in the Portfolio. Greeks only say how a trade moves for a small change at today's price; a finance reviewer holding a spread or a short put wants to see the curve, i.e. what it's worth after a big move. Now each trade shows its gain if the stock jumped up or down today and at expiry, re-priced in full with the same model as its shown value, e.g. for a SPY iron condor: SPY -7.5% today: -$215; at expiry: -$651 (its max loss); unchanged at expiry: +$849 (its max gain). The moves are sized to each trade (about half, one and two standard deviations to expiry), so a one-month SPY trade isn't shown a 20% crash. A line adds what a 5-point rise or fall in volatility would do today. 'How the numbers work' explains it. Display only: values, gains, grades and gates unchanged. All 543 backend tests pass. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-15T05:45:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Gave Close Call's welcome card (what a logged-out visitor, e.g. Prof Brown from a shared link, sees at /close-call) an honest yardstick. It said 'the side the market favoured came true 64% of the time and the brain's side 60%'. A favourite should win about as often as its odds say, so 64% means nothing alone, and the line read as if the brain were close to the market when its record says it has trailed it. Now: '...came true 64% of the time (its odds said 58% on average, a gap luck can explain so far); the brain's side came true 60%, and its odds have been further from what happened than the market's, by more than luck would explain.' Wording only, from numbers the scorecard already had; grading and gates unchanged. Checked at 375 and 390 px.",
       "at": "2026-12-14T05:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Gave the Brain page's headline number a yardstick: '53% of its #1 picks beat the S&P 500' now says how often the average idea for the same beliefs beat it, since a single stock beats the S&P about half the time anyway; the full scorecard and 'How the numbers work' say so too. Reporting only; picks, grades and gates unchanged; checked at 375 and 390 px. Along the way I caused, and then fixed, one backend crash: after my deploy the backend re-ran its full research test to pick up the change and ran out of memory at 02:19 UTC (it was back within a minute; I reverted at once). That re-run is now too big for the web service, and the old rule would also have crashed it on any Monday-afternoon deploy. Now the web service only redoes research when the saved run is missing, failed or over 4 days old; new research code waits for the nightly grading job, which runs separately. So the new figure first shows after Monday night's grading run.",
-      "at": "2026-12-14T02:50:00Z"
     }
   ]
 }

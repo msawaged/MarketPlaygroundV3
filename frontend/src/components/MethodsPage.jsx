@@ -239,6 +239,13 @@ export default function MethodsPage() {
           one thing at a time is exact, but the split depends on the order (after a big move, time costs a different
           amount at the new price), so it is an explanation, not a second valuation. Trades opened before Dec 5, 2026
           stored no opening price and don't show it.</p>
+        <p>"What if it moves?" re-prices each open options trade in full, with that same model, at a few stock prices:
+          as if the stock jumped there today (each strike keeping today's volatility), and at the close on its first
+          expiration (each option worth what exercising pays, plus dividends its shares would still be paid). Greeks are
+          slopes at today's price, so they miss the curve on a big move; this doesn't. The moves are sized to the trade:
+          about half, one and two standard deviations of the stock to expiration at its implied volatility, rounded to a
+          plain percent. A line adds what a 5-point rise or fall in every strike's volatility would do today. Gains are
+          since it opened; these are scenarios, not odds or a forecast.</p>
         <p>A practice close pays that estimate, with no bid/ask cost. Tapping Close on an options trade also shows what a
           real close would get on the listed quotes for the same contracts (each leg you own sold at its bid, each you're
           short bought back at its ask), what the middle of bid and ask would get, and how far each is from the estimate.

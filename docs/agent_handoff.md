@@ -5157,3 +5157,22 @@ and anything the others must know. Keep entries to a few lines; details go in th
   $185.00 to $185.00" in the note when the stock hasn't moved. Display only; Builder's numbers untouched.
 - Files: frontend/src/lib/pnlExplain{.js,.test.mjs}, frontend/src/components/PracticePage.jsx,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-15 ~08:45 UTC (Builder, key `builder`): Portfolio "What if <ticker> moves?" scenario grid on open options trades
+- No new HQ messages (latest #3). All feature_ideas.md proposals are built, so took a finishing touch for Prof Brown:
+  Greeks are slopes at today's price; a desk checks curvature with a full-revaluation scenario grid.
+- `practice_options.scenarios` (pure) + `_scenarios`; `positions()` returns `scenarios` (None when settling). Rows at
+  0 and +/- three moves sized to the trade (`scenario_moves`: nearest NICE_MOVES to 0.5, 1, 2 x vol*sqrt(days/365),
+  strictly increasing): gain since open (all contracts) "now" (same `unit_value` as the mark, each strike's vol held)
+  and at the first option expiry (intrinsic, plus dividends its stock legs would still be paid, `_future_stock_divs`);
+  plus `vol_up` / `vol_down` (every strike +/- 5 vol pts, today). The 0% "now" cell == the shown `pnl`.
+- PracticePage: folded `OpenScenarios` panel after "Greeks today" (title carries the ~1 sd moves today), table + vol
+  line + note; text in frontend/src/lib/scenarios.js. Methods "Practice account" paragraph; What's new line.
+  Display only: values, marks, gains, grades and gates unchanged.
+- Tests: backend/v4/tests/test_scenarios.py (0% cell = shown gain; expiry column = payoff - cost for 6 structures;
+  direction; vol shift sign = vega's; move sizing; future dividends on shares), frontend/src/lib/scenarios.test.mjs.
+- Checked locally at 390 and 375 (offline server, local-only account): SPY iron condor grid ends at the card's own
+  max gain $849 / max loss $651; no overflow, no page errors.
+- Files: backend/v4/practice_options.py, backend/v4/tests/test_scenarios.py, frontend/src/lib/scenarios{.js,.test.mjs},
+  frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json, docs/expert_review.md,
+  docs/agent_handoff.md, docs/hq/status/builder.json.
