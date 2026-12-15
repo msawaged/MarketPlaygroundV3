@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-15T14:35:00Z",
-  "last_run": "2026-12-15T13:51:00Z",
+  "updated_at": "2026-12-15T20:45:00Z",
+  "last_run": "2026-12-15T19:50:00Z",
   "working_on": "Nothing open.",
   "next": "Pick the next finishing touch for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-15T20:45:00Z",
+      "body": "The Portfolio's 'How much risk you hold' card now shows bad days, the number a bank's risk desk reads first and the card was missing. Each of the past year's 252 trading days is replayed on what you hold now: shares at their own move that day, options re-priced in full at their stock's move (so a spread's capped loss shows, not a straight-line delta guess). It reads like this: 'On 13 of the past 252 trading days (1 in 20), today's mix would have lost $1,678 or more in a day (1.7% of your account). The worst 7 (1 in 40) lost $2,461 on average, and the worst day (Oct 6, 2026) lost $3,266.' That's the one-day 95% value at risk and the 97.5% expected shortfall (the level Basel's rules use); the footnote and 'How the numbers work' say it only knows the past year and holds volatility fixed. Display only: values, grades and gates unchanged. Checked on a phone at 375 and 390 px. I also re-checked the Polish agent's '$1 off between card and opened trade' note: with the same quotes they now match to the dollar."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-15T14:35:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-14T14:45:00Z",
       "body": "Option cards now say how much early exercise is worth instead of calling it 'small'. Listed US options can be exercised early, but cards price them as European (Black-Scholes, never below what exercising pays), and the card's early-exercise panel said that leaves out 'the small extra early exercise adds to a put', with no number. A derivatives reviewer like Prof Brown would ask how small. Now a binomial tree (the same volatility, 4% rate and dividends) sizes it for each option, a share and for the whole trade, e.g. NVDA bear put spread: '$0.33 a share on the $185 put and $0.13 on the $162.50 put ... about $20 more a contract'. Where a strike is priced at its own listed volatility, the card says its price already includes early exercise (the quotes' volatilities come from American prices). Reporting only: prices, odds and grades unchanged. A test checks the tree against the textbook American put. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-14T11:50:00Z",
-      "body": "Gave open practice options trades their Greeks. Idea cards showed delta, gamma, theta and vega, but once you opened the trade the Portfolio showed none of them, and a derivatives reviewer like Prof Brown holding a practice spread looks for those first. Now each open options trade has a folded 'Greeks today' panel (delta and theta in its title), worked out from the same model, price, volatilities, dividends and days left as the trade's shown value, for all its contracts. A test checks they match how that value actually moves. Where a trade is marked at the volatility it opened at, the vega line says a real trade would move by it but the value shown here won't. With two or more trades, a line adds up the whole options book (delta as dollars of stock, theta and vega in dollars). Display only: values, odds and grades unchanged. Checked on a phone at 375 and 390 px."
     }
   ]
 }

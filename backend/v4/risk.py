@@ -12,6 +12,12 @@ measures do:
   the Herfindahl index of position sizes): 4 positions where one is 85% of the money behave like ~1.4 equal-sized ones.
 - volatility: today's mix replayed over the past year's daily returns (weights held fixed, cash earning 0), annualized,
   next to the S&P 500 over the same days. That includes how the holdings move together, which beta alone doesn't.
+- bad days (2026-12-15): the same replay in dollars, read the way a bank's risk desk reads it (historical simulation):
+  the one-day 95% value at risk (the k-th worst of the n days, k = ceil(5% of n): 13th of 252) and the 97.5% expected
+  shortfall (the average of the worst ceil(2.5% of n) days, 7 of 252: the measure Basel's FRTB rules use). Shares move
+  by their own return that day; practice options are repriced in full at that day's move (same vols, same day, as for
+  the 10% fall), not by delta, so a spread's capped loss and a short option's curve show. Only the past year: a
+  calm year understates the tail, and vols that jump on a bad day are not modelled.
 
 How it's measured (daily closes only, no look-ahead: everything is backward-looking from today's holdings):
 - beta and volatility use the last 252 sessions of daily returns matched to SPY's dates; under 120 matched returns
@@ -39,6 +45,8 @@ WINDOW = 252        # sessions of daily returns (about a year)
 MIN_RETURNS = 120   # matched daily returns needed before a stock's beta / volatility is shown (about 6 months)
 MAX_TICKERS = 20    # distinct stocks looked up per portfolio load (each is one cached daily-bars request)
 SHOCK = -0.10       # "if the S&P 500 fell 10%"
+VAR_LEVEL = 0.95    # one-day value at risk: the loss beaten on 1 day in 20
+ES_LEVEL = 0.975    # expected shortfall: the average of the worst 1 day in 40 (Basel FRTB's level)
 
 
 def _returns(dates: list[str], closes: list[float], window: int = WINDOW) -> dict[str, float]:
@@ -109,7 +117,7 @@ def measure(portfolio: dict, bars: Optional[Callable] = None) -> Optional[dict]:
         row = {"ticker": t, "kind": "options", "structure": o.get("structure"),
                "value": round(float(o["value"]), 2), "weight": round(float(o["value"]) / total * 100, 1),
                "beta": None, "vol": None, "delta": None, "exposure": None, "exposure_pct": None, "shock_usd": None,
-               "_w": 0.0, "_t": None}
+               "_w": 0.0, "_t": None, "_o": o}
         rows.append(row)
         try:
             delta = 0.0 if o.get("settling") else float(o["delta"])
@@ -181,7 +189,7 @@ def measure(portfolio: dict, bars: Optional[Callable] = None) -> Optional[dict]:
         "options_pct": round(sum(r["value"] for r in rows if r["kind"] == "options") / total * 100, 1),
         "options_unmeasured_pct": round(sum(r["value"] for r in rows if r["kind"] == "options" and id(r) not in in_m)
                                         / total * 100, 1),
-        "vol": None, "spy_vol": None, "vol_days": 0,
+        "vol": None, "spy_vol": None, "vol_days": 0, "bad_days": None,
         "window": WINDOW, "min_returns": MIN_RETURNS,
     }
 
@@ -193,12 +201,63 @@ def measure(portfolio: dict, bars: Optional[Callable] = None) -> Optional[dict]:
             out["vol"] = round(_sd(port) * math.sqrt(252) * 100, 1)
             out["spy_vol"] = round(_sd([spy[d] for d in days]) * math.sqrt(252) * 100, 1)
             out["vol_days"] = len(days)
+            try:
+                out["bad_days"] = bad_days(_replay_usd(measured, series, days, total), days, total)
+            except Exception as e:  # never let the tail numbers break the card
+                print(f"[risk] bad days: {e}")
+                out["bad_days"] = None
 
     for r in rows:
         r.pop("_w", None)
         r.pop("_t", None)
+        r.pop("_o", None)
     out["rows"] = rows
     return out
+
+
+def _replay_usd(measured: list[dict], series: dict, days: list[str], total: float) -> list[float]:
+    """Dollar gain or loss of today's measured holdings on each past day: shares (signed) x that day's return; each
+    practice options trade repriced in full at its stock's price moved by that day's return (the Portfolio's marks,
+    same vols, same day), so its curve and caps count. Trades waiting for their settlement close move by 0."""
+    from .practice_options import unit_value
+    on = market.today()
+    out = [0.0] * len(days)
+    for r in measured:
+        rets = series[r["_t"]]
+        o = r.get("_o")
+        if o is None:  # shares: the signed dollars held
+            usd = r["_w"] * total
+            for i, d in enumerate(days):
+                out[i] += usd * rets[d]
+            continue
+        if o.get("settling"):
+            continue
+        legs, n = o.get("legs") or [], float(o.get("contracts") or 0)
+        vol, spot = float(o.get("pricing_vol") or 0), float(o["spot"])
+        if not legs or n <= 0 or vol <= 0:
+            continue
+        base = unit_value(legs, spot, vol, on=on)
+        for i, d in enumerate(days):
+            out[i] += (unit_value(legs, spot * max(0.01, 1.0 + rets[d]), vol, on=on) - base) * n
+    return out
+
+
+def bad_days(pnl: list[float], days: list[str], total: float) -> Optional[dict]:
+    """Historical-simulation tail of a replayed P&L: one-day VaR at VAR_LEVEL (the k-th worst day, k = ceil((1 - level)
+    x n), a loss as a positive number) and expected shortfall at ES_LEVEL (the mean of the worst ceil((1 - level) x n)
+    days), plus the single worst day. None under MIN_RETURNS days."""
+    n = len(pnl)
+    if n < MIN_RETURNS or n != len(days) or total <= 0:
+        return None
+    order = sorted(range(n), key=lambda i: pnl[i])
+    k = max(1, math.ceil(round((1 - VAR_LEVEL) * n, 9)))
+    m = max(1, math.ceil(round((1 - ES_LEVEL) * n, 9)))
+    var = -pnl[order[k - 1]]
+    es = -sum(pnl[i] for i in order[:m]) / m
+    w = order[0]
+    return {"days": n, "var_level": VAR_LEVEL, "var_rank": k, "var_usd": round(var), "var_pct": round(var / total * 100, 2),
+            "es_level": ES_LEVEL, "es_n": m, "es_usd": round(es), "es_pct": round(es / total * 100, 2),
+            "worst_usd": round(-pnl[w]), "worst_day": days[w], "first_day": days[0], "last_day": days[-1]}
 
 
 def _option_shock(o: dict, spot: float, beta: float) -> float:

@@ -157,3 +157,46 @@ def test_stats_matches_a_textbook_beta():
     sd = math.sqrt(sum((x - sum(SPY_R) / len(SPY_R)) ** 2 for x in SPY_R) / (len(SPY_R) - 1))
     assert st["vol"] == round(1.5 * sd * math.sqrt(252) * 100, 1)
     assert risk.stats(dict(list(spy.items())[:50]), spy) is None
+
+
+def test_bad_days_reads_the_tail_the_textbook_way():
+    days = [f"d{i:03d}" for i in range(252)]
+    pnl = [float(i) for i in range(-20, 232)]  # worst day -20, then -19, ...
+    b = risk.bad_days(pnl, days, 100000)
+    # 95% VaR: the 13th worst of 252 (ceil(12.6)); 97.5% ES: the mean of the worst 7 (ceil(6.3))
+    assert b["var_rank"] == 13 and b["var_usd"] == 8 and b["var_pct"] == 0.01
+    assert b["es_n"] == 7 and b["es_usd"] == round(sum(range(14, 21)) / 7)
+    assert b["worst_usd"] == 20 and b["worst_day"] == "d000"
+    assert b["es_usd"] >= b["var_usd"]
+    # exactly 200 days: 5% is 10 days, 2.5% is 5 (no float rounding up to 11 / 6)
+    b = risk.bad_days(pnl[:200], days[:200], 100000)
+    assert b["var_rank"] == 10 and b["es_n"] == 5
+    assert risk.bad_days(pnl[:50], days[:50], 100000) is None
+
+
+def test_bad_days_replays_shares_in_dollars_and_reprices_options_in_full():
+    from backend.v4 import practice_options as po
+    pf = _pf([{"ticker": "HI", "market_value": 30000, "position_type": "long"},
+              {"ticker": "LO", "market_value": 10000, "position_type": "short"}], 100000, 60000)
+    r = risk.measure(pf, bars)
+    hi = dict(zip(*[SERIES["HI"][0][1:], [b / a - 1 for a, b in zip(SERIES["HI"][1], SERIES["HI"][1][1:])]]))
+    lo = dict(zip(*[SERIES["LO"][0][1:], [b / a - 1 for a, b in zip(SERIES["LO"][1], SERIES["LO"][1][1:])]]))
+    hi = dict(list(hi.items())[-risk.WINDOW:])   # the past year: the last 252 returns
+    pnl = sorted(30000 * hi[d] - 10000 * lo[d] for d in hi)
+    b = r["bad_days"]
+    assert b["days"] == len(pnl) == r["vol_days"]
+    assert b["var_usd"] == round(-pnl[b["var_rank"] - 1])
+    assert b["es_usd"] == round(-sum(pnl[: b["es_n"]]) / b["es_n"])
+    assert b["worst_usd"] == round(-pnl[0])
+    # a long call spread alone: every day's loss is capped at what it's worth (full repricing, not delta)
+    o = _opt("HI", SPREAD, 3, 600.0, 0.3)
+    r = risk.measure(_pf([], 100000, 100000 - o["value"], opts=[o]), bars)
+    b = r["bad_days"]
+    assert 0 < b["var_usd"] <= b["es_usd"] <= b["worst_usd"] <= o["value"] + 1
+    worst = min(hi.values())
+    want = (po.unit_value(SPREAD, 600.0 * (1 + worst), 0.3) - po.unit_value(SPREAD, 600.0, 0.3)) * 3
+    assert b["worst_usd"] == round(-want)
+    # a trade waiting for its settlement close doesn't move
+    s = _opt("HI", SPREAD, 1, 600.0, 0.3, settling=True)
+    r = risk.measure(_pf([{"ticker": "HI", "market_value": 10000}], 100000, 89000, opts=[s]), bars)
+    assert r["bad_days"]["worst_usd"] == round(-10000 * worst)

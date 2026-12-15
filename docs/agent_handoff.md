@@ -5241,3 +5241,25 @@ and anything the others must know. Keep entries to a few lines; details go in th
   value plus MP_DEV_IV=1 works with scripts/dev_offline_server.py.
 - Files: frontend/src/lib/{volContext,closeCallTeaser}{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx,
   frontend/src/components/{WelcomePage,MethodsPage}.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-15 ~20:30 UTC (Builder, key `builder`): Portfolio risk card gets bad days (95% VaR, 97.5% ES, historical simulation)
+- No new HQ messages (latest #3); no "proposed" items in feature_ideas.md. Finishing touch for Prof Brown (ex-Credit
+  Suisse): the risk card had beta, a 10% fall and annual swings, but not the number a risk desk reads first, a one-day
+  VaR / expected shortfall.
+- `risk._replay_usd` replays today's measured holdings over the same past-year days as the vol line, in dollars: shares
+  (signed) x that day's return; each options trade re-priced in full with `practice_options.unit_value` at spot x
+  (1 + that day's return), same marks/vols/day as the 10% fall (`_option_shock`); settling trades move 0.
+  `risk.bad_days` (pure): VaR95 = k-th worst, k = ceil(5% n) (13th of 252); ES97.5 = mean of the worst ceil(2.5% n) (7);
+  worst day and date. `measure()` returns `bad_days` (None under 120 days; errors logged, never break the card).
+- PracticePage RiskCard: one line after the vol line, method in the footnote; text in frontend/src/lib/badDays.js
+  (U+2060 keeps "−$" together). Methods "Practice account" paragraph; What's new line. Display only.
+- Checked locally (offline server, throwaway SQLite, local-only account) at 390 and 375: NVDA spread + CSP + long call,
+  vol 17.3% a year -> VaR $1,678 / ES $2,461 (normal approx $1,800 / $2,550 ✓); no overflow, no page errors.
+  Portfolio load ~0.3 s (252 x legs Black-Scholes is ~2 ms).
+- Also looked at the Polish agent's "$1 card vs opened trade" note (Dec 13-14): with the same day and quotes the card
+  and the opened trade now match to the dollar locally (spread $809/$809, CSP $15,802/$15,802, call $1,501/$1,501).
+- Tests: backend/v4/tests/test_risk.py (+2: textbook ranks at 252 and 200 days; dollar replay = shares by hand; a long
+  spread's tail capped at its value and equal to full repricing; settling moves 0), frontend/src/lib/badDays.test.mjs.
+- Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, frontend/src/lib/badDays{.js,.test.mjs},
+  frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json, docs/{expert_review,agent_handoff}.md,
+  docs/hq/status/builder.json.

@@ -18,6 +18,7 @@ import { regularHours } from '../lib/marketHours.js';
 import { greeksRows, bookGreeks, bookGreeksText } from '../lib/greeks';
 import { explainRows, explainSummary, explainNote, explainMoney, explainTitle } from '../lib/pnlExplain';
 import { scenarioRows, scenarioSummary, scenarioHeads, scenarioVolLine, scenarioNote } from '../lib/scenarios';
+import { badDaysLine, badDaysNote } from '../lib/badDays';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -369,6 +370,9 @@ function RiskCard({ r }) {
           Today's mix, replayed over the past year, swung about <b className="text-slate-100">{p1(r.vol)}</b> a year (<Term k="volatility">volatility</Term>), vs {p1(r.spy_vol)} for the S&amp;P 500 over the same days.
         </p>
       )}
+      {r.bad_days && (
+        <p className="mt-1.5 text-sm text-slate-300">{badDaysLine(r.bad_days)}</p>
+      )}
       <p className="mt-1.5 text-sm text-slate-300">
         Largest holding: <b className="text-slate-100">{r.largest.ticker}{r.largest.kind === 'options' ? ` ${optLabel(r.largest.structure)}` : r.largest.kind === 'short' ? ' (short)' : ''}</b>, {p1(r.largest.pct)} of your account. Cash: {p1(r.cash_pct)}.
         {r.holdings > 1 && r.effective_n != null && <> Your {n(r.holdings, 'holding')} are sized like about {r.effective_n.toFixed(1)} equal ones.</>}
@@ -406,7 +410,7 @@ function RiskCard({ r }) {
         From each stock's daily closes over the past year beside the S&amp;P 500 ({r.symbol || 'SPY'}). The account's beta is each holding's beta times its share of the account (for options, the stock they act like, not what they cost), added up; cash counts as 0 and shorts count against.
         Stocks also move on their own news, which beta doesn't capture, so this is a guide to how the account has moved with the market, not a forecast. {optsIn
           ? <> Options count at the shares they act like today (their <Term k="delta">delta</Term>): that exposure times the stock's beta goes into the account's beta and swings. That exposure changes as the stock moves, so for the 10% fall each options trade is repriced at the price the stock would reach (its beta times 10% lower), with the same estimated prices as above{r.shock_options_linear_usd != null && Math.abs(r.shock_options_linear_usd - r.shock_options_usd) >= 1 ? `; a straight-line delta estimate would have said ${signed(r.shock_options_linear_usd, 0)} on them` : ''}.</>
-          : r.options_pct > 0 ? ' Options count in the sizes; their stock exposure needs 6 months of prices for that stock.' : ''} A description, not advice.
+          : r.options_pct > 0 ? ' Options count in the sizes; their stock exposure needs 6 months of prices for that stock.' : ''}{r.bad_days ? ` ${badDaysNote(r.bad_days, optsIn)}` : ''} A description, not advice.
       </p>
     </Card>
   );

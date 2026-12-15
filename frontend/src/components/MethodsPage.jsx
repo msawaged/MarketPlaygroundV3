@@ -255,6 +255,13 @@ export default function MethodsPage() {
           about half, one and two standard deviations of the stock to expiration at its implied volatility, rounded to a
           plain percent. A line adds what a 5-point rise or fall in every strike's volatility would do today. Gains are
           since it opened; these are scenarios, not odds or a forecast.</p>
+        <p>"How much risk you hold" also shows bad days, read the way a bank's risk desk does (historical simulation):
+          each of the past year's trading days (up to 252) is replayed on what you hold now, shares at their own move
+          that day and each options trade re-priced in full, with the same model and volatilities, at its stock's move
+          that day (not by delta, so a spread's capped loss shows). The one-day 95% value at risk is the 13th-worst of
+          252 days (1 in 20); the 97.5% expected shortfall, the measure Basel's market-risk rules (FRTB) use, is the
+          average of the worst 7 (1 in 40). It only knows the past year: a calm year understates the tail, volatility
+          that jumps on a bad day isn't modelled, and holdings with under 6 months of prices are left out, as for beta.</p>
         <p>A practice close pays that estimate, with no bid/ask cost. Tapping Close on an options trade also shows what a
           real close would get on the listed quotes for the same contracts (each leg you own sold at its bid, each you're
           short bought back at its ask), what the middle of bid and ask would get, and how far each is from the estimate.

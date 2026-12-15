@@ -95,6 +95,11 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   `unit_value` as its mark at +/- about 0.5, 1 and 2 sd moves to expiry (rounded to plain percents), "if today"
   (sticky strike) and at the first expiry (intrinsic, plus dividends its shares would still be paid), plus a +/- 5
   vol-point shift. The 0% "if today" cell is the gain shown.
+  Done 2026-12-15 evening (Builder): bad days. The Portfolio's risk card gives today's holdings a one-day 95% VaR and
+  97.5% expected shortfall (FRTB's level) by historical simulation over the past 252 sessions (`risk.bad_days`,
+  `risk._replay_usd`): shares at their own daily return, options fully re-priced at each day's stock move (same
+  marks and vols, not delta-normal), k-th worst with k = ceil(5% n), ES the mean of the worst ceil(2.5% n). Labelled:
+  past year only, vols held. Display only.
 - **Probability of profit.** Done 2026-12-05 (Builder): option cards show the risk-neutral chances of ending with a
   gain, at max gain and at max loss (`strategy.expiry_odds`), read from the card's own vols: one-vol cards are lognormal
   at that vol; per-strike cards use a straight line through the legs' vols (flat outside) with the digital's skew term,
