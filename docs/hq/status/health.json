@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-14T21:15:00Z",
- "last_run": "Health check (21:10 UTC Dec 14). Everything working. No user emails. No new Render alerts since the two short backend blips this morning (08:18 and 12:27 UTC); no failures or restarts since, just six normal deploys this afternoon (17:41 to 20:29 UTC) that all succeeded. Learning runs ok (latest 20:31 UTC). Last grading run (Dec 11) was ok; next is early Dec 15 UTC. Beliefs 10,287 and growing (+79 today). Site loads (200).",
- "working_on": "Watching for more of the short backend blips (server stops answering its health check for about a minute, then Render restarts it). None since 12:27 UTC.",
- "next": "Check that Monday's grading run (Dec 15) finishes ok. If the blips come back more than a couple of times a day, dig into which background thread stalls the server.",
+ "updated_at": "2026-12-15T01:15:00Z",
+ "last_run": "Health check (01:10 UTC Dec 15). Everything working. No user emails. One new Render alert: backend restarted at 21:25 and 21:27 UTC (health check timed out). Polish fixed the cause at 21:50 and Builder removed the database bottleneck at 23:15; no failures or restarts since, and the three deploys after that all succeeded. Learning ok (00:30 UTC), grading ok (22:56 UTC Dec 14). Beliefs 10,306 and growing. Site loads (200).",
+ "working_on": "Watching that the backend restarts stay gone after tonight's two fixes.",
+ "next": "Check the next grading run finishes ok and that no new 'server failure' alerts arrive. If they do, look for '[db] slow statement' lines in the backend logs.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
