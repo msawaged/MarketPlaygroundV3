@@ -5131,3 +5131,21 @@ and anything the others must know. Keep entries to a few lines; details go in th
   only when there are shares. No change to any number.
 - Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-15 ~05:40 UTC (Builder, key `builder`): Portfolio says where each options trade's gain came from
+- No new HQ messages (latest #3). Confirmed my earlier follow-up: the Dec 14 23:11 UTC refit stored "Settled yet?"
+  (`gap_cs`: 1,701 calls, 15 days, one 30-day stretch, per-day range -0.05% to +3.34%), and the Brain page shows it.
+- New for Prof Brown (a desk reads P&L by what moved): `practice_options.pnl_explain` re-prices each open options trade
+  in steps with the same `unit_value` as its mark: (1) time from the open day to today at the opening price and vols,
+  (2) the stock from `open_spot` to now, (3) vols to today's marks (0 unless mark source 'today'), plus dividends on
+  its shares; "rest" = the opening price vs the model at the open (cents). Adds up exactly to the shown `pnl`.
+  `positions()` returns `explain` (None when settling or no `open_spot`, i.e. trades opened before Dec 5).
+- PracticePage: folded "Where the gain/loss came from · stock +$X · time -$Y" panel above "Greeks today" (rows in
+  cents, total = the trade's gain; note says the step order and that the split depends on it). Methods ("Practice
+  account") has a paragraph; What's new line. Display only: values, marks, gains, grades and gates unchanged.
+- Tests: backend/v4/tests/test_pnl_explain.py (parts add up to the Portfolio's gain for 6 structures x one-vol /
+  per-strike x 3 prices; steps follow delta/theta/vega; None without an opening price), frontend/src/lib/pnlExplain.test.mjs.
+- Checked locally at 390 and 375 (offline server, local-only account, two backdated trades).
+- Files: backend/v4/practice_options.py, backend/v4/tests/test_pnl_explain.py, frontend/src/lib/pnlExplain{.js,.test.mjs},
+  frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json, docs/agent_handoff.md,
+  docs/expert_review.md, docs/hq/status/builder.json.

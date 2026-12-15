@@ -665,6 +665,49 @@ def _greeks(legs: list[dict], spot: float, vol: float, contracts: int) -> Option
             "per_leg_vols": all(l.get("vol") for l in legs if l.get("instrument") == "option")}
 
 
+# "Where the gain came from" (2026-12-15): a desk explains a book's P&L by what moved. The gain since the open is
+# re-priced in steps with the same unit_value the marks use, each step changing one thing: (1) time passes to today at
+# the opening price and opening vols; (2) the stock moves from its opening price to now; (3) the vols move to today's
+# marks (zero unless marks are re-read from quotes, mark source 'today'); then dividends paid on the trade's shares.
+# Exact by construction: the steps add up to the shown gain, and anything left (the opening price vs the model at the
+# open, e.g. cent rounding) is "the rest". The split depends on the order (with a big move, time decay itself depends
+# on where the stock is), which the Portfolio says. Display only: values and gains are unchanged.
+def pnl_explain(open_legs: list[dict], marked_legs: list[dict], entry_value: float, open_spot: Optional[float],
+                spot: float, vol: float, opened_on: Optional[date], on: date, contracts: int,
+                stock_divs: float = 0.0) -> Optional[dict]:
+    """Pure: the trade's gain since it opened (all contracts, $) split into time, the stock's move, volatility,
+    dividends on its shares and the rest. None without the opening price or day (trades opened before Dec 5, 2026
+    stored no opening price)."""
+    try:
+        open_spot = float(open_spot or 0)
+        spot = float(spot or 0)
+    except (TypeError, ValueError):
+        return None
+    if open_spot <= 0 or spot <= 0 or opened_on is None or opened_on > on:
+        return None
+    n = int(contracts or 1)
+    v0 = unit_value(open_legs, open_spot, vol, on=opened_on)
+    v1 = unit_value(open_legs, open_spot, vol, on=on)
+    v2 = unit_value(open_legs, spot, vol, on=on)
+    v3 = unit_value(marked_legs, spot, vol, on=on)
+    total = round((v3 + stock_divs - float(entry_value)) * n, 2)
+    parts = {"time": round((v1 - v0) * n, 2), "stock": round((v2 - v1) * n, 2), "vol": round((v3 - v2) * n, 2),
+             "dividends": round(stock_divs * n, 2)}
+    rest = round(total - sum(parts.values()), 2)
+    return {**parts, "rest": rest, "total": total, "days": (on - opened_on).days,
+            "open_spot": round(open_spot, 2), "spot": round(spot, 2)}
+
+
+def _explain(r, legs: list[dict], mlegs: list[dict], spot: float, on: date, sdiv: float) -> Optional[dict]:
+    try:
+        from backend.paper_trading import _ny_day
+        return pnl_explain(legs, mlegs, r["entry_value"], _open_spot(r), spot, float(r["vol"]), _ny_day(r["opened_at"]),
+                           on, r["contracts"], sdiv)
+    except Exception as e:
+        print(f"[practice_options] explain {r['position_id']}: {e}")
+        return None
+
+
 def positions(user_id: str) -> list[dict]:
     """Open option trades with what they're worth now. Trades past expiration settle here, at the expiration-day
     close; until that close is in, they show as 'settling' at their value at today's price."""
@@ -723,6 +766,8 @@ def positions(user_id: str) -> list[dict]:
                     "odds": None if done else _odds(mlegs, r["entry_value"], spot, r["vol"], r["contracts"]),
                     # Greeks of the whole trade today, on the marks' own vols (display only)
                     "greeks": None if done else _greeks(mlegs, spot, r["vol"], r["contracts"]),
+                    # the gain since the open split into time, the stock's move, volatility and dividends (display only)
+                    "explain": None if done else _explain(r, legs, mlegs, spot, exp or market.today(), sdiv),
                 })
     return out
 

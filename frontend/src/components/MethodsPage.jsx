@@ -232,6 +232,13 @@ export default function MethodsPage() {
           what a 1-point rise in implied volatility does to a real trade; on a trade marked at the volatility it opened
           at, the value shown here won't move with it, and the trade says so. With two or more open trades, a line adds
           them up: delta as dollars of stock (shares of different stocks don't add), theta and vega in dollars.</p>
+        <p>"Where the gain came from" splits each open options trade's gain since it opened by re-pricing it in steps
+          with that same model: first the days passed, at the opening stock price and volatilities; then the stock's
+          move to today's price; then the move in volatilities to today's marks (none for a trade kept at its opening
+          volatilities); plus any dividends on its shares. The steps add up to the gain shown, to the cent. Changing
+          one thing at a time is exact, but the split depends on the order (after a big move, time costs a different
+          amount at the new price), so it is an explanation, not a second valuation. Trades opened before Dec 5, 2026
+          stored no opening price and don't show it.</p>
         <p>A practice close pays that estimate, with no bid/ask cost. Tapping Close on an options trade also shows what a
           real close would get on the listed quotes for the same contracts (each leg you own sold at its bid, each you're
           short bought back at its ask), what the middle of bid and ask would get, and how far each is from the estimate.

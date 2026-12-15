@@ -82,6 +82,9 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   Done 2026-12-14 (Builder): each open practice options trade in the Portfolio shows its Greeks today
   (`practice_options._greeks`, same model/vols/dividends as its mark; vega flagged where marks keep opening vols) and
   a line adds up the book (delta as $ of stock, theta and vega in $).
+  Done 2026-12-15 (Builder): P&L explain. Each open trade's gain since the open is split by re-pricing in steps on the
+  same model (time at the opening price and vols, then the stock's move, then vols to today's marks, plus dividends on
+  its shares; `practice_options.pnl_explain`), adding up to the shown gain to the cent; the order is stated.
 - **Probability of profit.** Done 2026-12-05 (Builder): option cards show the risk-neutral chances of ending with a
   gain, at max gain and at max loss (`strategy.expiry_odds`), read from the card's own vols: one-vol cards are lognormal
   at that vol; per-strike cards use a straight line through the legs' vols (flat outside) with the digital's skew term,

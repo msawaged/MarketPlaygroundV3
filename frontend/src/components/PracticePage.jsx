@@ -16,6 +16,7 @@ import { positionEarlyRead } from '../lib/earlyRead';
 import { useEarlyRead } from './chat/HowSure';
 import { regularHours } from '../lib/marketHours.js';
 import { greeksRows, bookGreeks, bookGreeksText } from '../lib/greeks';
+import { explainRows, explainSummary, explainNote, explainMoney } from '../lib/pnlExplain';
 
 const shares = (q) => { const n = Number(q || 0); return `${n.toLocaleString('en-US', { maximumFractionDigits: 4 })} share${n === 1 ? '' : 's'}`; };
 const usd = (v, d = 0) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -441,6 +442,37 @@ function OpenOdds({ o }) {
         {o.divs_ahead?.length ? `allowing for ${divWords([{ instrument: 'option', divs: o.divs_ahead }])}` : 'no dividends'}, held to the end.
       </p>
     </div>
+  );
+}
+
+// Where an open options trade's gain came from (practice_options.pnl_explain): the gain since the open re-priced in
+// steps (time, the stock's move, volatility) plus dividends on its shares; the rows add up to the gain shown above.
+function OpenExplain({ o }) {
+  const e = o.explain;
+  const src = o.marks?.source;
+  const rows = explainRows(e, o.ticker, src);
+  if (!rows) return null;
+  const sum = explainSummary(e);
+  return (
+    <details className="group mt-2 rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2">
+      <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-300">
+        <span>Where the {e.total < 0 ? 'loss' : 'gain'} came from{sum && <span className="font-normal text-slate-400">{sum.split(' · ').map((x) => <Fragment key={x}> · <span className="whitespace-nowrap">{x}</span></Fragment>)}</span>}</span>
+        <span className="text-slate-500 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
+      </summary>
+      <div className="mt-2 rounded-md bg-slate-900/50 px-2.5 py-1.5 text-[11.5px]">
+        {rows.map((r) => (
+          <div key={r.k} className="flex items-baseline justify-between gap-3 py-0.5">
+            <span className="text-slate-300 min-w-0">{r.label}</span>
+            <span className={`shrink-0 font-semibold tabular-nums ${r.v > 0.004 ? 'text-green-300' : r.v < -0.004 ? 'text-red-300' : 'text-slate-400'}`}>{r.text}</span>
+          </div>
+        ))}
+        <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-slate-700 pt-1">
+          <span className="font-semibold text-slate-200">{o.contracts === 1 ? 'Since it opened' : `Since it opened, all ${o.contracts} contracts`}</span>
+          <span className="shrink-0 font-bold tabular-nums text-slate-100">{explainMoney(e.total)}</span>
+        </div>
+      </div>
+      <p className="mt-1.5 text-[10.5px] leading-snug text-slate-500">{explainNote(e, src)}{rows.some((r) => r.k === 'rest') ? ' "The rest" is the opening price against the model at the open (cent rounding).' : ''} Estimates from the model, not quotes.</p>
+    </details>
   );
 }
 
@@ -891,6 +923,7 @@ export default function PracticePage() {
                 <p className="mt-2 text-[11px] text-slate-400">{o.floored_puts.map((f) => `The $${f.strike.toLocaleString(undefined, { maximumFractionDigits: 2 })} put ${f.action === 'Buy' ? 'you own' : "you're short"}`).join(' and the ')} {o.floored_puts.length > 1 ? 'are' : 'is'} priced at what exercising {o.floored_puts.length > 1 ? 'them' : 'it'} pays today ({o.floored_puts.map((f) => `${usd(f.exercise_value, 2)} a share`).join(', ')}: strike minus {o.ticker}'s price). Black-Scholes would put {o.floored_puts.length > 1 ? 'them' : 'it'} a little below that, but a listed put can be exercised any day, so it's worth at least this.{o.floored_puts.some((f) => f.action !== 'Buy') ? ' A short put this deep in the money can be assigned early.' : ''}</p>
               )}
               {!o.settling && <OpenOdds o={o} />}
+              {!o.settling && <OpenExplain o={o} />}
               {!o.settling && <OpenGreeks o={o} />}
               {!o.settling && marksText(o.marks, o.pricing_vol) && <p className="mt-2 text-[11px] text-slate-400">{marksText(o.marks, o.pricing_vol)}</p>}
               {(o.divs_ahead?.length > 0 || Math.abs(Number(o.stock_dividends) || 0) >= 0.005) && (

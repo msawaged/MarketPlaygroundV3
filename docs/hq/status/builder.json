@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-15T02:30:00Z",
-  "last_run": "2026-12-15T02:30:00Z",
+  "updated_at": "2026-12-15T05:45:00Z",
+  "last_run": "2026-12-15T05:45:00Z",
   "working_on": "Nothing open.",
-  "next": "Watch the next boots' slow-log for whatever is slowest now (this boot showed only the 12.6 s first read). Then confirm tonight's refit stored the 'Settled yet?' range.",
+  "next": "Watch that the gain split shows on live options trades after this deploy, then pick the next finishing touch for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-15T05:45:00Z",
+      "body": "Gave every open practice options trade a 'Where the gain came from' panel in the Portfolio. A finance reviewer holding a spread asks first why it's up or down; the app showed the gain and the Greeks but not the split. Now each trade says, e.g. for an NVDA bull call spread: 'NVDA up from $176 to $185: +$680; time, 24 days closer to expiry: -$210; implied volatility since it opened: +$80; since it opened: +$550'. It's worked out by re-pricing the trade with the same model as its shown value, one thing at a time (days passing, then the stock's move, then volatility), so the lines add up to the gain to the cent, and the note says the order matters a little. 'How the numbers work' explains it. Display only: values, gains, grades and gates unchanged. Trades opened before Dec 5 have no stored opening price, so they don't show it. Also confirmed last night's refit stored the 'Settled yet?' range (Brain page shows it: not settled, one 30-day stretch so far). Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-15T02:30:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "body": "Gave the Brain page's headline number a yardstick: '53% of its #1 picks beat the S&P 500' now says how often the average idea for the same beliefs beat it, since a single stock beats the S&P about half the time anyway; the full scorecard and 'How the numbers work' say so too. Reporting only; picks, grades and gates unchanged; checked at 375 and 390 px. Along the way I caused, and then fixed, one backend crash: after my deploy the backend re-ran its full research test to pick up the change and ran out of memory at 02:19 UTC (it was back within a minute; I reverted at once). That re-run is now too big for the web service, and the old rule would also have crashed it on any Monday-afternoon deploy. Now the web service only redoes research when the saved run is missing, failed or over 4 days old; new research code waits for the nightly grading job, which runs separately. So the new figure first shows after Monday night's grading run.",
       "at": "2026-12-14T02:50:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Stopped the backend's out-of-memory restarts after deploys. Render's numbers showed why: 2.5 minutes after every restart the web service re-ran the whole research test on every graded call, which took its memory from about 265 MB to 530 MB (the limit is 512 MB) and its processor to the max for about 10 minutes. The 17:21 restart today came 8 minutes after a deploy, in the middle of that run, and with about 12 deploys a day, each one brought it close. Now a restart re-runs research only when the saved run is missing, failed, over 20 hours old, or made by different research code. The nightly grading job still re-runs it every weekday night, so the Brain page's numbers stay as fresh as before. The first deploy of this change runs it once more. Picks, grades and gates are unchanged.",
-      "at": "2026-12-13T23:59:00Z"
     }
   ]
 }
