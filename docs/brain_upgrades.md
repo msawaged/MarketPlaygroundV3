@@ -1230,3 +1230,49 @@ record. No job, gate or data path is broken. Not pursued: feeding the shadow net
 **What would count as a win next week.** Unchanged: the rule's first live 7-day grades put the #1 ahead of the
 belief's other ideas over several call dates (preview +0.54%) and the CUSUM stays quiet. If they trail the app's old
 #1 (+0.23%), look first at the bullish-ETF #1s (watch item from Dec 10).
+
+## 2026-12-15 ~21:00 UTC (weekly) — The real-time proof keeps filling after a ranker goes live (the app's own score is kept)
+
+**Checked.** Health OK (learning 20:25 UTC, grading Dec 15 05:36 UTC). HQ: no new messages from Murad (latest #3,
+answered). No brain-side "proposed" items in docs/feature_ideas.md. Ranker v2 **on** with "avoid right-skewed stocks
+(-z_rskew)": walk-forward +1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), block t-test t_im 2.24 (2.45
+needed, reporting only), CUSUM quiet, decay not clear. NN shadow unchanged (11,408 rows, lift +0.58%, t 1.21; 90-day
+labels, grows from late January).
+
+**First own grades of the live rule (read-only SQL, real-time calls, 7-day, #1 vs the belief's other directional
+ideas).** Calls ordered by a ranker since Dec 2: 273 beliefs, lift **-0.36%** (beat 46.9%) vs the app's own order
+on calls since Nov 30: 803 beliefs, **-0.20%** (48.3%). The rule's own calls are essentially one call date so far
+(Dec 7 market day: 131 beliefs, -0.86%, beat 41%); the other ranked days (Dec 2-6) were the net and the rule's first
+hours, and swing -0.46% to +0.54%. One date in a falling market is not evidence either way, and the bar set on Dec 10
+was "over several call dates". **Bullish-ETF watch item: not supported.** Ranked bullish #1s that were ETFs: lift
++0.13% (n 19) vs bullish stock #1s -0.50% (n 135); bearish ETF #1s -0.14% vs stocks -0.29%. Nothing to drop there.
+
+**Problem.** While looking for how the rule will be judged on its own calls, I found it can't be. `live_check` (the
+real-time proof a rule must pass, and the veto for a lone learned model) leaves out every call ranker v2 ordered,
+because their stored `final_score` / `final_rank` are the ranker's: the app's #1 there was lost. So from the day a
+ranker goes live, the 30-day pool stops growing (it holds calls up to ~Dec 6; real-time calls since Dec 7 all carry
+`rv2`), the "+1.98% vs +0.85% on 1,701 calls" verdict is frozen, the "Settled yet?" range can never reach the 5
+stretches it needs, and the live rule could never be vetoed by its own record. The same blind spot would hit the
+90-day test from late January (its "app #1" on real-time calls would be the rule's own pick).
+
+**Change (data kept + the same check fed; no rule or bar changed).** `engine.process_belief` stores the app's own
+score before the ranker's say as `features.app0` on every idea of a ranker-ordered call (exact: it is the score the
+app would have sorted by). `research.load` reads `app0` as the idea's app score when present (`app`, `pit_app`, and the
+point-in-time `pit` = lead-first + app0) and flags the call `app0`. `live_check` keeps a ranker-ordered call when it
+has `app0` and rebuilds the app's #1 from it inside the lead group (stored #1 is used only for calls the app ordered);
+calls ordered before today (no `app0`) are still left out. New field `ranker_ordered_kept`. Untouched: `live_check.ok`
+(n >= 300 and model avg >= app avg), `live_veto`, `_passes`, MIN_LIFT/MIN_T/MIN_T_ADJ, the 90-day embargo, no
+look-ahead, the NN criteria. Memory: one float per idea in the features JSON.
+
+**Checks.** New `test_ranker_ordered_calls_keep_the_apps_own_score_and_stay_in_the_real_time_check` (engine stores
+app0 with a live ranker; a ranker-ordered call is kept and the app's #1 rebuilt from app0, never the stored #1 and
+never an off-direction idea; a pre-app0 ranker call is still left out; a model doing worse on its own calls is vetoed).
+Full backend suite: 557 passed (fresh venv).
+
+**What counts as a win.** SQL check after a day: real-time picks created after the deploy with `rv2` all carry
+`"app0"`. From ~Jan 14 (30 days on), `ranker:v2.live.ranker_ordered_kept` > 0 and the pool `n` grows nightly again,
+so the rule's verdict includes its own calls and the "Settled yet?" stretches start counting. A win for users is the
+rule staying on with its own calls at least matching the app's #1, or being switched off by the unchanged check if
+they don't. Next weekly runs: keep reading the rule's own 7-day grades (bar unchanged: ahead of the belief's other
+ideas over several call dates, preview +0.54%). Not done here: `brain._forward` / the 90-day "app (current #1)"
+baseline still read the stored #1; a follow-up can use `app0` there too once it exists on graded calls.

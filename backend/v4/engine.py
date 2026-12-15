@@ -329,6 +329,10 @@ def process_belief(
         # live exactly as tested: a mix at its tested weight, a model that passed alone on its own (research.WEIGHT)
         wt = float(rk.get("weight") or research.MIX_WEIGHT) if rk.get("mix") else research.WEIGHT
         for i, v in enumerate(valid):
+            # The app's own score before the ranker's say (2026-12-15 brain upgrade): with a ranker ordering the
+            # call, the stored final_score/final_rank are the ranker's, so without this the app's #1 on that call
+            # is lost and research.live_check could never compare the two on calls the ranker itself ordered.
+            records[i]["app0"] = round(float(v["final_score"]), 6)
             v["final_score"] = (1 - wt) * v["final_score"] + wt * parts[i]
             v["rv2"] = float(rv2[i])
             records[i]["rv2"] = round(float(rv2[i]), 6)  # kept with the pick for the forward test (not a model input)

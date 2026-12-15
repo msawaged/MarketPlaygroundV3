@@ -5271,3 +5271,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   and Methods now say this one-day, past-year figure is not what a bank would report. No numbers changed.
 - Files: frontend/src/lib/badDays{.js,.test.mjs}, frontend/src/components/MethodsPage.jsx, backend/v4/risk.py,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+## 2026-12-15 ~21:00 UTC (weekly brain upgrade, key `brain`): real-time proof keeps filling after a ranker goes live
+- No new HQ messages (latest #3). No brain-side "proposed" feature ideas. Health OK. Live rule's first own 7-day grades
+  are one call date (Dec 7: -0.86% lift, 131 beliefs): too early; bullish-ETF #1s are not the weak spot.
+- Fix: `live_check` dropped every ranker-ordered call (stored #1 = ranker's), so the real-time proof froze when the rule
+  went live and could never veto it. `engine.process_belief` now stores `features.app0` (app's own score before the
+  ranker blend) on ranker-ordered calls; `research.load` uses it as the app score (`app`/`pit_app`/`pit`) and flags
+  `b["app0"]`; `live_check` keeps calls with app0 and rebuilds the app's #1 from it (new `ranker_ordered_kept`).
+  Gate rules unchanged. Effect starts ~Jan 14 (30-day grades of calls made from today).
+- Don't remove `app0` from picks features: the 90-day "app (current #1)" baseline and `brain._forward` should switch
+  to it later (follow-up noted in docs/brain_upgrades.md).
+- Files: backend/v4/{engine,research}.py, backend/v4/tests/test_v4.py, docs/{brain_upgrades,agent_handoff}.md,
+  docs/hq/status/brain.json.

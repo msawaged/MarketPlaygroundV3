@@ -445,6 +445,14 @@ def load(include_aug: bool = False, days: int = DAYS, live_only: bool = False) -
             sign * (float(r["ret"]) - float(beta) * float(r["spy_ret"]))
         top = r["final_rank"] == 0
         app = float(r.get("final_score") or 0.0)
+        # A call ranker v2 ordered stores the ranker's blend as final_score; the engine keeps the app's own score
+        # beside it as "app0" (from 2026-12-15). Read that instead, so "the app's #1" on such a call is the app's.
+        app0 = None if r.get("num_only") else raw.get("app0")
+        if app0 is not None:
+            app = float(app0)
+            b["app0"] = b.get("app0", True)
+        elif b.get("rv2") or raw.get("rv2") is not None:
+            b["app0"] = False
         miss = zero = 0  # bitmasks over COV_KEYS: never stored / stored as exactly 0 (a heuristic: some can be 0)
         for k, bit in COV_BIT.items():
             v = num.get(k)
@@ -455,7 +463,9 @@ def load(include_aug: bool = False, days: int = DAYS, live_only: bool = False) -
         core = str(r.get("bdir") or "").lower()
         b["cands"].append({"f": f, "ex": ex, "exa": exa, "has_beta": beta is not None, "top": top,  # 0 is the #1 shown
                            "miss": miss, "zero": zero,
-                           "app": app, "pit": _pit_score(pit, r, top, app),
+                           "app": app,
+                           "pit": (10.0 * (core not in ("bullish", "bearish") or str(r["direction"]).lower() == core)
+                                   + app) if app0 is not None else _pit_score(pit, r, top, app),
                            # the app score a mix is tested with: point-in-time, as a live mix would get it
                            "pit_app": _pit_app(pit, r, app),
                            # the engine always shows an idea in the belief's own direction first (engine._leads)
@@ -2216,7 +2226,12 @@ def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None 
         return {"ok": False, "n": 0, "reason": f"{type(e).__name__}"}
     graded = len(live)  # every real-time call graded at `days`, before the two cuts below (shown on the Brain page)
     ranked = sum(1 for b in live if b.get("rv2"))
-    live = [b for b in live if not b.get("rv2")]
+    # 2026-12-15 brain upgrade: a ranker-ordered call stays in when every idea stored the app's own score ("app0",
+    # engine since Dec 15): the app's #1 there is then rebuilt exactly (its score, within the lead group) instead of
+    # read from final_rank. Without it the real-time proof stops growing the day a ranker goes live, and a live
+    # ranker could never be vetoed by its own calls. Same rule (`ok`), same bar; only the pool keeps filling.
+    ranked_kept = sum(1 for b in live if b.get("rv2") and b.get("app0"))
+    live = [b for b in live if not b.get("rv2") or b.get("app0")]
     missing = 0
     if need:  # only calls where every idea stored these inputs (a placeholder 0 ties every idea: no real test)
         mask = sum(COV_BIT[k] for k in need if k in COV_BIT)
@@ -2228,7 +2243,8 @@ def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None 
         sc = model.predict(xb) if model is not None else ((xb - np.asarray(mu)) / np.asarray(sd)) @ np.asarray(w)
         app = [c.get("app", 0.0) for c in b["cands"]]
         mix_p.append(_pick(b, b["cands"][_top(b, sc if alone else mix_scores(app, sc, MIX_WEIGHT))]))
-        app_p.append(_pick(b, next((c for c in b["cands"] if c["top"]), b["cands"][_top(b, app)])))
+        shown = None if b.get("rv2") else next((c for c in b["cands"] if c["top"]), None)
+        app_p.append(_pick(b, shown or b["cands"][_top(b, app)]))
     mm, am = _metrics(mix_p), _metrics(app_p)
     n = mm.get("n", 0)
     ok = n >= min_calls and mm.get("avg", 0) >= am.get("avg", 0)
@@ -2238,7 +2254,7 @@ def live_check(model, mu, sd, w, days: int | None = None, min_calls: int | None 
         gcs = None
     return {"ok": bool(ok), "n": n, "days": days, "needed": min_calls, "mix": mm, "app": am, "alone": alone,
             "gap_cs": gcs,
-            "ranker_ordered": ranked, "graded": graded, "missing_inputs": missing,
+            "ranker_ordered": ranked, "ranker_ordered_kept": ranked_kept, "graded": graded, "missing_inputs": missing,
             "checked_at": datetime.now(timezone.utc).isoformat(), **({"need": list(need)} if need else {})}
 
 

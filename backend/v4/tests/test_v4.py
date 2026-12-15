@@ -8957,3 +8957,56 @@ def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(mo
         "SPY": {"price": 600.0, "change": 0.003, "change_day": fri},
         "BIRK": {"price": 40.0, "change": -0.06, "change_day": fri}})
     assert movers.feed()["items"][0]["companies"][0]["move_timing"] == "unclear"
+
+
+def test_ranker_ordered_calls_keep_the_apps_own_score_and_stay_in_the_real_time_check(monkeypatch):
+    """2026-12-15 brain upgrade. Once ranker v2 orders a call, its stored final_score/final_rank are the ranker's, so
+    live_check left every such call out and the real-time proof froze the day the rule went live (a live ranker could
+    never be vetoed by its own calls). The engine now stores the app's own score ("app0"); live_check keeps those
+    calls and rebuilds the app's #1 from it (within the lead group). Calls without app0 are still left out."""
+    from backend.v4 import research
+
+    # engine: with a lone ranker live, every idea keeps the app's pre-ranker score, which orders like the app's own
+    monkeypatch.setattr(research, "ranker", lambda: {"active": True, "mix": False})
+    monkeypatch.setattr(research, "score_candidates", lambda nums, dirs: [float(i) for i in range(len(nums))])
+    r = engine.process_belief("plumbing demand is going to be high", "u1", "moderate", claude_client=FakeClaude())
+    rows = db.query("SELECT ticker, direction, features FROM picks WHERE belief_id = ? ORDER BY final_rank", (r["belief_id"],))
+    feats = [db.loads(x["features"], {}) for x in rows]
+    assert all("app0" in f and "rv2" in f for f in feats)
+
+    def add(bid, rv2=False, app0=True):
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source, direction) VALUES (?,?,?,?,?,?,?,?)",
+                   (bid, "u", "x", "x", "2026-11-01T00:00:00", "2026-11-01", "user", "bullish"))
+        for j in range(4):
+            pid = f"{bid}-{j}"
+            short = j == 3  # an off-direction idea: can never be the #1 shown, even with the best app score
+            f = {"num": {"mom60": 0.1 * j}}
+            if rv2:
+                f["rv2"] = 0.1 * j
+                if app0:
+                    f["app0"] = 2.0 if short else 0.9 - 0.1 * j  # the app liked j=0 best among the longs
+            # stored rank/score: the ranker's when it ordered the call (prefers momentum: j=2 first), else the app's
+            rank = ({2: 0, 1: 1, 0: 2, 3: 3} if rv2 else {0: 0, 1: 1, 2: 2, 3: 3})[j]
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank, final_score) VALUES (?,?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{j}", "bearish" if short else "bullish", "2026-11-01", 10.0, db.dumps(f), rank,
+                        0.1 * j if rv2 else 0.9 - 0.1 * j))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 30, "2026-12-01", 10.0, 0.0, 0.0, [0.05, 0.03, 0.01, 0.20][j], "2026-12-01"))
+    for i in range(2):
+        add(f"ap{i}")                       # the app ordered it
+    for i in range(3):
+        add(f"rk{i}", rv2=True)             # the ranker ordered it, app's score kept
+    add("rkold", rv2=True, app0=False)      # the ranker ordered it before app0 existed: still left out
+    research._set_keys()
+    live = research.load(days=30, live_only=True)
+    assert sum(1 for b in live if b.get("rv2") and b.get("app0")) == 3
+    assert sum(1 for b in live if b.get("rv2") and b.get("app0") is False) == 1
+
+    keys = ["z_mom60"]
+    rc = research.live_check(None, [0.0], [1.0], [1.0], days=30, min_calls=5, keys=keys, alone=True)
+    assert rc["n"] == 5 and rc["ranker_ordered"] == 4 and rc["ranker_ordered_kept"] == 3
+    # the app's #1 is j=0 (+5%) on every kept call: on ranker calls rebuilt from app0 inside the lead group, never the
+    # stored #1 (the ranker's j=2) and never the off-direction short with the higher app score
+    assert abs(rc["app"]["avg"] - 0.05) < 1e-9
+    assert abs(rc["mix"]["avg"] - 0.01) < 1e-9          # the momentum model's own #1 (j=2) on all 5
+    assert not rc["ok"] and research.live_veto(rc)      # its own calls can now veto it
