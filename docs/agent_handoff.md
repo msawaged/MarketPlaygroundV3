@@ -5120,5 +5120,6 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - New partial index `ix_picks_top ON picks(belief_id) WHERE final_rank = 0` (db._schema, next to the other picks indexes).
 - Output of /v4/brain unchanged (existing forward tests pass untouched). Reporting/perf only; no gates touched.
 - Test: backend/v4/tests/test_forward_who_picked.py (incremental read == full read; new DB starts over).
+- Live 02:21 UTC (cfe0fff): first full read on boot logged 12.6 s (was 90 s + 67 s); ix_picks_top exists on prod.
 - Files: backend/v4/{brain,db}.py, backend/v4/tests/test_forward_who_picked.py, docs/agent_handoff.md,
   docs/hq/status/builder.json.

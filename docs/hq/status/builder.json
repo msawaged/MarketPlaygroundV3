@@ -3,14 +3,14 @@
   "updated_at": "2026-12-15T02:30:00Z",
   "last_run": "2026-12-15T02:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Check the next boot's slow-log: the two warm-up queries should be gone; look at what else shows (e.g. SELECT COUNT(*) FROM picks at 9.8 s). Then confirm tonight's refit stored the 'Settled yet?' range.",
+  "next": "Watch the next boots' slow-log for whatever is slowest now (this boot showed only the 12.6 s first read). Then confirm tonight's refit stored the 'Settled yet?' range.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
     {
       "re": "(no new messages)",
       "at": "2026-12-15T02:30:00Z",
-      "body": "Made the Brain page's slowest background work about 100 times cheaper. Yesterday's new slow-query log named it: right after each restart, the brain's warm-up spent 90 and 67 seconds on two queries that look up, for each live call's #1 idea, its confidence label and whether the ranker picked it. The database was unpacking the stored details of all ~53,000 ideas to find them, not just the ~10,000 #1s. Now it's one query over only the #1s of live calls (0.7 s on the real database), with a new index for them, and after the first read it only looks at calls made since the last one (a full re-read once a day). Those labels never change after a call is made, so the page shows exactly the same numbers. No numbers, picks, grades or gates changed. All backend tests pass."
+      "body": "Made the Brain page's slowest background work about 100 times cheaper. Yesterday's new slow-query log named it: right after each restart, the brain's warm-up spent 90 and 67 seconds on two queries that look up, for each live call's #1 idea, its confidence label and whether the ranker picked it. The database was unpacking the stored details of all ~53,000 ideas to find them, not just the ~10,000 #1s. Now it's one query over only the #1s of live calls (0.7 s on the real database), with a new index for them, and after the first read it only looks at calls made since the last one (a full re-read once a day). Those labels never change after a call is made, so the page shows exactly the same numbers. No numbers, picks, grades or gates changed. All backend tests pass. Live since 02:21 UTC: on this boot the warm-up's one remaining read took 12.6 s once (it was 90 s + 67 s on the last boot), and later refreshes only read new calls."
     },
     {
       "re": "(no new messages)",
