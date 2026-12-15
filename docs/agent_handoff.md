@@ -5230,3 +5230,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{strategy,engine}.py, backend/v4/tests/test_vol_context.py, frontend/src/lib/volContext{.js,.test.mjs},
   frontend/src/components/chat/StrategyCard.jsx, frontend/src/components/{MethodsPage,WhatsNew}.jsx,
   frontend/package.json, docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.
+
+## 2026-12-15 ~16:30 UTC (Polish, key `polish`): vol panel stops calling a call spread a volatility bet; teaser names Dec 24's 1 pm close
+- No new HQ messages (latest #3). Live walk clean. Builder's "Implied vs how it's moved" panel checked by hand locally: numbers right.
+- `volStance` now takes the legs' unsigned (gross) vega (`grossVega` in frontend/src/lib/volContext.js); when net < 25%
+  of gross (bull call spread, collar) it says the trade is mostly a bet on direction and its small vega can change sign,
+  instead of "owns volatility". Iron condors (~29%) keep "short volatility". Methods sentence matches. Display only.
+- Close Call teaser on /welcome: rows closing on an early-close day read "on Thu, Dec 24 (1 pm close)?".
+- Tip for local walks: cards only take the implied-vol path (and get `vol_context`) with ALPACA_API_KEY set; a dummy
+  value plus MP_DEV_IV=1 works with scripts/dev_offline_server.py.
+- Files: frontend/src/lib/{volContext,closeCallTeaser}{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx,
+  frontend/src/components/{WelcomePage,MethodsPage}.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

@@ -1,6 +1,8 @@
 // What a logged-out visitor sees on the welcome screen when they came for Close Call (/close-call?ref=tt lands on
 // /welcome?next=/close-call): a few of the brain's real open questions with the market's odds, and the public record
 // so far. Reads the public scorecard (backend yesno.scorecard); nothing here is invented or rounded up.
+import { earlyCloseDay } from './marketHours.js';
+
 const pc = (p) => `${Math.round(Number(p || 0) * 100)}%`;
 // Same rule as the Close Call page: odds near 50% keep one decimal so 49.8% and 50.2% don't both read "50%".
 const pcSide = (p) => { const v = Number(p || 0) * 100; return Math.round(v) === 50 && Math.abs(v - 50) >= 0.05 ? `${v.toFixed(1)}%` : `${Math.round(v)}%`; };
@@ -28,6 +30,8 @@ export function pickQuestions(recent, today, n = 3) {
       key: `${r.ticker}-${r.level}-${r.expiration}`,
       question: `${r.ticker} above ${usd(r.level)}`,
       expiration: r.expiration,
+      // Graded at that day's close: 1 pm ET on an early-close day (Dec 24), which the row says.
+      early: earlyCloseDay(r.expiration),
       odds: `${pcSide(r.market_p)} yes`,
       // The price and the odds are both from the moment the brain asked (once, in the morning), not live.
       spot: r.spot != null ? `${usd(Math.round(r.spot * 100) / 100)} when asked` : null,

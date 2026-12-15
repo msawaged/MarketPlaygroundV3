@@ -162,7 +162,7 @@ export default function MethodsPage() {
           close-to-close log returns over the last 20 and 60 sessions, annualized (times the square root of 252), from
           the same adjusted daily closes the app grades on. It turns each into a typical move to expiry (one standard
           deviation, the volatility times the square root of the calendar days left over 365), and says from the sign of
-          the trade's vega whether the trade owns volatility or is short it. Implied volatility has on average run above
+          the trade's vega whether the trade owns volatility or is short it (or, when its options cancel most of each other's vega, as in a call spread, that it is mostly a bet on direction). Implied volatility has on average run above
           the moves that followed (the variance risk premium), and past moves leave out known events ahead such as
           earnings, so the panel is context, not a signal. Display only: prices, odds and grades are unchanged.</p>
         <p>Listed US options can be exercised early, so an option is never priced below what exercising it pays

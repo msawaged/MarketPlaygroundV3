@@ -3986,3 +3986,25 @@ they round to $0. Display only: no gain, grade or comparison changed.
 Files: backend/v4/benchmark.py, backend/v4/tests/test_benchmark.py, frontend/src/components/PracticePage.jsx.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (550 passed; test_benchmark re-run
 after the edit, 13 passed).
+
+## 2026-12-15 (~15:25-16:30 UTC = Tue 10:25-11:30 AM ET, market open; fortieth run for Dec 10-15)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in under 10 s. No new HQ messages (latest #3).
+Focus: Builder's new "Implied vs how it's moved" panel (14:30 entry). Locally (offline server, throwaway SQLite,
+MP_DEV_IV=1, dummy Alpaca key so cards take the implied-vol path, clock forced open) at 390 and 375: NVDA $185/$205 bull
+call spread Mar 19, 2027, 6 contracts: ±15.2% = 0.30 x sqrt(94/365) ✓, $157-$213 ✓, ±20.2% at 40% ✓, ratio 0.75 ✓,
+vega +$34.44 = 6 x ($37.07 - $31.33) by hand ✓; $809 = $1,383 - $574 per contract ✓, breakeven $193.09 ✓. Close Call
+(local): SPY $660/$690 Dec 24 spreads, breakevens $676.47 / $676.50 ✓, ±5.5% = 0.35 x sqrt(9/365) ✓, 1 pm close named ✓.
+Found: (1) the panel told a bull call spread "This trade owns volatility ... cheap if the stock goes on to move more",
+a straddle's story. Its legs cancel ~92% of each other's vega ($34 net of $410 gross), so it's a direction bet, and the
+small net vega flips sign as the stock crosses the strikes. An expert would flag it. (2) The logged-out Close Call
+teaser listed "XOM above $150 on Thu, Dec 24?" with no word that Dec 24 closes at 1 pm (the signed-in page says so).
+Changed: `grossVega(trade, vc)` in frontend/src/lib/volContext.js (each option leg's Black-Scholes vega, unsigned);
+`volStance(vega, n, gross, ticker)` says "Its vega is small (+$34.44 a point): on their own its options carry $410 a
+point, but what it sells cancels most of what it buys, so this trade is mostly a bet on direction ..." when the net is
+under a quarter of the gross (an SPY iron condor stays "short volatility": net -$49 of $170). Methods sentence updated.
+Teaser rows gain `early` (marketHours.earlyCloseDay): "on Thu, Dec 24 (1 pm close)?". Display only.
+Files: frontend/src/lib/{volContext,closeCallTeaser}{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx,
+frontend/src/components/{WelcomePage,MethodsPage}.jsx.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (554 passed).

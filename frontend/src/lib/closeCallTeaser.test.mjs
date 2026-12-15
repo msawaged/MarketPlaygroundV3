@@ -25,6 +25,9 @@ assert.deepEqual(rows.map((r) => r.question), ['SPY above $680', 'NVDA above $18
 assert.equal(rows[0].odds, '49.8% yes');            // near 50 keeps a decimal
 assert.equal(rows[1].odds, '51% yes');
 assert.equal(rows[2].spot, '$333.30 when asked'); // asking-time price, not live
+assert.equal(rows[0].early, false);
+// Dec 15 (Polish): a question closing on Christmas Eve's 1 pm early close says so.
+assert.equal(pickQuestions([q('XOM', 150, 0.52, { expiration: '2026-12-24' })], '2026-12-10')[0].early, true);
 assert.deepEqual(pickQuestions([], '2026-12-10'), []);
 assert.deepEqual(pickQuestions(null, '2026-12-10'), []);
 

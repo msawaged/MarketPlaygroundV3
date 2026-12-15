@@ -38,7 +38,7 @@ function CloseCallPreview({ t }) {
       {t.rows.map((r) => (
         <div key={r.key} className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-slate-800 text-sm">
           <span className="min-w-0">
-            <span className="block">{r.question} <span className="whitespace-nowrap">on {dayTxt(r.expiration)}?</span></span>
+            <span className="block">{r.question} <span className="whitespace-nowrap">on {dayTxt(r.expiration)}{r.early ? ' (1 pm close)' : ''}?</span></span>
             {r.spot && <span className="block text-[11px] text-slate-500 tabular-nums">{r.spot}</span>}
           </span>
           <span className="shrink-0 text-right">
