@@ -9,6 +9,9 @@ assert.match(badDaysLine({ ...b, var_pct: 0.42 }), /\(0\.42% of your account\)/)
 assert.match(badDaysNote(b, true), /95% value at risk and 97\.5% expected shortfall/);
 assert.match(badDaysNote(b, true), /Dec 12, 2025 to Dec 14, 2026/);
 assert.match(badDaysNote(b, true), /options repriced in full/);
+// Basel's 97.5% ES is a 10-day-plus, stressed-period measure: the note must not call this one-day figure the banks' own
+assert.doesNotMatch(badDaysNote(b, true), /measure banks report/);
+assert.match(badDaysNote(b, true), /over 10 days or more and on a stressed period/);
 assert.doesNotMatch(badDaysNote(b, false), /options/);
 // a hedged mix that never lost on 1 day in 20
 assert.match(badDaysLine({ ...b, var_usd: -5, worst_usd: 40 }), /fewer than 1 day in 20\. Its worst day was Apr 6, 2026: −\u2060\$40\./);

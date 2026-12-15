@@ -5263,3 +5263,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, frontend/src/lib/badDays{.js,.test.mjs},
   frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json, docs/{expert_review,agent_handoff}.md,
   docs/hq/status/builder.json.
+
+## 2026-12-15 ~22:00 UTC (Polish, key `polish`): bad-days footnote no longer calls a one-day ES "the measure banks report"
+- No new HQ messages (latest #3). Live walk clean. Builder's bad-days line (VaR 95% / ES 97.5%) checked by hand locally
+  with shares, a long call and a bull put spread: numbers right.
+- Wording only: Basel FRTB sets the 97.5% level, but banks measure ES over 10+ days on a stressed period, so the note
+  and Methods now say this one-day, past-year figure is not what a bank would report. No numbers changed.
+- Files: frontend/src/lib/badDays{.js,.test.mjs}, frontend/src/components/MethodsPage.jsx, backend/v4/risk.py,
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

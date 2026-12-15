@@ -4008,3 +4008,27 @@ Teaser rows gain `early` (marketHours.earlyCloseDay): "on Thu, Dec 24 (1 pm clos
 Files: frontend/src/lib/{volContext,closeCallTeaser}{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx,
 frontend/src/components/{WelcomePage,MethodsPage}.jsx.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (554 passed).
+
+## 2026-12-15 (~21:20-22:00 UTC = Tue 4:20-5 PM ET, after the close; forty-first run for Dec 10-15)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 10 s or less. No new HQ messages
+(latest #3). /brain counts add up (146,790 graded = 36,838 real time + 109,952 practice ✓); Moving now's "vs S&P"
+betas back out sensibly (AMGN 0.46, TEVA 1.0, AAOI 4.2).
+Focus: Builder's new "bad days" line on the Portfolio risk card (20:30 entry). Locally (offline server, throwaway SQLite,
+MP_DEV_IV=1, clock forced open) at 390 and 375 with AMD/DAL/SPY shares, an NVDA $180 call x3 and a DAL $55/$50 bull put
+spread x13: VaR $2,174 = 13th worst of 252 (1 in 20) ✓, ES $3,225 = mean of worst 7 ✓; ES/VaR 1.48 vs 1.42 normal ✓;
+VaR below the linear 1.645 x 24.2%/sqrt(252) x $100k = $2,508, as a long call's convexity should make it ✓. Code
+read: shares x simple returns, options re-priced in full with unit_value, settling trades 0 ✓. Bull put spread card:
+$2.54 - $1.30 = $1.24 x 13 = $1,612 ✓, max loss $376 x 13 = $4,888 ✓, breakeven $53.76 ✓, Jun 17, 2027 Thursday
+expiry (Juneteenth observed Fri Jun 18) ✓; vol panel ±18.3% ✓, "mostly a bet on direction" (net vega 15% of gross) ✓.
+Close Call YES Dec 24 ($660/$690): breakeven $676.47 ✓, "settles at the close on Thu Dec 24 (1 pm ET, an early
+close)" ✓.
+Found: the footnote called the 97.5% expected shortfall "the measure banks report under Basel's rules" (and Methods
+"the measure Basel's market-risk rules (FRTB) use"). FRTB sets the 97.5% level, but banks compute it over a 10-day
+base horizon scaled up by liquidity horizons and calibrated to a stressed period; a one-day, past-year ES is not the
+figure a bank reports. An ex-bank risk reader would flag the claim.
+Changed: badDaysNote now says "97.5% is the level Basel's market-risk rules set for banks' expected shortfall, but banks
+measure it over 10 days or more and on a stressed period, so this one-day, past-year figure is not what a bank would
+report." Methods paragraph says the same (with "longer for harder-to-sell holdings"); risk.py comments match. Text only.
+Files: frontend/src/lib/badDays{.js,.test.mjs}, frontend/src/components/MethodsPage.jsx, backend/v4/risk.py.

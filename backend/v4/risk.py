@@ -14,7 +14,7 @@ measures do:
   next to the S&P 500 over the same days. That includes how the holdings move together, which beta alone doesn't.
 - bad days (2026-12-15): the same replay in dollars, read the way a bank's risk desk reads it (historical simulation):
   the one-day 95% value at risk (the k-th worst of the n days, k = ceil(5% of n): 13th of 252) and the 97.5% expected
-  shortfall (the average of the worst ceil(2.5% of n) days, 7 of 252: the measure Basel's FRTB rules use). Shares move
+  shortfall (the average of the worst ceil(2.5% of n) days, 7 of 252; 97.5% is Basel FRTB's level, though banks measure it over 10+ days on a stressed period). Shares move
   by their own return that day; practice options are repriced in full at that day's move (same vols, same day, as for
   the 10% fall), not by delta, so a spread's capped loss and a short option's curve show. Only the past year: a
   calm year understates the tail, and vols that jump on a bad day are not modelled.
@@ -46,7 +46,7 @@ MIN_RETURNS = 120   # matched daily returns needed before a stock's beta / volat
 MAX_TICKERS = 20    # distinct stocks looked up per portfolio load (each is one cached daily-bars request)
 SHOCK = -0.10       # "if the S&P 500 fell 10%"
 VAR_LEVEL = 0.95    # one-day value at risk: the loss beaten on 1 day in 20
-ES_LEVEL = 0.975    # expected shortfall: the average of the worst 1 day in 40 (Basel FRTB's level)
+ES_LEVEL = 0.975    # expected shortfall: the average of the worst 1 day in 40 (Basel FRTB's level; banks use 10+ days, stressed)
 
 
 def _returns(dates: list[str], closes: list[float], window: int = WINDOW) -> dict[str, float]:

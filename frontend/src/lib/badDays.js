@@ -29,8 +29,10 @@ export function badDaysLine(b) {
 export function badDaysNote(b, withOptions) {
   if (!b || !b.days) return null;
   return `Bad days: a one-day ${Math.round(b.var_level * 100)}% value at risk and ${(b.es_level * 100).toFixed(1)}% expected shortfall `
-    + `(the measure banks report under Basel's rules), by historical simulation: each of the past ${b.days} trading days `
+    + `by historical simulation: each of the past ${b.days} trading days `
     + `(${dayText(b.first_day)} to ${dayText(b.last_day)}) replayed on what you hold now, shares at their own move that day`
     + (withOptions ? ', options repriced in full at their stock\'s move (same volatilities), not by delta' : '')
-    + '. It only knows the past year: a calm year understates the tail, and it can\'t see a day worse than any in it.';
+    + `. ${(b.es_level * 100).toFixed(1)}% is the level Basel's market-risk rules set for banks' expected shortfall, but banks `
+    + 'measure it over 10 days or more and on a stressed period, so this one-day, past-year figure is not what a bank would report. '
+    + 'It only knows the past year: a calm year understates the tail, and it can\'t see a day worse than any in it.';
 }

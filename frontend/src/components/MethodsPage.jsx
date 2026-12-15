@@ -259,8 +259,10 @@ export default function MethodsPage() {
           each of the past year's trading days (up to 252) is replayed on what you hold now, shares at their own move
           that day and each options trade re-priced in full, with the same model and volatilities, at its stock's move
           that day (not by delta, so a spread's capped loss shows). The one-day 95% value at risk is the 13th-worst of
-          252 days (1 in 20); the 97.5% expected shortfall, the measure Basel's market-risk rules (FRTB) use, is the
-          average of the worst 7 (1 in 40). It only knows the past year: a calm year understates the tail, volatility
+          252 days (1 in 20); the 97.5% expected shortfall is the average of the worst 7 (1 in 40). 97.5% is the level
+          Basel's market-risk rules (FRTB) set for banks' expected shortfall, but banks measure it over 10 days or more
+          (longer for harder-to-sell holdings) and calibrate it to a stressed period, so this one-day figure on the past
+          year is not the number a bank would report. It only knows the past year: a calm year understates the tail, volatility
           that jumps on a bad day isn't modelled, and holdings with under 6 months of prices are left out, as for beta.</p>
         <p>A practice close pays that estimate, with no bid/ask cost. Tapping Close on an options trade also shows what a
           real close would get on the listed quotes for the same contracts (each leg you own sold at its bid, each you're
