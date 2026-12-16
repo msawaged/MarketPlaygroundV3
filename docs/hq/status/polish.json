@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-15T22:00:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off. Checked the Portfolio's new 'bad days' line (one-day value at risk and expected shortfall) by hand with shares, a call and a put spread: the numbers are right. Its footnote said this is 'the measure banks report under Basel's rules', which overstates it (banks measure it over 10+ days on a stressed period), so the footnote and the Methods page now say so plainly.",
+ "updated_at": "2026-12-16T01:00:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off. Re-checked the news feed's 'vs S&P' numbers, the Close Call odds and a bearish options card by hand: all right. The Brain page said its training runs used '11,408 graded calls' right next to '146,790 graded by the market' with no reason; it now says they are 90-day results, and that 'on probation' is that run's status, not the whole brain's.",
  "working_on": "Nothing open.",
- "next": "Keep walking signed-in screens; re-check dates and early-close wording around Christmas Eve (1 pm close) and the new year.",
+ "next": "Keep walking signed-in screens; re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and the new year.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

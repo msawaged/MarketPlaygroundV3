@@ -227,10 +227,12 @@ function eventText(e) {
     return { title: `The market graded ${e.n.toLocaleString()} picks`, sub: `${e.right.toLocaleString()} called right vs the S&P 500` };
   }
   if (e.kind === 'trained') {
-    const label = (STATUS[e.status] || STATUS.retired).label;
+    // The status is the run's own (a bare "On probation" read as the whole brain's), and n is the calls it trains on:
+    // only 90-day results (nn.LABEL_DAYS), which is why it is far below the "Graded by the market" count beside it.
+    const label = (STATUS[e.status] || STATUS.retired).label.toLowerCase();
     // Same graded calls as the run before: nothing new to learn from, so it's a re-check, not a new brain.
-    if (e.same_data) return { title: 'Re-checked the brain', sub: `Same ${Number(e.n || 0).toLocaleString()} graded calls as the run before, no new ones to learn from · ${label}` };
-    return { title: 'Retrained the brain', sub: `On ${Number(e.n || 0).toLocaleString()} graded calls · ${label}` };
+    if (e.same_data) return { title: 'Re-checked the brain', sub: `Same ${Number(e.n || 0).toLocaleString()} 90-day results as the run before, no new ones to learn from · this run: ${label}` };
+    return { title: 'Retrained the brain', sub: `On ${Number(e.n || 0).toLocaleString()} 90-day results · this run: ${label}` };
   }
   return { title: '', sub: '' };
 }
@@ -372,7 +374,7 @@ export default function BrainPage({ viewOnly = false }) {
           {[['Beliefs learned', c.beliefs, `${(c.beliefs_today || 0).toLocaleString()} today`],
             ['Companies it knows', c.companies, `${(c.picks || 0).toLocaleString()} ideas built`],
             ['Graded by the market', c.graded, c.graded_live != null ? `${c.graded_live.toLocaleString()} in real time, the rest practice` : `vs the S&P 500`],
-            ['Training runs', c.versions, latest ? `last ${ago(latest.at, now)}${sameRuns >= 2 ? `; the last ${sameRuns} on the same graded calls` : ''}` : 'first one soon']].map(([k, v, sub]) => (
+            ['Training runs', c.versions, latest ? `last ${ago(latest.at, now)}${sameRuns >= 2 ? `; the last ${sameRuns} on the same 90-day results` : ''}` : 'first one soon']].map(([k, v, sub]) => (
             <div key={k} className="rounded-2xl border border-slate-700/70 bg-slate-900/70 p-3.5">
               <div className="text-[11px] text-slate-400 font-semibold">{k}</div>
               <div className="mt-1 text-3xl font-extrabold tabular-nums"><CountUp value={v || 0} /></div>

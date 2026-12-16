@@ -5291,3 +5291,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   removing the render-blocking Google Fonts CSS and two outside connections. After: 0 axe violations, no console
   errors, no sideways scroll.
 - Files: site/** (all page heads, assets/style.css, assets/fonts/, README.md), docs/{agent_handoff.md,hq/status/web.json}.
+
+## 2026-12-16 ~01:00 UTC (Polish, key `polish`): Brain activity says its training runs use 90-day results
+- No new HQ messages (latest #3). Live walk clean; Moving now vs-S&P, Close Call teaser and a local Bear Put Spread
+  checked by hand: numbers right.
+- Wording only: "Re-checked the brain · Same N graded calls ... · On probation" sat beside "Graded by the market 146,790"
+  with no reason for the gap. Now "Same N 90-day results as the run before ... · this run: on probation"; the Training
+  runs tile says "on the same 90-day results". No numbers changed.
+- Files: frontend/src/components/BrainPage.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

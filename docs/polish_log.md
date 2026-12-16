@@ -4032,3 +4032,22 @@ Changed: badDaysNote now says "97.5% is the level Basel's market-risk rules set 
 measure it over 10 days or more and on a stressed period, so this one-day, past-year figure is not what a bank would
 report." Methods paragraph says the same (with "longer for harder-to-sell holdings"); risk.py comments match. Text only.
 Files: frontend/src/lib/badDays{.js,.test.mjs}, frontend/src/components/MethodsPage.jsx, backend/v4/risk.py.
+
+## 2026-12-16 (~00:25-01:00 UTC = Tue Dec 15 7:25-8 PM ET, after hours; forty-second run for Dec 10-16)
+
+Walked /welcome, /trending, /live, /story (all 6 slides), /account, /close-call, /brain, /methods, /hot-trades, /my,
+/hq, /terms, /privacy, /basket on the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every
+page in about 10 s or less. No new HQ messages (latest #3). Moving now: "vs S&P" adds up from the stored betas (DELL
+-0.2% - 2.9 x -1.3% = +3.6 ✓, PCG +2.5% - 0.1 x -1.3% = +2.6 ✓). Close Call teaser vs yesno_calls: XOM $149.62 / 51.6%
+-> "52% yes" ✓, Dec 24 "(1 pm close)" ✓. Methods' bill yields (1-mo 4.29%, 3-mo 4.39%, 4.37% continuous) match
+the Treasury curve and the late-Nov level (4.28/4.32%) ✓. Locally (offline server, throwaway SQLite, MP_DEV_IV=1):
+bearish "Limit my risk" $1,000 -> NVDA Bear Put Spread $160/$185 Mar 19, 2027: $13.88 - $4.37 = $9.51 -> $951 ✓,
+max gain $2,500 - $951 = $1,549 ✓, breakeven $175.49 ✓, narrowed from $157.50/$185 ($1,010) ✓.
+Found: /live and /brain activity read "Re-checked the brain · Same 11,408 graded calls as the run before ... · On
+probation" a few cards above "Graded by the market 146,790". Two different "graded calls" counts on one screen with no
+reason given (the brain trains only on 90-day results), and a bare "On probation" reads as the whole brain's status
+rather than that run's. The tile said "the last 24 on the same graded calls" too.
+Changed: activity lines now say "Same 11,408 90-day results as the run before, no new ones to learn from · this run: on
+probation" (and "On N 90-day results · this run: trusted" for a real retrain); the Training runs tile says "the last 24
+on the same 90-day results". Wording only.
+Files: frontend/src/components/BrainPage.jsx.
