@@ -270,7 +270,9 @@ export default function MethodsPage() {
           The periods are fixed in the code, the same for every account. Each is applied all at once, the way a risk desk
           runs a historical stress test: every stock moves by its own move over that period (adjusted closes, so
           dividends count), and a stock that didn't trade then moves by its beta times the S&amp;P's move, named on the
-          card. Options trades are re-priced in full at the moved price with today's volatilities and days left. In a real
+          card. The card's S&amp;P 500 column is SPY, the fund that tracks the index, on the same adjusted closes, so it
+          includes dividends and falls a little less than the index's own price did (25.4%, 10.3% and 18.9%). Options
+          trades are re-priced in full at the moved price with today's volatilities and days left. In a real
           fall implied volatility usually jumps, which would help options you own and hurt ones you're short; that isn't
           in these numbers. A period our price history doesn't reach is left out, not guessed.</p>
         <p>A practice close pays that estimate, with no bid/ask cost. Tapping Close on an options trade also shows what a

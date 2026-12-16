@@ -53,11 +53,13 @@ ES_LEVEL = 0.975    # expected shortfall: the average of the worst 1 day in 40 (
 # Past market falls replayed on today's holdings (historical stress scenarios, 2026-12-16). Fixed in code, before
 # looking at any account: the S&P 500's closing peak and trough of three big falls inside our 5 years of daily prices
 # (2022: 4,796.56 to 3,577.03; 2023: 4,588.96 to 4,117.37; 2025: 6,144.15 to 4,982.77). A period our data doesn't
-# reach is skipped, never guessed.
+# reach is skipped, never guessed. `index_pct` is the index's own price fall between those closes (fixed, from the
+# closes above); the card's S&P column is SPY on our adjusted closes (dividends in), a little smaller, so the note says
+# both (2026-12-16 polish: a bare "-24.x%" under "S&P 500" for 2022 read as a wrong number to anyone who knows -25.4%).
 STRESS_PERIODS = (
-    {"key": "tariffs-2025", "label": "2025 tariff sell-off", "start": "2025-02-19", "end": "2025-04-08"},
-    {"key": "rates-2023", "label": "2023 rate scare", "start": "2023-07-31", "end": "2023-10-27"},
-    {"key": "bear-2022", "label": "2022 bear market", "start": "2022-01-03", "end": "2022-10-12"},
+    {"key": "tariffs-2025", "label": "2025 tariff sell-off", "start": "2025-02-19", "end": "2025-04-08", "index_pct": -18.9},
+    {"key": "rates-2023", "label": "2023 rate scare", "start": "2023-07-31", "end": "2023-10-27", "index_pct": -10.3},
+    {"key": "bear-2022", "label": "2022 bear market", "start": "2022-01-03", "end": "2022-10-12", "index_pct": -25.4},
 )
 STRESS_MIN_FALL = -0.05   # sanity check on our own data: a "fall" where SPY's adjusted closes didn't drop 5% is skipped
 
@@ -320,7 +322,7 @@ def stress(measured: list[dict], bars: Callable, total: float, periods=None) -> 
             usd += d
             opt_usd += d
         out.append({"key": p["key"], "label": p["label"], "start": p["start"], "end": p["end"],
-                    "spy_pct": round(spy_move * 100, 1), "usd": round(usd), "pct": round(usd / total * 100, 1),
+                    "spy_pct": round(spy_move * 100, 1), "index_pct": p.get("index_pct"), "usd": round(usd), "pct": round(usd / total * 100, 1),
                     "options_usd": round(opt_usd), "by_beta": sorted(by_beta)})
     return out
 

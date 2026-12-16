@@ -5324,3 +5324,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{risk,yesno}.py, backend/v4/tests/test_risk.py, frontend/src/lib/stress{.js,.test.mjs},
   frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json,
   docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.
+
+## 2026-12-16 ~04:15 UTC (Polish, key `polish`): stress table's S&P column labelled as SPY, index falls quoted beside it
+- No new HQ messages (latest #3). Live walk clean. Stress periods' peak/trough closes verified against the record.
+- The "S&P 500" column is SPY on adjusted closes (dividends in): ~-24.5% for 2022 under a heading an expert reads as the
+  index's famous -25.4%. Now header "S&P 500 (SPY)", and `STRESS_PERIODS[*].index_pct` (fixed: -25.4/-10.3/-18.9,
+  a test recomputes them from the closes) is returned per row and quoted in the footnote and Methods. Numbers unchanged.
+- If you add a stress period, give it `index_pct` (the note skips rows without one).
+- Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, frontend/src/lib/stress{.js,.test.mjs},
+  frontend/src/components/{PracticePage,MethodsPage}.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

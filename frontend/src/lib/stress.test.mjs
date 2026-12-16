@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { stressWhen, stressPct, stressUsd, stressRows, stressNote, stressByBeta } from './stress.js';
+import { stressWhen, stressPct, stressUsd, stressRows, stressNote, stressByBeta, stressIndexNote } from './stress.js';
 
 const list = [
   { key: 'tariffs-2025', label: '2025 tariff sell-off', start: '2025-02-19', end: '2025-04-08', spy_pct: -18.7, usd: -4210, pct: -4.2, options_usd: -900, by_beta: [] },
@@ -20,4 +20,10 @@ assert.match(stressNote(list, true), /except CRWV, which didn't trade then/);
 assert.match(stressNote(list, true), /volatility usually jumps/);
 assert.doesNotMatch(stressNote(list, false), /volatilit/);
 assert.equal(stressNote([], true), null);
+// The S&P column is SPY with dividends; the note gives the index's own (famous) price falls beside it.
+assert.doesNotMatch(stressNote(list, true), /index's own price/);   // old rows without index_pct: nothing claimed
+const withIdx = list.map((s) => ({ ...s, index_pct: s.key === 'bear-2022' ? -25.4 : -18.9 }));
+assert.equal(stressIndexNote(withIdx), ". The S&P 500 column is SPY, the fund that tracks the index, with its dividends, so it falls a little less than the index's own price, which fell 18.9% (2025 tariff sell-off) and 25.4% (2022 bear market)");
+assert.match(stressNote(withIdx, false), /which fell 18\.9% \(2025 tariff sell-off\) and 25\.4% \(2022 bear market\)\. The periods were fixed/);
+assert.equal(stressIndexNote([{ ...list[0], index_pct: null }]), '');
 console.log('stress ok');

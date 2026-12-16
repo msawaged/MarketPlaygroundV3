@@ -4051,3 +4051,24 @@ Changed: activity lines now say "Same 11,408 90-day results as the run before, n
 probation" (and "On N 90-day results · this run: trusted" for a real retrain); the Training runs tile says "the last 24
 on the same 90-day results". Wording only.
 Files: frontend/src/components/BrainPage.jsx.
+
+## 2026-12-16 (~03:25-04:15 UTC = Tue Dec 15 10:25-11:15 PM ET, overnight session; forty-third run for Dec 10-16)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 11 s or less. No new HQ messages
+(latest #3). Focus: Builder's new "Past market falls" stress table on the Portfolio risk card (02:30 entry). Peak and
+trough closes in STRESS_PERIODS checked against the record: 2022 4,796.56 (Jan 3) -> 3,577.03 (Oct 12) ✓, 2023
+4,588.96 (Jul 31) -> 4,117.37 (Oct 27) ✓, 2025 6,144.15 (Feb 19) -> 4,982.77 (Apr 8) ✓. Code read: shares x own
+adjusted move, beta fallback named, options re-priced in full, settling trades 0 ✓.
+Found: the table's "S&P 500" column is SPY on our dividend-adjusted closes, so the 2022 row reads about -24.5% (the
+Builder's own test fixture uses -24.5) under a heading of "S&P 500", for a fall everyone in finance knows as -25.4%
+(-10.0% vs -10.3% for 2023). An expert would take it for a wrong number.
+Changed: STRESS_PERIODS carry `index_pct` (the index's own price fall from the closes in the comment: -25.4, -10.3,
+-18.9; a test recomputes them) and `risk.stress` returns it. The column header is "S&P 500 (SPY)" and the footnote adds
+"The S&P 500 column is SPY, the fund that tracks the index, with its dividends, so it falls a little less than the
+index's own price, which fell 18.9% (2025 tariff sell-off), 10.3% (2023 rate scare) and 25.4% (2022 bear market)".
+Methods paragraph says the same. No number in the table changed. Checked locally (offline server, throwaway SQLite,
+clock open, guard off for layout only) at 390 and 375: header fits on one line, no sideways scroll, no page errors.
+Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, frontend/src/lib/stress{.js,.test.mjs},
+frontend/src/components/{PracticePage,MethodsPage}.jsx.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (561 passed).

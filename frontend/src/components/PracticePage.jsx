@@ -381,7 +381,7 @@ function RiskCard({ r }) {
             <thead>
               <tr className="text-slate-500 text-left">
                 <th className="font-semibold pb-1">Period</th>
-                <th className="font-semibold pb-1 text-right">S&amp;P 500</th>
+                <th className="font-semibold pb-1 text-right">S&amp;P 500 (SPY)</th>
                 <th className="font-semibold pb-1 text-right">Your account</th>
               </tr>
             </thead>

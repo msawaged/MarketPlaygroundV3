@@ -40,12 +40,24 @@ export function stressByBeta(list) {
   return out;
 }
 
+// "the index's own price fell 25.4% (2022 bear market) and 18.9% (2025 tariff sell-off)": the famous numbers, which the
+// S&P column (SPY with dividends, on the same prices as your stocks) comes in a little under.
+export function stressIndexNote(list) {
+  const rows = (list || []).filter((s) => Number.isFinite(Number(s.index_pct)) && s.index_pct != null);
+  if (!rows.length) return '';
+  const parts = rows.map((s) => `${Math.abs(Number(s.index_pct)).toFixed(1)}% (${s.label})`);
+  const said = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `. The S&P 500 column is SPY, the fund that tracks the index, with its dividends, so it falls a little less than `
+    + `the index's own price, which fell ${said}`;
+}
+
 export function stressNote(list, withOptions) {
   if (!list?.length) return null;
   const late = stressByBeta(list);
   return 'Past market falls: each period from the S&P 500\'s closing peak to its low, applied to what you hold now all at once '
     + '(a historical stress test), each stock at its own move over that period (dividends included)'
     + (late.length ? `, except ${late.join(', ')}, which didn't trade then and moves by its beta times the S&P's move` : '')
+    + stressIndexNote(list)
     + (withOptions ? '. Options are repriced in full at the moved price with today\'s volatilities and days left; in a real fall '
       + 'volatility usually jumps, which helps options you own and hurts ones you\'re short, and isn\'t counted here' : '')
     + '. The periods were fixed in advance, not picked to make anyone look good or bad. Past falls, not a forecast.';

@@ -223,6 +223,7 @@ def test_stress_replays_past_falls_on_todays_holdings(monkeypatch):
     s = r["stress"][0]
     spy = move("SPY")
     assert s["spy_pct"] == round(spy * 100, 1)
+    assert s["index_pct"] is None                            # only the fixed real periods carry the index's own fall
     late_beta = next(x for x in r["rows"] if x["ticker"] == "LATE")["beta"]
     assert s["by_beta"] == ["LATE"]                          # no closes on the start day: moved by its beta, named
     opt = (po.unit_value(SPREAD, 600.0 * (1 + move("HI")), 0.3) - po.unit_value(SPREAD, 600.0, 0.3)) * 2
@@ -233,6 +234,13 @@ def test_stress_replays_past_falls_on_todays_holdings(monkeypatch):
     deep = risk.stress([{"_t": "HI", "beta": 2.0, "_o": o, "_w": 0.0}], bars, 100000,
                        periods=[{"key": "x", "label": "x", "start": DATES[0], "end": DATES[-1]}])
     assert deep[0]["usd"] >= -o["value"] - 1
+
+
+def test_stress_periods_index_falls_match_their_closes():
+    # The S&P 500's own price falls the card's note quotes beside SPY (with dividends): from the closes in the comment.
+    want = {"bear-2022": 3577.03 / 4796.56, "rates-2023": 4117.37 / 4588.96, "tariffs-2025": 4982.77 / 6144.15}
+    for p in risk.STRESS_PERIODS:
+        assert p["index_pct"] == round((want[p["key"]] - 1) * 100, 1)
 
 
 def test_stress_skips_a_fall_our_data_does_not_show():
