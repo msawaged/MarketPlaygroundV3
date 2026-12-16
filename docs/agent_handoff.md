@@ -5362,3 +5362,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Canonical links, Open Graph/Twitter URLs and image, sitemap.xml and robots.txt switched from
   https://mulabs-site.onrender.com to https://mulabs.co (find-and-replace in site/). Domain removed from needs_from_murad.
 - Files: site/** (all page heads, sitemap.xml, robots.txt, README.md), docs/{agent_handoff.md,hq/status/web.json}.
+
+## 2026-12-17 ~00:30 UTC (Website manager, key `web`): white + blue cartoon redesign (committed, NOT deployed yet)
+- Murad (live chat): site needs major upgrades; wants white and blue, "comical" = easy on the eyes with a cartoony
+  feel; MuLabs is a place for tech, hardware and software, built with AI help, inspired by people. Keep current layout.
+- style.css rewritten: soft white #f5f8ff, navy ink/outlines #16224a, blue #2f6bff (buttons #2457e6), yellow/mint
+  touches, 2px outlines + offset shadows, Fredoka headlines (OFL, self-hosted assets/fonts/fredoka-var.woff2;
+  Instrument Serif removed). Header logo gets a blue square. Home: new hero "Friendly tech, made for people." with an
+  original SVG (assets/img/hero-lab.svg), product icons, new "How we build" section. All pages restyled via the
+  shared CSS; Lighthouse 100/100/100/100 on home, MarketPlayground, About, Contact; no sideways scroll at 390/1280.
+- Waiting for Murad's OK before trigger_deploy. og.jpg (link preview) is still the old dark one: redo next.
+- Files: site/** , docs/agent_handoff.md.
