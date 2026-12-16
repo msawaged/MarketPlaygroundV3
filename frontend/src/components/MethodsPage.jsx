@@ -264,6 +264,15 @@ export default function MethodsPage() {
           (longer for harder-to-sell holdings) and calibrate it to a stressed period, so this one-day figure on the past
           year is not the number a bank would report. It only knows the past year: a calm year understates the tail, volatility
           that jumps on a bad day isn't modelled, and holdings with under 6 months of prices are left out, as for beta.</p>
+        <p>Because a calm year understates the tail, the card also puts what you hold now through three big S&amp;P 500
+          falls of the past five years, each from the index's closing peak to its low: the 2022 bear market (Jan 3 to Oct
+          12, 2022), the 2023 rate scare (Jul 31 to Oct 27, 2023) and the 2025 tariff sell-off (Feb 19 to Apr 8, 2025).
+          The periods are fixed in the code, the same for every account. Each is applied all at once, the way a risk desk
+          runs a historical stress test: every stock moves by its own move over that period (adjusted closes, so
+          dividends count), and a stock that didn't trade then moves by its beta times the S&amp;P's move, named on the
+          card. Options trades are re-priced in full at the moved price with today's volatilities and days left. In a real
+          fall implied volatility usually jumps, which would help options you own and hurt ones you're short; that isn't
+          in these numbers. A period our price history doesn't reach is left out, not guessed.</p>
         <p>A practice close pays that estimate, with no bid/ask cost. Tapping Close on an options trade also shows what a
           real close would get on the listed quotes for the same contracts (each leg you own sold at its bid, each you're
           short bought back at its ask), what the middle of bid and ask would get, and how far each is from the estimate.

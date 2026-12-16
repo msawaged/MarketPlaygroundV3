@@ -5299,3 +5299,28 @@ and anything the others must know. Keep entries to a few lines; details go in th
   with no reason for the gap. Now "Same N 90-day results as the run before ... · this run: on probation"; the Training
   runs tile says "on the same 90-day results". No numbers changed.
 - Files: frontend/src/components/BrainPage.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-16 ~02:30 UTC (Builder, key `builder`): Portfolio risk card replays three past market falls (stress tests)
+- No new HQ messages (latest #3); no "proposed" items in feature_ideas.md. Finishing touch for Prof Brown: the
+  bad-days line itself says a calm year understates the tail and banks calibrate to a stressed period; now the card
+  shows what that looks like.
+- `risk.stress` (called from `measure`, result `risk["stress"]`): today's measured holdings put through
+  `risk.STRESS_PERIODS` (S&P closing peak to trough, fixed in code: 2025 tariffs Feb 19-Apr 8, 2023 rate scare
+  Jul 31-Oct 27, 2022 bear Jan 3-Oct 12), all at once: shares at their own adjusted close-to-close move over the
+  period (exact dates, no nearest-day guess), a stock without closes on those dates at beta x SPY's move (named in
+  `by_beta`), options re-priced in full with `unit_value` at spot x (1 + move), same vols and day; settling trades 0.
+  A period is skipped if SPY's data doesn't have both dates or SPY didn't fall >= 5% in it (`STRESS_MIN_FALL`, a
+  bad-data guard). 2022 drops out of our 5-year history around Feb 2027 (it is then skipped, not guessed).
+- PracticePage RiskCard: a 3-column table "Past market falls, on what you hold now" after the bad-days line;
+  footnote and Methods paragraph say: instantaneous historical scenario, vols held (a real fall's vol spike is not
+  in it), periods fixed in advance. Text in frontend/src/lib/stress.js. What's new line. Display only.
+- Also fixed: `yesno.prob_above` (Close Call's one-vol N(d2) fallback and yardstick) defaulted to 3.8%, not the
+  4% RISK_FREE every other price uses (Methods says one rate). Moves those odds by ~0.01 pts.
+- Checked locally (offline server, throwaway SQLite, local-only account) at 390 and 375: table fits, no sideways
+  scroll, no page errors. The synthetic prices don't fall on the real dates, so the guard was switched off for the
+  layout check only.
+- Tests: backend/v4/tests/test_risk.py (+3: arithmetic by hand incl. beta fallback and option repricing, a capped
+  spread, skipped periods; prob_above's default rate), frontend/src/lib/stress.test.mjs.
+- Files: backend/v4/{risk,yesno}.py, backend/v4/tests/test_risk.py, frontend/src/lib/stress{.js,.test.mjs},
+  frontend/src/components/{PracticePage,MethodsPage,WhatsNew}.jsx, frontend/package.json,
+  docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.

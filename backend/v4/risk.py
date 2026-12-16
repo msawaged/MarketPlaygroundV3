@@ -18,6 +18,9 @@ measures do:
   by their own return that day; practice options are repriced in full at that day's move (same vols, same day, as for
   the 10% fall), not by delta, so a spread's capped loss and a short option's curve show. Only the past year: a
   calm year understates the tail, and vols that jump on a bad day are not modelled.
+- past market falls (2026-12-16): the answer to "a calm year understates the tail". Today's holdings put through the
+  S&P 500's three big falls of the past five years (STRESS_PERIODS, fixed peak and trough dates), all at once: each stock at
+  its own move over that period, options repriced in full at it (same vols, so a volatility spike is not in it).
 
 How it's measured (daily closes only, no look-ahead: everything is backward-looking from today's holdings):
 - beta and volatility use the last 252 sessions of daily returns matched to SPY's dates; under 120 matched returns
@@ -47,6 +50,16 @@ MAX_TICKERS = 20    # distinct stocks looked up per portfolio load (each is one 
 SHOCK = -0.10       # "if the S&P 500 fell 10%"
 VAR_LEVEL = 0.95    # one-day value at risk: the loss beaten on 1 day in 20
 ES_LEVEL = 0.975    # expected shortfall: the average of the worst 1 day in 40 (Basel FRTB's level; banks use 10+ days, stressed)
+# Past market falls replayed on today's holdings (historical stress scenarios, 2026-12-16). Fixed in code, before
+# looking at any account: the S&P 500's closing peak and trough of three big falls inside our 5 years of daily prices
+# (2022: 4,796.56 to 3,577.03; 2023: 4,588.96 to 4,117.37; 2025: 6,144.15 to 4,982.77). A period our data doesn't
+# reach is skipped, never guessed.
+STRESS_PERIODS = (
+    {"key": "tariffs-2025", "label": "2025 tariff sell-off", "start": "2025-02-19", "end": "2025-04-08"},
+    {"key": "rates-2023", "label": "2023 rate scare", "start": "2023-07-31", "end": "2023-10-27"},
+    {"key": "bear-2022", "label": "2022 bear market", "start": "2022-01-03", "end": "2022-10-12"},
+)
+STRESS_MIN_FALL = -0.05   # sanity check on our own data: a "fall" where SPY's adjusted closes didn't drop 5% is skipped
 
 
 def _returns(dates: list[str], closes: list[float], window: int = WINDOW) -> dict[str, float]:
@@ -206,6 +219,12 @@ def measure(portfolio: dict, bars: Optional[Callable] = None) -> Optional[dict]:
             except Exception as e:  # never let the tail numbers break the card
                 print(f"[risk] bad days: {e}")
                 out["bad_days"] = None
+    out["stress"] = []
+    if measured:
+        try:
+            out["stress"] = stress(measured, bars, total)
+        except Exception as e:  # never let the scenarios break the card
+            print(f"[risk] stress: {e}")
 
     for r in rows:
         r.pop("_w", None)
@@ -239,6 +258,70 @@ def _replay_usd(measured: list[dict], series: dict, days: list[str], total: floa
         base = unit_value(legs, spot, vol, on=on)
         for i, d in enumerate(days):
             out[i] += (unit_value(legs, spot * max(0.01, 1.0 + rets[d]), vol, on=on) - base) * n
+    return out
+
+
+def _close_on(dates: list[str], closes: list[float], day: str) -> Optional[float]:
+    """The close on exactly `day` (no nearest-day guess: a period starts and ends on its own sessions)."""
+    try:
+        c = closes[dates.index(day)]
+    except (ValueError, IndexError):
+        return None
+    return float(c) if c and c > 0 else None
+
+
+def stress(measured: list[dict], bars: Callable, total: float, periods=None) -> list[dict]:
+    """Past market falls replayed on today's measured holdings, all at once (an instantaneous historical scenario, the
+    way a risk desk runs one): each holding moves by its own stock's close-to-close move over the period (adjusted
+    closes, so dividends count); a stock that didn't trade then moves by its beta x the S&P's move and is named.
+    Practice options are repriced in full at the moved stock price (same marks, same vols, same day), like the 10% fall
+    and bad days. Trades waiting for their settlement close move by 0. A period SPY's data doesn't cover, or where SPY's adjusted closes didn't fall at least 5% (bad data), is skipped."""
+    from .practice_options import unit_value
+    on = market.today()
+    periods = STRESS_PERIODS if periods is None else periods
+    sd, sc = bars(SYMBOL)
+    own: dict[str, tuple] = {}
+    out = []
+    for p in periods:
+        a, b = _close_on(sd, sc, p["start"]), _close_on(sd, sc, p["end"])
+        if not (a and b):
+            continue
+        spy_move = b / a - 1.0
+        if spy_move > STRESS_MIN_FALL:   # the data disagrees with the history the period was fixed from: don't show it
+            print(f"[risk] stress {p['key']}: SPY moved {spy_move:+.1%} in our data; skipped")
+            continue
+        usd = opt_usd = 0.0
+        by_beta: list[str] = []
+        for r in measured:
+            t = r["_t"]
+            if t not in own:
+                try:
+                    own[t] = bars(t)
+                except Exception:
+                    own[t] = ([], [])
+            a1, b1 = _close_on(*own[t], p["start"]), _close_on(*own[t], p["end"])
+            if a1 and b1:
+                move = b1 / a1 - 1.0
+            else:
+                move = r["beta"] * spy_move
+                if t not in by_beta:
+                    by_beta.append(t)
+            o = r.get("_o")
+            if o is None:
+                usd += r["_w"] * total * move
+                continue
+            if o.get("settling"):
+                continue
+            legs, n = o.get("legs") or [], float(o.get("contracts") or 0)
+            vol, spot = float(o.get("pricing_vol") or 0), float(o["spot"])
+            if not legs or n <= 0 or vol <= 0:
+                continue
+            d = (unit_value(legs, spot * max(0.01, 1.0 + move), vol, on=on) - unit_value(legs, spot, vol, on=on)) * n
+            usd += d
+            opt_usd += d
+        out.append({"key": p["key"], "label": p["label"], "start": p["start"], "end": p["end"],
+                    "spy_pct": round(spy_move * 100, 1), "usd": round(usd), "pct": round(usd / total * 100, 1),
+                    "options_usd": round(opt_usd), "by_beta": sorted(by_beta)})
     return out
 
 

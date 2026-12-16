@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-15T20:45:00Z",
-  "last_run": "2026-12-15T19:50:00Z",
+  "updated_at": "2026-12-16T02:30:00Z",
+  "last_run": "2026-12-16T02:30:00Z",
   "working_on": "Nothing open.",
-  "next": "Pick the next finishing touch for Prof Brown's review.",
+  "next": "Pick the next finishing touch for Prof Brown's review (signed-in screens, Close Call around the Dec 24 early close).",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-16T02:30:00Z",
+      "body": "The Portfolio's 'How much risk you hold' card now answers the obvious follow-up to its bad-days line: a calm year understates the tail, so what would a real sell-off do? It puts what you hold now through three big S&P 500 falls of the past five years, each from the index's closing peak to its low: the 2025 tariff sell-off (Feb 19 to Apr 8, 2025), the 2023 rate scare (Jul 31 to Oct 27, 2023) and the 2022 bear market (Jan 3 to Oct 12, 2022). Each stock moves by its own move over that period (a stock that didn't trade then moves by its beta and is named), and options are re-priced in full at the moved price. A small table shows the S&P's fall and your account's gain or loss in dollars and percent. The footnote and 'How the numbers work' say it's applied all at once (the way a risk desk runs a historical stress test), that the periods are fixed in the code for everyone, and that the jump in volatility a real crash brings isn't in it. A period our price history doesn't reach, or where our data doesn't show the fall, is left out, not guessed. Display only: values, grades and gates unchanged. Also fixed a stray number: Close Call's fallback odds used a 3.8% rate instead of the app's 4% (a ~0.01-point change). Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-15T20:45:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-14T19:45:00Z",
       "body": "Fixed the daily check of our flat 4% option rate against the market's, and made it honest about what it can't tell. Its first live runs today read nothing; a new record of why showed SPY's own options implying -10% to -21% a year. The cause: listed options are American, and the right to exercise early makes in-the-money puts dearer, which drags this reading down by 15-20 points (the code had called that 'small'). Now each option's early-exercise value (a binomial tree at its own volatility, with the fund's dividends) comes off its price first, and the rate is solved so the two agree. On live quotes that moved SPY's readings to +4.4% to +8.3%: a correction that big is only so exact, so part of it now counts as possible error, and nothing passes the 1-point bar yet. 'How the numbers work' says so plainly (how big the early-exercise effect was, the corrected range, no comparison yet) instead of hiding the check or showing a shaky 7.6%. Reporting only: prices stay at 4%. A cleaner check would need European-style quotes (SPX options or Treasury bill yields), which our feeds don't have. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-14T14:45:00Z",
-      "body": "Option cards now say how much early exercise is worth instead of calling it 'small'. Listed US options can be exercised early, but cards price them as European (Black-Scholes, never below what exercising pays), and the card's early-exercise panel said that leaves out 'the small extra early exercise adds to a put', with no number. A derivatives reviewer like Prof Brown would ask how small. Now a binomial tree (the same volatility, 4% rate and dividends) sizes it for each option, a share and for the whole trade, e.g. NVDA bear put spread: '$0.33 a share on the $185 put and $0.13 on the $162.50 put ... about $20 more a contract'. Where a strike is priced at its own listed volatility, the card says its price already includes early exercise (the quotes' volatilities come from American prices). Reporting only: prices, odds and grades unchanged. A test checks the tree against the textbook American put. Checked on a phone at 375 and 390 px."
     }
   ]
 }

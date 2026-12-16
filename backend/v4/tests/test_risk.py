@@ -200,3 +200,54 @@ def test_bad_days_replays_shares_in_dollars_and_reprices_options_in_full():
     s = _opt("HI", SPREAD, 1, 600.0, 0.3, settling=True)
     r = risk.measure(_pf([{"ticker": "HI", "market_value": 10000}], 100000, 89000, opts=[s]), bars)
     assert r["bad_days"]["worst_usd"] == round(-10000 * worst)
+
+
+def test_stress_replays_past_falls_on_todays_holdings(monkeypatch):
+    from backend.v4 import practice_options as po
+    a, b = DATES[100], DATES[140]          # a past "fall": HI and LO at their own moves between these closes
+    monkeypatch.setattr(risk, "STRESS_MIN_FALL", 1.0)   # the synthetic market may rise here: test the arithmetic
+    monkeypatch.setattr(risk, "STRESS_PERIODS", ({"key": "k", "label": "A fall", "start": a, "end": b},
+                                                 {"key": "old", "label": "Before our data", "start": "2019-01-02", "end": "2019-06-03"}))
+    def move(t):
+        d, c = SERIES[t]
+        return c[d.index(b)] / c[d.index(a)] - 1
+    o = _opt("HI", SPREAD, 2, 600.0, 0.3)
+    late = {"ticker": "LATE", "market_value": 5000, "position_type": "long"}
+    series = dict(SERIES, LATE=(DATES[120:], _closes([0.003] * (N - 121))))  # listed after the fall began
+    monkeypatch.setitem(SERIES, "LATE", series["LATE"])
+    pf = _pf([{"ticker": "HI", "market_value": 30000, "position_type": "long"},
+              {"ticker": "LO", "market_value": 10000, "position_type": "short"}, late],
+             100000, 100000 - 45000 - o["value"], opts=[o])
+    r = risk.measure(pf, bars)
+    assert [s["key"] for s in r["stress"]] == ["k"]          # a period the data doesn't reach is skipped
+    s = r["stress"][0]
+    spy = move("SPY")
+    assert s["spy_pct"] == round(spy * 100, 1)
+    late_beta = next(x for x in r["rows"] if x["ticker"] == "LATE")["beta"]
+    assert s["by_beta"] == ["LATE"]                          # no closes on the start day: moved by its beta, named
+    opt = (po.unit_value(SPREAD, 600.0 * (1 + move("HI")), 0.3) - po.unit_value(SPREAD, 600.0, 0.3)) * 2
+    want = 30000 * move("HI") - 10000 * move("LO") + 5000 * late_beta * spy + opt
+    assert s["usd"] == round(want) and s["options_usd"] == round(opt)
+    assert s["pct"] == round(want / 100000 * 100, 1)
+    # a long call spread can't lose more than it's worth, however big the fall
+    deep = risk.stress([{"_t": "HI", "beta": 2.0, "_o": o, "_w": 0.0}], bars, 100000,
+                       periods=[{"key": "x", "label": "x", "start": DATES[0], "end": DATES[-1]}])
+    assert deep[0]["usd"] >= -o["value"] - 1
+
+
+def test_stress_skips_a_fall_our_data_does_not_show():
+    d, c = SERIES["SPY"]
+    up = next((i, j) for i in range(1, N) for j in range(i + 5, N) if c[j] / c[i] - 1 > 0.01)
+    per = [{"key": "up", "label": "x", "start": d[up[0]], "end": d[up[1]]}]
+    assert risk.stress([{"_t": "HI", "beta": 2.0, "_w": 0.3}], bars, 100000, periods=per) == []
+    lo = min(range(N), key=lambda k: c[k])
+    hi = max(range(lo), key=lambda k: c[k]) if lo else None
+    if hi is not None and c[lo] / c[hi] - 1 <= risk.STRESS_MIN_FALL:
+        got = risk.stress([{"_t": "HI", "beta": 2.0, "_w": 0.3}], bars, 100000,
+                          periods=[{"key": "dn", "label": "x", "start": d[hi], "end": d[lo]}])
+        assert got and got[0]["usd"] < 0
+
+
+def test_close_call_one_vol_odds_use_the_apps_one_rate():
+    from backend.v4 import strategy, yesno
+    assert yesno.prob_above(100, 103, 30 / 365, 0.25) == yesno.prob_above(100, 103, 30 / 365, 0.25, rate=strategy.RISK_FREE)

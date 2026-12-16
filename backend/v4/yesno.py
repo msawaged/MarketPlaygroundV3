@@ -772,8 +772,12 @@ def _ncdf(x: float) -> float:
     return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
 
 
-def prob_above(spot: float, level: float, years: float, vol: float, rate: float = 0.038) -> float:
-    """Chance the stock finishes above `level` (risk-neutral N(d2))."""
+def prob_above(spot: float, level: float, years: float, vol: float, rate: Optional[float] = None) -> float:
+    """Chance the stock finishes above `level` (risk-neutral N(d2)), at the app's one rate (strategy.RISK_FREE) unless
+    `rate` is given. (Until 2026-12-16 the default was a stray 3.8%, beside the 4% every other price uses.)"""
+    if rate is None:
+        from .strategy import RISK_FREE
+        rate = RISK_FREE
     if spot <= 0 or level <= 0:
         return 0.5
     if years <= 0 or vol <= 0:

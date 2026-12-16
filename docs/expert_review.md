@@ -100,6 +100,12 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   `risk._replay_usd`): shares at their own daily return, options fully re-priced at each day's stock move (same
   marks and vols, not delta-normal), k-th worst with k = ceil(5% n), ES the mean of the worst ceil(2.5% n). Labelled:
   past year only, vols held. Display only.
+  Done 2026-12-16 (Builder): stress tests. Because a calm year understates the tail, the risk card also replays
+  today's holdings through three S&P 500 peak-to-trough falls fixed in code (`risk.STRESS_PERIODS`: 2022 bear
+  Jan 3-Oct 12, 2023 rate scare Jul 31-Oct 27, 2025 tariffs Feb 19-Apr 8), all at once: each stock at its own
+  adjusted move over the period, beta x SPY's move if it didn't trade then (named), options fully re-priced at the
+  moved price (same vols and days: no vol spike, said so). Skipped if our data doesn't reach it or SPY didn't fall 5%
+  in it. Display only. Also: Close Call's one-vol N(d2) (`yesno.prob_above`) now uses RISK_FREE (it had a stray 3.8%).
 - **Probability of profit.** Done 2026-12-05 (Builder): option cards show the risk-neutral chances of ending with a
   gain, at max gain and at max loss (`strategy.expiry_odds`), read from the card's own vols: one-vol cards are lognormal
   at that vol; per-strike cards use a straight line through the legs' vols (flat outside) with the digital's skew term,

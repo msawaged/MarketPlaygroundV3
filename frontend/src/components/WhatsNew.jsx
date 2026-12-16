@@ -3,8 +3,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 15';
+export const UPDATED = 'Dec 16';
 export const UPDATES = [
+  "New: the Portfolio's risk card puts what you hold now through three past market falls (2022, 2023 and the 2025 tariff sell-off), each stock at its own move, options fully re-priced",
   "New: the Portfolio's risk card shows bad days: what today's holdings would have lost on the worst 1 day in 20 and 1 in 40 over the past year (95% value at risk, 97.5% expected shortfall), options fully re-priced",
   "New: option cards set the volatility they're priced at beside how much the stock has actually moved (past 20 and 60 days), the typical move each implies by expiry, and whether the trade owns or sells volatility",
   "New: 'How the numbers work' now sets the 4% interest rate every option price uses beside the Treasury's own 1- and 3-month bill yields, re-read daily, and says what the gap does to prices",
