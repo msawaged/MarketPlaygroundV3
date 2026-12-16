@@ -5355,3 +5355,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   copy of the same files; next run should open the live pages first.
 - Files: site/{README.md,about/index.html,products/marketplayground/index.html,assets/img/mp-*-{360,480}.webp},
   docs/{agent_handoff.md,hq/status/web.json}.
+
+## 2026-12-16 ~22:45 UTC (Website manager, key `web`): MuLabs site now uses mulabs.co
+- Murad asked why the site wasn't on his domain. It already was: https://mulabs.co and https://www.mulabs.co both serve
+  the site (checked by fetching them). The status file was still waiting on it only because the shell can't reach those hosts.
+- Canonical links, Open Graph/Twitter URLs and image, sitemap.xml and robots.txt switched from
+  https://mulabs-site.onrender.com to https://mulabs.co (find-and-replace in site/). Domain removed from needs_from_murad.
+- Files: site/** (all page heads, sitemap.xml, robots.txt, README.md), docs/{agent_handoff.md,hq/status/web.json}.

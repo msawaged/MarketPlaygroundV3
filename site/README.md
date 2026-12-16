@@ -14,8 +14,8 @@ commit site changes with "[skip render]" and deploy only this site with Render t
 ## Search and link previews
 - Every page head has a canonical link, Open Graph/Twitter tags (preview image `assets/img/og.jpg`, 1200x630) and the
   icon `assets/img/apple-touch-icon.png`; `favicon.ico`, `sitemap.xml` and `robots.txt` sit at the root.
-- They use the full address https://mulabs-site.onrender.com. When mulabs.co is connected, replace that address
-  everywhere in `site/` (one find-and-replace) and redeploy. A new page needs the same head tags and a sitemap line.
+- They use the full address https://mulabs.co (connected Dec 2026; www.mulabs.co and mulabs-site.onrender.com serve the
+  same files). A new page needs the same head tags and a sitemap line.
 
 ## Fonts and accessibility
 - The headline font (Instrument Serif, SIL Open Font License) is served from `assets/fonts/` and preloaded in every page

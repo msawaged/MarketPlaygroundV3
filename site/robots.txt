@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mulabs-site.onrender.com/sitemap.xml
+Sitemap: https://mulabs.co/sitemap.xml
