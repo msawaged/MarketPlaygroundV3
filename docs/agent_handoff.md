@@ -5343,13 +5343,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/strategy.py, backend/v4/tests/test_fit_budget_narrow.py, docs/{polish_log,agent_handoff}.md,
   docs/hq/status/polish.json.
 
-## 2026-12-16 ~15:30 UTC (Website manager, key `web`): MuLabs site speed check, smaller screenshots on phones
+## 2026-12-16 ~22:20 UTC (Website manager, key `web`): MuLabs site speed check, smaller screenshots on phones
 - No new HQ messages (latest #3). Lighthouse (mobile) on all 7 pages: performance/accessibility/best practices/SEO
   all 100 except About SEO 92 (a "Learn more" link) and the MarketPlayground page wasting ~46 KB on oversized screenshots.
 - Fixed: screenshots now have 360/480/600 wide copies with srcset+sizes and lazy loading (page 164 -> 136 KB in
   Lighthouse mobile; a 390 phone at 1x loads ~67 KB of screenshots instead of ~126 KB); About link reads
   "More about MarketPlayground". After: all four scores 100 on both pages, no sideways scroll at 390/1280, no console errors.
 - Left as is: cache lifetime and compression come from Render's static hosting, not from site files.
-- This session's shell could not reach mulabs-site.onrender.com or mulabs.co (network allowlist); checks ran on a local copy.
+- Deployed (dep-dchgu6ifngtc73ef8blg, live at 22:23 UTC on commit 672410c). This session could not open mulabs-site.onrender.com
+  or mulabs.co (shell network allowlist; page fetch needed an approval nobody was there to give), so checks ran on a local
+  copy of the same files; next run should open the live pages first.
 - Files: site/{README.md,about/index.html,products/marketplayground/index.html,assets/img/mp-*-{360,480}.webp},
   docs/{agent_handoff.md,hq/status/web.json}.
