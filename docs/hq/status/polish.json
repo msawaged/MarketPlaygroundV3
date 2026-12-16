@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-16T04:15:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off. Checked the Portfolio's new 'past market falls' table: its dates are the real S&P peaks and lows, but the column called 'S&P 500' was really the SPY fund with dividends, so 2022 showed about -24.5% instead of the famous -25.4%. It's now labelled 'S&P 500 (SPY)' and the note gives the index's own falls beside it.",
+ "updated_at": "2026-12-16T16:00:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off, the numbers add up. On an options card, the note explaining why it switched to a cheaper trade quoted a cost ($5,418) for a different strike than the one on the card, so it looked wrong. It now says what that cost is made of (cash for 100 shares at $55, less the $82 the put collects).",
  "working_on": "Nothing open.",
- "next": "Keep walking signed-in screens; re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and the new year.",
+ "next": "Keep walking signed-in screens; re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and New Year's Day.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

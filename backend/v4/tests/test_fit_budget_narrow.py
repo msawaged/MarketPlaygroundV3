@@ -67,3 +67,20 @@ def test_max_width_never_below_one_step_or_above_usual():
     usual = strategy.spread_width(mk("Bull Call Spread"))
     assert strategy.spread_width(mk("Bull Call Spread", width=0.01)) == strategy.strike_step(185.0)
     assert strategy.spread_width(mk("Bull Call Spread", width=10_000)) == usual
+
+
+def test_over_budget_note_shows_what_the_amount_is_made_of():
+    # Polish 2026-12-16: "One Cash-Secured Put contract ties up about $5,418" sat over a Bull Put Spread selling the
+    # $57 put, so the reader couldn't check it. Now it names the strike and the premium, which add up to the amount.
+    mk = lambda s, width=None: strategy.build_trade(s, "DAL", 58.0, 0.314, date(2026, 12, 16), 30, max_width=width)
+    prefs = {"budget_usd": 1000, "instrument": "options", "goal": "income"}
+    for structure in ("Cash-Secured Put", "Covered Call"):
+        t = mk(structure)
+        leg = [l for l in t["trade_legs"] if l.get("instrument") == "option"][0]
+        k, prem = float(leg["strike_price"]), float(leg["est_premium"])
+        _, _, why = strategy.fit_budget(structure, t, direction="bullish", risk="moderate", prefs=prefs, build=mk, price=58.0)
+        base = 100 * k if structure == "Cash-Secured Put" else 100 * 58.0
+        assert abs(base - 100 * prem - t["capital"]) < 0.01            # the parts add up to the amount quoted
+        assert f"${t['capital']:,.0f}" in why and f"less the ${prem * 100:,.0f}" in why
+        assert (f"100 shares at {library._k(k)}" in why) if structure == "Cash-Secured Put" else (
+            "100 shares at $58.00" in why and f"{library._k(k)} call collects" in why)

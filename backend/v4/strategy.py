@@ -1177,6 +1177,23 @@ def size_for_budget(trade: dict, price: float, budget: float) -> dict:
             "per_unit": round(unit, 2)}
 
 
+def _ties_up_detail(structure: str, trade: dict, price: float) -> str:
+    """What the over-budget amount is made of, so the reader can check it against the card shown instead (which has
+    other strikes): a Cash-Secured Put's cash to buy 100 shares at its strike less the premium it collects, a Covered
+    Call's 100 shares less the premium, else just the strikes. Polish 2026-12-16: "One Cash-Secured Put contract ties
+    up about $5,418" sat over a Bull Put Spread selling the $57 put, where 100 x $57 - $152 = $5,548."""
+    legs = [l for l in trade.get("trade_legs") or [] if l.get("instrument") == "option"]
+    if structure in ("Cash-Secured Put", "Covered Call") and len(legs) == 1:
+        k, prem = float(legs[0]["strike_price"]), float(legs[0].get("est_premium") or 0)
+        if structure == "Cash-Secured Put":
+            base, sold = f"cash to buy 100 shares at {library._k(k)}", "put"
+        else:
+            base, sold = f"100 shares at ${price:,.2f}", f"{library._k(k)} call"
+        return f" ({base}, less the ${prem * 100:,.0f} the {sold} collects)" if prem > 0 else f" ({base})"
+    ks = strikes_text(trade)
+    return f" at {ks}" if ks else ""
+
+
 def fit_budget(structure: str, trade: dict, *, direction: str, risk: str, prefs: dict, build, price: float) -> tuple[str, dict, str]:
     """Keep the chosen structure if one unit fits the budget; otherwise the closest structure that does.
 
@@ -1205,7 +1222,7 @@ def fit_budget(structure: str, trade: dict, *, direction: str, risk: str, prefs:
         c = per_unit_cost(t, price)
         if 0 < c <= budget:
             tried.append((c, name, t))
-    note = f"One {structure} contract ties up about ${over:,.0f}, more than the ${budget:,.0f} you set"
+    note = f"One {structure} contract{_ties_up_detail(structure, trade, price)} ties up about ${over:,.0f}, more than the ${budget:,.0f} you set"
     if tried:
         c, name, t = min(tried, key=lambda x: x[0])
         return name, t, f"{note}, so this uses a {name} (about ${c:,.0f} each)."

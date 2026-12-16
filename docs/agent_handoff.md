@@ -5333,3 +5333,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - If you add a stress period, give it `index_pct` (the note skips rows without one).
 - Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, frontend/src/lib/stress{.js,.test.mjs},
   frontend/src/components/{PracticePage,MethodsPage}.jsx, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-16 ~16:00 UTC (Polish, key `polish`): over-budget note names the strike and premium it priced
+- No new HQ messages (latest #3). Live walk clean; Moving now, /brain counts, a local Bull Put Spread card, the
+  Portfolio risk numbers and Close Call holiday notes checked by hand: right.
+- Wording only: "One Cash-Secured Put contract ties up about $5,418" sat over a spread selling the $57 put, with no way
+  to check it. `strategy._ties_up_detail` now adds "(cash to buy 100 shares at $55, less the $82 the put collects)"
+  (Covered Call: "100 shares at $X, less the $Y the $K call collects"; others: "at $K"). No numbers changed.
+- Files: backend/v4/strategy.py, backend/v4/tests/test_fit_budget_narrow.py, docs/{polish_log,agent_handoff}.md,
+  docs/hq/status/polish.json.

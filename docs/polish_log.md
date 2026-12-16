@@ -4072,3 +4072,25 @@ clock open, guard off for layout only) at 390 and 375: header fits on one line, 
 Files: backend/v4/risk.py, backend/v4/tests/test_risk.py, frontend/src/lib/stress{.js,.test.mjs},
 frontend/src/components/{PracticePage,MethodsPage}.jsx.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (561 passed).
+
+## 2026-12-16 (~15:20-16:00 UTC = Wed 10:20-11 AM ET, market open; forty-fourth run for Dec 10-16)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 9 s or less. No new HQ messages
+(latest #3). Moving now: "vs S&P" adds up from the API (SNOW -0.93% - 1.4 x 0.43% = -1.5 ✓, WULF +3.6% - 3.6 x 0.43% =
++2.0 ✓); /brain 148,133 graded = 38,058 real time + 110,075 practice ✓. Locally (offline server, throwaway SQLite,
+MP_DEV_IV=1, clock open, local-only account): bullish travel, Options, Earn income, $1,000, 1 month -> DAL Bull Put
+Spread $57/$54 Jan 15, 2027: $1.52 - $0.57 = $0.95, x4 = $380 collected ✓, max loss ($3 - $0.95) x 4 = $820 ✓,
+breakeven $56.05 ✓. Portfolio after the paper trade: 86.2 sh x $58 = $5,000, x beta 1.28 = $6,398 ✓, account beta
+5.0% x 1.28 = 0.06 ✓, linear 10% fall $640 vs repriced $756 ✓. Close Call: Thu Dec 31 says "closed Fri Jan 1, so
+that week's options expire a day early" ✓; Dec 24 1 pm note ✓; YES+NO risk/payout add to the $ width ✓.
+Found: the card's "Why this strategy" said "One Cash-Secured Put contract ties up about $5,418, more than the $1,000
+you set, so this uses a Bull Put Spread" right above a spread that sells the $57 put. A reader checks 100 x $57 -
+$152 = $5,548 and thinks it's wrong; the CSP it meant sells the $55 put (100 x $55 - $82 = $5,418), but the strike was
+never shown.
+Changed: strategy.fit_budget's over-budget note now says what the amount is made of: "One Cash-Secured Put contract
+(cash to buy 100 shares at $55, less the $82 the put collects) ties up about $5,418 ...", a Covered Call "(100
+shares at $58.00, less the $102 the $61 call collects)", any other structure "at $390" (its strikes). Wording only,
+no numbers changed. Checked locally at 375: reads "(cash to buy 100 shares at $175, less the $395 the put collects)
+ties up about $17,105" (17,500 - 395 ✓), no sideways scroll.
+Files: backend/v4/strategy.py, backend/v4/tests/test_fit_budget_narrow.py.
