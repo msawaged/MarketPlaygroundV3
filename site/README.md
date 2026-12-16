@@ -23,3 +23,10 @@ commit site changes with "[skip render]" and deploy only this site with Render t
 - Buttons use `--accent-btn` (#4f5fe6), a touch darker than the brand indigo so white button text passes WCAG AA
   contrast. Scrollable rows (like the screenshots) get `tabindex="0"`, `role="region"` and an `aria-label`.
 - Check: every page passes axe-core (WCAG 2.1 AA + best practice) at 390 and 1280 wide.
+
+## Images
+- Screenshots on product pages come in three widths (`name-360.webp`, `name-480.webp`, `name.webp` at 600) and use
+  `srcset` + `sizes`, so phones download the small one. A new screenshot: save the 600 wide original, make the 360 and
+  480 copies (Pillow, webp quality 82), copy an existing `<img>` line. Images below the first screen get `loading="lazy"`.
+- Speed check: Lighthouse on every page (all four scores 100 locally). Caching headers and compression are set by
+  Render, not by files here.
