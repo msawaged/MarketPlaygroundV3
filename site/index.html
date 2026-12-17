@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MuLabs: friendly tech, made for people</title>
 <meta name="description" content="MuLabs makes friendly software and hardware that make hard things simple and fun to try. Home of MarketPlayground.">
-<meta name="theme-color" content="#f5f8ff">
+<meta name="theme-color" content="#fffaf3">
 <link rel="canonical" href="https://mulabs.co/">
 <link rel="icon" type="image/png" href="/assets/img/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -19,7 +19,6 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="MuLabs: we build tools that make hard things easy to try.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/fonts/fredoka-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -27,78 +26,84 @@
 <div id="site-header"></div>
 
 <main id="main">
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow">MuLabs</p>
-        <h1>Friendly tech, <em class="accent">made for people.</em></h1>
-        <p class="lede">MuLabs makes friendly software and hardware: products that make hard things simple and fun to try. Everything we make lives here.</p>
-        <div class="actions">
-          <a class="btn" href="#products">See our products</a>
-          <a class="btn ghost" href="/products/marketplayground/">Meet MarketPlayground</a>
-        </div>
+  <section class="hero center">
+    <div class="wrap">
+      <p class="eyebrow">Welcome to MuLabs</p>
+      <h1>Friendly tech,<br><em class="accent">made for people.</em></h1>
+      <p class="lede">MuLabs makes friendly software and hardware: products that make hard things simple and fun to try.</p>
+      <div class="actions">
+        <a class="btn" href="#products">See our products</a>
+        <a class="btn ghost" href="/products/marketplayground/">Meet MarketPlayground</a>
       </div>
       <img class="hero-art" src="/assets/img/hero-lab.svg" width="460" height="380" alt="A person and a friendly robot building together at a workbench: a phone app, a small gadget, and a light bulb idea above them.">
     </div>
   </section>
 
-  <section class="section tint" id="products" aria-labelledby="products-h">
-    <div class="wrap">
-      <h2 id="products-h">Our products</h2>
-      <p class="muted">One company, a growing set of products.</p>
-      <div class="grid">
-        <article class="card">
-          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="16" fill="#2f6bff" stroke="#16224a" stroke-width="3"/><path d="M14 44l11-11 8 7 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="23" r="5" fill="#ffd45c" stroke="#16224a" stroke-width="2.5"/></svg>
-          <span class="tag live">Live</span>
-          <h3>MarketPlayground</h3>
-          <p>Type a hunch about the world and see the real stocks it moves. Test it with practice money, free.</p>
-          <a class="more" href="/products/marketplayground/">Learn more about MarketPlayground &rarr;</a>
-        </article>
-        <article class="card">
-          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="16" fill="#ffd45c" stroke="#16224a" stroke-width="3"/><path d="M22 16l-10 7 5 8 4-2v19h22V29l4 2 5-8-10-7c-2 4-6 6-10 6s-8-2-10-6z" fill="#fff" stroke="#16224a" stroke-width="3" stroke-linejoin="round"/></svg>
-          <span class="tag">Coming soon</span>
-          <h3>MuLabs Merch</h3>
-          <p>A clean MuLabs line and Mumu the cow. The shop isn't open yet.</p>
-          <a class="more" href="/products/merch/">See what's coming &rarr;</a>
-        </article>
-        <article class="card empty">
-          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="16" fill="#fff" stroke="#16224a" stroke-width="3" stroke-dasharray="6 5"/><path d="M32 20v24M20 32h24" stroke="#2f6bff" stroke-width="5" stroke-linecap="round"/></svg>
-          <span class="tag">Next</span>
-          <h3>More coming</h3>
-          <p>New products will show up here as we build them.</p>
-        </article>
-      </div>
-      <p class="fine" style="margin-top:24px">MarketPlayground uses practice money only. Not investment advice.</p>
+  <section class="section white" aria-labelledby="shop-h">
+    <div class="wrap center">
+      <h2 id="shop-h">Shop by</h2>
+      <ul class="shopby">
+        <li><a href="/products/marketplayground/"><span class="disc" style="background:var(--sky)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="5" width="20" height="38" rx="5" fill="#fff"/><path d="M19 30l5-5 4 3 5-6" stroke="#1a5fd6"/><path d="M21 38h6"/></svg></span>Apps</a></li>
+        <li><span class="item"><span class="disc" style="background:var(--sun-soft)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="38" height="25" rx="4" fill="#fff"/><path d="M18 41h12M24 33v8"/><path d="M11 26l6-6 5 4 8-9" stroke="#ff7a1a"/></svg></span>Computers<span class="soon">Coming soon</span></span></li>
+        <li><span class="item"><span class="disc" style="background:var(--peach)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-9 6-3 26h7V24l2 18h20l2-18v14h7l-3-26-9-6c-2 3-5 4-7 4s-5-1-7-4z" fill="#fff"/><path d="M24 10l7 14" stroke="#e8484f"/><circle cx="27" cy="16" r="1.6" fill="#1d1d1f"/><circle cx="30" cy="22" r="1.6" fill="#1d1d1f"/></svg></span>Clothing<span class="soon">Coming soon</span></span></li>
+        <li><a href="/products/merch/"><span class="disc" style="background:var(--mint)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7l-10 6 4 7 4-2v23h18V18l4 2 4-7-10-6c-2 3-5 4-7 4s-5-1-7-4z" fill="#fff"/><circle cx="24" cy="25" r="4" stroke="#2fa866"/></svg></span>Merch<span class="soon">Coming soon</span></a></li>
+      </ul>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="how-h">
+  <section class="section" id="products" aria-labelledby="products-h">
     <div class="wrap">
-      <h2 id="how-h">How we build</h2>
+      <div class="center">
+        <h2 id="products-h">Our products</h2>
+        <p class="lede">One company, a growing family of products.</p>
+      </div>
+      <div class="grid">
+        <article class="card blue">
+          <span class="tag live">Live</span>
+          <h3>MarketPlayground</h3>
+          <p>Type a hunch about the world and see the real stocks it moves. Test it with practice money, free.</p>
+          <a class="more" href="/products/marketplayground/">Learn more about MarketPlayground &rsaquo;</a>
+        </article>
+        <article class="card sun">
+          <span class="tag">Coming soon</span>
+          <h3>MuLabs Merch</h3>
+          <p>A clean MuLabs line and Mumu the cow. The shop isn't open yet.</p>
+          <a class="more" href="/products/merch/">See what's coming &rsaquo;</a>
+        </article>
+        <article class="card empty">
+          <span class="tag">Next</span>
+          <h3>More coming</h3>
+          <p>Computers you build yourself or we build for you, and clothing made for the cold. They'll show up here.</p>
+        </article>
+      </div>
+      <p class="fine center" style="margin-top:24px">MarketPlayground uses practice money only. Not investment advice.</p>
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h" class="center">Why MuLabs</h2>
       <div class="grid">
         <article class="card">
-          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#e3ecff" stroke="#16224a" stroke-width="3"/><circle cx="24" cy="28" r="3.5" fill="#16224a"/><circle cx="40" cy="28" r="3.5" fill="#16224a"/><path d="M22 39c6 6 14 6 20 0" fill="none" stroke="#16224a" stroke-width="3.5" stroke-linecap="round"/></svg>
           <h3>Made to be enjoyed</h3>
           <p>Simple to start, fun to use, and built around what you actually want to do.</p>
         </article>
         <article class="card">
-          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12V5" stroke="#16224a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="3.5" fill="#ffd45c" stroke="#16224a" stroke-width="2.5"/><rect x="8" y="13" width="48" height="44" rx="14" fill="#cddcff" stroke="#16224a" stroke-width="3"/><circle cx="23" cy="32" r="6" fill="#fff" stroke="#16224a" stroke-width="3"/><circle cx="41" cy="32" r="6" fill="#fff" stroke="#16224a" stroke-width="3"/><path d="M26 46h12" stroke="#16224a" stroke-width="3.5" stroke-linecap="round"/></svg>
           <h3>Built with AI helpers</h3>
           <p>AI does much of the building, so a small company can make a lot, quickly.</p>
         </article>
         <article class="card">
-          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="24" height="44" rx="7" fill="#fff" stroke="#16224a" stroke-width="3"/><rect x="12" y="16" width="12" height="5" rx="2" fill="#2f6bff"/><rect x="34" y="26" width="26" height="26" rx="7" fill="#ffd45c" stroke="#16224a" stroke-width="3"/><circle cx="47" cy="39" r="5" fill="#fff" stroke="#16224a" stroke-width="3"/></svg>
           <h3>Software and hardware</h3>
-          <p>Apps for your phone today. Things you can hold, starting with our merch line, next.</p>
+          <p>Apps for your phone today. Things you can hold, wear and build, next.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section tint" aria-labelledby="founder-h">
-    <div class="wrap">
+  <section class="section white" aria-labelledby="founder-h">
+    <div class="wrap center">
       <h2 id="founder-h">From the founder</h2>
-      <p class="lede" style="margin-top:0">MuLabs was started by Murad to build simple products people actually enjoy using, starting with a way to practice investing in your own ideas.</p>
+      <p class="lede">MuLabs was started by Murad to build simple products people actually enjoy using, starting with a way to practice investing in your own ideas.</p>
     </div>
   </section>
 </main>

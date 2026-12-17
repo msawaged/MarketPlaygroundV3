@@ -18,10 +18,10 @@ commit site changes with "[skip render]" and deploy only this site with Render t
   same files). A new page needs the same head tags and a sitemap line.
 
 ## Fonts and accessibility
-- The headline font (Instrument Serif, SIL Open Font License) is served from `assets/fonts/` and preloaded in every page
-  head; there is no call to Google Fonts. A new page copies the same preload line.
-- Buttons use `--accent-btn` (#4f5fe6), a touch darker than the brand indigo so white button text passes WCAG AA
-  contrast. Scrollable rows (like the screenshots) get `tabindex="0"`, `role="region"` and an `aria-label`.
+- Look (Dec 2026, Murad: "warm", inspired by apple.com, Best Buy, old Toys R Us, Nickelodeon): cream background, blue
+  pill buttons, multicolor MuLabs logo letters (in layout.js), soft rounded tiles. System fonts only (SF Pro on Apple),
+  no web font to load.
+- Buttons are `--blue` #1a5fd6 with white text (passes WCAG AA); small orange text uses `--orange-ink`. Scrollable rows (like the screenshots) get `tabindex="0"`, `role="region"` and an `aria-label`.
 - Check: every page passes axe-core (WCAG 2.1 AA + best practice) at 390 and 1280 wide.
 
 ## Images
