@@ -1279,6 +1279,8 @@ baseline still read the stored #1; a follow-up can use `app0` there too once it 
 
 ## 2026-12-17 ~21:00 UTC (weekly) — Real-time head-to-head: the live rule's #1 vs the #1 the app would have shown, same calls
 
+Commit: 96ee307.
+
 **Checked.** Health OK (learning 20:23 UTC, grading Dec 16 22:48 UTC). HQ: no new messages from Murad (latest #3,
 answered). No brain-side "proposed" items in docs/feature_ideas.md. Ranker v2 **on** with "avoid right-skewed stocks
 (-z_rskew)": walk-forward +1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), 3 of 4 stretches ahead, CUSUM
