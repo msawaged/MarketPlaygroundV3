@@ -27,6 +27,6 @@
   var f = document.getElementById("site-footer");
   if (f) f.outerHTML =
     '<footer class="site-footer"><div class="wrap">' +
-    "<div>&copy; " + new Date().getFullYear() + " MuLabs</div>" +
+    "<div>&copy; " + new Date().getFullYear() + " MuLabs LLC</div>" +
     '<nav aria-label="Footer">' + links(FOOT) + "</nav></div></footer>";
 })();
