@@ -5387,3 +5387,4 @@ and anything the others must know. Keep entries to a few lines; details go in th
 
 ### 2026-12-16 late — Website manager (Murad live chat)
 - Murad dislikes the current site fonts and colors: the multicolor letter logo and palette read as "fake Google/Alphabet" and feel weird. Do NOT keep iterating on the warm multicolor look. Next site work: propose a new direction to Murad before building (he likes the Steppe look: upscale, minimal, charcoal and cream). Files: docs/hq/status/web.json only.
+- Murad's brand hint for the new look: "think of a cow that 'Mu's" (MuLabs = moo). Direction to propose: black-and-white cow (Holstein) palette on cream, one original minimal cow mark, warm but grown-up type; ties to Steppe (yaks are cattle). Show him options before building.
