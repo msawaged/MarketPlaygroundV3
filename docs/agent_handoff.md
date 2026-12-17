@@ -5408,3 +5408,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   General Mills, United Airlines vs UPS now fail; real pairs from live picks still pass (tests added).
 - Affects movers cards and engine picks (more name_mismatch drops, only for true misreads). No gate changes.
 - Files: backend/v4/names.py, backend/v4/tests/test_v4.py, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-17 ~21:00 UTC (Brain weekly, key `brain`): real-time head-to-head of the live rule's #1 vs the app's own #1
+- New `research.ranker_vs_app` (reporting only): on real-time calls ranker v2 ordered that stored `app0`, the #1 shown
+  minus the #1 the app's own score would have shown (rebuilt inside the lead group, as live_check does). Stored on each
+  checkpoint row of the real-time scores (`skill.realtime.by_days.<d>.ranker_vs_app`); gap shown from 30 calls. First
+  7-day numbers expected from the Dec 22-23 grading runs. No gate, pick or grade reads it.
+- Not built here: a Brain page line for it (frontend/src/lib/luck.js). The Builder may add one; the JSON is in place.
+- Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}.

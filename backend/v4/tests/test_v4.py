@@ -9026,3 +9026,51 @@ def test_ranker_ordered_calls_keep_the_apps_own_score_and_stay_in_the_real_time_
     assert abs(rc["app"]["avg"] - 0.05) < 1e-9
     assert abs(rc["mix"]["avg"] - 0.01) < 1e-9          # the momentum model's own #1 (j=2) on all 5
     assert not rc["ok"] and research.live_veto(rc)      # its own calls can now veto it
+
+
+def test_realtime_reports_the_live_rankers_1_against_the_apps_own_1_on_the_same_calls(monkeypatch):
+    """2026-12-17 brain upgrade. On real-time calls "app (current #1)" is the #1 shown, which since the rule went live
+    is the ranker's own pick, so nothing compared the ranker with the #1 the app would have shown. ranker_vs_app rebuilds
+    that #1 from app0 (inside the lead group) and reports the gap on the same calls; app-ordered calls and ranker calls
+    from before app0 are left out. Reporting only."""
+    from backend.v4 import research
+    d0 = date(2026, 12, 1)
+
+    def add(bid, asof, rv2=False, app0=True, exs=(0.01, 0.0, 0.03, 0.20)):
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source, direction) VALUES (?,?,?,?,?,?,?,?)",
+                   (bid, "u", "x", "x", asof + "T15:00:00", asof, "seed_news", "bullish"))
+        for j in range(4):
+            short = j == 3  # off-direction, best app score: can never be the #1, shown or rebuilt
+            f = {"num": {"mom60": 0.1 * j}}
+            if rv2:
+                f["rv2"] = 0.1 * j
+                if app0:
+                    f["app0"] = 2.0 if short else 0.9 - 0.1 * j  # the app's own #1 is j=0
+            rank = ({2: 0, 1: 1, 0: 2, 3: 3} if rv2 else {0: 0, 1: 1, 2: 2, 3: 3})[j]  # the ranker showed j=2
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank, final_score) VALUES (?,?,?,?,?,?,?,?,?)",
+                       (f"{bid}-{j}", bid, f"T{j}", "bearish" if short else "bullish", asof, 10.0, db.dumps(f), rank, 0.5))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (f"{bid}-{j}", 7, asof, 10.0, 0.0, 0.0, exs[j], asof))
+    for k in range(40):
+        add(f"rv{k}", (d0 + timedelta(days=k % 8)).isoformat(), rv2=True)   # shown j=2 (+3%) vs app's j=0 (+1%)
+    for k in range(10):  # the ranker and the app agree here (same idea): gap 0
+        add(f"rs{k}", (d0 + timedelta(days=k % 5)).isoformat(), rv2=True, exs=(0.01, 0.0, 0.01, 0.2))
+    for k in range(5):
+        add(f"ro{k}", "2026-12-02", rv2=True, app0=False)   # ranked before app0 existed: left out
+    for k in range(20):
+        add(f"ap{k}", (d0 + timedelta(days=k % 8)).isoformat())   # the app ordered it: nothing to compare
+    research._set_keys()
+    live = research.load(days=7, live_only=True)
+    r = research.ranker_vs_app(live, 7)
+    assert r["ranker_ordered"] == 55 and r["no_app0"] == 5 and r["n"] == 50 and r["dates"] == 8
+    # 40 calls +2 pts, 10 calls 0 (different ideas that happened to score the same: not counted in n_diff)
+    assert abs(r["gap"] - 0.016) < 1e-9 and r["n_diff"] == 40 and abs(r["gap_diff"] - 0.02) < 1e-9 and r["ahead"] == 1.0
+    assert r["same"] == 0.0     # the shown #1 (j=2) is never the app's own (j=0): the short's 2.0 is never chosen
+    assert r["first"] == "2026-12-01" and r["last"] == "2026-12-08"
+    # too few calls: counts only, no gap
+    small = research.ranker_vs_app(live[:10], 7)
+    assert "gap" not in small and small["n"] <= 10
+    # and it rides along in the stored real-time scores, without touching any rule row
+    rt = research.realtime_scores({}, days_list=(7,), min_n=20, min_dates=5)
+    assert rt["by_days"]["7"]["ranker_vs_app"]["n"] == 50
+    assert "ranker_vs_app" not in rt["by_days"]["7"]["rules"]

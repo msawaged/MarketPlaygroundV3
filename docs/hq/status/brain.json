@@ -1,9 +1,9 @@
 {
  "key": "brain",
- "updated_at": "2026-12-15T21:05:00Z",
- "last_run": "Weekly check. The first grades of ideas the 'avoid lottery-like stocks' rule picked itself came in, but it's only one day of calls so far, too early to judge (that day was a bit behind). Funds picked as #1 are not the problem. I fixed a blind spot: once the rule was switched on, its own picks could never count in the test that can switch it back off. The app now keeps its own old score beside each pick so that test keeps growing.",
- "working_on": "Watching the rule's own graded picks pile up over more days.",
- "next": "Next run: judge the rule's own picks over several days. From mid-January its own picks also feed the check that can switch it off.",
+ "updated_at": "2026-12-17T21:10:00Z",
+ "last_run": "Weekly check. Everything is healthy. The 'avoid lottery-like stocks' rule that picks the #1 idea keeps doing well on real-time calls (about +0.45 points ahead of a belief's other ideas after a week, +1.24 after a month). I added a direct scorecard: on each call the rule ordered, its #1 against the #1 the app would have shown without it. It starts filling in around Dec 22.",
+ "working_on": "Waiting for the first week of grades on the new head-to-head scorecard.",
+ "next": "Next run: read the head-to-head as it fills in. If the rule's #1 trails the app's own #1 clearly over 10+ days, look into why before the automatic 30-day check (mid-January) can switch it off.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": [

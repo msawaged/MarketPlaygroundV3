@@ -1276,3 +1276,44 @@ rule staying on with its own calls at least matching the app's #1, or being swit
 they don't. Next weekly runs: keep reading the rule's own 7-day grades (bar unchanged: ahead of the belief's other
 ideas over several call dates, preview +0.54%). Not done here: `brain._forward` / the 90-day "app (current #1)"
 baseline still read the stored #1; a follow-up can use `app0` there too once it exists on graded calls.
+
+## 2026-12-17 ~21:00 UTC (weekly) — Real-time head-to-head: the live rule's #1 vs the #1 the app would have shown, same calls
+
+**Checked.** Health OK (learning 20:23 UTC, grading Dec 16 22:48 UTC). HQ: no new messages from Murad (latest #3,
+answered). No brain-side "proposed" items in docs/feature_ideas.md. Ranker v2 **on** with "avoid right-skewed stocks
+(-z_rskew)": walk-forward +1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), 3 of 4 stretches ahead, CUSUM
+quiet. Real-time scoreboard (Dec 16 run): the rule +0.45% at 7 days (5,169 calls, 42 dates, t_nw 3.86) and +1.24% at
+30 days (2,204 calls, 19 dates, t_nw 4.32), vs "our #1 as shown" +0.17% / +0.48%. NN shadow unchanged (11,408 rows,
+lift +0.58%, t 1.21; 90-day labels, grows from late January). Last run's fix works: every real-time pick created since
+the Dec 15 deploy carries `app0` (1,210 of 1,211 since Dec 16; the one without carries no `rv2` either).
+
+**Read-only SQL (real-time, 7-day, #1 vs the belief's other directional ideas).** The rule's own call dates so far:
+Dec 7 -1.20% (131 calls), Dec 8 -0.25% (110), Dec 9 +0.78% (132): about -0.2% over 3 dates, still too few to judge.
+By belief direction since Oct 28: the app's own order on bullish beliefs -0.57% (1,866 calls) vs ranker-ordered
+bullish +0.51% (922); bearish both about +0.8% (1,517 / 687). So the ranker is mostly fixing the app's weak bullish
+#1s, not hurting anything. No segment to drop. Only 2 user-made calls since Nov 20 (everything else is seeded).
+
+**Problem.** On real-time calls the "app (current #1)" row is the #1 users were shown. Since Dec 7 that is the rule's
+own pick on every new call, so that row is slowly turning into the rule scored against itself, and nothing on real-time
+calls says whether the rule's #1 beat the #1 the app would have shown without it. `live_check` answers that, but only
+at 30 days and only from ~Jan 14. The Dec 7-9 numbers above can only be compared with *other dates'* app #1s, which
+mixes in a falling market.
+
+**Change (reporting only; no gate, pick or grade reads it).** `research.ranker_vs_app(live, window)` and a
+`ranker_vs_app` entry on every checkpoint row of the stored real-time scores (`skill.realtime.by_days.<d>`): on calls
+the ranker ordered that stored `app0`, the #1 shown minus the app's own #1 rebuilt from `app0` inside the lead group
+(as `live_check` does): `n`, `dates`, `same` (share where both chose the same idea), `gap`, `t` (more cautious of
+plain and overlap-honest), `n_diff` / `gap_diff` / `ahead` on calls where they differ. Gap is shown from 30 calls.
+Calls ordered before `app0` existed are counted in `no_app0` and left out. Untouched: `_passes`, MIN_LIFT/MIN_T,
+`live_check.ok`, `live_veto`, the embargo, no look-ahead, the NN criteria. Memory: one float per call, nothing stored
+per idea.
+
+**Checks.** New `test_realtime_reports_the_live_rankers_1_against_the_apps_own_1_on_the_same_calls` (gap rebuilt from
+app0 inside the lead group, never the off-direction idea with the top app score; app-ordered and pre-app0 calls left
+out; no gap under 30 calls; rides along in `realtime_scores` without becoming a rule row). Full backend suite: 563
+passed (fresh venv).
+
+**What counts as a win.** From the Dec 22-23 grading runs, `skill.realtime.by_days.7.ranker_vs_app.n` > 0 and growing
+nightly. The ranker is helping users if, over 10+ call dates, `gap` stays positive (the 7-day research preview says
+about +0.3 pts: rule +0.45% vs shown +0.17%). If `gap` is negative with |t| > 2 over 10+ dates, the next run should
+look at why before ~Jan 14, when the unchanged 30-day `live_check` can switch the rule off on its own.

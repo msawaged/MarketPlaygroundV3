@@ -1774,8 +1774,57 @@ def realtime_scores(practice: dict | None = None, days_list=REALTIME_DAYS, data:
                 r["filled"] = round(use / len(live), 3)  # share of the calls that stored this rule's inputs
             rules[name] = r
         row["rules"] = rules
+        try:  # reporting only: what the live ranker changed for users, on the calls it ordered
+            row["ranker_vs_app"] = ranker_vs_app(live, d)
+        except Exception as e:
+            row["ranker_vs_app"] = {"error": f"{type(e).__name__}"}
         out["by_days"][str(d)] = row
         del live
+    return out
+
+
+# 2026-12-17 brain upgrade: "app (current #1)" on real-time calls is the #1 users were shown. Since the rule went
+# live (Dec 7) that #1 is the ranker's own pick on every new call, so that row slowly turns into the live rule scored
+# against itself, and nothing on real-time calls said whether the ranker beat the #1 the app would have shown without
+# it. live_check answers that only at 30 days and only from ~Jan 14. The engine stores the app's own score ("app0") on
+# ranker-ordered calls since Dec 15, so the #1 the app would have shown can be rebuilt exactly (its score, inside the
+# lead group, as live_check does) and compared with the #1 shown on the SAME call, at every checkpoint. Reporting
+# only: no gate, pick or grade reads it.
+RVA_MIN_N = 30  # ranker-ordered calls with app0 before a gap is reported
+
+
+def ranker_vs_app(live: list[dict], window: int) -> dict:
+    """On real-time calls ranker v2 ordered that stored app0: the #1 shown minus the #1 the app's own score would have
+    shown (same call, same checkpoint). n calls, same (share where both picked the same idea), dates, gap (mean, in
+    directional excess), t (the more cautious of plain and overlap-honest), and on the calls where they differ: n_diff,
+    gap_diff, ahead (share where the shown #1 did better). Calls the ranker ordered before app0 existed are counted in
+    no_app0 and left out; calls whose shown #1 isn't an up/down idea (load() drops ↕ ideas) are left out too."""
+    ranked = [b for b in live if b.get("rv2")]
+    out: dict = {"ranker_ordered": len(ranked), "no_app0": sum(1 for b in ranked if not b.get("app0"))}
+    gaps, dts, same = [], [], 0
+    for b in ranked:
+        if not b.get("app0"):
+            continue
+        shown = next((c for c in b["cands"] if c["top"]), None)
+        if shown is None:
+            continue
+        own = b["cands"][_top(b, [c.get("app", 0.0) for c in b["cands"]])]
+        same += own is shown
+        gaps.append(float(shown["ex"]) - float(own["ex"]))
+        dts.append(b["date"])
+    n = len(gaps)
+    out.update({"n": n, "dates": len(set(dts)), "same": round(same / n, 3) if n else None})
+    if n < RVA_MIN_N:
+        return out
+    g = np.array(gaps)
+    se = float(g.std(ddof=1)) / math.sqrt(n)
+    se_nw = _se_overlap(g, dts, window)
+    ts = [float(g.mean()) / x for x in (se, se_nw) if x and x > 0]
+    diff = g[np.abs(g) > 0]
+    out.update({"gap": round(float(g.mean()), 4), "t": round(min(ts, key=abs), 2) if ts else 0.0,
+                "first": min(dts), "last": max(dts), "n_diff": int(len(diff)),
+                "gap_diff": round(float(diff.mean()), 4) if len(diff) else None,
+                "ahead": round(float(np.mean(diff > 0)), 3) if len(diff) else None})
     return out
 
 
