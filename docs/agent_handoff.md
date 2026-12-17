@@ -5398,3 +5398,6 @@ and anything the others must know. Keep entries to a few lines; details go in th
   favicon from the cow. hero-lab.svg no longer used.
 - The cow may still change (Murad not fully happy with it): replace mu-cow.svg only, then re-render og.jpg and icons.
 - Files: site/** , docs/agent_handoff.md.
+- ~08:45 UTC: site/products/steppe/ (Steppe waitlist page) committed but NOT linked or deployed: its form posts nowhere
+  yet. Waiting for Murad's Kit (kit.com) form link or a Google Form. Any deploy before then publishes it unlinked; wire the
+  form, add Steppe to NAV in layout.js and the sitemap, then deploy.
