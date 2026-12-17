@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MuLabs: friendly tech, made for people</title>
-<meta name="description" content="MuLabs makes friendly software and hardware that make hard things simple and fun to try. Home of MarketPlayground.">
-<meta name="theme-color" content="#fffaf3">
+<title>MuLabs: ideas worth chewing on twice</title>
+<meta name="description" content="MuLabs makes apps, kits and winter gear, chewed over and tested before they are yours. Home of MarketPlayground.">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://mulabs.co/">
 <link rel="icon" type="image/png" href="/assets/img/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MuLabs">
-<meta property="og:title" content="MuLabs: friendly tech, made for people">
-<meta property="og:description" content="MuLabs makes friendly software and hardware that make hard things simple and fun to try. Home of MarketPlayground.">
+<meta property="og:title" content="MuLabs: ideas worth chewing on twice">
+<meta property="og:description" content="MuLabs makes apps, kits and winter gear, chewed over and tested before they are yours. Home of MarketPlayground.">
 <meta property="og:url" content="https://mulabs.co/">
 <meta property="og:image" content="https://mulabs.co/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MuLabs: friendly tech, made for people.">
+<meta property="og:image:alt" content="MuLabs: ideas worth chewing on twice.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -26,16 +27,21 @@
 <div id="site-header"></div>
 
 <main id="main">
-  <section class="hero center">
+  <section class="mu-hero">
     <div class="wrap">
-      <p class="eyebrow">Welcome to MuLabs</p>
-      <h1>Friendly tech,<br><em class="accent">made for people.</em></h1>
-      <p class="lede">MuLabs makes friendly software and hardware: products that make hard things simple and fun to try.</p>
-      <div class="actions">
-        <a class="btn" href="#products">See our products</a>
-        <a class="btn ghost" href="/products/marketplayground/">Meet MarketPlayground</a>
+      <div>
+        <p class="mu" aria-hidden="true">MU</p>
+        <h1>Ideas worth chewing on twice.</h1>
+        <p class="lede">Cows ruminate. So do we. Apps, kits and winter gear that get chewed over and tested before they're yours.</p>
+        <div class="actions">
+          <a class="btn" href="/products/marketplayground/">Try MarketPlayground &rarr;</a>
+          <a class="link" href="#products">what's next</a>
+        </div>
       </div>
-      <img class="hero-art" src="/assets/img/hero-lab.svg" width="460" height="380" alt="A person and a friendly robot building together at a workbench: a phone app, a small gadget, and a light bulb idea above them.">
+      <div class="cowbox">
+        <p class="moo" aria-hidden="true">moo.</p>
+        <img src="/assets/img/mu-cow.svg" width="440" height="440" alt="The MuLabs cow: black and white with a big blue muzzle, chewing a blade of grass.">
+      </div>
     </div>
   </section>
 
@@ -43,10 +49,10 @@
     <div class="wrap center">
       <h2 id="shop-h">Shop by</h2>
       <ul class="shopby">
-        <li><a href="/products/marketplayground/"><span class="disc" style="background:var(--sky)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="5" width="20" height="38" rx="5" fill="#fff"/><path d="M19 30l5-5 4 3 5-6" stroke="#1a5fd6"/><path d="M21 38h6"/></svg></span>Apps</a></li>
-        <li><span class="item"><span class="disc" style="background:var(--sun-soft)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="38" height="25" rx="4" fill="#fff"/><path d="M18 41h12M24 33v8"/><path d="M11 26l6-6 5 4 8-9" stroke="#ff7a1a"/></svg></span>Computers<span class="soon">Coming soon</span></span></li>
-        <li><span class="item"><span class="disc" style="background:var(--peach)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-9 6-3 26h7V24l2 18h20l2-18v14h7l-3-26-9-6c-2 3-5 4-7 4s-5-1-7-4z" fill="#fff"/><path d="M24 10l7 14" stroke="#e8484f"/><circle cx="27" cy="16" r="1.6" fill="#1d1d1f"/><circle cx="30" cy="22" r="1.6" fill="#1d1d1f"/></svg></span>Clothing<span class="soon">Coming soon</span></span></li>
-        <li><a href="/products/merch/"><span class="disc" style="background:var(--mint)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7l-10 6 4 7 4-2v23h18V18l4 2 4-7-10-6c-2 3-5 4-7 4s-5-1-7-4z" fill="#fff"/><circle cx="24" cy="25" r="4" stroke="#2fa866"/></svg></span>Merch<span class="soon">Coming soon</span></a></li>
+        <li><a href="/products/marketplayground/"><span class="disc" style="background:var(--sky)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="5" width="20" height="38" rx="5" fill="#fff"/><path d="M19 30l5-5 4 3 5-6" stroke="#1F4FA3"/><path d="M21 38h6"/></svg></span>Apps</a></li>
+        <li><span class="item"><span class="disc" style="background:var(--sun-soft)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="38" height="25" rx="4" fill="#fff"/><path d="M18 41h12M24 33v8"/><path d="M11 26l6-6 5 4 8-9" stroke="#1F4FA3"/></svg></span>Computers<span class="soon">Coming soon</span></span></li>
+        <li><span class="item"><span class="disc" style="background:var(--peach)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-9 6-3 26h7V24l2 18h20l2-18v14h7l-3-26-9-6c-2 3-5 4-7 4s-5-1-7-4z" fill="#fff"/><path d="M24 10l7 14" stroke="#1F4FA3"/><circle cx="27" cy="16" r="1.6" fill="#1d1d1f"/><circle cx="30" cy="22" r="1.6" fill="#1d1d1f"/></svg></span>Clothing<span class="soon">Coming soon</span></span></li>
+        <li><a href="/products/merch/"><span class="disc" style="background:var(--mint)"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7l-10 6 4 7 4-2v23h18V18l4 2 4-7-10-6c-2 3-5 4-7 4s-5-1-7-4z" fill="#fff"/><circle cx="24" cy="25" r="4" stroke="#1F4FA3"/></svg></span>Merch<span class="soon">Coming soon</span></a></li>
       </ul>
     </div>
   </section>

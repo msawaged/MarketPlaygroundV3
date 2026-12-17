@@ -5389,3 +5389,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Murad dislikes the current site fonts and colors: the multicolor letter logo and palette read as "fake Google/Alphabet" and feel weird. Do NOT keep iterating on the warm multicolor look. Next site work: propose a new direction to Murad before building (he likes the Steppe look: upscale, minimal, charcoal and cream). Files: docs/hq/status/web.json only.
 - Murad's brand hint for the new look: "think of a cow that 'Mu's" (MuLabs = moo). Direction to propose: black-and-white cow (Holstein) palette on cream, one original minimal cow mark, warm but grown-up type; ties to Steppe (yaks are cattle). Show him options before building.
 - Murad: "incorporate blue" in the cow look. Palette to propose: black/white cow on cream + one blue accent (deel blue / Mongolian sky blue, like the blue deel in the reel).
+
+## 2026-12-17 ~08:30 UTC (Website manager, key `web`, Murad live): cow + blue look LIVE on mulabs.co
+- After many mascot rounds (canvas https://claude.ai/artifact/RZTeTUuw7zqNfCQe3MTPhj, Gemini tries), Murad picked the
+  outlined cow hero mock and said push it. Shared CSS rewritten (white, ink #141414, blue #1F4FA3, Archivo Black/Archivo/
+  IBM Plex Mono self-hosted, thick rules); plain "MuLabs" wordmark in layout.js (multicolor letters gone, do not bring back);
+  home hero = MU + "Ideas worth chewing on twice." + assets/img/mu-cow.svg + "moo." bubble. New og.jpg, apple-touch-icon,
+  favicon from the cow. hero-lab.svg no longer used.
+- The cow may still change (Murad not fully happy with it): replace mu-cow.svg only, then re-render og.jpg and icons.
+- Files: site/** , docs/agent_handoff.md.

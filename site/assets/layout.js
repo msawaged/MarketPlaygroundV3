@@ -22,7 +22,7 @@
   var h = document.getElementById("site-header");
   if (h) h.outerHTML =
     '<header class="site-header"><div class="wrap">' +
-    '<a class="brand" href="/" aria-label="MuLabs home"><span class="l1">M</span><span class="l2">u</span><span class="l3">L</span><span class="l4">a</span><span class="l5">b</span><span class="l6">s</span></a>' +
+    '<a class="brand" href="/" aria-label="MuLabs home">MuLabs</a>' +
     '<nav class="nav" aria-label="Main">' + links(NAV) + "</nav></div></header>";
   var f = document.getElementById("site-footer");
   if (f) f.outerHTML =
