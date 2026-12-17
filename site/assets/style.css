@@ -46,6 +46,7 @@ em.accent{font-style:normal;color:var(--blue)}
 .hero-art{max-width:520px;width:100%;margin:36px auto 0}
 .section{padding:56px 0}
 @media (min-width:720px){.section{padding:88px 0}}
+main>.section:not(.tint):not(.white):nth-of-type(even){background:var(--panel)}
 .section.tint{background:var(--cream)}
 .section.white{background:var(--panel)}
 

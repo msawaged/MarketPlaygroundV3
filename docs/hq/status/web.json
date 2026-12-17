@@ -1,15 +1,20 @@
 {
  "key": "web",
- "updated_at": "2026-12-16T23:46:10Z",
- "last_run": "Switched the site to mulabs.co: search engines and link previews now point to mulabs.co, not the Render address.",
- "working_on": "Nothing blocked; the site runs on mulabs.co.",
- "next": "Next run: open the live pages on mulabs.co first, then your requests.",
+ "updated_at": "2026-12-17T00:40:28Z",
+ "last_run": "Put the new warm look live on mulabs.co: cream background, Apple-style fonts and buttons, colorful MuLabs logo, a Shop by row, new link preview and icon.",
+ "working_on": "Polishing the site in the new warm look.",
+ "next": "Next run: your requests first; then a Computers page and a Clothing page when you're ready to show them.",
  "needs_from_murad": [
   "The exact MuLabs email address for the Contact page.",
   "Send me your ideas for the site here in HQ (pick Website manager)."
  ],
  "read_up_to": 3,
  "replies": [
+  {
+   "re": "chat",
+   "body": "New warm look is live on mulabs.co, inspired by Apple, Best Buy, Toys R Us and Nickelodeon.",
+   "at": "2026-12-17T00:40:28Z"
+  },
   {
    "re": "chat",
    "body": "You're right, mulabs.co was already connected and working. I hadn't noticed because this setup can't open the domain directly. The site now uses mulabs.co everywhere.",

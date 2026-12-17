@@ -5373,3 +5373,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
   shared CSS; Lighthouse 100/100/100/100 on home, MarketPlayground, About, Contact; no sideways scroll at 390/1280.
 - Waiting for Murad's OK before trigger_deploy. og.jpg (link preview) is still the old dark one: redo next.
 - Files: site/** , docs/agent_handoff.md.
+
+## 2026-12-17 ~01:45 UTC (Website manager, key `web`): warm redesign LIVE on mulabs.co
+- Murad (live chat) rejected the white/blue cartoon look ("font and site look bad"), pointed to apple.com, Best Buy,
+  old Toys R Us and Nickelodeon, "needs to be warm", then said put it live and make it perfect.
+- New shared look (site/assets/style.css + layout.js): cream background, system fonts (SF Pro on Apple; Fredoka removed,
+  no web font), blue pill buttons, multicolor MuLabs logo letters, soft rounded shadowed tiles, alternating white/cream
+  sections. Home: centered hero + hero-lab.svg, "Shop by" row (Apps live; Computers, Clothing, Merch coming soon,
+  from Murad's hardware and Steppe clothing plans), product tiles, Why MuLabs, founder. New og.jpg, apple-touch-icon,
+  favicon in the same look. Checked: 7 pages at 390/1280, no sideways scroll, no console errors, no broken internal links,
+  Lighthouse 100 accessibility.
+- Files: site/** , docs/{agent_handoff.md,hq/status/web.json}.
