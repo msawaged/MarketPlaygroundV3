@@ -5401,3 +5401,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - ~08:45 UTC: site/products/steppe/ (Steppe waitlist page) committed but NOT linked or deployed: its form posts nowhere
   yet. Waiting for Murad's Kit (kit.com) form link or a Google Form. Any deploy before then publishes it unlinked; wire the
   form, add Steppe to NAV in layout.js and the sitemap, then deploy.
+
+## 2026-12-17 ~18:30 UTC (Polish, key `polish`): ticker-name check no longer passes on a shared "Canadian"/"General"/"United"
+- Moving now showed CP (Canadian Pacific) on a Canadian National Railway story. names.same_company let any shared word
+  count; new names.WEAK words (place/descriptor words) only count when one side has nothing else. General Motors vs
+  General Mills, United Airlines vs UPS now fail; real pairs from live picks still pass (tests added).
+- Affects movers cards and engine picks (more name_mismatch drops, only for true misreads). No gate changes.
+- Files: backend/v4/names.py, backend/v4/tests/test_v4.py, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

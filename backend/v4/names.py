@@ -23,6 +23,15 @@ etf etfs fund funds trust index portfolio shs ii iii iv us usa
 ishares spdr vanguard invesco proshares direxion wisdomtree vaneck schwab state street first ark amplify
 """.split())
 
+# Common place and descriptor words that open many unrelated names. A match on these alone is no evidence: live
+# Dec 17, 2026 a "Canadian National Railway" story card showed CP (Canadian Pacific Kansas City), and the same rule
+# let "General Motors" pass for General Mills or "United Airlines" for United Parcel Service. They still count when
+# one side has nothing else to compare ("Southern Company" is The Southern Company; "Universal Corp" is Universal).
+WEAK = frozenset("""
+canadian national united general pacific atlantic southern northern eastern western south north east west central
+royal federal continental standard universal consolidated great mid america states
+""".split())
+
 # US tickers whose letters are also the everyday name of a different company (or a common word), with the US company's
 # own name: "BYD" in a headline is the Chinese carmaker (OTC: BYDDY), but the ticker BYD is Boyd Gaming; GOLD was
 # Barrick Gold until 2025 (now ticker B), and today it is Gold.com, a precious-metals dealer (formerly A-Mark), not a
@@ -69,8 +78,12 @@ def same_company(claude_name: str, alpaca_name: str, ticker: str = "") -> bool:
     alias = ALIASES.get((ticker or "").upper())
     if alias and set(_core(alias)) & set(cw):
         return True
-    for c in cw:
-        for a in aw:
+    cs, as_ = [w for w in cw if w not in WEAK], [w for w in aw if w not in WEAK]
+    if not cs or not as_:  # one side is only weak words: a shared weak word is all there is to go on
+        if set(cw) & set(aw):
+            return True
+    for c in cs:
+        for a in as_:
             if c == a and len(c) >= 2:
                 return True
             short, long_ = (c, a) if len(c) <= len(a) else (a, c)

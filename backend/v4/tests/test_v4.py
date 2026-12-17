@@ -6435,6 +6435,12 @@ def test_ticker_must_still_be_the_company_the_idea_names():
     assert not same("Intermex", "Invesco Intermediate Municipal ETF", "INTM")
     assert not same("Novozymes", "TrueShares Structured Outcome (November) ETF", "NOVZ")
     assert not same("iShares MSCI Japan", "iShares Gold Trust", "IAU")  # fund issuer alone isn't a match
+    # a shared place or descriptor word alone isn't a match (live Dec 17, 2026: a Canadian National story showed CP)
+    assert not same("Canadian National Railway", "Canadian Pacific Kansas City Limited Common Shares", "CP")
+    assert not same("General Motors", "General Mills, Inc. Common Stock", "GIS")
+    assert not same("United Airlines", "United Parcel Service, Inc. Class B Common Stock", "UPS")
+    assert not same("Royal Caribbean", "Royal Gold, Inc. Common Stock", "RGLD")
+    assert not same("United States Steel", "United States Oil Fund, LP", "USO")
     for t, meant, is_ in [("AAPL", "Apple Inc.", "Apple Inc. Common Stock"),
                           ("ADP", "ADP", "Automatic Data Processing, Inc. Common Stock"),
                           ("UEC", "UEC Corporation", "Uranium Energy Corp."),
@@ -6450,6 +6456,16 @@ def test_ticker_must_still_be_the_company_the_idea_names():
                           ("SPY", "SPDR S&P 500 ETF", "State Street SPDR S&P 500 ETF Trust"),
                           ("QQQ", "Nasdaq 100 ETF", "Invesco QQQ Trust, Series 1"),
                           ("T", "AT&T", "AT&T Inc."), ("MMM", "3M", "3M Company"), ("PCG", "PG&E", "PG&E Corporation"),
+                          ("CNI", "Canadian National Railway", "Canadian National Railway Company"),
+                          ("SO", "Southern Company", "Southern Company (The) Common Stock"),
+                          ("UVV", "Universal Corp", "Universal Corporation Common Stock"),
+                          ("UNP", "Union Pacific", "Union Pacific Corporation"),
+                          ("USO", "United States Oil Fund", "United States Oil Fund, LP"),
+                          ("EWU", "iShares MSCI United Kingdom ETF", "iShares MSCI United Kingdom ETF"),
+                          ("GD", "General Dynamics (Gulfstream)", "General Dynamics Corporation Common Stock"),
+                          ("DG", "Dollar General", "Dollar General Corporation Common Stock"),
+                          ("UNH", "UnitedHealth", "UnitedHealth Group Incorporated Common Stock"),
+                          ("WLK", "Westlake Corp.", "Westlake Corporation"),
                           ("X", "", "Anything Inc.")]:
         assert same(meant, is_, t), (t, meant, is_)
 

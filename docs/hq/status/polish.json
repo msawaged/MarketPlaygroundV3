@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-16T16:00:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off, the numbers add up. On an options card, the note explaining why it switched to a cheaper trade quoted a cost ($5,418) for a different strike than the one on the card, so it looked wrong. It now says what that cost is made of (cash for 100 shares at $55, less the $82 the put collects).",
+ "updated_at": "2026-12-17T18:30:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off, Close Call odds and 'vs S&P' add up. A news card about Canadian National Railway showed Canadian Pacific's stock instead. The check that makes sure a ticker really is the company named let any shared word count ('Canadian'), so it also would have let General Motors pass for General Mills. Fixed: common words like Canadian, General, United no longer count on their own.",
  "working_on": "Nothing open.",
  "next": "Keep walking signed-in screens; re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and New Year's Day.",
  "needs_from_murad": [],

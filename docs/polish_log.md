@@ -4094,3 +4094,24 @@ shares at $58.00, less the $102 the $61 call collects)", any other structure "at
 no numbers changed. Checked locally at 375: reads "(cash to buy 100 shares at $175, less the $395 the put collects)
 ties up about $17,105" (17,500 - 395 ✓), no sideways scroll.
 Files: backend/v4/strategy.py, backend/v4/tests/test_fit_budget_narrow.py.
+
+## 2026-12-17 (~17:25-18:10 UTC = Thu 12:25-1:10 PM ET, market open; forty-fifth run for Dec 10-17)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 9 s or less. No new HQ messages
+(latest #3). Close Call teaser vs yesno_calls (asked 15:13 UTC today): TSLA $378.59 / 50.5% -> "51% yes" ✓, AMZN
+$258.99 / 48.4% ✓, AMD $487.63 / 47.6% ✓, all Wed Dec 23 ✓. "vs S&P" on a +2.8% S&P day: CP +0.5 -> -0.6, BA +1.3 ->
+-1.5, IBKR +5.0 -> -0.3 (implied betas 0.4, 1.0, 1.9, plausible) ✓.
+Found: the Moving now card "RBC Projects 2027 Volume Growth for Canadian National Railway Driven by Energy Sector"
+showed only CP (Canadian Pacific Kansas City) with "Energy-driven freight growth lifts its rail volumes", not CN
+(CNI). The ticker-identity check (names.same_company) passes any two names that share a word, so "Canadian National
+Railway" vs "Canadian Pacific Kansas City" passes on "canadian"; so do General Motors/General Mills and United
+Airlines/United Parcel Service. (The stored card drops Claude's name, so whether this card was that misread can't be
+proved; the hole is real either way.)
+Changed: names.WEAK, common place/descriptor words (canadian, national, united, general, pacific, southern, royal,
+universal ...). A match on those alone no longer counts unless one side has nothing else to compare (Southern
+Company, Universal Corp still pass). Applies to Moving now cards and to belief picks (engine drops and reports a
+mismatch, as before). Checks: vite build passes, backend tests pass in a fresh venv (562 passed). Checked against the live picks' Claude names that contain these words (about 110 distinct
+pairs, e.g. CNI, CP, SO, UVV, UNP, USO, EWU, GD, DG, UNH, WU, WDC, NGG, RY, CM): all still pass. Tightens a filter
+only; no research gate touched.
+Files: backend/v4/names.py, backend/v4/tests/test_v4.py.
