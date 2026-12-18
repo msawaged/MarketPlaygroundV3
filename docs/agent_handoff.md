@@ -5433,3 +5433,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{record,brain,router}.py, backend/v4/tests/test_record.py, frontend/src/lib/record{.js,.test.mjs},
   frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, frontend/package.json,
   docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.
+
+## 2026-12-18 (Website manager, key `web`, Murad live): Steppe waitlist page LIVE
+- site/products/steppe/ form now posts to Kit (kit.com, free plan, account hello@mulabs.co) form id 10350745 "Steppe waitlist":
+  fetch with Accept: application/json, falls back to a normal form POST. Field name email_address. Kit double opt-in
+  (subscriber confirms by email). This session's network can't reach app.kit.com, so the live submit was tested by Murad.
+- Steppe added to the header NAV (layout.js), home "Shop by" Clothing tile and "More coming" card link to it, sitemap entry.
+- Files: site/products/steppe/index.html, site/index.html, site/assets/layout.js, site/sitemap.xml, docs/agent_handoff.md.

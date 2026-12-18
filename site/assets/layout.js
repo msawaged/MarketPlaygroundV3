@@ -3,6 +3,7 @@
 (function () {
   var NAV = [
     ["Products", "/#products"],
+    ["Steppe", "/products/steppe/"],
     ["About", "/about/"],
     ["Contact", "/contact/"]
   ];
