@@ -199,3 +199,14 @@ def test_one_failed_price_lookup_does_not_stop_the_grading_run(monkeypatch):
     assert first["errors"] == 1 and first["graded"] >= 1
     assert grader.grade()["graded"] == 1  # the one that failed is picked up by the next run
     assert _o("a-0", 7) and _o("a-0", 30) and _o("a-1", 7) and _o("a-1", 30)
+
+
+def test_finished_picks_do_not_use_up_the_grading_limit():
+    # 2026-12-18: the oldest 50,000 picks were read, finished or not, so the newest were never graded
+    _call("old", "seed_news", [("DIV", 100.0, 500.0), ("GRO", 50.0, 500.0)], entry="2026-10-01")
+    assert grader.grade()["graded"] == 4  # 7 and 30 days, two picks
+    _call("new", "seed_news", [("GRO", 50.0, 500.0)], entry="2026-11-27")  # 7 days = Dec 4, before TODAY
+    _call("early", "seed_news", [("GRO", 50.0, 500.0)], entry="2026-11-28")  # 7 days = TODAY: not due yet
+    assert [p["id"] for p in grader._due_picks(2)] == ["new-0"]
+    assert grader.grade(limit=2)["graded"] == 1 and _o("new-0", 7)
+    assert grader._due_picks(2) == []

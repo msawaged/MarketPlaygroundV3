@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-18T14:37:53Z",
- "last_run": "Health check (14:10 UTC Dec 18). Found the hourly learning job failing since 05:13 UTC (10 runs in a row): it asked the price-data provider for the S&P fund's history far too often and got refused, so about 1,450 due grades were stuck. Fixed the code, all 570 tests pass, fix pushed. New beliefs kept coming in the whole time (10,836, +77 today). Site loads. No user emails.",
- "working_on": "Watching the first learning runs on the fix.",
- "next": "Confirm the stuck grades went through, and check Friday's grading run (after market close Dec 18).",
+ "updated_at": "2026-12-18T16:57:58Z",
+ "last_run": "Health check (17:00 UTC Dec 18). Two problems in the grading step. 1) The hourly learning job failed 10 times in a row (05:13 to 14:13 UTC) because it asked the price-data provider for the same history too often. Fixed: the 15:13 and 16:13 UTC runs finished ok, and 777 stuck results were graded. 2) The app outgrew a 50,000-pick limit, so the 664 picks from Dec 10 were skipped without an error. You approved that fix and it is pushed; the next hourly run should grade them. All 571 tests pass. Beliefs 10,844 and growing (+85 today). Site loads. No user emails.",
+ "working_on": "Watching the next learning run to see the last 664 picks graded.",
+ "next": "Confirm those picks were graded, and check Friday's grading run (after market close Dec 18).",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

@@ -5454,3 +5454,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Real-time grades made while SPY's histories disagree have no total-return copy (`ret_tr` NULL); the daily `tr` phase fills them.
 - No change to official grades, gates, picks or the ranker. Files: backend/v4/{market,grader}.py,
   backend/v4/tests/test_same_yardstick.py, docs/{agent_handoff.md,hq/status/health.json}.
+
+## 2026-12-18 ~17:00 UTC (Health, key `health`): the newest picks had stopped being graded (50,000-pick limit)
+- The fix above worked: the 15:13 and 16:13 UTC runs finished ok; the first graded 777 stuck results.
+- It left 664 picks (made Dec 10) ungraded with no error: `grader._due_picks` read the oldest 50,000 picks, finished or not,
+  and today 51,119 were old enough. Every newer pick would have been cut off from now on.
+- Fix: the query returns only picks that still have a grade due (same rule as the loop in `grade`), so the limit counts only
+  those. Checked read-only on the live database: 688 picks, 7.5 s. No change to how anything is graded. Murad approved the push.
+- Files: backend/v4/grader.py, backend/v4/tests/test_same_yardstick.py, docs/{agent_handoff.md,hq/status/health.json}.

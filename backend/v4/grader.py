@@ -29,15 +29,21 @@ CHECKPOINTS = (7, 30, 90, 180, 365)
 
 
 def _due_picks(limit: int) -> list[dict]:
-    last_cp = (market.today() - timedelta(days=min(CHECKPOINTS) + 1)).isoformat()
+    """Picks with a checkpoint that has passed and no grade for it yet, oldest first. Filtered in SQL so the limit
+    counts only those: when it counted finished picks too, passing 50,000 picks (2026-12-18) cut off the newest ones."""
+    today = market.today()
+    cutoffs = [(today - timedelta(days=cp)).isoformat() for cp in CHECKPOINTS]  # due = entered before today - cp
+    n_due = " + ".join("CASE WHEN p.entry_date < ? THEN 1 ELSE 0 END" for _ in cutoffs)
+    last_cp = (today - timedelta(days=min(CHECKPOINTS) + 1)).isoformat()
     return db.query(
-        """SELECT p.id, p.ticker, p.direction, p.entry_date, p.entry_price, p.legs, p.spy_entry, b.source,
+        f"""SELECT p.id, p.ticker, p.direction, p.entry_date, p.entry_price, p.legs, p.spy_entry, b.source,
                   (SELECT COUNT(*) FROM outcomes o WHERE o.pick_id = p.id) AS n_done
            FROM picks p LEFT JOIN beliefs b ON b.id = p.belief_id
            WHERE p.entry_date <= ?
+             AND (SELECT COUNT(*) FROM outcomes o WHERE o.pick_id = p.id) < ({n_due})
            ORDER BY p.entry_date
            LIMIT ?""",
-        (last_cp, limit),
+        (last_cp, *cutoffs, limit),
     )
 
 
