@@ -399,7 +399,7 @@ def _priced(out: dict) -> dict:
     item = out["item"]
     syms = sorted({c["ticker"] for c in item["companies"]} | {movers.BENCH})
     snaps = movers._snapshots(syms)
-    bench = snaps.get(movers.BENCH) or {}
+    bench = movers.sp500_move(snaps)
     movers.refresh_betas([c["ticker"] for c in item["companies"]])  # a made-to-order story's stocks, kept a week
     betas = movers.beta_map()
     first = min((s for s in item.get("sources") or [] if s.get("created_at")), key=lambda s: str(s["created_at"]),
@@ -408,9 +408,7 @@ def _priced(out: dict) -> dict:
     item = dict(item, companies=[movers._with_timing(movers._vs_market(dict(c, **snaps.get(c["ticker"], {})), bench, betas),
                                                      first.get("created_at"), first.get("url"), text)
                                  for c in item["companies"]])
-    benchmark = ({"ticker": movers.BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
-                 if bench.get("change") is not None else None)
-    return dict(out, item=item, benchmark=benchmark)
+    return dict(out, item=item, benchmark=movers.benchmark_of(bench))
 
 
 # Words that news writes differently from how people search them: a search word starting with the key also counts

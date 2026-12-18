@@ -4115,3 +4115,24 @@ mismatch, as before). Checks: vite build passes, backend tests pass in a fresh v
 pairs, e.g. CNI, CP, SO, UVV, UNP, USO, EWU, GD, DG, UNH, WU, WDC, NGG, RY, CM): all still pass. Tightens a filter
 only; no research gate touched.
 Files: backend/v4/names.py, backend/v4/tests/test_v4.py.
+
+## 2026-12-18 (~17:25-18:00 UTC = Fri 12:25-1 PM ET, market open; forty-sixth run for Dec 10-18)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 10 s or less. No new HQ messages
+(latest #3). Focus: Builder's /v4/record.csv. Recomputed from the live file (7,800 rows): 7 days 5,363 calls, beat 51.5%,
+avg +0.23%, lead +0.23; 30 days 2,437, 51.0%, +0.69%, +0.37; all equal to /v4/brain's `open` block ✓. Every row's
+"vs S&P" = stock - S&P with the call's sign (0 mismatches) ✓. Locally (offline server, throwaway SQLite, local-only
+account): NVDA Bull Call Spread $185/$212.50 Mar 19, 2027: $15.72 - $6.29 = $943 ✓, max gain $1,807 ✓, breakeven
+$194.43 ✓; Close Call SPY $675 Dec 24: YES $1,683.87 + $1,316.13 = $3,000 ✓, breakeven $676.84 ✓, 1 pm close note ✓.
+Found: today is SPY's quarterly ex-dividend date. Moving now's "S&P 500 +1.3% today" is SPY's bare price move, which on
+an ex-date is short of the index by the dividend (about 0.3%), because SPY opens without it and the index doesn't. Every
+card's "pts vs S&P" was measured against that low figure, times its β. It would have read that way all weekend.
+Changed: movers.sp500_move adds SPY's dividend back when the move's session is its ex-date (market.cash_dividends), used
+by the feed, search and made-to-order stories. The line then says "(SPY, the fund we measure it with, plus the $X dividend
+that came off its price)", and so does Story mode's note. Other days, and when there's no dividend data, nothing changes;
+SPY's own card keeps its price move. Feed only: no grade, pick or gate reads it.
+Not changed: a stock on its own ex-date still shows its plain price move, as quote pages do.
+Files: backend/v4/{movers,customstory,newssearch}.py, backend/v4/tests/test_v4.py,
+frontend/src/components/{MoversFeed,StoryViewer}.jsx.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (572 passed).

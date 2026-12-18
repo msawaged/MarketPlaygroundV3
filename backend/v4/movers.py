@@ -543,10 +543,9 @@ def feed(client: Any = None, background: bool = False) -> dict:
     cur["items"] = _shown(cur.get("items"))  # also cleans stories stored before the fit checks
     syms = sorted({c["ticker"] for it in cur["items"] for c in it["companies"]} | {BENCH})
     snaps = _snapshots(syms)
-    bench = snaps.get(BENCH) or {}
+    bench = sp500_move(snaps)
     betas = beta_map()
-    cur["benchmark"] = ({"ticker": BENCH, "change": bench["change"], "change_day": bench.get("change_day")}
-                        if bench.get("change") is not None else None)
+    cur["benchmark"] = benchmark_of(bench)
     def _served(it: dict) -> dict:
         text = f"{it.get('headline') or ''} {it.get('summary') or ''}"
         url = story_url(it.get("url"), [c["ticker"] for c in it["companies"]] + list(it.get("_tags") or []), text)
@@ -656,6 +655,29 @@ def _to_tenth(x: float) -> float:
 
 
 BENCH = "SPY"  # the S&P 500, the same yardstick every grade in the app uses
+
+
+def sp500_move(snaps: dict[str, dict]) -> dict:
+    """SPY's snapshot, as the S&P 500's move: on SPY's ex-dividend date its price opens lower by the dividend (about
+    0.3%, four times a year) while the index doesn't, so the dividend is added back, and "dividend" says how much.
+    Live Fri 2026-12-18 (an ex-date) the feed called SPY's bare price move "S&P 500 +1.3% today" and measured every
+    stock's "vs S&P" against it. Without dividend data: the price move, as before. SPY's own card is not changed."""
+    b = dict(snaps.get(BENCH) or {})
+    if b.get("change") is None or not b.get("change_day") or not b.get("price") or not os.getenv("ALPACA_API_KEY"):
+        return b
+    paid = sum(d["rate"] for d in market.cash_dividends(BENCH) or [] if d["ex_date"].isoformat() == b["change_day"])
+    if paid > 0:
+        prev = b["price"] / (1 + b["change"])
+        b.update(change=round(b["change"] + paid / prev, 4), dividend=round(paid, 2))
+    return b
+
+
+def benchmark_of(bench: dict) -> Optional[dict]:
+    """What the screens show about the S&P's move, or None without one."""
+    if bench.get("change") is None:
+        return None
+    return {"ticker": BENCH, "change": bench["change"], "change_day": bench.get("change_day"),
+            **({"dividend": bench["dividend"]} if bench.get("dividend") else {})}
 
 
 def _vs_market(c: dict, bench: dict, betas: Optional[dict] = None) -> dict:

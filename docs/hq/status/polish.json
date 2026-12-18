@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-17T18:30:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off, Close Call odds and 'vs S&P' add up. A news card about Canadian National Railway showed Canadian Pacific's stock instead. The check that makes sure a ticker really is the company named let any shared word count ('Canadian'), so it also would have let General Motors pass for General Mills. Fixed: common words like Canadian, General, United no longer count on their own.",
+ "updated_at": "2026-12-18T18:00:00Z",
+ "last_run": "Walked every public page on a phone: no errors, nothing cut off. The new downloadable record adds up to exactly what the Brain page says. Fixed one wrong number: today SPY (the fund we use for the S&P 500) paid its quarterly dividend, which lowers its price by about 0.3%, so the News page understated the S&P's move and every 'vs S&P' figure was a little off. The dividend is now added back on those days, and the page says so.",
  "working_on": "Nothing open.",
  "next": "Keep walking signed-in screens; re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and New Year's Day.",
  "needs_from_murad": [],

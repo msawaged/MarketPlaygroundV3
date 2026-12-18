@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { getStory } from '../lib/api';
-import { ago, believeUrl, doubtUrl, sessionLabel, Timing, VsMarket } from './MoversFeed';
+import { ago, believeUrl, DividendNote, doubtUrl, sessionLabel, Timing, VsMarket } from './MoversFeed';
 import { amount, change, barWidths, signedPct, pctTone, TONE } from '../lib/figures';
 import { LogoMark, Wordmark } from './ui/Logo';
 import StoryPlays from './StoryPlays';
@@ -67,7 +67,7 @@ function VsMarketNote({ companies, bench }) {
   const plain = shown.some((c) => c.vs_beta == null);
   return (
     <p className="mt-4 text-xs leading-snug text-slate-400">
-      {bench?.change != null && <>S&amp;P 500 <span className={`font-semibold tabular-nums ${TONE[pctTone(bench.change)]}`}>{signedPct(bench.change)}</span> {sessionLabel(bench.change_day)}. </>}
+      {bench?.change != null && <>S&amp;P 500 <span className={`font-semibold tabular-nums ${TONE[pctTone(bench.change)]}`}>{signedPct(bench.change)}</span> {sessionLabel(bench.change_day)}<DividendNote bench={bench} />. </>}
       {withBeta
         ? <>Pts vs S&amp;P: the stock's move minus β × the S&amp;P's, where β is how far it has tended to move for each 1% the S&amp;P moves (past year).{plain && ' No β shown: the plain gap.'}</>
         : <>Pts vs S&amp;P: the stock's move minus the S&amp;P's.</>}

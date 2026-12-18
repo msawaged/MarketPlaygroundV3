@@ -622,6 +622,28 @@ def test_movers_feed_shows_each_move_against_the_sp500(monkeypatch):
     assert out["items"][0]["companies"][0]["change"] == -0.034
 
 
+def test_movers_sp500_move_adds_back_spys_dividend_on_its_ex_date(monkeypatch):
+    from datetime import date
+    from backend.v4 import movers
+    # SPY closed at 700, pays $2 today and trades at 705: its price is up 0.71%, the index about 1.0%.
+    snaps = {"SPY": {"price": 705.0, "change": 0.0071, "change_day": "2026-12-18"}}
+    monkeypatch.setenv("ALPACA_API_KEY", "k")
+    divs = [{"ex_date": date(2026, 9, 18), "rate": 1.8}, {"ex_date": date(2026, 12, 18), "rate": 2.0}]
+    monkeypatch.setattr(movers.market, "cash_dividends", lambda s: divs)
+    b = movers.sp500_move(snaps)
+    assert b["change"] == 0.01 and b["dividend"] == 2.0
+    assert snaps["SPY"]["change"] == 0.0071  # SPY's own card keeps its price move
+    assert movers.benchmark_of(b) == {"ticker": "SPY", "change": 0.01, "change_day": "2026-12-18", "dividend": 2.0}
+    c = movers._vs_market({"ticker": "AMD", "change": 0.02, "change_day": "2026-12-18"}, b, {"AMD": 2.0})
+    assert c["vs_market"] == 0.0
+    # any other day, or no dividend data: the price move
+    monkeypatch.setattr(movers.market, "cash_dividends", lambda s: divs[:1])
+    assert movers.sp500_move(snaps) == snaps["SPY"]
+    monkeypatch.setattr(movers.market, "cash_dividends", lambda s: None)
+    assert movers.sp500_move(snaps) == snaps["SPY"]
+    assert movers.sp500_move({}) == {} and movers.benchmark_of({}) is None
+
+
 def test_movers_feed_calls_an_etf_a_fund_without_a_network_call_while_serving(monkeypatch):
     from backend.v4 import movers
     # Dec 4, 2026: the Nasdaq-100 story showed "QQQ ... stock +0.9%"; QQQ is a fund.

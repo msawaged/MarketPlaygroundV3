@@ -101,12 +101,19 @@ export function VsMarket({ v, beta = null, className = 'text-[11px]', inline = f
   );
 }
 
+// On SPY's ex-dividend date (four a year) its price opens lower by the dividend and the index doesn't, so the backend adds
+// it back; say so, or the line looks wrong beside a SPY quote.
+export function DividendNote({ bench }) {
+  if (!bench?.dividend) return null;
+  return <> (SPY, the fund we measure it with, plus the ${Number(bench.dividend).toFixed(2)} dividend that came off its price)</>;
+}
+
 // One line for the top of the feed: what the whole market did, so each stock's move has a yardstick.
 export function MarketLine({ bench }) {
   if (bench?.change == null) return null;
   return (
     <p className="mt-1 text-xs text-slate-400">
-      S&amp;P 500 <span className={`font-semibold tabular-nums ${TONE[pctTone(bench.change)]}`}>{signedPct(bench.change)}</span> {sessionLabel(bench.change_day)}.
+      S&amp;P 500 <span className={`font-semibold tabular-nums ${TONE[pctTone(bench.change)]}`}>{signedPct(bench.change)}</span> {sessionLabel(bench.change_day)}<DividendNote bench={bench} />.
       {' '}"vs S&amp;P" is each stock's move minus β × the S&amp;P's, where β is how far it has tended to move per 1% S&amp;P move (past year). Tap one to see its β.
     </p>
   );

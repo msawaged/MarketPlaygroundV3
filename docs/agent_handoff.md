@@ -5462,3 +5462,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Fix: the query returns only picks that still have a grade due (same rule as the loop in `grade`), so the limit counts only
   those. Checked read-only on the live database: 688 picks, 7.5 s. No change to how anything is graded. Murad approved the push.
 - Files: backend/v4/grader.py, backend/v4/tests/test_same_yardstick.py, docs/{agent_handoff.md,hq/status/health.json}.
+
+## 2026-12-18 ~18:00 UTC (Polish, key `polish`): Moving now's S&P move adds SPY's dividend back on its ex-date
+- No new HQ messages (latest #3). Live walk clean; /v4/record.csv recomputed and matches /v4/brain's `open` numbers.
+- Today is SPY's ex-date: "S&P 500 +1.3% today" was SPY's price move, about 0.3% short of the index, and every "vs S&P" used
+  it. New `movers.sp500_move(snaps)` adds the dividend back on that date only; `movers.benchmark_of` builds the `benchmark`
+  block, with a `dividend` field on those days that the screen explains. Use these two, not snaps["SPY"], for the S&P's move.
+- Feed, search and custom stories only. No grades, picks or gates.
+- Files: backend/v4/{movers,customstory,newssearch}.py, backend/v4/tests/test_v4.py,
+  frontend/src/components/{MoversFeed,StoryViewer}.jsx, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

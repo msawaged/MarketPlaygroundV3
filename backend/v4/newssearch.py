@@ -268,7 +268,7 @@ def _search(q: str, pool: list[dict], cur: dict) -> dict:
     syms = sorted({c["ticker"] for it in stories for c in it["companies"] if "change" not in c}
                   | ({company["ticker"]} if company else set()) | {movers.BENCH})
     snaps = movers._snapshots(syms)
-    bench = snaps.get(movers.BENCH) or {}
+    bench = movers.sp500_move(snaps)
     if company:  # a searched company may not be on any feed card yet: measure its beta once (kept a week)
         movers.refresh_betas([company["ticker"]])
     betas = movers.beta_map()
