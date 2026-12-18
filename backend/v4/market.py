@@ -833,8 +833,10 @@ def stopped_trading(symbol: str, dates: list[str], on: Optional[date] = None) ->
 # one basis the grader also needs, for real-time calls, how much the dividend adjustment has scaled the history on the
 # entry date: ratio(d) = dividend-and-split-adjusted close / split-only close (1.0 from the last ex-date on, below 1.0
 # before each ex-date, by the dividend's share of the price). Read from two fetches of the same bars; a cheap array.
-_div_cache: dict = {}
-_div_at: dict[str, float] = {}
+_ratio_cache: dict = {}  # its own name: sharing _div_cache with cash_dividends mixed up the two
+_ratio_at: dict[str, float] = {}
+_ratio_bad: dict[str, float] = {}  # symbol -> when its two histories last disagreed (see dividend_ratio)
+RATIO_BAD_TTL = 1800.0  # seconds before such a symbol is tried again
 DIV_SAME = 1e-3  # both histories must agree on the latest close to within this (else one is stale: refetch once)
 
 
@@ -873,8 +875,13 @@ def dividend_ratio(symbol: str) -> tuple[list[str], "array"]:
     import time as _t
     symbol = symbol.upper()
     with _lock:
-        if symbol in _div_cache and _t.time() - _div_at.get(symbol, 0) < BARS_TTL:
-            return _div_cache[symbol]
+        if symbol in _ratio_cache and _t.time() - _ratio_at.get(symbol, 0) < BARS_TTL:
+            return _ratio_cache[symbol]
+        # On an ex-date morning the adjusted history is already scaled down but has no bar for the day yet, so the two
+        # disagree until the open. Without this, every pick graded refetched SPY twice on SPY's ex-date (2026-12-18:
+        # HTTP 429 and ten failed learning runs in a row).
+        if _t.time() - _ratio_bad.get(symbol, float("-inf")) < RATIO_BAD_TTL:
+            raise MarketDataError(f"adjusted histories disagree for {symbol} (checked recently)")
     if not os.getenv("ALPACA_API_KEY"):
         raise MarketDataError("no market data key")
     sd, sc = _split_only_closes(symbol)
@@ -897,10 +904,13 @@ def dividend_ratio(symbol: str) -> tuple[list[str], "array"]:
                 _bars_cache.pop(symbol, None)
                 _bars_at.pop(symbol, None)
     else:
+        with _lock:
+            _ratio_bad[symbol] = _t.time()
         raise MarketDataError(f"adjusted histories disagree for {symbol}")
     with _lock:
-        _div_cache[symbol] = (dates, ratio)
-        _div_at[symbol] = _t.time()
+        _ratio_bad.pop(symbol, None)
+        _ratio_cache[symbol] = (dates, ratio)
+        _ratio_at[symbol] = _t.time()
     return dates, ratio
 
 
@@ -1990,7 +2000,8 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
 def clear_cache() -> None:
     with _lock:
         _bars_cache.clear()
-        _div_cache.clear()
+        _ratio_cache.clear()
+        _ratio_bad.clear()
         _asset_cache.clear()
         _clock_cache.update(at=0.0, v=None)
 

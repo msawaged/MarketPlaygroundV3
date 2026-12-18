@@ -158,3 +158,44 @@ def test_realtime_scores_report_both_bases_on_the_same_calls(monkeypatch):
     assert tr["lift_tr"] == pytest.approx(0.0, abs=1e-4)
     assert tr["gap"] == pytest.approx(0.005, abs=1e-4)
     assert 0 <= tr["beat_px"] <= tr["beat_tr"] <= 1
+
+
+def test_dividend_ratio_does_not_refetch_on_every_call_while_histories_disagree(monkeypatch):
+    # SPY's ex-date morning, 2026-12-18: the disagreement lasts for hours, and each graded pick asks again
+    monkeypatch.undo()  # the real dividend_ratio
+    market.clear_cache()
+    monkeypatch.setenv("ALPACA_API_KEY", "k")
+    n = {"split": 0}
+
+    def split_only(s):
+        n["split"] += 1
+        return list(DATES), list(RAW["SPY"])
+
+    monkeypatch.setattr(market, "daily_closes", lambda s: (list(DATES), [c * 0.997 for c in ADJ["SPY"]]))
+    monkeypatch.setattr(market, "_split_only_closes", split_only)
+    for _ in range(5):
+        with pytest.raises(market.MarketDataError):
+            market.dividend_ratio("SPY")
+    assert n["split"] == 1
+    market._ratio_bad["SPY"] -= market.RATIO_BAD_TTL + 1  # tried again later, once the day's bar is in
+    monkeypatch.setattr(market, "daily_closes", lambda s: (list(DATES), list(ADJ["SPY"])))
+    assert market.dividend_ratio("SPY")[1][-1] == pytest.approx(1.0)
+    assert n["split"] == 2
+    market.clear_cache()
+
+
+def test_one_failed_price_lookup_does_not_stop_the_grading_run(monkeypatch):
+    _call("a", "seed_news", [("DIV", 100.0, 500.0), ("GRO", 50.0, 500.0)])
+    real, busy = market.close_on_or_after, {"left": 1}
+
+    def flaky(s, d):
+        if s == "SPY" and busy["left"]:
+            busy["left"] -= 1
+            raise market.MarketDataError("bars SPY: HTTP 429")
+        return real(s, d)
+
+    monkeypatch.setattr(market, "close_on_or_after", flaky)
+    first = grader.grade()
+    assert first["errors"] == 1 and first["graded"] >= 1
+    assert grader.grade()["graded"] == 1  # the one that failed is picked up by the next run
+    assert _o("a-0", 7) and _o("a-0", 30) and _o("a-1", 7) and _o("a-1", 30)

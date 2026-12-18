@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-18T02:11:57Z",
- "last_run": "Health check (02:10 UTC Dec 18). Everything working. All 12 hourly learning runs since the last check finished ok (latest 01:21 UTC), and Thursday's grading run finished ok (23:02 UTC Dec 17). Last night's 'too many requests' failure did not come back. Beliefs 10,742 and growing (+110 today), graded results 149,535. Today's updates to the app deployed fine and the site loads. No new Render alerts and no user emails.",
- "working_on": "Nothing broken. Keeping watch.",
- "next": "Check the overnight learning runs and Friday's grading run (after market close Dec 18). If the 'too many requests' failure repeats, make the job skip a ticker it can't fetch instead of stopping the whole run.",
+ "updated_at": "2026-12-18T14:37:53Z",
+ "last_run": "Health check (14:10 UTC Dec 18). Found the hourly learning job failing since 05:13 UTC (10 runs in a row): it asked the price-data provider for the S&P fund's history far too often and got refused, so about 1,450 due grades were stuck. Fixed the code, all 570 tests pass, fix pushed. New beliefs kept coming in the whole time (10,836, +77 today). Site loads. No user emails.",
+ "working_on": "Watching the first learning runs on the fix.",
+ "next": "Confirm the stuck grades went through, and check Friday's grading run (after market close Dec 18).",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

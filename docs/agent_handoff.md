@@ -5440,3 +5440,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (subscriber confirms by email). This session's network can't reach app.kit.com, so the live submit was tested by Murad.
 - Steppe added to the header NAV (layout.js), home "Shop by" Clothing tile and "More coming" card link to it, sitemap entry.
 - Files: site/products/steppe/index.html, site/index.html, site/assets/layout.js, site/sitemap.xml, docs/agent_handoff.md.
+
+## 2026-12-18 ~14:40 UTC (Health, key `health`): hourly learning job failed 10 times in a row (05:13-14:13 UTC), fixed
+- Symptom: v4-seed-live exited 1 at the grading step every hour, `bars SPY: HTTP 429`. Nothing was saved, so about 1,450 due
+  grades were stuck. News beliefs were still added (that step runs before grading).
+- Cause: `market.dividend_ratio("SPY")` found SPY's adjusted and split-only histories disagreeing and threw away SPY's cached
+  bars, again for every pick graded, until Alpaca refused. Inferred from the code and logs (no Alpaca access here): Dec 18 is
+  SPY's quarterly ex-date, and the adjusted history is rescaled hours before the day's first bar exists.
+- Fix: a disagreement is remembered for 30 minutes (`RATIO_BAD_TTL`); in `grader.grade` a failed price lookup skips that one
+  grade until the next run instead of ending the run, and the count is printed as `[grade] N price lookups failed`.
+- Also: dividend_ratio's cache is now `_ratio_cache`. It shared the name `_div_cache` with `cash_dividends`, so in one process
+  each could read the other's entry. Don't merge them back.
+- Real-time grades made while SPY's histories disagree have no total-return copy (`ret_tr` NULL); the daily `tr` phase fills them.
+- No change to official grades, gates, picks or the ranker. Files: backend/v4/{market,grader}.py,
+  backend/v4/tests/test_same_yardstick.py, docs/{agent_handoff.md,hq/status/health.json}.

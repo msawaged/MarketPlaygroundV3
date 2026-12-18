@@ -45,6 +45,7 @@ def grade(limit: int = 50000) -> dict:
     done, skipped, errors, suspect, stopped = 0, 0, 0, 0, 0
     today = market.today()
     rows_out = []
+    last_error = ""
     for p in _due_picks(limit):
         entry = date.fromisoformat(p["entry_date"])
         due = [cp for cp in CHECKPOINTS if entry + timedelta(days=cp) < today]
@@ -56,8 +57,9 @@ def grade(limit: int = 50000) -> dict:
             dates, closes = market.daily_closes(p["ticker"])
             i0 = max(0, bisect.bisect_right(dates, p["entry_date"]) - 1)
             vol = market.realized_vol(closes, i0, 60) if closes else 0.35
-        except market.MarketDataError:
+        except market.MarketDataError as e:
             errors += 1
+            last_error = str(e)
             continue
         # the history is split-adjusted, a real-time entry_price is not: put both on one scale (see market.split_factor)
         f = market.split_factor(dates, closes, p["entry_date"], p["entry_price"])
@@ -72,8 +74,13 @@ def grade(limit: int = 50000) -> dict:
             if cp in have:
                 continue
             target = entry + timedelta(days=cp)
-            tk = market.close_on_or_after(p["ticker"], target)
-            sp = market.close_on_or_after("SPY", target)
+            try:
+                tk = market.close_on_or_after(p["ticker"], target)
+                sp = market.close_on_or_after("SPY", target)
+            except market.MarketDataError as e:  # feed busy: this grade waits for the next run, the others go on
+                errors += 1
+                last_error = str(e)
+                continue
             stop = None
             if not tk and sp and sp[0] < today.isoformat():
                 if not stop_checked:  # no close at the checkpoint: did the company stop trading (bought out, delisted)?
@@ -101,6 +108,8 @@ def grade(limit: int = 50000) -> dict:
         if len(rows_out) >= 500:
             _flush(rows_out)
     _flush(rows_out)
+    if errors:
+        print(f"[grade] {errors} price lookups failed, retried next run (last: {last_error})", flush=True)
     try:
         fixed = repair_splits()
     except Exception as e:  # never let the repair block grading
@@ -363,7 +372,7 @@ def backfill_tr(max_tickers: int = TR_TICKERS) -> dict:
         with market._lock:  # one ticker at a time: free its histories (512Mi job)
             market._bars_cache.pop(tk.upper(), None)
             market._vol_cache.pop(tk.upper(), None)
-            market._div_cache.pop(tk.upper(), None)
+            market._ratio_cache.pop(tk.upper(), None)
     if new_skip:
         db.execute("DELETE FROM kv_cache WHERE k = ?", (TR_KEY,))
         db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)",
