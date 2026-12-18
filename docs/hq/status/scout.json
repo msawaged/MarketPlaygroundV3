@@ -1,9 +1,9 @@
 {
  "key": "scout",
- "updated_at": "2026-12-14T19:30:00Z",
- "last_run": "Idea 30 (holders sitting on gains) is now complete: slightly negative in our calls, nothing reliable, so it stays out. Idea 31 (avoid recent listings) is still being filled in on older calls (about a fifth done), so no number yet. Added idea 32: trust a stock's past-year trend more when the stock is volatile and less when it is calm, which a well-known study found makes trends stronger. It needs no new data, so its result will be in after this update. Proposed a fairer way to read the live ranker's real-time record: a range that stays honest even though we look at it every night (today's record covers only 15 trading days in one market stretch, so it is less certain than it looks).",
- "working_on": "Waiting for idea 32's first result and for idea 31's data to finish filling in.",
- "next": "Next run: record ideas 31 and 32 once they're in, plus one new idea and one feature proposal.",
+ "updated_at": "2026-12-18T19:15:00Z",
+ "last_run": "Two ideas got their results. Idea 31 (avoid recent listings): no effect in our calls. Idea 32 (trust a stock's past-year trend more when it is volatile): a small lead, better than trend alone, but not enough to rule out luck, so it stays out of the live picks. Added idea 33: prefer past-year winners whose trading has not already surged, because a well-known study found those keep going longer. Proposed showing the #1 pick's lead after trading costs, since the lead on real-time calls is small (about 0.2 points after a week) and we have never measured what buying and selling would take out of it.",
+ "working_on": "Waiting for idea 33's data to fill in on older calls (usually a few days).",
+ "next": "Next run: record idea 33 once its data is complete, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []

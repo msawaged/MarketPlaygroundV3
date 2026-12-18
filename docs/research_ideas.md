@@ -1219,7 +1219,17 @@ the app's (52.9%).
   `provisional`. Backfilled after `cgo` in the same loop (dates only, very cheap).
 - **Check (run 2026-12-13 23:44 UTC):** `list_age` coverage only 21.1% of test-period calls (still provisional), so no
   interim number is quoted. Backfill continues hourly with the other enrich work.
-- **Result:** pending.
+- **Result (run 2026-12-17 23:00 UTC, n=2,703, `list_age` coverage 100%, out of provisional):** no effect in our calls.
+  Raw lift **-0.12%** (beat 51.0%, t -0.38, t_nw -0.38, block t -0.20 on 7 stretches); risk-matched **-0.09%** (beat
+  51.8%, t -0.31, t_nw -0.31, block t -0.13). lift_w +0.05% (t 0.22), median call -0.03%. Ahead in 2 of 4 stretches
+  (-0.54%, -0.71%, +0.30%, latest +0.48%); the decay slope is +1.05% (t_nw 2.26), one of ~60 slopes looked at, so not
+  read as a trend. Same #1 as the app 24% of the time and -0.85% behind it where they differ (n_diff 2,052, t -1.47,
+  t_nw -0.84). `overlap_floor` is true (t_nw fell back to the plain t, and n_eff = n says nothing here). Expected to be
+  diluted: most beliefs hold no recent listing, so the row is mostly a random pick; it can't rule out an effect inside
+  the few beliefs that do. Not a candidate.
+- **Ticker-change spot check (read-only, picks since 2025-06):** renamed tickers read as old, as they should (META, XYZ =
+  ex-Block, RTX all 2.5), and real new listings read young (SNDK 1.7-1.8 years on recent picks, GEV from 1.17 up to the
+  cap). The caveat above did not bite on these five.
 
 ### 32. Information uncertainty: momentum counts for more in volatile stocks (Zhang)
 - **Added:** 2026-12-14
@@ -1249,4 +1259,47 @@ the app's (52.9%).
   should beat plain momentum. If raw lift is up but risk-matched lift is not, the gain is the volatility tilt (high vol
   led in our test period), not the interaction.
 - **Note:** reads only `mom_12_1` and `vol60`, both 100% filled, so the first run after deploy is final.
-- **Result:** pending (first run after the 2026-12-14 deploy).
+- **Result (run 2026-12-17 23:00 UTC, n=2,703, `mom_12_1` 99.9% and `vol60` 100% filled; final):** the paper's
+  direction holds, modestly, and is not clear of luck. Raw lift **+0.96%** (beat 51.7%, t 2.75, t_nw 2.09, block t 1.40
+  on 7 stretches, needs 2.45); risk-matched **+0.67%** (beat 53.2%, t 1.97, t_nw 1.69, block t 1.03). lift_w +0.71% (t
+  2.55, t_nw 1.77), median call +0.45%, top 10 calls 45% of the summed lift. Ahead in 4 of 4 stretches (+0.53%, +1.24%,
+  +1.31%, latest +0.77%). Same #1 as the app 32% of the time and +0.64% ahead where they differ (n_diff 1,825, t 1.01,
+  t_nw 0.87: not distinguishable). n_eff 1,562. Against its parts on the same calls: plain 12-1 momentum +0.66% (t
+  1.94, t_nw 1.48), high vol +1.05% (t 2.52, t_nw 2.09). So it beats plain momentum as the paper says, but it does not
+  beat the volatility tilt alone, and a third of the lift goes with risk-matching: part of the gain is the tilt, not
+  the interaction. Under the luck bar (3.35). Not a candidate; it already sits in 4 of 5 folds of the composite.
+
+### 33. Early-stage momentum: winners whose trading hasn't picked up (Lee & Swaminathan)
+- **Added:** 2026-12-18
+- **Source:** Lee & Swaminathan (2000), "Price Momentum and Trading Volume", Journal of Finance 55(5), 2017-2069:
+  https://ideas.repec.org/a/bla/jfinan/v55y2000i5p2017-2069.html (paper:
+  https://www.lsvasset.com/pdf/research-papers/Price-Momentum-Trad-Vol-2000.pdf). NYSE/AMEX, 1965-1995. The "momentum life
+  cycle": winners on low volume and losers on high volume are early in their move and keep going; winners on high volume
+  and losers on low volume are late and reverse sooner. Most of volume's predictive power is in its recent *change*, not
+  its level. Table XII, Panel B (sorting on the change): simple momentum earns 8.38% in year 1, the early-stage version
+  15.64% (t 6.65), the late-stage one 4.00% (t 1.63); early stage adds 7.26% over simple momentum (t 3.06). Sorting on
+  volume four years back instead adds nothing significant. Stocks whose volume rose the most lag those where it rose least
+  by 5.49% (winners, t -3.75) and 5.11% (losers, t -3.09) in year 1 (Table XI).
+- **Evidence against:** a European replication finds the life cycle doesn't hold there (low-volume momentum still beat
+  simple momentum, but high-minus-low volume was not significant at any horizon): Lopes (2018, Nova SBE thesis),
+  https://run.unl.pt/bitstream/10362/49540/1/Lopes_2018.pdf . The original sample ends in 1995.
+- **Why:** our volume rules look at last month (rvol, atv, idea 28) or the level and steadiness of trading (amihud,
+  ldvol, cvvol). None asks whether interest in the stock has built up over the years behind the move. Beliefs come
+  mostly from news, so many of their ideas are in-favour winners: the late-stage case the paper warns about.
+- **Computed as:** rule `early-stage momentum (z_mom_12_1 - z_dvol)`, equal weights. New feature `dvol` = log(mean daily
+  volume over the last 126 sessions / mean daily volume over the 252 sessions ending 504 sessions earlier), both up to the
+  pick's own date; zero-volume days skipped; 0.0 (neutral) with under 90 recent or 120 base days; clipped to [-3, 3].
+  `market.dvol` / `dvol_features`; stored for new picks via `market.features` and `nn.make_features` (not MODEL_NUMERIC);
+  backfilled by `research.enrich`. Directional, like `mom_12_1`, so a bearish call shorts the past-year loser whose
+  trading picked up most: the paper's own short leg.
+- **Differences from the paper:** it compares turnover with four years earlier (three gives similar results, it says, and
+  so does the percentage change). We have ~5 years of prices, so the earliest test picks (Dec 2024) have ~3 years behind
+  them and the base is the third year back. Volume stands in for turnover (no share counts): big issues or buybacks over
+  the gap blur it. It ranks the cross-section on 6-month returns; we rank a belief's few ideas on the 12-1 return.
+- **What to look at:** raw and risk-matched lift, t, t_nw, block t, lift_w, same_as_app / lift_diff, pos_blocks, the luck
+  bar (now 65 tries). The test is whether it beats "12-1 momentum (z_mom_12_1)" (+0.66%) on the same calls. Linear, so if
+  it ever cleared the existing bar it could compete through `rule_candidates` like any other linear rule (gate untouched).
+- **Caveat:** recent listings read the neutral 0 (no third year back). They can't be told apart from "no change".
+- **Note:** until enrich backfills older picks they read 0.0; trust the result once `dvol` is out of `provisional`.
+  Backfilled after `list_age` in the same loop (volumes only, cheap).
+- **Result:** pending.

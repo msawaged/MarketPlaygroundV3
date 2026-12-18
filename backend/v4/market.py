@@ -1860,6 +1860,40 @@ def list_age_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"list_age": list_age(dates, i)}
 
 
+def dvol(vols: list[float], i: int, recent: int = 126, gap: int = 504, base: int = 252, min_recent: int = 90,
+         min_base: int = 120) -> float:
+    """Change in trading activity, the conditioning input of "early-stage momentum" (Lee & Swaminathan 2000, "Price
+    Momentum and Trading Volume", JF 55(5), 2017-2069, section D and Table XII): log(mean daily volume over the last
+    `recent` sessions, ~6 months, up to index i / mean daily volume over the `base` sessions, ~1 year, that ended `gap`
+    sessions, ~2 years, earlier). High = trading has picked up a lot (the stock has come into favour), which the paper
+    finds lowers later returns among winners and losers alike. The paper takes turnover now minus turnover four years
+    earlier (three gives similar results, and so does the percentage change); our price history is ~5 years, so the
+    earliest test-period picks have only ~3 years behind them and the base is the third year back. No share counts, so
+    volume stands in for turnover: big share issues or buybacks over the gap blur it. The feed's volume is a slice of the
+    total (IEX); a drift in that slice common to all stocks cancels when a belief's ideas are compared. Only volumes up to
+    index i; zero-volume days are skipped. 0.0 (neutral: no change) with fewer than `min_recent` / `min_base` usable days
+    (e.g. listed under ~2.5 years). Clipped to [-3, 3]."""
+    if i < 0 or i >= len(vols):
+        return 0.0
+    end = i - gap + 1  # the base window stops here (exclusive)
+    if end <= 0:
+        return 0.0
+    r = [v for v in vols[max(0, i - recent + 1): i + 1] if v and v > 0]
+    b = [v for v in vols[max(0, end - base): end] if v and v > 0]
+    if len(r) < min_recent or len(b) < min_base:
+        return 0.0
+    val = math.log((sum(r) / len(r)) / (sum(b) / len(b)))
+    return max(-3.0, min(3.0, val))
+
+
+def dvol_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"dvol": ...} using volumes up to as_of only."""
+    dates, _ = daily_closes(symbol)
+    vols = daily_volumes(symbol)
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"dvol": dvol(vols, i) if i >= 0 and vols else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -1985,6 +2019,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "ltail": ltail(closes, i),
         "cgo": cgo(closes, daily_volumes(symbol), i),
         "list_age": list_age(dates, i),
+        "dvol": dvol(daily_volumes(symbol), i),
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

@@ -1212,3 +1212,50 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   about the rule. Picking the unit (date vs stretch) and rho after seeing the data would itself be peeking: fix them
   in code before the first run. The asymptotic CS is approximate with few dates; say so under ~30. Must not be wired
   into `_passes`, `live_check.ok` or `live_veto` without a deliberate brain_upgrades decision.
+
+## 2026-12-18 — "After costs": what the #1 pick's lead is worth once you pay the bid/ask
+- **Area:** brain (honesty of every lead we quote). Proposal only, reporting only. No change to `_passes`,
+  `fit_production`, `live_check`, grades, picks or any real-money path.
+- **Status:** proposed
+- **Problem:** every lead the app quotes is before trading costs, and the research never estimates them. /methods says
+  practice trades pay no bid/ask and Close Call and option cards show theirs, but nothing under `research` or the Brain
+  page does the same for the share picks. Two reasons it matters here:
+  - **The real-time leads are small.** `/v4/brain` today: the #1 shown is ahead of its belief's average idea by +0.21%
+    after 7 days (5,404 calls) and +0.39% after 30 days (2,470 calls). The live rule's own replay is +0.46% at 7 days and
+    +1.14% at 30. A round trip costing a few tenths of a percent could take most of the 7-day figure; on a very liquid
+    stock it would barely show. We can't say which, because we have not measured it.
+  - **Some of the best-looking rules pick the stocks that cost most to trade.** "low dollar volume (-z_ldvol)" has the
+    largest real-time 30-day lead of the rules checked for this note (+1.85%), and "illiquidity premium (z_amihud)" is
+    +1.08%, one of five methods clearing the plain luck bar in practice. Both choose thin stocks by design. Since Dec 8,
+    12.1% of bearish #1s were thinly traded (`ldvol` < 15, about $3.3M a day on our IEX slice) against 9.5% of the
+    bearish ideas they were chosen over (bullish: 7.2% against 6.7%).
+- **Source(s):**
+  - Novy-Marx & Velikov (2016), "A Taxonomy of Anomalies and Their Trading Costs", Review of Financial Studies 29(1),
+    104-147: https://www.nber.org/papers/w20721 . Costs reduce every strategy's profit and its statistical significance;
+    most with under 50% monthly turnover keep a significant net return when designed to limit costs, few faster ones do.
+  - Abdi & Ranaldo (2017), "A Simple Estimation of Bid-Ask Spreads from Daily Close, High, and Low Prices", Review of
+    Financial Studies 30(12), 4437-4480: https://econpapers.repec.org/RePEc:oup:rfinst:v:30:y:2017:i:12:p:4437-4480. .
+    Estimates the spread from daily bars alone; beats other low-frequency estimators against TAQ effective spreads and is
+    most accurate for less liquid stocks, which is where the question is. Its edge shrinks for the largest stocks.
+- **Build sketch (M):**
+  - New `backend/v4/costs.py`: `spread(highs, lows, closes)`, the paper's two-day corrected estimator (close against the
+    mid-range of that day and the next, negative two-day values set to 0, square root, then averaged). Take the exact
+    formula from the paper's Eq. 11, not from this note. About 60 sessions ending at the pick's own date.
+  - Data: daily high/low/close from the consolidated feed (SIP, as `feedcheck._bars` already requests; free when `end` is
+    15+ minutes old). Not IEX: one exchange's thin high/low would misstate the spread. About 1,600 tickers: fetch in
+    batches, keep one small per-ticker monthly table, never whole histories in memory (512Mi jobs). Run nightly.
+  - Research: per method, `cost` = mean round-trip spread of its #1 (half in, half out), `cost_avg` = the same for the
+    belief's average idea, `lift_net` = lift - (cost - cost_avg), and `avg_net` = avg - cost (the number a person would
+    have kept against the S&P). Same for the real-time scores at 7 and 30 days. Show `cost_cover` (share of calls with
+    an estimate) and treat the rest as unknown, never as zero.
+  - Brain page: one line under the real-time record, e.g. "Trading the #1 would have cost about X% there and back, so the
+    lead after costs is Y%." /methods: how it's estimated and what it leaves out.
+  - Test: simulated prices with a known 1% spread come back near 1%, and wider spreads rank wider; a rule planted to pick
+    wide-spread stocks shows a lower `lift_net` than `lift`; a missing estimate lowers `cost_cover`, not the cost.
+- **How we'd know it worked:** every quoted lead has an after-cost figure beside it; the thin-stock rules show the largest
+  drop, and SPY and mega-caps read close to zero. Check ~20 liquid tickers against live quoted spreads before showing it:
+  if they read far above the quotes, report thin and liquid stocks separately or don't show the liquid ones.
+- **Risks:** setting negatives to zero biases the estimate up, most for liquid stocks, so it could make the record look
+  worse than it is: say "estimate", and do the check above first. It leaves out price impact, short-borrow fees on bearish
+  calls and commissions, so it is not the full cost of trading. Estimates must use bars up to the pick's date only. A later
+  wish to gate on `lift_net` would be a deliberate, separate decision written up in brain_upgrades.

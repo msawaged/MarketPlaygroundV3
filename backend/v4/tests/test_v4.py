@@ -8955,6 +8955,64 @@ def test_uncertainty_weighted_momentum_rule():
     assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3 and r["lift"] > plain["lift"]
 
 
+def test_early_stage_momentum_rule_and_enrich_backfill(monkeypatch):
+    # Lee & Swaminathan (2000): winners whose trading has not picked up, losers whose trading has (for shorts)
+    from backend.v4 import market, nn, research
+    import datetime as _dt, math as _m, random as _r
+    vols = [100.0] * 252 + [500.0] * 378 + [200.0] * 126  # third year back, the gap, the last ~6 months
+    i = len(vols) - 1
+    assert abs(market.dvol(vols, i) - _m.log(2.0)) < 1e-12                    # the gap years are not read
+    assert market.dvol(vols + [9e9] * 50, i) == market.dvol(vols, i)          # no look-ahead
+    assert abs(market.dvol([0.0 if k % 10 == 0 else v for k, v in enumerate(vols)], i) - _m.log(2.0)) < 1e-12
+    assert market.dvol(vols[200:], i - 200) == 0.0                            # under 120 base days: neutral
+    assert market.dvol(vols, -1) == market.dvol(vols, 10**6) == market.dvol([], 0) == market.dvol(vols, 300) == 0.0
+    assert market.dvol([1.0] * 630 + [1e6] * 126, 755) == 3.0                 # clipped
+    assert "dvol" in research.FEATS and "dvol" in research.DIRECTIONAL and "dvol" not in nn.MODEL_NUMERIC
+    rule = research.fixed_rules()["early-stage momentum (z_mom_12_1 - z_dvol)"]
+    assert research.rule_inputs(rule) == ["dvol", "mom_12_1"]
+    assert rule({"z_mom_12_1": 1.0, "z_dvol": -1.0}) > rule({"z_mom_12_1": 1.0, "z_dvol": 1.0})
+    # planted: momentum pays and a pick-up in trading costs, in both directions; the rule beats plain momentum
+    rng = _r.Random(1218)
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-dv-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            mom, dv = rng.gauss(0, 0.3), rng.gauss(0, 0.5)
+            ex = (0.05 * mom - 0.03 * dv) * (-1 if bear else 1)
+            pid = f"p-dv-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0,
+                        db.dumps({"num": {"mom_12_1": mom, "dvol": dv}}), q))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.003), asof))
+    res = research.run(data=research.load())["results"]
+    r, plain = res["early-stage momentum (z_mom_12_1 - z_dvol)"], res["12-1 momentum (z_mom_12_1)"]
+    assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3 and r["lift"] > plain["lift"]
+    # enrich backfills dvol as of each pick's own date only, leaving the other features alone
+    dates = [(_dt.date(2022, 1, 3) + _dt.timedelta(days=k)).isoformat() for k in range(len(vols) + 50)]
+    monkeypatch.setattr(market, "daily_closes", lambda s: (dates, [10.0] * len(dates)))
+    monkeypatch.setattr(market, "daily_volumes", lambda s: vols + [9e9] * 50)
+    for name in ("vp_features", "resid_features", "fip_features", "max_features", "echo_features", "mad_features",
+                 "amihud_features", "co_features", "seas_features", "dbeta_features", "ivol_features", "ltr_features",
+                 "delay_features", "rskew_features", "coskew_features", "cvvol_features", "hi_age_features",
+                 "ldvol_features", "vov_features", "rmom_features", "eslope_features", "ear_features", "acc_features",
+                 "corr_features", "st_features", "atv_features", "ltail_features", "cgo_features", "list_age_features"):
+        monkeypatch.setattr(market, name, lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    have = {k: 0.5 for k in research.FEATS + research.REG_KEYS if k != "dvol"}
+    asof = dates[i]
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-dvx", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-dvx", "b-dvx", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-dvx", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-dvx'")["features"])["num"]
+    assert abs(num["dvol"] - _m.log(2.0)) < 1e-12 and {k: num[k] for k in have} == have
+
+
 def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(monkeypatch):
     # live Sun 2026-12-13: fiscal.ai posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday and
     # BIRK's Friday drop read "before this news", though the results (and the drop) were Friday's

@@ -160,6 +160,8 @@ def make_features(
         "cgo": market.get("cgo", 0.0),
         # years listed (new issues puzzle), first bar to the pick's date, capped at 2.5 (research + ranker v2 only; not MODEL_NUMERIC)
         "list_age": market.get("list_age", 2.5),
+        # change in trading activity: log of the last ~6 months' mean volume over the year ~2-3 years back (research + ranker v2 only; not MODEL_NUMERIC)
+        "dvol": market.get("dvol", 0.0),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),

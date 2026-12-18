@@ -5471,3 +5471,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Feed, search and custom stories only. No grades, picks or gates.
 - Files: backend/v4/{movers,customstory,newssearch}.py, backend/v4/tests/test_v4.py,
   frontend/src/components/{MoversFeed,StoryViewer}.jsx, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-18 ~19:15 UTC (CTO scout, key `scout`): idea 33 (early-stage momentum) + "after costs" proposal
+- New research rule `early-stage momentum (z_mom_12_1 - z_dvol)` (Lee & Swaminathan 2000) and feature `dvol` (last ~6
+  months' volume vs the year ~2-3 years back). In `market.features`, `nn.make_features` (not MODEL_NUMERIC),
+  `research.FEATS` / `DIRECTIONAL`, backfilled by `research.enrich`. Enrich has older picks to refill again, so
+  `dvol` reads provisional for a few days: expected, not a fault.
+- Recorded: idea 31 (recent listings) no effect (-0.12%, t -0.38); idea 32 (uncertainty-weighted momentum) +0.96% (t 2.75,
+  t_nw 2.09), ahead of plain momentum, under the luck bar. Neither is a candidate.
+- Proposed in feature_ideas.md: "After costs", the #1's lead net of an estimated bid/ask (reporting only, not built).
+- No gate, grade or live pick changed. Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py,
+  frontend/src/lib/luck.js, docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.

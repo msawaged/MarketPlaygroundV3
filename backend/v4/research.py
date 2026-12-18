@@ -97,13 +97,16 @@ FEATS = ("mom20", "mom60", "mom250", "rs60", "dist_high", "vol20", "vol60", "log
          # new issues puzzle (Ritter 1991; Loughran & Ritter 1995): years the stock has traded, first bar we have to the
          # pick's date, capped at 2.5 (recent listings have lagged for years after listing)
          "list_age",
+         # change in trading activity (Lee & Swaminathan 2000): log of the last ~6 months' mean volume over the year ~2-3
+         # years back (high = trading has picked up, which the paper finds lowers later returns)
+         "dvol",
          # MuLine (MuLabs' trend line): which way it points, how far price is from it, how long since it turned, how choppy
          "mu_dist", "mu_slope", "mu_up", "mu_age", "mu_flips")
 # beta is directional: in a bearish call the low-alpha side is the high-beta stock (short it), so -z_beta reads
 # "low beta for longs, high beta for shorts", the betting-against-beta trade in either direction. max5 likewise:
 # lottery stocks tend to lag, so -z_max5 avoids them for longs and shorts them for bearish calls
 DIRECTIONAL = {"mom20", "mom60", "mom250", "rs60", "dist_high", "mom_12_1", "resid_mom", "beta", "max5", "mom_12_7", "mad",
-               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "cgo", "list_age", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
+               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "cgo", "list_age", "dvol", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
                "mu_dist", "mu_slope", "mu_up"}
 VP_KEYS = ("vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value", "rvol")
 # market regime (same for every idea of a belief, so it only matters through interactions with the styles)
@@ -195,7 +198,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                   OR p.features NOT LIKE '%"corr"%' OR p.features NOT LIKE '%"st"%'
                   OR p.features NOT LIKE '%"atv"%' OR p.features NOT LIKE '%"ltail"%'
                   OR p.features NOT LIKE '%"cgo"%'
-                  OR p.features NOT LIKE '%"list_age"%')""" +
+                  OR p.features NOT LIKE '%"list_age"%' OR p.features NOT LIKE '%"dvol"%')""" +
         # real-time: whole calls together (a call counts in live_check only once every idea has the input)
         (" ORDER BY p.belief_id, p.id" if realtime else "") + """
            LIMIT ?""", (*params, max(1, limit) * 2))
@@ -209,7 +212,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
             or "hi_age" not in num or "ldvol" not in num or "vov" not in num or "rmom" not in num \
             or "eslope" not in num or "ear" not in num or "acc" not in num or "corr" not in num \
             or "st" not in num or "atv" not in num or "ltail" not in num or "cgo" not in num \
-            or "list_age" not in num
+            or "list_age" not in num or "dvol" not in num
     missing = [r for r in rows if _need(r)]
     todo = missing[:limit]
     done = 0
@@ -279,6 +282,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                 vp.update(market.cgo_features(r["ticker"], d0))
             if "list_age" not in have:
                 vp.update(market.list_age_features(r["ticker"], d0))
+            if "dvol" not in have:
+                vp.update(market.dvol_features(r["ticker"], d0))
         except Exception:
             continue
         f.setdefault("num", {}).update(vp)
@@ -1401,6 +1406,10 @@ def fixed_rules() -> dict:
         # between 0 and 2, so it never flips the momentum sign. z_mom_12_1 is directional and z_vol60 is not, so for a
         # bearish call it shorts the volatile losers (the paper's effect is mostly there)
         "uncertainty-weighted momentum (z_mom_12_1 x z_vol60)": lambda f: f["z_mom_12_1"] * (1.0 + math.tanh(f["z_vol60"])),
+        # idea log, added 2026-12-18: early-stage momentum (Lee & Swaminathan 2000, the "momentum life cycle") — the past-year
+        # winner whose trading has NOT picked up, for a long (the past-year loser whose trading has picked up most, for a
+        # short). Both inputs are directional, so a bearish call flips both: exactly the paper's early-stage trade
+        "early-stage momentum (z_mom_12_1 - z_dvol)": lambda f: f["z_mom_12_1"] - f["z_dvol"],
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],
