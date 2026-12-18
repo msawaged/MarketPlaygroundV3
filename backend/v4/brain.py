@@ -373,7 +373,7 @@ def _forward() -> dict:
     This is the number to trust before real money; the walk-forward test is history, this is the future arriving."""
     import math
     rows = db.query(
-        """SELECT p.belief_id, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at, b.as_of_date
+        """SELECT p.belief_id, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at, b.as_of_date, b.source
            FROM outcomes o JOIN picks p ON p.id = o.pick_id JOIN beliefs b ON b.id = p.belief_id
            WHERE b.source <> 'seed_backfill' AND p.direction IN ('bullish', 'bearish')""")
     first = db.query_one("SELECT MIN(created_at) AS t FROM beliefs WHERE source <> 'seed_backfill'") or {}
@@ -386,9 +386,13 @@ def _forward() -> dict:
     # the #1 as shown, so the page says how many of its calls each one picked instead of implying today's #1 made them.
     conf, conf_first, ranked = _top_flags()
     out["confidence_since"] = conf_first
+    from .record import OPEN_SOURCES
     groups: dict = {}
     made: dict = {}
+    opened: set = set()  # calls in the downloadable record (record.py): everything but the ones people typed
     for r in rows:
+        if r["source"] in OPEN_SOURCES:
+            opened.add(r["belief_id"])
         groups.setdefault((int(r["d"]), r["belief_id"]), []).append((r["final_rank"], float(r["ex"])))
         # The call's market day (as_of_date), like the research scorecard's real-time block: a call written on a
         # Saturday rides Monday's market, so counting UTC calendar days read "495 calls on 7 days" beside that
@@ -452,6 +456,13 @@ def _forward() -> dict:
         out["by_days"][str(d)] = summary(tops, lifts, dts, d)
         out["by_days"][str(d)]["ranked"] = sum(1 for b in bids if b in ranked)
         out["by_days"][str(d)]["last"] = max((x for x in dts if x), default=None)  # newest call graded at d
+        # the same three numbers on the calls in the downloadable CSV, so a reader who adds it up can match them
+        o_t = [(t, x) for t, x, b in zip(tops, lifts, bids) if b in opened]
+        if o_t:
+            out["by_days"][str(d)]["open"] = {
+                "beliefs": len(o_t), "top_beat": round(sum(1 for t, _ in o_t if t > 0) / len(o_t), 3),
+                "top_avg": round(sum(t for t, _ in o_t) / len(o_t), 4),
+                "lift": round(sum(x for _, x in o_t) / len(o_t), 4)}
         if by_c:
             out["by_confidence"][str(d)] = {c: summary(*v, d) for c, v in by_c.items()}
             out["by_confidence"][str(d)]["all"] = summary([x for v in by_c.values() for x in v[0]],

@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Page, { Card } from './ui/Page';
-import { request } from '../lib/api';
+import { request, API_BASE } from '../lib/api';
 import { methodsView } from '../lib/methods';
 
 function Section({ id, title, children }) {
@@ -33,6 +33,13 @@ export default function MethodsPage() {
     request('/v4/methods').then((f) => { if (live) setFacts(f); }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, []);
+  // A link from another page to one part of this one (/methods#csv): the router doesn't scroll there itself. Again
+  // once the thresholds are in, since they change the length of the text above it.
+  const ready = Boolean(facts) || failed;
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  }, [ready]);
   const v = methodsView(facts);
 
   return (
@@ -107,6 +114,26 @@ export default function MethodsPage() {
           still trade today (survivorship). Real-time calls were made before the result existed and have neither: a company
           that later stops trading stays in, graded at its last price. The
           Brain page shows real-time results beside practice ones, and only real-time calls can let a new way of ranking go live.</p>
+        <p id="csv" className="scroll-mt-6 font-semibold text-white">Check it yourself</p>
+        <p>The Brain page's live forward test can be rebuilt from a file:{' '}
+          <a href={`${API_BASE}/v4/record.csv`} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline">download the real-time calls (CSV)</a>.
+          It has one row per call and checkpoint, for the same calls the test counts: rising and falling ideas only, with
+          at least two ideas graded. All returns are in percent.</p>
+        <ul className="space-y-1">
+          <Dot>The #1's beat rate is the share of rows where <code className="whitespace-nowrap text-[13px]">pick1_vs_sp500_pct</code> is above
+            zero; its average is the mean of that column. It's <code className="whitespace-nowrap text-[13px]">stock_return_pct</code> minus{' '}
+            <code className="whitespace-nowrap text-[13px]">sp500_return_pct</code>, with the sign flipped for a bearish call.</Dot>
+          <Dot>The lead is the mean of <code className="whitespace-nowrap text-[13px]">lead_pct</code>: the #1's result minus{' '}
+            <code className="whitespace-nowrap text-[13px]">avg_idea_vs_sp500_pct</code>, the average of all the call's ideas, the #1
+            included. The other ideas' own results are in <code className="whitespace-nowrap text-[13px]">other_ideas_vs_sp500_pct</code>.</Dot>
+          <Dot>The stock's return runs from its live price at <code className="whitespace-nowrap text-[13px]">called_at_utc</code> (the last
+            price if the market was closed) to the close on <code className="whitespace-nowrap text-[13px]">graded_on</code>, splits allowed for.
+            A close-to-close check will land near it, not on it.</Dot>
+          <Dot><code className="whitespace-nowrap text-[13px]">ordered_by</code> says what put the #1 first: the app's own score, or the
+            ranker that passed the gate below.</Dot>
+        </ul>
+        <p>Left out: calls that came from people, which are theirs (the Brain page says how many), and the prices
+          themselves: they come from a data feed that isn't ours to pass on in bulk.</p>
       </Section>
 
       <Section id="gate" title="The gate: when a new way of ranking goes live">

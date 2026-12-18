@@ -6,7 +6,7 @@ import re
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
@@ -628,6 +628,21 @@ async def get_base_rates():
 async def get_brain():
     """Public, aggregate view of the learning. No user's own words."""
     return await run_in_threadpool(brain.snapshot)
+
+
+@router.get("/record.csv")
+async def get_record(request: Request):
+    """Public: the live forward test's calls, one row per call and check (record.py says what is left out and why)."""
+    import gzip
+    from . import record
+    body = await run_in_threadpool(record.csv_gz)
+    headers = {"Content-Disposition": f'attachment; filename="marketplayground-real-time-calls-{market.today()}.csv"',
+               "Cache-Control": "public, max-age=900", "Vary": "Accept-Encoding"}
+    if "gzip" in request.headers.get("accept-encoding", "").lower():
+        headers["Content-Encoding"] = "gzip"
+    else:
+        body = await run_in_threadpool(gzip.decompress, body)
+    return Response(content=body, media_type="text/csv; charset=utf-8", headers=headers)
 
 
 @router.get("/movers")

@@ -136,3 +136,6 @@ What a derivatives desk will check first (fix or label honestly; never hide):
 - **One place to check the method.** Done 2026-12-08 (Builder): /methods ("How the numbers work", linked from the
   Brain page and the User Agreement) states every modelling choice and simplification above in plain words, with its
   thresholds served live from the code's own constants (`methods.facts()`). Keep its prose in step when a method changes.
+- **Replicable.** Done 2026-12-18 (Builder): the live forward test can be rebuilt from a public CSV (`record.py`,
+  `GET /v4/record.csv`), one row per call and checkpoint, with the totals it should give shown beside the link on the
+  Brain page. People's own calls and the feed's prices are left out.

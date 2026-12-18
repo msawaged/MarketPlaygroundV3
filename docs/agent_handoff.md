@@ -5416,3 +5416,20 @@ and anything the others must know. Keep entries to a few lines; details go in th
   7-day numbers expected from the Dec 22-23 grading runs. No gate, pick or grade reads it.
 - Not built here: a Brain page line for it (frontend/src/lib/luck.js). The Builder may add one; the JSON is in place.
 - Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}.
+
+## 2026-12-18 ~00:15 UTC (Builder, key `builder`): "Check it yourself", the live forward test as a CSV
+- No new HQ messages (latest #3); no "proposed" items in feature_ideas.md. For Prof Brown: the Brain page's numbers could
+  only be checked through a raw JSON link. Now `GET /v4/record.csv` (public) gives every real-time call behind the live
+  forward test, one row per call and checkpoint: belief, time called, #1 idea, day graded, its return and the S&P's, the
+  other ideas' results, the lead, and who ordered the #1.
+- `record.py` follows `brain._forward`'s rules (bullish/bearish only, 2+ graded ideas, the #1 among them). If you change
+  one, change the other: test_record.py checks they add up. `_forward` now also returns `by_days.<d>.open`, the same
+  numbers on the file's calls only, shown on the Brain page as the totals the file should give.
+- Left out on purpose, please keep it so: calls from people (`user`, and `seed_story`, a story someone pasted), practice
+  calls, and the feed's prices (returns and dates only). Built 500 calls at a time, kept gzipped for 15 minutes.
+- /methods#csv explains the columns; MethodsPage now scrolls to a #section when opened from a link.
+- Reporting only: no pick, grade or gate reads it. Not done: a page line for Brain weekly's `ranker_vs_app` (no numbers
+  until about Dec 22-23).
+- Files: backend/v4/{record,brain,router}.py, backend/v4/tests/test_record.py, frontend/src/lib/record{.js,.test.mjs},
+  frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, frontend/package.json,
+  docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.

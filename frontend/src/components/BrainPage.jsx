@@ -5,6 +5,7 @@ import { settledLine } from '../lib/settled.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
+import { recordView } from '../lib/record';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
 import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
@@ -1043,6 +1044,27 @@ export default function BrainPage({ viewOnly = false }) {
                 No hindsight here: these calls were made before the outcome existed. Early numbers swing a lot; the 90-day result, the one the scorecard above uses, counts most
                 {!f.by_days['90'] && f.since ? `. The first live calls reach 90 days on ${day(f.since, 91)}.` : '.'}
               </p>
+              {(() => {
+                const RV = recordView(f.by_days);
+                return RV && (
+                  <div className="mt-3 border-t border-slate-700/70 pt-3 text-[11px] text-slate-400">
+                    <div className="text-sm font-bold text-white">Check it yourself</div>
+                    <p className="mt-1">Every call behind these boxes, in a file any spreadsheet opens: what was called and when, the #1 idea, the day it was graded, its return and the S&amp;P's. Check any row against public prices, or add up the columns. You should get:</p>
+                    <table className="mt-2 w-full text-left tabular-nums">
+                      <thead><tr className="text-slate-500">
+                        <th className="py-0.5 font-normal">After</th><th className="pr-2 font-normal">Calls</th><th className="font-normal">#1 beat S&amp;P</th><th className="font-normal">#1 vs S&amp;P</th><th className="font-normal">vs avg idea</th>
+                      </tr></thead>
+                      <tbody className="text-slate-200">
+                        {RV.rows.map((r) => (
+                          <tr key={r.days}><td className="py-0.5 pr-2">{r.days} days</td><td className="pr-2">{r.calls}</td><td>{r.beat}</td><td>{r.avg}</td><td>{r.lead}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <a href={`${API_BASE}/v4/record.csv`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block rounded-xl border border-slate-600 px-3 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-800">Download the calls (CSV)</a>
+                    <p className="mt-2">{RV.leftText} Calls made close together ride the same market, so thousands of rows are far fewer independent tests. <Link to="/methods#csv" className="text-slate-300 underline">What each column means</Link></p>
+                  </div>
+                );
+              })()}
             </div>
           );
         })()}

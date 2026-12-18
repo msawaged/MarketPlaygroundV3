@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-16T02:30:00Z",
-  "last_run": "2026-12-16T02:30:00Z",
+  "updated_at": "2026-12-18T00:15:00Z",
+  "last_run": "2026-12-18T00:15:00Z",
   "working_on": "Nothing open.",
-  "next": "Pick the next finishing touch for Prof Brown's review (signed-in screens, Close Call around the Dec 24 early close).",
+  "next": "Around Dec 22-23: show the new 'ranker's #1 vs the app's own #1' comparison on the Brain page once it has numbers. Until then, finishing touches for Prof Brown's review.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-18T00:15:00Z",
+      "body": "The Brain page now has 'Check it yourself': a button that downloads the calls behind the live forward test as a spreadsheet file (CSV). Each row gives the belief, when it was called, the #1 idea, the day it was graded, its return and the S&P's, and how the other ideas did. A finance professor can check any row against public prices and add up the columns. The page shows the totals they should get. 'How the numbers work' explains the columns. Left out: calls that came from people (those are theirs) and our data feed's prices (returns and dates only). Good to know: the file is public, like the page, so anyone can download the app's own graded calls. If you'd rather keep it behind sign-in, tell me. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-16T02:30:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-14T20:15:00Z",
       "body": "Built the Scout's 'Settled yet?' idea. The real-time proof that keeps today's #1 rule live (its #1 did +2.0 pts vs the S&P on 1,701 real-time calls, the old way's +0.9) is re-checked every night, and a plain error bar re-checked that often would 'prove' a zero lead in about 4 of 10 cases. Now the check also stores a range that stays honest however often we look (a confidence sequence, the tool behind always-valid A/B dashboards), worked out per call day and per separate 30-day stretch, since calls a few days apart share the same market moves. The Brain page's full scorecard says, under the rule: 'Settled yet? Not yet.', the per-day range, and that settling needs the range to clear zero across at least 5 separate stretches; today's 1,701 calls are all from Oct 28 to Nov 11, one stretch. Every setting was fixed in code before seeing any live number. Reporting only: which rule is live, its proof and the gates are unchanged; using the range as a gate would be your call. First real numbers after tonight's refit. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-14T19:45:00Z",
-      "body": "Fixed the daily check of our flat 4% option rate against the market's, and made it honest about what it can't tell. Its first live runs today read nothing; a new record of why showed SPY's own options implying -10% to -21% a year. The cause: listed options are American, and the right to exercise early makes in-the-money puts dearer, which drags this reading down by 15-20 points (the code had called that 'small'). Now each option's early-exercise value (a binomial tree at its own volatility, with the fund's dividends) comes off its price first, and the rate is solved so the two agree. On live quotes that moved SPY's readings to +4.4% to +8.3%: a correction that big is only so exact, so part of it now counts as possible error, and nothing passes the 1-point bar yet. 'How the numbers work' says so plainly (how big the early-exercise effect was, the corrected range, no comparison yet) instead of hiding the check or showing a shaky 7.6%. Reporting only: prices stay at 4%. A cleaner check would need European-style quotes (SPX options or Treasury bill yields), which our feeds don't have. Checked on a phone at 375 and 390 px."
     }
   ]
 }
