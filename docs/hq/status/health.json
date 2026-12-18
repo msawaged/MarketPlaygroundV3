@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-17T14:15:00Z",
- "last_run": "Health check (14:10 UTC Dec 17). Everything working. One hiccup overnight: the 05:13 UTC learning run (v4-seed-live) failed because the price-data provider briefly said 'too many requests' (HTTP 429 on ticker RYN). It fixed itself: all 8 learning runs since then finished ok (latest 13:22 UTC). No code change needed. Wednesday's grading run finished ok (22:48 UTC Dec 16). Beliefs 10,698 and growing (+89 so far today), graded results 149,528. Site loads (200). No user emails; the only MarketPlayground email was the app's own 'You called it' notice to you.",
+ "updated_at": "2026-12-18T02:11:57Z",
+ "last_run": "Health check (02:10 UTC Dec 18). Everything working. All 12 hourly learning runs since the last check finished ok (latest 01:21 UTC), and Thursday's grading run finished ok (23:02 UTC Dec 17). Last night's 'too many requests' failure did not come back. Beliefs 10,742 and growing (+110 today), graded results 149,535. Today's updates to the app deployed fine and the site loads. No new Render alerts and no user emails.",
  "working_on": "Nothing broken. Keeping watch.",
- "next": "Check Thursday's grading run (after market close Dec 17) finishes ok, and watch whether the 'too many requests' failure comes back. If it repeats, make grading skip a ticker it can't fetch instead of stopping the whole run.",
+ "next": "Check the overnight learning runs and Friday's grading run (after market close Dec 18). If the 'too many requests' failure repeats, make the job skip a ticker it can't fetch instead of stopping the whole run.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
