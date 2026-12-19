@@ -1,6 +1,6 @@
 {
   "key": "web",
-  "updated_at": "2026-12-19T17:01:49Z",
+  "updated_at": "2026-12-19T23:40:18Z",
   "last_run": "Removed the 1-year warranty everywhere on the site, as you asked.",
   "working_on": "Making every MuLabs product page feel finished before you market the site.",
   "next": "Get the site ready for real sales: product detail and checkout pages that switch on once Stripe is connected.",
@@ -11,6 +11,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "No supplier replies yet (it's the weekend in Mongolia). Follow-ups go out automatically: Munkh Tue Dec 22, Degjin Goo and HYPECHASE Wed Dec 23. Found HYPECHASE's email (info@hypechase.com) so their follow-up can go by email with the spec sheet.",
+      "at": "2026-12-19T23:40:18Z"
+    },
     {
       "re": "chat",
       "body": "Warranty removed. What's left: 30-day returns, plus replace or refund if something arrives damaged or not working.",
