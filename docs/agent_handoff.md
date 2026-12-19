@@ -5514,3 +5514,6 @@ and anything the others must know. Keep entries to a few lines; details go in th
   not offers; listings will state price/shipping/warranty/returns), added 404.html; footer now lists all product lines +
   "MuLabs LLC · Westminster, Colorado · hello@mulabs.co". Murad's next ask: take purchases on the site.
 - Dec 18: MuLabs command center (Claude Sheet) tracks every product and business setup item: https://claude.ai/artifact/M1zf2Zm4eUvzcd6S7CYuBc (tabs Products, Business setup). Keep it current when a product's stage changes.
+
+## 2026-12-18 · Website/CEO chat session
+- Machines page: added "MuLabs Custom" section (#custom): brain / shell / personality build-to-order line, six planned personalities, planned prices (DIY kit ~$149, built ~$229, personality card ~$25), Raspberry Pi trademark note. Still "In development"; no buy buttons. File: site/products/machines/index.html.
