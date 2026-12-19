@@ -34,6 +34,6 @@
   var f = document.getElementById("site-footer");
   if (f) f.outerHTML =
     '<footer class="site-footer"><div class="wrap">' +
-    "<div>&copy; " + new Date().getFullYear() + " MuLabs LLC \u00b7 Westminster, Colorado \u00b7 <a href=\"mailto:hello@mulabs.co\">hello@mulabs.co</a></div>" +
+    "<div>&copy; " + new Date().getFullYear() + " MuLabs LLC \u00b7 Boulder\u2013Denver, Colorado \u00b7 <a href=\"mailto:hello@mulabs.co\">hello@mulabs.co</a></div>" +
     '<nav aria-label="Footer">' + links(FOOT) + "</nav></div></footer>";
 })();
