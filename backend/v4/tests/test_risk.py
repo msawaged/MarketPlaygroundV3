@@ -259,3 +259,16 @@ def test_stress_skips_a_fall_our_data_does_not_show():
 def test_close_call_one_vol_odds_use_the_apps_one_rate():
     from backend.v4 import strategy, yesno
     assert yesno.prob_above(100, 103, 30 / 365, 0.25) == yesno.prob_above(100, 103, 30 / 365, 0.25, rate=strategy.RISK_FREE)
+
+
+def test_the_trades_greeks_and_the_risk_table_count_the_same_shares():
+    """Portfolio, Dec 19, 2026: 15 CMG calls read "delta +965 sh" on the trade and "964 shares" in the risk table, because
+    one contract's delta was rounded to 0.1 before it was multiplied by the contracts."""
+    from backend.v4 import practice_options as po
+    exp = (date.today() + timedelta(days=90)).isoformat()
+    leg = {"instrument": "option", "action": "Buy", "option_type": "Call", "strike_price": 37.0, "quantity": 1,
+           "expiration": exp, "vol": 0.241}
+    for spot in (34.0, 36.5, 38.0, 41.0):
+        for n in (1, 15, 100):
+            g = po._greeks([leg], spot, 0.241, n)
+            assert abs(g["delta"] - po.unit_delta([leg], spot, 0.241) * n) < 0.1, (spot, n, g)

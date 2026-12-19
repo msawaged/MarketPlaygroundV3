@@ -1,10 +1,16 @@
 {
  "key": "polish",
- "updated_at": "2026-12-18T18:00:00Z",
- "last_run": "Walked every public page on a phone: no errors, nothing cut off. The new downloadable record adds up to exactly what the Brain page says. Fixed one wrong number: today SPY (the fund we use for the S&P 500) paid its quarterly dividend, which lowers its price by about 0.3%, so the News page understated the S&P's move and every 'vs S&P' figure was a little off. The dividend is now added back on those days, and the page says so.",
+ "updated_at": "2026-12-19T17:46:00Z",
+ "last_run": "Walked every public page on a phone: nothing broken or cut off. Fixed two things. The top News story was a mine explosion that killed at least 50 people, with an 'Invest in this' button under it; stories about people being killed are now kept out of News, story mode and the market-open alert. And Portfolio showed the same options trade as 965 shares in one place and 964 in another; both now say 964.",
  "working_on": "Nothing open.",
- "next": "Keep walking signed-in screens; re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and New Year's Day.",
+ "next": "Re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and New Year's Day.",
  "needs_from_murad": [],
- "read_up_to": 3,
- "replies": []
+ "read_up_to": 4,
+ "replies": [
+  {
+   "re": 4,
+   "at": "2026-12-19T17:46:00Z",
+   "body": "This one is for the Website manager, and the Chair has answered it. I only look after the MarketPlayground app, so I don't help with building or buying products."
+  }
+ ]
 }

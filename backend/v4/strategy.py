@@ -368,7 +368,8 @@ def with_early_exercise(trade: dict, ticker: str, price: float, as_of: date) -> 
     return out
 
 
-def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date, floor: bool = True) -> Optional[dict]:
+def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date, floor: bool = True,
+                     units: float = 1) -> Optional[dict]:
     """
     Black-Scholes Greeks of one unit of the position (options x100, stock legs in shares), at the same spot,
     vol, dividends (each leg's "divs", see leg_div) and time to expiry the card's prices use. An option priced at its
@@ -376,6 +377,8 @@ def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date, floo
     slope of the price the card shows. delta: share-equivalents; gamma: change in delta per $1 move;
     theta: $ per calendar day; vega: $ per 1 vol point. None if there are no option legs.
     floor=False: plain Black-Scholes throughout, for Close Call's spreads, which are marked without the floor.
+    units: how many units the trade holds. Scaled before rounding: one unit's delta rounded to 0.1 and then times 15
+    contracts read "+965 sh" on a trade the risk table, right below, called 964 shares.
     """
     opts = [l for l in legs if l.get("instrument") == "option"]
     if not opts or spot <= 0 or vol <= 0:
@@ -416,8 +419,8 @@ def position_greeks(legs: list[dict], spot: float, vol: float, as_of: date, floo
         gamma += m * pdf / (s * sq)
         theta += m * th / 365.0
         vega += m * s * pdf * math.sqrt(t) / 100.0
-    return {"delta": round(delta, 1), "gamma": round(gamma, 2), "theta": round(theta, 2), "vega": round(vega, 2),
-            "vol": round(vol, 4), "days": days, "rate": RISK_FREE}
+    return {"delta": round(delta * units, 1), "gamma": round(gamma * units, 2), "theta": round(theta * units, 2),
+            "vega": round(vega * units, 2), "vol": round(vol, 4), "days": days, "rate": RISK_FREE}
 
 
 GENERIC_DIVIDEND = "Prices here assume no dividends"

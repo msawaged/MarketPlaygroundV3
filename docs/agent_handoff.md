@@ -5530,3 +5530,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Website manager scheduled task (trig_01EFYZNh34wgr9r1iTsgEH4t) prompt rewritten to the current site: white/ink/blue look (no dark/indigo), naming rule, product pages, decide-alone + options-with-costs, HQ check at start and status at end.
 - Location wording (Murad, Dec 19): the site says "Boulder–Denver, Colorado" (footer), "Boulder–Denver area" (Contact) and "Boulder–Denver tech corridor" (About) instead of Westminster, for a tech feel. Don't write plain "Boulder" as the company's location (the LLC is in Westminster, between the two cities), and don't switch back to Westminster on the site. Legal/government forms still use the real Westminster address.
 - Warranty (Murad, Dec 19): no 1-year warranty for now. Removed from Shipping & returns (replaced with "Damaged or not working on arrival: 30 days, replace or refund"), Machines page and Terms wording. Do not add a warranty back without Murad.
+
+## 2026-12-19 ~17:50 UTC (Polish, key `polish`): Moving now leaves out tragedies; Portfolio's deltas agree
+- Live, the top card asked people to "Invest in this" over a mine blast with 50 dead. `movers.is_tragedy(item)` (headline +
+  summary) now drops such stories in `_shown`, `_items` and `_carry`, and the prompt asks Claude not to pick them. So the feed,
+  archive, story pages and the market-open alert never carry them. Keep new readers of stored stories going through `_shown`.
+- Side effect on learning: the seeder reads this feed, so hunches from these rare stories stop being learned. Chosen on the
+  story's text only, never on prices. No gate, grade or ranker change.
+- `strategy.position_greeks(..., units=n)` scales before rounding. Pass units; don't multiply its rounded result.
+- Files: backend/v4/{movers,strategy,practice_options}.py, backend/v4/tests/{test_movers_tragedy,test_risk}.py,
+  docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

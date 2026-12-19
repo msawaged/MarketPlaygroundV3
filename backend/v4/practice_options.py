@@ -654,14 +654,13 @@ def _greeks(legs: list[dict], spot: float, vol: float, contracts: int) -> Option
     Close Call's spreads (whole_cents) are marked with plain Black-Scholes, so their Greeks skip the exercise floor."""
     try:
         from .strategy import position_greeks
-        g = position_greeks(legs, spot, float(vol), market.today(), floor=not any(l.get("whole_cents") for l in legs))
+        g = position_greeks(legs, spot, float(vol), market.today(), units=int(contracts or 1),
+                             floor=not any(l.get("whole_cents") for l in legs))
     except Exception:
         return None
     if not g:
         return None
-    n = int(contracts or 1)
-    return {"delta": round(g["delta"] * n, 1), "gamma": round(g["gamma"] * n, 2), "theta": round(g["theta"] * n, 2),
-            "vega": round(g["vega"] * n, 2), "days": g["days"], "rate": g["rate"],
+    return {"delta": g["delta"], "gamma": g["gamma"], "theta": g["theta"], "vega": g["vega"], "days": g["days"], "rate": g["rate"],
             "per_leg_vols": all(l.get("vol") for l in legs if l.get("instrument") == "option")}
 
 

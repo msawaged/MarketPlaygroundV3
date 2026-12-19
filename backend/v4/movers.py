@@ -77,6 +77,8 @@ For each numbered headline:
   listicles, or anything too vague. keep: true for news about the wider world that touches several companies:
   demand shifts, prices of commodities, policy and rates, new technology, consumer habits, big company moves that
   ripple to suppliers and rivals. Keep at most 8, the most interesting first.
+  Always keep: false when the news itself is people killed, hurt, missing or trapped (an accident, disaster, attack or
+  shooting), whatever it could do to prices: the app never asks anyone to invest in a tragedy.
 - hunch: what someone would believe if they took this news seriously, as a plain sentence under 14 words,
   written as a forward-looking belief ("Weight-loss drugs will keep cutting snack sales"). No tickers, no jargon.
 - why: one short sentence on why it matters for companies.
@@ -240,10 +242,47 @@ def _fits_story(c: dict, item: dict) -> bool:
     return True
 
 
+# News that is itself people dying. Live Dec 19, 2026: the first "Moving now" card was "Fatal Mine Explosion at Eastern
+# Coalfields" (at least 50 dead, rescue under way) with BTU and HCC as "story helps" over an "Invest in this" button,
+# and its 30s story opened on "At least 50 dead" in giant type. The prompt now tells Claude to leave these out; this
+# catches the ones it keeps, and the ones already stored. Kept narrow: a drug that cuts deaths, traffic-safety
+# statistics, yearly death counts and a "killed" deal are ordinary news.
+_N = r"(?:\d[\d,]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens|scores|hundreds|thousands|several|many)"
+_PEOPLE = (r"(?:people|persons?|workers?|miners?|passengers?|civilians?|soldiers?|troops|children|residents?|employees?|"
+           r"crew(?: members?)?|pilots?|drivers?|students?|police|officers?|women|men|protesters|tourists|villagers|"
+           r"firefighters?|sailors?|pedestrians?|cyclists?|contractors?|staff)")
+_TRAGEDY = re.compile(
+    rf"\b(?:fatal|deadly)\s+(?:[\w'-]+\s+){{0,2}}?(?:explosions?|blasts?|crash|crashes|collisions?|shootings?|attacks?|"
+    rf"fires?|wildfires?|collapse|accidents?|incidents?|derailments?|earthquakes?|floods?|flooding|storms?|hurricanes?|"
+    rf"landslides?|strikes?|stampede)\b"
+    rf"|\b{_N}\s+(?:[\w'-]+\s+){{0,2}}?(?:dead|killed|fatalities|deaths|casualties)\b"
+    rf"|\b(?:kill(?:s|ed|ing)?|claim(?:s|ed|ing)? the lives of)\s+(?:(?:at least|more than|about|nearly|over|up to)\s+)?"
+    rf"(?:{_N}\s+(?:[\w'-]+\s+)?{_PEOPLE}\b|{_PEOPLE}\b|{_N}(?=\s+(?:in|at|near|after|and|as|when)\b|\s*[.,;]|\s*$))"
+    rf"|\b{_PEOPLE}\s+(?:(?:was|were|are|is|have been|has been|feared)\s+)?(?:killed|dead|died)\b"
+    rf"|\bdeath toll\b|\bmass shooting\b|\blost their lives\b|\btrapped (?:workers|miners|people|passengers)\b", re.I)
+_TRAGEDY_STAT = re.compile(  # what comes before a match that makes it safety or medical news, not an event
+    r"\b(?:reduc\w*|cut(?:s|ting)?|lower\w*|fewer|prevent\w*|avoid\w*|avert\w*|declin\w*|drop(?:s|ped)?|decreas\w*|"
+    r"risk of|save[sd]?|without)\b(?:\W+[\w'%-]+){0,4}\W*$", re.I)
+_PER_YEAR = re.compile(r"^(?:\W+[\w'-]+){0,6}?\W+(?:(?:a|per|each|every) year|annually|yearly)\b", re.I)
+
+
+def is_tragedy(item: dict) -> bool:
+    """True when the story is people killed (see _TRAGEDY): never shown as something to invest in. Headline and summary
+    are read apart, so a word at the end of one can't pair with the start of the other."""
+    for k in ("headline", "summary"):
+        text = str(item.get(k) or "")
+        for m in _TRAGEDY.finditer(text):
+            if not _TRAGEDY_STAT.search(text[: m.start()]) and not _PER_YEAR.match(text[m.end():]):
+                return True
+    return False
+
+
 def _shown(items: list[dict]) -> list[dict]:
-    """Stories with only the companies that fit them; a story left with none is dropped."""
+    """Stories with only the companies that fit them; a story left with none is dropped, and so is a tragedy."""
     out = []
     for it in items or []:
+        if is_tragedy(it):
+            continue
         cos = [c for c in it.get("companies") or [] if _fits_story(c, it)]
         if cos:
             out.append(dict(it, companies=cos))
@@ -275,7 +314,7 @@ def _items(news: list[dict], ai: Optional[dict]) -> list[dict]:
     items = []
     for i, n in enumerate(news):
         a = (ai or {}).get(i)
-        if ai is not None and (not a or not a.get("keep")):
+        if (ai is not None and (not a or not a.get("keep"))) or is_tragedy(n):
             continue
         hunch = str((a or {}).get("hunch") or "").strip()[:140] or n["headline"]
         items.append({
@@ -377,7 +416,7 @@ def _carry(fresh: list[dict], old: list[dict]) -> list[dict]:
         if len(out) >= MAX_ITEMS:
             break
         age = _news_age_hours(it)
-        if it.get("headline") in seen or age is None or age > CARRY_HOURS or not it.get("companies"):
+        if it.get("headline") in seen or age is None or age > CARRY_HOURS or not it.get("companies") or is_tragedy(it):
             continue
         # prices are re-read on every request; keep only what the story itself says
         out.append(dict(it, companies=[{k: c.get(k) for k in ("ticker", "direction", "why", "fund") if k in c}
@@ -936,7 +975,7 @@ finance explainer reel. Plain English, no jargon, no tickers in the text, no hyp
 
 - hook_big: the attention-grabber, at most 4 words. Use a striking number from the article if there is one
   ("$51 billion", "Half a trillion", "Up 40%"); otherwise a short punchy phrase ("Shoppers are switching").
-  Never a bare date or year: it would read like today's date.
+  Never a bare date or year: it would read like today's date. Never deaths or injuries: say those plainly in "happened".
 - hook_line: one sentence under 14 words that makes someone want to keep reading. Stay neutral: report who
   reacted, never judge whose opinion matters or take a political side.
 - happened: what happened, in at most 30 words.
@@ -1098,6 +1137,8 @@ def _hook(s: Any, source: str = "") -> str:
     s = _undate(re.sub(r"\s+", " ", str(s or "")).strip())
     s = _forecast(_hedged(_reordered(s), source), source)
     whole = not s.endswith(("…", "..."))  # a hook cut by an older rule ("11,000 satellites, still…")
+    if is_tragedy({"headline": s}):  # a made-to-order story can still touch one; its deaths are never the hook
+        return ""
     if _BARE_YEAR.match(s):  # live 2026-11-17: "2026" (a conference's year) as the giant hook under "Moving now"
         return ""
     return s if s and whole and len(s) <= 40 and len(s.split()) <= 5 else ""

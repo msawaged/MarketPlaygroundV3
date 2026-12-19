@@ -4136,3 +4136,27 @@ Not changed: a stock on its own ex-date still shows its plain price move, as quo
 Files: backend/v4/{movers,customstory,newssearch}.py, backend/v4/tests/test_v4.py,
 frontend/src/components/{MoversFeed,StoryViewer}.jsx.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (572 passed).
+
+## 2026-12-19 (~17:25-17:50 UTC = Sat 12:25-12:50 PM ET, market closed; forty-seventh run for Dec 10-19)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my, /hq, /terms,
+/privacy on the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 7 s or less.
+New HQ message #4 is for the Website manager. /live adds up: 152,366 graded = 42,188 real time + 110,178 practice ✓.
+Locally (offline server, throwaway SQLite, local-only account) at 375: NVDA Bull Call Spread $185/$212.50 Mar 19, 2027:
+$15.63 - $6.22 = $941 ✓, max gain $1,809 ✓, breakeven $194.41 ✓; CMG 15 x $37 calls $4,965, breakeven $40.31, +20% =
++$7,935 ✓; JETS protective put x 2: worst case ($24.74 - $22) x 200 = $548 ✓; Close Call SPY $675 Dec 24: $568.05 +
+$431.95 = $1,000 ✓, 1 pm close and Dec 25 notes ✓.
+Found 1 (live): the first "Moving now" card was "Fatal Mine Explosion at Eastern Coalfields" (at least 50 dead, rescue
+under way): BTU and HCC as "story helps" over an "Invest in this" button, and /story opened on "At least 50 dead" in giant
+type. The same feed picks the weekday market-open phone alert. Nothing in the feed kept deaths out.
+Changed 1: movers.PROMPT tells Claude to leave out news that is people killed, hurt, missing or trapped;
+movers.is_tragedy drops the ones that state deaths in so many words, on every read (feed, archive, search's stories, story,
+alert) and on a rebuild. The story hook can't be a death count, for made-to-order stories too. Safety and medical news
+("cut fatal crashes by 80%", "reduces risk of death", yearly death counts, "killed the deal") stays. Of the 150 stories in
+this week's archive, the only one with such wording is the mine blast.
+Found 2 (local): Portfolio said "delta +965 sh" on a 15-contract trade and "964 shares" for the same trade in the risk
+table; the total read $47,384 where the table's rows add to $47,361. One contract's delta was rounded to 0.1, then
+multiplied by the contracts (the error grows with size).
+Changed 2: strategy.position_greeks takes units and rounds after scaling. Now 964 and $47,361 in both places.
+Files: backend/v4/{movers,strategy,practice_options}.py, backend/v4/tests/{test_movers_tragedy,test_risk}.py.
+Checks: vite build passes, backend tests pass in a fresh venv (585 passed).
