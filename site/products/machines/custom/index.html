@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuLabs Custom: build your own tiny computer</title>
+<meta name="description" content="Pick a brain, a shell and a personality. Plan your own MuLabs Custom tiny computer and see the planned price.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://mulabs.co/products/machines/custom/">
+<link rel="icon" type="image/png" href="/assets/img/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MuLabs">
+<meta property="og:title" content="MuLabs Custom: build your own tiny computer">
+<meta property="og:description" content="Pick a brain, a shell and a personality. Plan your own MuLabs Custom tiny computer and see the planned price.">
+<meta property="og:url" content="https://mulabs.co/products/machines/custom/">
+<meta property="og:image" content="https://mulabs.co/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MuLabs: ideas worth chewing on twice.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+.builder{display:grid;gap:32px;margin-top:32px}
+@media (min-width:900px){.builder{grid-template-columns:1fr 380px;align-items:start}.summary{position:sticky;top:90px}}
+.step{border:3px solid var(--ink);border-radius:18px;padding:20px;background:#fff;margin:0 0 20px}
+.step legend{font:600 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.03em;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff}
+.opts{display:grid;gap:10px;margin-top:8px}
+@media (min-width:600px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid #d6d6d6;border-radius:12px;padding:12px 14px;cursor:pointer}
+.opt:has(input:checked){border-color:#1F4FA3;box-shadow:0 0 0 2px #1F4FA3 inset}
+.opt input{margin-top:4px;accent-color:#1F4FA3;flex:none}
+.opt b{display:block}
+.opt small{display:block;color:#555;line-height:1.4}
+.opt .px{margin-left:auto;font:600 13px/1.4 var(--mono);white-space:nowrap}
+.opt[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.sw{position:relative}
+.sw input{position:absolute;opacity:0;inset:0}
+.sw span{display:block;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}
+.sw input:checked+span{box-shadow:0 0 0 3px #fff,0 0 0 6px #1F4FA3}
+.sw input:focus-visible+span{outline:3px solid #1F4FA3;outline-offset:6px}
+.namein{margin-top:12px;width:100%;max-width:280px;font:inherit;padding:10px 12px;border:2px solid var(--ink);border-radius:10px}
+.summary{border:3px solid var(--ink);border-radius:18px;padding:20px;background:#fff}
+.summary svg{width:100%;height:auto;display:block;margin-bottom:12px}
+.lines{list-style:none;padding:0;margin:0 0 12px;font-size:15px}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed #ccc}
+.total{display:flex;justify-content:space-between;font:400 26px/1.2 "Archivo Black",sans-serif;margin:12px 0}
+.hint{font-size:14px;color:#1F4FA3;min-height:1.2em}
+.mbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:flex;justify-content:space-between;align-items:center;background:#141414;color:#fff;border-radius:14px;padding:12px 16px;font:600 15px/1.2 var(--mono);text-decoration:none}
+.mbar b{font:400 20px/1 "Archivo Black",sans-serif}
+@media (min-width:900px){.mbar{display:none}}
+@media (max-width:899px){main{padding-bottom:80px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><a href="/#products">Products</a> / <a href="/products/machines/">Machines</a> / Custom</p>
+      <h1>Build your own <em class="accent">tiny computer.</em></h1>
+      <p class="lede">Pick a brain, a shell and a personality, and see what it would cost. MuLabs Custom is in development: this is a planner, not a checkout. Send us your build and we'll tell you when it's ready to order.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <form class="builder" id="builder" onsubmit="return false">
+        <div>
+          <fieldset class="step">
+            <legend>1 &middot; Brain</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="brain" value="pi" checked><span><b>Board for Raspberry Pi fans</b><small>Small, quiet, sips power. Great for arcade, network guard, home hub, dashboards and learning.</small></span><span class="px">$229</span></label>
+              <label class="opt"><input type="radio" name="brain" value="intel"><span><b>Small Intel board</b><small>More speed and video power. Best for a media box or running several things at once.</small></span><span class="px">$349</span></label>
+              <label class="opt"><input type="radio" name="brain" value="refurb"><span><b>Refurbished office mini PC</b><small>A business-grade mini PC, wiped, rebuilt and tested by us. Lots of power for the money.</small></span><span class="px">$279</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="step">
+            <legend>2 &middot; Who builds it</legend>
+            <div class="opts two">
+              <label class="opt"><input type="radio" name="build" value="built" checked><span><b>We build it</b><small>Assembled, set up and tested before it ships.</small></span></label>
+              <label class="opt" id="kitopt"><input type="radio" name="build" value="kit"><span><b>I build it</b><small>Parts, shell and a step-by-step guide. Board for Raspberry Pi fans only.</small></span><span class="px">&minus;$80</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="step">
+            <legend>3 &middot; Shell</legend>
+            <div class="swatches" role="radiogroup" aria-label="Shell color">
+              <label class="sw" title="Ink"><input type="radio" name="color" value="Ink" data-hex="#141414" checked aria-label="Ink"><span style="background:#141414"></span></label>
+              <label class="sw" title="Cloud"><input type="radio" name="color" value="Cloud" data-hex="#F4F4F2" aria-label="Cloud"><span style="background:#F4F4F2"></span></label>
+              <label class="sw" title="MuLabs blue"><input type="radio" name="color" value="MuLabs blue" data-hex="#1F4FA3" aria-label="MuLabs blue"><span style="background:#1F4FA3"></span></label>
+              <label class="sw" title="Steppe red"><input type="radio" name="color" value="Steppe red" data-hex="#B5462F" aria-label="Steppe red"><span style="background:#B5462F"></span></label>
+              <label class="sw" title="Sage"><input type="radio" name="color" value="Sage" data-hex="#8FA58A" aria-label="Sage"><span style="background:#8FA58A"></span></label>
+              <label class="sw" title="Sand"><input type="radio" name="color" value="Sand" data-hex="#D9C7A3" aria-label="Sand"><span style="background:#D9C7A3"></span></label>
+            </div>
+            <p class="fine" id="colorname" style="margin:8px 0 0">Ink</p>
+            <div class="opts two" style="margin-top:14px">
+              <label class="opt"><input type="checkbox" name="add" value="screen" data-price="29" data-label="Front screen"><span><b>Front screen</b><small>A small display for status, stats or a clock.</small></span><span class="px">+$29</span></label>
+              <label class="opt"><input type="checkbox" name="add" value="fan" data-price="9" data-label="Extra-quiet fan"><span><b>Extra-quiet fan</b><small>For bedrooms and studios.</small></span><span class="px">+$9</span></label>
+              <label class="opt"><input type="checkbox" name="add" value="storage" data-price="49" data-label="Fast storage"><span><b>Fast storage</b><small>A solid-state drive for media and big libraries.</small></span><span class="px">+$49</span></label>
+              <label class="opt"><input type="checkbox" name="add" value="name" data-price="15" data-label="Name on the front"><span><b>Name on the front</b><small>Your word, up to 12 letters.</small></span><span class="px">+$15</span></label>
+            </div>
+            <label for="nametext" class="fine" style="display:block;margin-top:12px" hidden id="namelabel">Name on the front</label>
+            <input class="namein" id="nametext" maxlength="12" placeholder="e.g. ARCADE" hidden autocomplete="off">
+          </fieldset>
+          <fieldset class="step">
+            <legend>4 &middot; Personality</legend>
+            <p class="fine" style="margin:6px 0 0">The first one is included. Each extra comes on its own card: swap the card, change what the box does.</p>
+            <div class="opts two">
+              <label class="opt"><input type="checkbox" name="pers" value="Arcade" checked><span><b>Arcade</b><small>Retro games and controllers on your TV. Bring your own games.</small></span></label>
+              <label class="opt"><input type="checkbox" name="pers" value="Home hub"><span><b>Home hub</b><small>Runs your smart home locally. Works with MuLabs Home.</small></span></label>
+              <label class="opt"><input type="checkbox" name="pers" value="Network guard"><span><b>Network guard</b><small>Blocks ads and trackers for every device at home.</small></span></label>
+              <label class="opt"><input type="checkbox" name="pers" value="Media box" data-best="intel,refurb"><span><b>Media box</b><small>Your movies, music and photos on every screen.</small></span></label>
+              <label class="opt"><input type="checkbox" name="pers" value="Desk dashboard"><span><b>Desk dashboard</b><small>Weather, calendar and MarketPlayground ideas. Practice money only. Not investment advice.</small></span></label>
+              <label class="opt"><input type="checkbox" name="pers" value="Learn to code"><span><b>Learn to code</b><small>Guided projects, for ages 14 and up.</small></span></label>
+            </div>
+            <p class="hint" id="hint" aria-live="polite"></p>
+          </fieldset>
+          <fieldset class="step">
+            <legend>5 &middot; Care</legend>
+            <div class="opts">
+              <label class="opt"><input type="checkbox" name="care" value="care" data-price="49"><span><b>MuLabs Care, first year</b><small>Software updates handled, help from a person, and one free personality swap.</small></span><span class="px">+$49</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <aside class="summary" id="summary" aria-label="Your build">
+          <svg viewBox="0 0 320 200" role="img" aria-label="Preview of your MuLabs Custom shell">
+            <rect x="40" y="150" width="240" height="14" rx="7" fill="#e8e8e8"/>
+            <rect id="pv-box" x="50" y="40" width="220" height="118" rx="18" fill="#141414" stroke="#141414" stroke-width="4"/>
+            <rect x="50" y="40" width="220" height="14" rx="7" fill="#000" opacity=".12"/>
+            <rect id="pv-screen" x="70" y="66" width="86" height="52" rx="6" fill="#0d1b33" stroke="#9fb7e5" stroke-width="2" visibility="hidden"/>
+            <text id="pv-screentext" x="113" y="97" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#9fb7e5" visibility="hidden">12:00</text>
+            <circle cx="250" cy="138" r="5" fill="#3ddc84"/>
+            <g id="pv-vents" stroke-width="3" stroke-linecap="round"><line x1="196" y1="74" x2="250" y2="74"/><line x1="196" y1="86" x2="250" y2="86"/><line x1="196" y1="98" x2="250" y2="98"/></g>
+            <text id="pv-name" x="70" y="144" font-family="Archivo Black, sans-serif" font-size="15" fill="#fff">MuLabs</text>
+          </svg>
+          <ul class="lines" id="lines"></ul>
+          <div class="total"><span>Planned</span><span id="total">$229</span></div>
+          <p class="fine" style="margin:0 0 14px">Planned price, not an offer. Final prices come with launch, and parts prices are moving fast right now.</p>
+          <a class="btn" id="send" href="mailto:hello@mulabs.co">Send me this build when it launches &rarr;</a>
+        </aside>
+      </form>
+      <a class="mbar" href="#summary"><span>Planned total</span><b id="mtotal">$229</b></a>
+      <p class="fine" style="margin-top:24px">Raspberry Pi is a trademark of Raspberry Pi Ltd; MuLabs isn't affiliated with it. Games aren't included: bring games you own.</p>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/layout.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('builder');
+  var BRAIN={pi:['Board for Raspberry Pi fans',229],intel:['Small Intel board',349],refurb:['Refurbished office mini PC',279]};
+  var LIGHT={'Cloud':1,'Sand':1,'Sage':1};
+  function $(s){return f.querySelector(s)}
+  function all(s){return Array.prototype.slice.call(f.querySelectorAll(s))}
+  function money(n){return '$'+n.toLocaleString('en-US')}
+  function update(){
+    var brain=$('input[name=brain]:checked').value;
+    var kit=$('#kitopt input');
+    var kitOK=brain==='pi';
+    kit.disabled=!kitOK; document.getElementById('kitopt').setAttribute('aria-disabled',String(!kitOK));
+    if(!kitOK&&kit.checked){$('input[name=build][value=built]').checked=true}
+    var build=$('input[name=build]:checked').value;
+    var lines=[[BRAIN[brain][0],BRAIN[brain][1]]];
+    if(build==='kit')lines.push(['You build it (kit)',-80]);
+    var c=$('input[name=color]:checked');
+    lines.push([c.value+' shell',0]);
+    all('input[name=add]:checked').forEach(function(a){lines.push([a.dataset.label,+a.dataset.price])});
+    var pers=all('input[name=pers]:checked').map(function(p){return p.value});
+    if(!pers.length){$('input[name=pers][value=Arcade]').checked=true;pers=['Arcade']}
+    lines.push([pers[0]+' personality',0]);
+    pers.slice(1).forEach(function(p){lines.push([p+' card',25])});
+    var care=$('input[name=care]:checked'); if(care)lines.push(['MuLabs Care, first year',49]);
+    var total=lines.reduce(function(s,l){return s+l[1]},0);
+    var ul=document.getElementById('lines'); ul.textContent='';
+    lines.forEach(function(l){var li=document.createElement('li');var a=document.createElement('span');a.textContent=l[0];var b=document.createElement('span');b.textContent=l[1]===0?'included':(l[1]<0?'\u2212'+money(-l[1]):money(l[1]));li.appendChild(a);li.appendChild(b);ul.appendChild(li)});
+    document.getElementById('total').textContent=money(total);document.getElementById('mtotal').textContent=money(total);
+    document.getElementById('colorname').textContent=c.value;
+    // preview
+    var hex=c.dataset.hex, light=!!LIGHT[c.value];
+    var box=document.getElementById('pv-box'); box.setAttribute('fill',hex); box.setAttribute('stroke','#141414');
+    document.getElementById('pv-vents').setAttribute('stroke',light?'#141414':'#ffffff');
+    document.getElementById('pv-vents').setAttribute('opacity','.35');
+    var hasScreen=!!$('input[name=add][value=screen]:checked');
+    document.getElementById('pv-screen').setAttribute('visibility',hasScreen?'visible':'hidden');
+    document.getElementById('pv-screentext').setAttribute('visibility',hasScreen?'visible':'hidden');
+    var hasName=!!$('input[name=add][value=name]:checked');
+    var ni=document.getElementById('nametext'); ni.hidden=!hasName; document.getElementById('namelabel').hidden=!hasName;
+    var nm=document.getElementById('pv-name');
+    nm.textContent=(hasName&&ni.value.trim())?ni.value.trim().toUpperCase():'MuLabs';
+    nm.setAttribute('fill',light?'#141414':'#ffffff');
+    // hint
+    var h='';
+    if(brain==='pi'&&pers.indexOf('Media box')>-1)h='Tip: Media box runs best on the Intel board or a refurbished mini PC.';
+    document.getElementById('hint').textContent=h;
+    // mailto
+    var body='Hi MuLabs,\n\nPlease tell me when MuLabs Custom launches. Here is the build I planned:\n\n'+lines.map(function(l){return '- '+l[0]+(l[1]?' ('+(l[1]<0?'-':'')+money(Math.abs(l[1]))+')':'')}).join('\n')+(hasName&&ni.value.trim()?'\nName on the front: '+ni.value.trim():'')+'\n\nPlanned total: '+money(total)+'\n';
+    document.getElementById('send').href='mailto:hello@mulabs.co?subject='+encodeURIComponent('MuLabs Custom: my build')+'&body='+encodeURIComponent(body);
+  }
+  f.addEventListener('change',update); f.addEventListener('input',update); update();
+})();
+</script>
+</body>
+</html>
