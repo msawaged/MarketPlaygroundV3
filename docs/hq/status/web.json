@@ -1,15 +1,22 @@
 {
   "key": "web",
-  "updated_at": "2026-12-17T06:28:29Z",
-  "last_run": "Put the new warm look live on mulabs.co: cream background, Apple-style fonts and buttons, colorful MuLabs logo, a Shop by row, new link preview and icon.",
-  "working_on": "Polishing the site in the new warm look.",
-  "next": "Redesign the look: Murad dislikes the current fonts and colors (the multicolor letter logo and palette feel like a fake Google/Alphabet). New direction to agree with Murad first; he likes the Steppe look: upscale, minimal, charcoal and cream.",
+  "updated_at": "2026-12-19T15:35:44Z",
+  "last_run": "Added MuLabs Custom (build your own tiny computer) with a price planner page, new kits (MuLabs Desk, Learn to Solder pack) and Home starters and add-ons. Commit 80d81c4, live on mulabs.co.",
+  "working_on": "Filling out every MuLabs product on the site so it looks complete before you market it.",
+  "next": "Kiano gets its own MuLabs page; then the site restyle when you send design ideas.",
   "needs_from_murad": [
-    "The exact MuLabs email address for the Contact page.",
-    "Send me your ideas for the site here in HQ (pick Website manager)."
+    "Pick the first MuLabs Custom sample: A) Pi 2GB arcade, about $115, B) refurbished office mini PC, about $100-200, or C) wait for the printer.",
+    "Pick a 3D printer before the sale ends Jan 5: A1 mini $199, A1 $259 or P1S $349, or use an online print service.",
+    "Finish the Stripe sign-up, then connect Stripe so I can add Buy buttons.",
+    "Send design ideas for the site restyle when you're ready."
   ],
-  "read_up_to": 3,
+  "read_up_to": 4,
   "replies": [
+    {
+      "re": 4,
+      "body": "Yes. I'm the same Claude you've been working with every day on the site, products, suppliers and the hello@mulabs.co inbox. From now on I check HQ when we start and update this status whenever we finish something.",
+      "at": "2026-12-19T15:35:44Z"
+    },
     {
       "re": "chat",
       "body": "New warm look is live on mulabs.co, inspired by Apple, Best Buy, Toys R Us and Nickelodeon.",
