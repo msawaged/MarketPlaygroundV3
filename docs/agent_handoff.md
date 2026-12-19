@@ -5492,3 +5492,4 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Covered List since Dec 22, 2025). Never show a product as for sale until it's been sampled and tested.
 - Murad will send design inspiration; restyle then. Files: site/index.html, site/assets/style.css, site/sitemap.xml,
   site/products/{machines,kits,home}/index.html.
+- Apps page added at site/products/apps/ (MarketPlayground live; Kiano, Kiano Hero, MuLabs Home app, Desk Ticker setup planned). Shop by Apps links there.
