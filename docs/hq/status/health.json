@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-19T02:12:14Z",
- "last_run": "Health check (02:12 UTC Dec 19). Everything working. Every hourly learning run since the morning fix finished ok (the last 9, 17:13 to 01:13 UTC), and Friday's after-close grading and training run finished ok. The one alert email from Render was for last night's failure, already fixed. Beliefs 10,884 (+125 today), graded results 150,977. Site loads. No user emails.",
+ "updated_at": "2026-12-19T14:12:19Z",
+ "last_run": "Health check (14:12 UTC Dec 19). Everything working. All 12 hourly learning runs overnight (02:13 to 13:13 UTC) finished ok, and so did Friday's after-close grading and training run. The picks made Dec 11 were graded overnight as expected: 621 of 623. The other 2 are Iridium (IRDM), which has no result yet. Beliefs 10,921, graded results 152,366. Site loads, no server errors. No Render alerts or user emails.",
  "working_on": "Nothing broken. Keeping watch.",
- "next": "Confirm the picks made Dec 11 get graded overnight (expected from about 05:13 UTC Dec 19).",
+ "next": "See whether the 2 Iridium picks get graded, and check that the next picks due are graded on time.",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
