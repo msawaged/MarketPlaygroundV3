@@ -85,13 +85,13 @@ void render() {
   frame.setTextColor(C_WHITE, C_BG);
   String name = t.name; name.toUpperCase();
   frame.drawString(name, 8, 34, 4);
-  frame.fillRoundRect(8, 62, 96, 20, 10, tone);
+  frame.fillRoundRect(8, 62, 112, 20, 10, tone);
   frame.setTextColor(TFT_BLACK, tone);
   frame.setTextDatum(MC_DATUM);
-  frame.drawString(bull ? "people: UP" : bear ? "people: DOWN" : "mixed", 56, 72, 2);
+  frame.drawString(bull ? "people: UP" : bear ? "people: DOWN" : "mixed", 64, 72, 2);
   frame.setTextDatum(TL_DATUM);
   frame.setTextColor(C_GRAY, C_BG);
-  frame.drawString(String(t.beliefs) + " ideas, " + String(t.people) + " people", 112, 66, 2);
+  frame.drawString(String(t.beliefs) + " ideas, " + String(t.people) + " people", 128, 66, 2);
   // the idea
   frame.setTextColor(C_WHITE, C_BG);
   frame.setTextFont(2);
