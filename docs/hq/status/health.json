@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-18T17:29:40Z",
- "last_run": "Health check (17:30 UTC Dec 18). Everything working. Today's two grading problems are fixed and confirmed: the hourly learning job has finished ok three times in a row (15:13, 16:13, 17:13 UTC) after failing 10 times overnight, and all 664 skipped picks from Dec 10 are now graded. Beliefs 10,848 and growing (+89 today), graded results 150,977. Site loads. No user emails.",
+ "updated_at": "2026-12-19T02:12:14Z",
+ "last_run": "Health check (02:12 UTC Dec 19). Everything working. Every hourly learning run since the morning fix finished ok (the last 9, 17:13 to 01:13 UTC), and Friday's after-close grading and training run finished ok. The one alert email from Render was for last night's failure, already fixed. Beliefs 10,884 (+125 today), graded results 150,977. Site loads. No user emails.",
  "working_on": "Nothing broken. Keeping watch.",
- "next": "Check Friday's grading run (after market close Dec 18) and the overnight learning runs.",
+ "next": "Confirm the picks made Dec 11 get graded overnight (expected from about 05:13 UTC Dec 19).",
  "needs_from_murad": [],
  "read_up_to": 3,
  "replies": []
