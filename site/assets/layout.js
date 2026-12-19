@@ -16,6 +16,7 @@
     ["About", "/about/"],
     ["Contact", "/contact/"],
     ["Instagram", "https://www.instagram.com/mulabs_/"],
+    ["Shipping & returns", "/shipping-returns/"],
     ["Privacy", "/privacy/"],
     ["Terms", "/terms/"]
   ];
