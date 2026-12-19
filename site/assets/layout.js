@@ -8,9 +8,13 @@
     ["Contact", "/contact/"]
   ];
   var FOOT = [
+    ["Apps", "/products/apps/"],
+    ["Machines", "/products/machines/"],
+    ["Kits", "/products/kits/"],
+    ["Home", "/products/home/"],
+    ["Steppe", "/products/steppe/"],
     ["About", "/about/"],
     ["Contact", "/contact/"],
-    ["MarketPlayground", "https://marketplayground-web.onrender.com"],
     ["Instagram", "https://www.instagram.com/mulabs_/"],
     ["Privacy", "/privacy/"],
     ["Terms", "/terms/"]
@@ -29,6 +33,6 @@
   var f = document.getElementById("site-footer");
   if (f) f.outerHTML =
     '<footer class="site-footer"><div class="wrap">' +
-    "<div>&copy; " + new Date().getFullYear() + " MuLabs LLC</div>" +
+    "<div>&copy; " + new Date().getFullYear() + " MuLabs LLC \u00b7 Westminster, Colorado \u00b7 <a href=\"mailto:hello@mulabs.co\">hello@mulabs.co</a></div>" +
     '<nav aria-label="Footer">' + links(FOOT) + "</nav></div></footer>";
 })();

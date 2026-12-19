@@ -5509,3 +5509,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{costs,brain,db,seeder}.py, backend/v4/tests/test_costs.py, frontend/src/lib/afterCosts{.js,.test.mjs},
   frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, frontend/package.json,
   docs/{feature_ideas,expert_review,agent_handoff}.md, docs/hq/status/builder.json.
+- Dec 18 late (web, Murad live): "looks complete" pass. Rewrote About, Contact (hello@mulabs.co, Instagram), Merch, Privacy
+  (now accurate: Kit waitlist collects emails, self-hosted fonts, no cookies/analytics), Terms (in-development items are
+  not offers; listings will state price/shipping/warranty/returns), added 404.html; footer now lists all product lines +
+  "MuLabs LLC · Westminster, Colorado · hello@mulabs.co". Murad's next ask: take purchases on the site.
