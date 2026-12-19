@@ -88,6 +88,8 @@ em.accent{font-style:normal;color:var(--blue)}
 .shopby a:hover .disc{transform:translateY(-3px);background:var(--sky)!important}
 .shopby .disc svg{width:40px;height:40px}
 .shopby .soon{font:600 11px/1.2 var(--mono);text-transform:uppercase;color:var(--quiet)}
+.shopby.six{grid-template-columns:repeat(3,1fr);row-gap:24px}
+@media (min-width:900px){.shopby.six{grid-template-columns:repeat(6,1fr)}}
 @media (min-width:720px){.shopby .disc{width:96px;height:96px}.shopby .disc svg{width:48px;height:48px}}
 
 /* cards and product tiles */

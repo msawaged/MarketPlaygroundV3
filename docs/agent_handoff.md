@@ -5482,3 +5482,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Proposed in feature_ideas.md: "After costs", the #1's lead net of an estimated bid/ask (reporting only, not built).
 - No gate, grade or live pick changed. Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py,
   frontend/src/lib/luck.js, docs/{research_ideas,feature_ideas,agent_handoff}.md, docs/hq/status/scout.json.
+
+## 2026-12-18 (Website manager, key `web`, Murad live): full product lineup on the site
+- Murad wants MuLabs to show all lines, current and future, and to build proprietary products (home security first).
+  New pages: site/products/{machines,kits,home}/ (all "In development", planned prices only, "Tell me when it
+  launches" = mailto hello@mulabs.co). Home page: 6-item Shop by (Apps, Machines, Kits, Home, Clothing, Merch),
+  6 product cards, new "Why MuLabs" (tested before sale, build it or we build it, no subscriptions).
+- Lineup and reasoning live in the Claude Doc https://claude.ai/artifact/W5STGr2orePbTTdAAhhQZh (no drones: FCC
+  Covered List since Dec 22, 2025). Never show a product as for sale until it's been sampled and tested.
+- Murad will send design inspiration; restyle then. Files: site/index.html, site/assets/style.css, site/sitemap.xml,
+  site/products/{machines,kits,home}/index.html.
