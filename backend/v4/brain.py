@@ -13,7 +13,7 @@ import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-from . import db, learning, lineages, market, nn
+from . import costs, db, learning, lineages, market, nn
 
 _cache = {"at": 0.0, "v": None}
 _lock = threading.Lock()
@@ -373,7 +373,7 @@ def _forward() -> dict:
     This is the number to trust before real money; the walk-forward test is history, this is the future arriving."""
     import math
     rows = db.query(
-        """SELECT p.belief_id, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at, b.as_of_date, b.source
+        """SELECT p.belief_id, p.ticker, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at, b.as_of_date, b.source
            FROM outcomes o JOIN picks p ON p.id = o.pick_id JOIN beliefs b ON b.id = p.belief_id
            WHERE b.source <> 'seed_backfill' AND p.direction IN ('bullish', 'bearish')""")
     first = db.query_one("SELECT MIN(created_at) AS t FROM beliefs WHERE source <> 'seed_backfill'") or {}
@@ -393,7 +393,7 @@ def _forward() -> dict:
     for r in rows:
         if r["source"] in OPEN_SOURCES:
             opened.add(r["belief_id"])
-        groups.setdefault((int(r["d"]), r["belief_id"]), []).append((r["final_rank"], float(r["ex"])))
+        groups.setdefault((int(r["d"]), r["belief_id"]), []).append((r["final_rank"], float(r["ex"]), r["ticker"]))
         # The call's market day (as_of_date), like the research scorecard's real-time block: a call written on a
         # Saturday rides Monday's market, so counting UTC calendar days read "495 calls on 7 days" beside that
         # block's "499 graded 30 days on ... made on 6 days" for the same calls.
@@ -433,22 +433,24 @@ def _forward() -> dict:
                 out_.update({k: im[k] for k in ("im_q", "lift_t_im", "im_need", "im_from", "im_to") if k in im})
         return out_
 
+    cost = _safe_costs()
     for d in sorted({k[0] for k in groups}):
-        tops, lifts, dts, by_c, bids = [], [], [], {}, []
+        tops, lifts, dts, by_c, bids, names = [], [], [], {}, [], []
         for (dd, bid), ideas in groups.items():
             if dd != d or len(ideas) < 2:
                 continue
-            top = [ex for rank, ex in ideas if rank == 0]  # final_rank is 0-based
+            top = [(ex, t) for rank, ex, t in ideas if rank == 0]  # final_rank is 0-based
             if not top:
                 continue
-            lift = top[0] - sum(ex for _, ex in ideas) / len(ideas)
-            tops.append(top[0])
+            lift = top[0][0] - sum(i[1] for i in ideas) / len(ideas)
+            tops.append(top[0][0])
+            names.append((top[0][1], [i[2] for i in ideas]))
             lifts.append(lift)
             dts.append(made.get(bid, ""))
             bids.append(bid)
             if bid in conf:
                 by_c.setdefault(conf[bid], ([], [], []))
-                by_c[conf[bid]][0].append(top[0])
+                by_c[conf[bid]][0].append(top[0][0])
                 by_c[conf[bid]][1].append(lift)
                 by_c[conf[bid]][2].append(made.get(bid, ""))
         if not tops:
@@ -463,12 +465,23 @@ def _forward() -> dict:
                 "beliefs": len(o_t), "top_beat": round(sum(1 for t, _ in o_t if t > 0) / len(o_t), 3),
                 "top_avg": round(sum(t for t, _ in o_t) / len(o_t), 4),
                 "lift": round(sum(x for _, x in o_t) / len(o_t), 4)}
+        # the same calls after buying and selling at the quoted bid/ask (costs.py; reporting only)
+        after = costs.net([(*c, *n) for *c, n in zip(tops, lifts, dts, names)], cost, lambda a, b, c: summary(a, b, c, d))
+        if after:
+            out["by_days"][str(d)]["net"] = after
         if by_c:
             out["by_confidence"][str(d)] = {c: summary(*v, d) for c, v in by_c.items()}
             out["by_confidence"][str(d)]["all"] = summary([x for v in by_c.values() for x in v[0]],
                                                           [x for v in by_c.values() for x in v[1]],
                                                           [x for v in by_c.values() for x in v[2]], d)
     return out
+
+
+def _safe_costs() -> dict:
+    try:
+        return costs.spreads()
+    except Exception:
+        return {}
 
 
 def _safe_forward() -> dict:

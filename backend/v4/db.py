@@ -225,6 +225,14 @@ def _schema() -> list[str]:
             graded_at TEXT NOT NULL,
             PRIMARY KEY (pick_id, checkpoint_days)
         )""",
+        # each stock's quoted bid/ask at fixed moments (costs.py); spread NULL = no two-sided quote then, not "free"
+        """CREATE TABLE IF NOT EXISTS quoted_spreads (
+            ticker TEXT NOT NULL,
+            slot TEXT NOT NULL,
+            spread REAL,
+            read_at TEXT NOT NULL,
+            PRIMARY KEY (ticker, slot)
+        )""",
         "CREATE INDEX IF NOT EXISTS ix_outcomes_graded ON outcomes(graded_at)",
         "CREATE INDEX IF NOT EXISTS ix_outcomes_checkpoint ON outcomes(checkpoint_days)",
         """CREATE TABLE IF NOT EXISTS feedback (

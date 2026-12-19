@@ -1216,7 +1216,11 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 ## 2026-12-18 — "After costs": what the #1 pick's lead is worth once you pay the bid/ask
 - **Area:** brain (honesty of every lead we quote). Proposal only, reporting only. No change to `_passes`,
   `fit_production`, `live_check`, grades, picks or any real-money path.
-- **Status:** proposed
+- **Status:** built 2026-12-19, commit "Brain page: the live forward test's lead after trading costs" (Builder), for the
+  live forward test. Differences from the sketch: spreads are **measured** (SIP best bid and offer at fixed midday
+  moments, `backend/v4/costs.py`, table `quoted_spreads`), not estimated with Abdi-Ranaldo, whose zeroed negatives read
+  too wide on liquid stocks (this note's own risk). Shown at 7 / 30 (later 90) days once 90%+ of calls have every idea
+  measured. Not built: `cost` / `lift_net` per research rule (the thin-stock question), still open for anyone.
 - **Problem:** every lead the app quotes is before trading costs, and the research never estimates them. /methods says
   practice trades pay no bid/ask and Close Call and option cards show theirs, but nothing under `research` or the Brain
   page does the same for the share picks. Two reasons it matters here:

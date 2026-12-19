@@ -5495,3 +5495,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Apps page added at site/products/apps/ (MarketPlayground live; Kiano, Kiano Hero, MuLabs Home app, Desk Ticker setup planned). Shop by Apps links there.
 - Apps page: added Patient Voice (Beta; rate doctor visits before/after; posted on Instagram @mulabs_ May 4, 2026; no public link yet). Footer links Instagram @mulabs_.
 - Naming rule (Murad, Dec 18): MuLabs is the brand on every product. Hardware is 'MuLabs <Name>' (e.g. MuLabs Ticker, MuLabs Home); MarketPlayground is a MuLabs app the Ticker can show, never the product's name.
+
+## 2026-12-19 ~00:15 UTC (Builder, key `builder`): the live forward test's lead after trading costs
+- No new HQ messages (latest #3). Built the Scout's "After costs" for the live forward test, with measured spreads instead
+  of an estimator: `costs.py` reads the national best bid and offer (SIP quotes) at fixed midday moments (around the 5th at
+  11:00 and the 20th at 14:00 New York, from Nov 5) for every stock a real-time call names. New table `quoted_spreads`.
+- Filled by the hourly job, last step, up to 400 requests a run (log line "quoted spreads: {...}"): SPY, then #1s, then the
+  rest. About 4,400 readings to catch up (~11 runs), then about 1,500 twice a month. A refusal or 429 stops that run only.
+- `brain._forward` adds `by_days.<d>.net` (costs, lead and average before / after, t). Under 90% of calls covered it holds
+  only `calls` and `cover`, and the Brain page shows nothing. A stock with no quote is unknown, never free: keep it so.
+- /methods#costs explains it. Reporting only: no pick, grade, ranker or gate reads it. Not built: after-cost leads per
+  research rule (for the thin-stock rules); `costs.spreads()` has what it needs.
+- Files: backend/v4/{costs,brain,db,seeder}.py, backend/v4/tests/test_costs.py, frontend/src/lib/afterCosts{.js,.test.mjs},
+  frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx, frontend/package.json,
+  docs/{feature_ideas,expert_review,agent_handoff}.md, docs/hq/status/builder.json.

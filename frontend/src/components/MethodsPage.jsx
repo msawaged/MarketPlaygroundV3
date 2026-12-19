@@ -114,6 +114,16 @@ export default function MethodsPage() {
           still trade today (survivorship). Real-time calls were made before the result existed and have neither: a company
           that later stops trading stays in, graded at its last price. The
           Brain page shows real-time results beside practice ones, and only real-time calls can let a new way of ranking go live.</p>
+        <p id="costs" className="scroll-mt-6 font-semibold text-white">After trading costs</p>
+        <p>Grades are before costs. Beside the live forward test, the Brain page also takes off what trading each idea would
+          have cost: buying at the ask and selling at the bid (the other way round for a bearish idea) costs the stock's
+          whole quoted gap once, as a share of its price. The gap is the national best bid and offer across US exchanges,
+          read at the same moments for every stock: around the 5th of each month at 11 am ET and around the 20th at 2 pm,
+          since November 2026. A stock's cost is the middle of its last three readings, not the quote at the moment
+          each call was made.</p>
+        <p>The lead after costs takes the #1's cost off the #1 and the average idea's cost off the average idea. A stock with
+          no usable quote is left out, with its call, never counted as free. Not in it: commissions, fees to borrow shares for
+          bearish ideas, the price moving against a larger order, and wider quotes near the open or overnight.</p>
         <p id="csv" className="scroll-mt-6 font-semibold text-white">Check it yourself</p>
         <p>The Brain page's live forward test can be rebuilt from a file:{' '}
           <a href={`${API_BASE}/v4/record.csv`} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline">download the real-time calls (CSV)</a>.
@@ -314,7 +324,7 @@ export default function MethodsPage() {
 
       <Section id="limits" title="What this leaves out">
         <ul className="space-y-1">
-          <Dot>Bid/ask costs and slippage: never charged on practice trades (Close Call and Price check show the listed bid/ask, and tapping Close on a practice options trade shows what the listed quotes would pay for it).</Dot>
+          <Dot>Bid/ask costs and slippage: never charged on practice trades or in grades (the Brain page shows the live forward test's lead after quoted bid/ask costs, Close Call and Price check show the listed bid/ask, and tapping Close on a practice options trade shows what the listed quotes would pay for it).</Dot>
           <Dot>The early-exercise value above an option's floor, and dividends in practice option and Close Call trades
             opened before Dec 11, 2026 (they keep the prices they opened with) and in the option-trade returns the app learns which structure to use from.</Dot>
           <Dot>Early assignment and settlement in shares: practice option trades settle in cash at the close (option cards and Close Call say what a real trade would do).</Dot>

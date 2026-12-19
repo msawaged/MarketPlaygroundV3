@@ -531,6 +531,11 @@ def main() -> None:
         except Exception as e:
             print(f"yes/no failed: {e}")
         print(json.dumps(auto_with_health(), indent=2, default=str))
+        try:  # last, so it can't hold up learning: quoted bid/ask of the stocks we name (reporting only)
+            from . import costs
+            print("quoted spreads:", json.dumps(costs.hourly()))
+        except Exception as e:
+            print(f"quoted spreads failed: {e}")
         return
     print(json.dumps(run(args.mode, args.n, args.generate, args.years, args.concurrency, args.max_usd, args.model), indent=2))
 

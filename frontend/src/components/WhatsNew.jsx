@@ -3,8 +3,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 17';
+export const UPDATED = 'Dec 18';
 export const UPDATES = [
+  "New: the Brain page's live forward test now shows its lead after trading costs: what buying at the ask and selling at the bid would have cost, measured from each stock's quoted prices",
   "New: download every real-time call behind the Brain page's live forward test as a spreadsheet file (CSV), with the totals it should add up to, so you can check our numbers yourself",
   "New: the Portfolio's risk card puts what you hold now through three past market falls (2022, 2023 and the 2025 tariff sell-off), each stock at its own move, options fully re-priced",
   "New: the Portfolio's risk card shows bad days: what today's holdings would have lost on the worst 1 day in 20 and 1 in 40 over the past year (95% value at risk, 97.5% expected shortfall), options fully re-priced",

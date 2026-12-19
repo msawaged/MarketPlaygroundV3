@@ -139,3 +139,8 @@ What a derivatives desk will check first (fix or label honestly; never hide):
 - **Replicable.** Done 2026-12-18 (Builder): the live forward test can be rebuilt from a public CSV (`record.py`,
   `GET /v4/record.csv`), one row per call and checkpoint, with the totals it should give shown beside the link on the
   Brain page. People's own calls and the feed's prices are left out.
+- **Trading costs.** Done 2026-12-19 (Builder): the live forward test's lead is also shown after a round trip at the
+  quoted spread (`costs.py`): national best bid and offer read at fixed midday moments (first session on or after the
+  5th at 11:00 and the 20th at 14:00 New York), median of a stock's last three, (ask - bid) / mid. The #1 pays its own,
+  the average idea pays the ideas' average; calls with an unmeasured stock are left out (shown from 90% cover). Not in it:
+  impact, commissions, borrow fees, wider quotes at the open or overnight. Reporting only.

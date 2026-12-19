@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { recordView } from '../lib/record';
+import { afterCostsView } from '../lib/afterCosts';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
 import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
@@ -1044,6 +1045,27 @@ export default function BrainPage({ viewOnly = false }) {
                 No hindsight here: these calls were made before the outcome existed. Early numbers swing a lot; the 90-day result, the one the scorecard above uses, counts most
                 {!f.by_days['90'] && f.since ? `. The first live calls reach 90 days on ${day(f.since, 91)}.` : '.'}
               </p>
+              {(() => {
+                const AC = afterCostsView(f.by_days);
+                return AC && (
+                  <div className="mt-3 border-t border-slate-700/70 pt-3 text-[11px] text-slate-400">
+                    <div className="text-sm font-bold text-white">After trading costs</div>
+                    <p className="mt-1">The numbers above are before costs. A real trade buys at the ask and sells at the bid, so each idea pays its stock's quoted gap once, there and back. The lead (the #1 over our average idea) is in points:</p>
+                    <table className="mt-2 w-full text-left tabular-nums">
+                      <thead><tr className="align-bottom text-slate-500">
+                        <th className="py-0.5 pr-2 font-normal">After</th><th className="pr-2 font-normal">#1's cost</th><th className="pr-2 font-normal">Avg idea's cost</th><th className="pr-2 font-normal">Lead before</th><th className="font-normal">Lead after</th>
+                      </tr></thead>
+                      <tbody className="text-slate-200">
+                        {AC.rows.map((r) => (
+                          <tr key={r.days}><td className="whitespace-nowrap py-0.5 pr-2">{r.days} days</td><td className="pr-2">{r.cost}</td><td className="pr-2">{r.costAvg}</td><td className="pr-2">{r.before}</td><td className="font-bold">{r.after}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="mt-2">{AC.verdict}</p>
+                    <p className="mt-2">{AC.typical}{AC.cover} Commissions, borrowing shares for bearish ideas and moving the price aren't in it. <Link to="/methods#costs" className="text-slate-300 underline">How it's measured</Link></p>
+                  </div>
+                );
+              })()}
               {(() => {
                 const RV = recordView(f.by_days);
                 return RV && (
