@@ -1,7 +1,7 @@
 {
   "key": "web",
-  "updated_at": "2026-12-19T15:45:18Z",
-  "last_run": "Site now says Boulder-Denver, Colorado instead of Westminster (footer, Contact, About).",
+  "updated_at": "2026-12-19T17:01:49Z",
+  "last_run": "Removed the 1-year warranty everywhere on the site, as you asked.",
   "working_on": "Making every MuLabs product page feel finished before you market the site.",
   "next": "Get the site ready for real sales: product detail and checkout pages that switch on once Stripe is connected.",
   "needs_from_murad": [
@@ -11,6 +11,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Warranty removed. What's left: 30-day returns, plus replace or refund if something arrives damaged or not working.",
+      "at": "2026-12-19T17:01:49Z"
+    },
     {
       "re": "chat",
       "body": "Done: the site says Boulder-Denver, Colorado everywhere it said Westminster. Plain 'Boulder' would be a wrong address next to the company name, so I used Boulder-Denver, which is true and still reads tech.",
