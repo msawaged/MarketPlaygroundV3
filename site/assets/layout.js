@@ -11,6 +11,7 @@
     ["About", "/about/"],
     ["Contact", "/contact/"],
     ["MarketPlayground", "https://marketplayground-web.onrender.com"],
+    ["Instagram", "https://www.instagram.com/mulabs_/"],
     ["Privacy", "/privacy/"],
     ["Terms", "/terms/"]
   ];

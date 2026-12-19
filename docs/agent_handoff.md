@@ -5493,3 +5493,4 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Murad will send design inspiration; restyle then. Files: site/index.html, site/assets/style.css, site/sitemap.xml,
   site/products/{machines,kits,home}/index.html.
 - Apps page added at site/products/apps/ (MarketPlayground live; Kiano, Kiano Hero, MuLabs Home app, Desk Ticker setup planned). Shop by Apps links there.
+- Apps page: added Patient Voice (Beta; rate doctor visits before/after; posted on Instagram @mulabs_ May 4, 2026; no public link yet). Footer links Instagram @mulabs_.
