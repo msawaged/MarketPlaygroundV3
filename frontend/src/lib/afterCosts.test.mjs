@@ -9,8 +9,9 @@ assert.deepEqual(V.rows[1], { days: 30, cost: '0.16%', costAvg: '0.11%', before:
 assert.equal(V.rows[0].after, '−\u20600.02');
 assert.match(V.verdict, /After 30 days and costs, the #1 leads our average idea by 0\.34 pts, which could still be luck \(t 1\.3\)\. Against the S&P it did \+0\.67% \(\+0\.83% before costs\)/);
 assert.match(V.typical, /Half of those #1s cost 0\.05% or less; SPY, the most traded fund, costs under 0\.01%/);
-assert.match(V.cover, /97% or more/);
-assert.equal(afterCostsView({ 7: by[7] }).cover, '');
+assert.match(V.cover, /\(2,400 of 2,470 after 30 days\)/);
+assert.match(afterCostsView({ 7: by[7] }).cover, /2,400 of 5,404 after 7 days/);
+assert.equal(afterCostsView({ 7: { ...by[7], beliefs: 2400 } }).cover, '');  // every call counted: no note
 const one = (o) => afterCostsView({ 30: { net: { ...net, ...o } } }).verdict;
 assert.match(one({ lift: -0.0034, lift_t_nw: -2.4 }), /trails our average idea by 0\.34 pts, which is unlikely to be luck \(t -2\.4\)/);
 assert.match(one({ lift_t_nw: 2.4, overlap_floor: true }), /could still be luck \(t 2\.4 if every call were independent\)/);

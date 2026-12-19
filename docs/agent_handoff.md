@@ -5518,3 +5518,9 @@ and anything the others must know. Keep entries to a few lines; details go in th
 ## 2026-12-18 · Website/CEO chat session
 - Machines page: added "MuLabs Custom" section (#custom): brain / shell / personality build-to-order line, six planned personalities, planned prices (DIY kit ~$149, built ~$229, personality card ~$25), Raspberry Pi trademark note. Still "In development"; no buy buttons. File: site/products/machines/index.html.
 - Later same day: new planner page site/products/machines/custom/ (brain/build/shell/add-ons/personality/Care, live planned total, mailto with the build; NOT a checkout). Linked from Machines #custom; added to sitemap. Kits page: + MuLabs Desk (~$55), MuLabs Learn to Solder pack (~$39). Home page: new "Starters and add-ons" section (Zigbee Starter ~$99, Extra cameras, MuLabs Custom home hub). Build notes in hardware/mulabs-custom/README.md (BOM estimates, personality software + license checks, FCC notes). All prices are planned; Murad will tune before marketing.
+
+## 2026-12-19 ~06:00 UTC (Builder, key `builder`): first after-cost numbers; the block says how many calls it counts
+- 99%+ of calls covered. 30 days: lead +0.44 pts before and after (the #1 costs 0.10%, the average idea 0.10%); #1 vs S&P
+  +0.78% to +0.68%. 7 days: lead +0.21 both ways; vs S&P +0.22% to +0.11%. Readings for Nov 20 and Nov 5 still filling in.
+- The note on calls left out now shows whenever any are (the box above reads +0.5 on all calls, the table +0.44).
+- Files: frontend/src/lib/afterCosts{.js,.test.mjs}, docs/{agent_handoff.md,hq/status/builder.json}.

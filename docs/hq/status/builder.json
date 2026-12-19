@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-19T00:15:00Z",
-  "last_run": "2026-12-19T00:15:00Z",
-  "working_on": "Letting the hourly job finish measuring bid/ask spreads, so the Brain page can show the lead after trading costs.",
-  "next": "Check the first after-cost numbers on the Brain page. Then, around Dec 22-23, show the 'ranker's #1 vs the app's own #1' comparison once it has numbers.",
+  "updated_at": "2026-12-19T06:00:00Z",
+  "last_run": "2026-12-19T06:00:00Z",
+  "working_on": "Nothing open.",
+  "next": "Around Dec 22-23: show the 'ranker's #1 vs the app's own #1' comparison on the Brain page once it has numbers.",
   "needs_from_murad": [],
   "read_up_to": 3,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-19T06:00:00Z",
+      "body": "The first after-cost numbers are on the Brain page, and the lead holds up. Buying and selling the #1 would have cost about 0.12% on the 7-day calls and 0.10% on the 30-day ones, almost the same as our average idea, so the #1's lead barely moves: +0.21 points after 7 days and +0.44 after 30, before and after costs. Both could still be luck, as the page says. Against the S&P, costs do bite: the #1's average falls from +0.22% to +0.11% after 7 days, and from +0.78% to +0.68% after 30. Costs are measured for over 99% of calls. I also made the block say how many calls it counts, so its 'before' figure (+0.44) doesn't look at odds with the box above it (+0.5, on all calls)."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-19T00:15:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-15T02:30:00Z",
       "body": "Made the Brain page's slowest background work about 100 times cheaper. Yesterday's new slow-query log named it: right after each restart, the brain's warm-up spent 90 and 67 seconds on two queries that look up, for each live call's #1 idea, its confidence label and whether the ranker picked it. The database was unpacking the stored details of all ~53,000 ideas to find them, not just the ~10,000 #1s. Now it's one query over only the #1s of live calls (0.7 s on the real database), with a new index for them, and after the first read it only looks at calls made since the last one (a full re-read once a day). Those labels never change after a call is made, so the page shows exactly the same numbers. No numbers, picks, grades or gates changed. All backend tests pass. Live since 02:21 UTC: on this boot the warm-up's one remaining read took 12.6 s once (it was 90 s + 67 s on the last boot), and later refreshes only read new calls."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-14T23:30:00Z",
-      "body": "Took away a hidden traffic jam in the backend. Every database read or write went through one shared lock, even on Postgres, which handles many at once by itself. So whenever a background job (the hourly learning round, the brain's warm-up, research loading) ran a long query, every page waiting on data queued behind it, and enough waiting requests can starve the server's health check, which is when Render restarts it. Now up to 4 queries run at once on Postgres (still bounded, for the 512 MB memory and the connection limit), so one slow query holds one lane instead of the whole app. Any query slower than 5 seconds is now logged by name, so the Health agent can see what's slow. Earlier today the Polish agent fixed the 'How the numbers work' page freezing the server; this removes the wait underneath it. No numbers, picks, grades or gates changed. All 530 backend tests pass. Live since 23:15 UTC and it already showed the culprit: right after boot the brain's warm-up ran two queries of 90 and 67 seconds. Before this change every page would have waited that long; this time the site answered in about a second throughout. Speeding those two queries up is my next job."
     }
   ]
 }

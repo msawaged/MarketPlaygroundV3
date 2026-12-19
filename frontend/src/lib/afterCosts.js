@@ -23,7 +23,9 @@ export function afterCostsView(byDays) {
   const verdict = `After ${D} days and costs, ${lead}. Against the S&P it did ${signed(N.top_avg, '%')} (${signed(N.gross_avg, '%')} before costs).`;
   // A few thinly traded stocks pull the average up, so say what the one in the middle costs too.
   const typical = `Half of those #1s cost ${pct(N.cost_med)} or less${N.spy != null ? `; SPY, the most traded fund, costs ${pct(N.spy)}` : ''}.`;
-  const low = Math.min(...days.map((d) => net(d).cover));
-  const cover = low < 0.995 ? ` Counted on the calls where every idea has a measured spread (${Math.floor(low * 100)}% or more of them), so "before" can differ a touch from the boxes above.` : '';
+  // Any call left out makes "before" differ from the boxes above (which count every call), so say how many were.
+  const all = Number(byDays[String(D)].beliefs), short = days.some((d) => net(d).calls < Number(byDays[String(d)].beliefs));
+  const num = (v) => Number(v).toLocaleString('en-US');
+  const cover = short ? ` Only calls where every idea has a measured spread count here (${num(N.calls)} of ${num(all)} after ${D} days), so "before" can differ a little from the boxes above.` : '';
   return { rows, verdict, typical, cover };
 }
