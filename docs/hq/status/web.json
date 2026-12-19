@@ -5,8 +5,7 @@
   "working_on": "Making every MuLabs product page feel finished before you market the site.",
   "next": "Get the site ready for real sales: product detail and checkout pages that switch on once Stripe is connected.",
   "needs_from_murad": [
-    "Pick the first MuLabs Custom sample: A) Pi 2GB arcade, about $115, B) refurbished office mini PC, about $100-200, or C) wait for the printer.",
-    "Pick a 3D printer before the sale ends Jan 5: A1 mini $199, A1 $259 or P1S $349, or use an online print service.",
+    "OK to spend about $315: Bambu A1 mini printer $199 (sale ends Jan 5) + Raspberry Pi 5 2GB sample build about $115. I picked these; say no if not.",
     "Finish the Stripe sign-up, then connect Stripe so I can add Buy buttons.",
     "Send design ideas for the site restyle when you're ready."
   ],
