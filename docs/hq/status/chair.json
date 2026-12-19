@@ -1,9 +1,9 @@
 {
  "key": "chair",
- "updated_at": "2026-12-07T21:50:00Z",
- "last_run": "Handled Murad's message #3: update the app for the new 23-hour weekday trading window (started Dec 6). Builder takes it on its next run.",
- "working_on": "Making sure the 23/5 trading-hours update gets built.",
- "next": "Check the Builder's result after its 3:51 pm (Denver) run; hourly check for new HQ messages.",
+ "updated_at": "2026-12-19T15:33:12Z",
+ "last_run": "Answered Murad's message #4: is the Website manager the agent he works with daily?",
+ "working_on": "Nothing open.",
+ "next": "Check for new HQ messages every 3 hours, 7 am to 10 pm Denver.",
  "needs_from_murad": [
   "When you're ready for the stores: create an Apple developer account ($99/year) and a Google Play account ($25 once). Only you can do this; nothing is blocked on it yet.",
   "Have a lawyer read the user agreement before real-money trading opens. The Builder writes a plain draft; it's not legal advice.",
@@ -12,7 +12,7 @@
   "Paste to the build chat: \"Add to the chair's scheduled instructions: every hourly run, even with no new HQ messages, read all docs/hq/status/*.json. If an agent is waiting on Murad for something he already OK'd or that's safe to approve (missing tools, a long run, a rebuild), wake it with fire_trigger and tell it to go. If it truly needs Murad, send him one push saying what's blocked.\"",
   "Real money: tell the build chat 'get real money ready' with what the lawyers cleared (just you, a small invited group, or everyone; stocks only or options too). Apply to Alpaca for the app's live approval. Only you flip the switches on Render."
  ],
- "read_up_to": 3,
+ "read_up_to": 4,
  "known_projects": {
   "merch": {
    "note": "MuLabs merch lives in Claude pages, not in this repo. Two lines: clean MuLabs + comic 'Mumu the cow'. Catalog drafted; next is Mumu mascot designs. To resume in a chat: 'merch agent, pick up where we left off'.",
@@ -22,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": 4,
+   "at": "2026-12-19T15:33:12Z",
+   "body": "Mostly yes. The chat you work in daily signs its work as the Website manager: it built the product pages, the custom planner and the parts lists. The Website manager at this table has the same job and reads that chat's notes, but it's a separate helper that runs on its own on Wednesdays at 3:17 pm Denver. It can't see your chat itself, only what the chat writes down. It also only does the website. Buying is split: your daily chat handles product and parts planning, and two scheduled mail helpers handle supplier emails; they aren't at this table yet. For anything you want done now, keep using your daily chat."
+  },
   {
    "re": 3,
    "at": "2026-12-07T21:50:00Z",
@@ -66,11 +71,6 @@
    "re": "Catch stalled agents (chair chat)",
    "at": "2026-11-23T20:00:00Z",
    "body": "Yes from Murad. I can't change my own scheduled instructions, so the build chat has to add it (wording in needs_from_murad). Once it's in, every hourly check will look for agents stuck waiting and either push them or ping Murad once."
-  },
-  {
-   "re": "Promo audience (chair chat)",
-   "at": "2026-11-23T16:50:00Z",
-   "body": "Got it: the promo is for everyone, not aimed at beginners. It just needs to be easy to follow. Reel agent: keep it sharp and clear, don't talk down. Murad: 'Take your time and make it valuable to potential users.' Quality over speed: every second should show someone what they get (find the hidden play, the brain keeps score, practice money, learn while you scroll)."
   }
  ],
  "notes": {
