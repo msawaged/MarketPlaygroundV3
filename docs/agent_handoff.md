@@ -5513,3 +5513,4 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (now accurate: Kit waitlist collects emails, self-hosted fonts, no cookies/analytics), Terms (in-development items are
   not offers; listings will state price/shipping/warranty/returns), added 404.html; footer now lists all product lines +
   "MuLabs LLC · Westminster, Colorado · hello@mulabs.co". Murad's next ask: take purchases on the site.
+- Dec 18: MuLabs command center (Claude Sheet) tracks every product and business setup item: https://claude.ai/artifact/M1zf2Zm4eUvzcd6S7CYuBc (tabs Products, Business setup). Keep it current when a product's stage changes.
