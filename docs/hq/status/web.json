@@ -1,9 +1,9 @@
 {
   "key": "web",
-  "updated_at": "2026-12-19T15:35:44Z",
-  "last_run": "Added MuLabs Custom (build your own tiny computer) with a price planner page, new kits (MuLabs Desk, Learn to Solder pack) and Home starters and add-ons. Commit 80d81c4, live on mulabs.co.",
-  "working_on": "Filling out every MuLabs product on the site so it looks complete before you market it.",
-  "next": "Kiano gets its own MuLabs page; then the site restyle when you send design ideas.",
+  "updated_at": "2026-12-19T15:38:50Z",
+  "last_run": "New MuLabs Kiano page with a playable piano demo you can type on (mulabs.co/products/kiano/). Also refreshed my weekly instructions to match the current site.",
+  "working_on": "Making every MuLabs product page feel finished before you market the site.",
+  "next": "Get the site ready for real sales: product detail and checkout pages that switch on once Stripe is connected.",
   "needs_from_murad": [
     "Pick the first MuLabs Custom sample: A) Pi 2GB arcade, about $115, B) refurbished office mini PC, about $100-200, or C) wait for the printer.",
     "Pick a 3D printer before the sale ends Jan 5: A1 mini $199, A1 $259 or P1S $349, or use an online print service.",

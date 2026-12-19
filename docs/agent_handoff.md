@@ -5524,3 +5524,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
   +0.78% to +0.68%. 7 days: lead +0.21 both ways; vs S&P +0.22% to +0.11%. Readings for Nov 20 and Nov 5 still filling in.
 - The note on calls left out now shows whenever any are (the box above reads +0.5 on all calls, the table +0.44).
 - Files: frontend/src/lib/afterCosts{.js,.test.mjs}, docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-19 · Website/CEO chat session
+- New page site/products/kiano/: MuLabs Kiano with a playable in-page demo (WebAudio piano on the home row, Ode to Joy + Twinkle typing songs, tap keys on phones). Linked from Home and Apps cards ("Try the demo"); added to sitemap.
+- Website manager scheduled task (trig_01EFYZNh34wgr9r1iTsgEH4t) prompt rewritten to the current site: white/ink/blue look (no dark/indigo), naming rule, product pages, decide-alone + options-with-costs, HQ check at start and status at end.

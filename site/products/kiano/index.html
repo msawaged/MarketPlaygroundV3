@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuLabs Kiano: if you can type, you can play piano</title>
+<meta name="description" content="Kiano turns your computer keyboard into a piano and teaches you to type without looking. Try the free demo right on this page.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://mulabs.co/products/kiano/">
+<link rel="icon" type="image/png" href="/assets/img/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MuLabs">
+<meta property="og:title" content="MuLabs Kiano: if you can type, you can play piano">
+<meta property="og:description" content="Kiano turns your computer keyboard into a piano and teaches you to type without looking. Try the free demo right on this page.">
+<meta property="og:url" content="https://mulabs.co/products/kiano/">
+<meta property="og:image" content="https://mulabs.co/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MuLabs: ideas worth chewing on twice.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+.kiano{border:3px solid var(--ink);border-radius:22px;background:#fff;padding:20px;margin-top:28px}
+.ktop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ktop select{font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+.score{font:600 14px/1.2 var(--mono)}
+.song{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;margin-bottom:18px;font:600 18px/1 var(--mono)}
+.song span{display:inline-grid;place-items:center;width:34px;height:40px;border:2px solid #d6d6d6;border-radius:8px;text-transform:uppercase;color:#888}
+.song span.done{border-color:#141414;background:#141414;color:#fff}
+.song span.next{border-color:#1F4FA3;color:#1F4FA3;box-shadow:0 0 0 2px #1F4FA3 inset}
+.song span.miss{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.keys{position:relative;display:flex;height:190px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wk{flex:1;position:relative;border:2px solid var(--ink);border-radius:0 0 10px 10px;background:#fff;margin-right:-2px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:10px;cursor:pointer}
+.wk b{font:600 15px/1 var(--mono);text-transform:uppercase}
+.wk small{font:12px/1 var(--mono);color:#888;margin-top:4px}
+.bk{position:absolute;top:0;width:7%;height:58%;background:#141414;border-radius:0 0 8px 8px;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:#fff;font:600 13px/1 var(--mono);text-transform:uppercase;cursor:pointer}
+.wk.on{background:#dfe8f8}.bk.on{background:#1F4FA3}
+.wk.hint{box-shadow:inset 0 -6px 0 #1F4FA3}.bk.hint{box-shadow:inset 0 -5px 0 #7fa1e0}
+.cheer{font-weight:600;color:#1F4FA3;min-height:1.4em;margin:14px 0 0}
+@media (max-width:520px){.wk small{display:none}.keys{height:160px}.song span{width:28px;height:34px;font-size:15px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><a href="/products/apps/">Apps</a> / Kiano</p>
+      <h1>If you can type, <em class="accent">you can play piano.</em></h1>
+      <p class="lede">MuLabs Kiano turns your computer keyboard into a piano. Play the songs you know, and your fingers learn where every key is. Without noticing, you're learning to type without looking.</p>
+      <div class="actions"><a class="btn" href="#try">Try it now &darr;</a><a class="btn ghost" href="mailto:hello@mulabs.co?subject=MuLabs%20Kiano%3A%20tell%20me%20when%20it%20launches">Tell me when it launches</a></div>
+    </div>
+  </section>
+  <section class="section" id="try">
+    <div class="wrap">
+      <h2>Try it</h2>
+      <p class="lede">Turn your sound on. Type the highlighted letters to play the song, or play freely: A to ; are the white keys, the row above has the black ones. On a phone, tap the keys.</p>
+      <div class="kiano">
+        <div class="ktop">
+          <label>Song <select id="song">
+            <option value="ode">Ode to Joy (Beethoven)</option>
+            <option value="twinkle">Twinkle, Twinkle, Little Star</option>
+            <option value="free">Free play</option>
+          </select></label>
+          <span class="score" id="score" aria-live="polite"></span>
+        </div>
+        <div class="song" id="notes" aria-label="Letters to type"></div>
+        <div class="keys" id="keys" aria-label="Piano keys"></div>
+        <p class="cheer" id="cheer" aria-live="polite"></p>
+      </div>
+      <p class="fine" style="margin-top:12px">This is an early demo of the idea. The full Kiano adds more songs, lessons that build from one hand to two, and your progress over time.</p>
+    </div>
+  </section>
+  <section class="section tint">
+    <div class="wrap">
+      <h2>Why it works</h2>
+      <ul class="points">
+        <li><strong>Music makes practice stick.</strong> You remember a song better than a list of letters. Each song is a typing drill you actually want to repeat.</li>
+        <li><strong>Your fingers stay home.</strong> The white keys sit on the home row, right where typing lessons start.</li>
+        <li><strong>Nothing to buy.</strong> No piano, no extra keyboard. The one you already have is enough.</li>
+      </ul>
+      <h2 style="margin-top:40px">Coming with it</h2>
+      <ul class="points">
+        <li><strong>MuLabs Kiano Hero.</strong> Kiano as a phone game: hit the notes as they fall, learn real songs, chase a high score.</li>
+        <li><strong>Kiano and the MuLabs MacroPad.</strong> Our 12-key kit, programmed as a tiny piano you built yourself. See <a href="/products/kits/">Kits</a>.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/layout.js"></script>
+<script>
+(function(){
+  // key -> [note name, frequency]; white keys on the home row, black keys on the row above
+  var W=[['a','C',261.63],['s','D',293.66],['d','E',329.63],['f','F',349.23],['g','G',392.00],['h','A',440.00],['j','B',493.88],['k','C',523.25],['l','D',587.33],[';','E',659.25]];
+  var B=[['w','C#',277.18,0],['e','D#',311.13,1],['t','F#',369.99,3],['y','G#',415.30,4],['u','A#',466.16,5],['o','C#',554.37,7],['p','D#',622.25,8]];
+  var SONGS={ode:'ddfggfdsaasddss ddfggfdsaasdsaa'.replace(/ /g,''),twinkle:'aagghhgffddssa'};
+  var keysEl=document.getElementById('keys'),notesEl=document.getElementById('notes'),scoreEl=document.getElementById('score'),cheer=document.getElementById('cheer'),sel=document.getElementById('song');
+  var els={},freq={},ctx=null,song='',pos=0,misses=0;
+  W.forEach(function(k,i){var d=document.createElement('div');d.className='wk';d.innerHTML='<b></b><small></small>';d.firstChild.textContent=k[0];d.lastChild.textContent=k[1];keysEl.appendChild(d);els[k[0]]=d;freq[k[0]]=k[2]});
+  B.forEach(function(k){var d=document.createElement('div');d.className='bk';d.textContent=k[0];d.style.left='calc('+((k[3]+1)*10)+'% - 3.5%)';keysEl.appendChild(d);els[k[0]]=d;freq[k[0]]=k[2]});
+  function tone(f){
+    try{
+      if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended')ctx.resume();
+      var t=ctx.currentTime,o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();
+      o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+      var g2=ctx.createGain();g2.gain.value=0.15;o2.connect(g2);g2.connect(g);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o2.start(t);o.stop(t+1.2);o2.stop(t+1.2);
+    }catch(e){}
+  }
+  function render(){
+    notesEl.textContent='';
+    Object.keys(els).forEach(function(k){els[k].classList.remove('hint')});
+    if(!song){scoreEl.textContent='Free play';return}
+    for(var i=0;i<song.length;i++){var s=document.createElement('span');s.textContent=song[i];if(i<pos)s.className='done';else if(i===pos)s.className='next';notesEl.appendChild(s)}
+    if(pos<song.length)els[song[pos]].classList.add('hint');
+    scoreEl.textContent=pos+' / '+song.length+' notes'+(misses?' \u00b7 '+misses+' missed':'');
+  }
+  function load(){var v=sel.value;song=SONGS[v]||'';pos=0;misses=0;cheer.textContent='';render()}
+  function press(k){
+    if(!els[k])return;
+    tone(freq[k]);var el=els[k];el.classList.add('on');setTimeout(function(){el.classList.remove('on')},160);
+    if(!song||pos>=song.length)return;
+    if(k===song[pos]){pos++;if(pos===song.length){cheer.textContent=misses===0?'Perfect. You just played and typed it without a miss.':'You played the whole song. Try it again for zero misses.';}}
+    else{misses++;var n=notesEl.children[pos];if(n){n.classList.remove('miss');void n.offsetWidth;n.classList.add('miss')}}
+    render();
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+    var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+    var k=e.key.toLowerCase();if(els[k]){e.preventDefault();press(k)}
+  });
+  keysEl.addEventListener('pointerdown',function(e){
+    var d=e.target.closest('.wk,.bk');if(!d)return;e.preventDefault();
+    for(var k in els)if(els[k]===d){press(k);break}
+  });
+  sel.addEventListener('change',function(){load();sel.blur()});
+  load();
+})();
+</script>
+</body>
+</html>
