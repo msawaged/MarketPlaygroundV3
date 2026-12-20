@@ -12,6 +12,7 @@
     ["Machines", "/products/machines/"],
     ["Kits", "/products/kits/"],
     ["Home", "/products/home/"],
+    ["Glasses", "/products/glasses/"],
     ["Steppe", "/products/steppe/"],
     ["About", "/about/"],
     ["Contact", "/contact/"],
