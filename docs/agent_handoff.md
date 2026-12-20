@@ -5560,3 +5560,4 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{betamatch,brain,db,record,seeder}.py, backend/v4/tests/test_betamatch.py,
   frontend/src/lib/betaMatch{.js,.test.mjs}, frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx,
   frontend/package.json, docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.
+- Dec 19: MuLabs Roam (drivable home camera robot, Home line, planned ~$129; inspired by theblinkybot.com) and MuLabs Rover (build-your-own camera robot kit, Kits, ~$69) added to Home and Kits pages, command center rows 23-24. Quote requests sent to Tuoyang (info@tuoyangai.com) and PetPinpoint (petpinpoint@3cbay.com). Names are working names.

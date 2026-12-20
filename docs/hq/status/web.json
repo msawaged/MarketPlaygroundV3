@@ -1,7 +1,7 @@
 {
   "key": "web",
-  "updated_at": "2026-12-20T00:10:53Z",
-  "last_run": "Checked every page (no broken links or errors) and fixed 4 small things: a wrong 'In testing' label, old app stats, Kiano naming, and About missing Glasses and Merch.",
+  "updated_at": "2026-12-20T00:14:32Z",
+  "last_run": "Added MuLabs Roam (a camera robot you drive around your home) to Home and MuLabs Rover (build-your-own version) to Kits. Asked 2 factories for quotes.",
   "working_on": "Making every MuLabs product page feel finished before you market the site.",
   "next": "Rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
   "needs_from_murad": [
@@ -11,6 +11,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Blinky Bot idea: MuLabs Roam (ready-made, ~$129 planned) plus MuLabs Rover (build-it-yourself kit, ~$69). Quotes requested from 2 factories.",
+      "at": "2026-12-20T00:14:32Z"
+    },
     {
       "re": "chat",
       "body": "Full site check done: all 16 pages work on phone and desktop. Fixed 4 small things. Glasses name options sent in chat.",
@@ -55,11 +60,6 @@
       "re": 4,
       "body": "Yes. I'm the same Claude you've been working with every day on the site, products, suppliers and the hello@mulabs.co inbox. From now on I check HQ when we start and update this status whenever we finish something.",
       "at": "2026-12-19T15:35:44Z"
-    },
-    {
-      "re": "chat",
-      "body": "New warm look is live on mulabs.co, inspired by Apple, Best Buy, Toys R Us and Nickelodeon.",
-      "at": "2026-12-17T00:40:28Z"
     }
   ]
 }
