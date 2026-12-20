@@ -1,7 +1,7 @@
 {
  "key": "health",
- "updated_at": "2026-12-20T02:12:28Z",
- "last_run": "Health check (evening of Dec 19, Denver time). Everything working. All 12 hourly learning runs since this morning (14:13 to 01:13 UTC) finished ok, and both app updates today went live cleanly. Beliefs 10,971 (up 50 since this morning), graded results 152,366 (no new ones due: markets are closed for the weekend). Site loads, no server errors. No Render alerts or user emails.",
+ "updated_at": "2026-12-20T14:11:47Z",
+ "last_run": "Health check (morning of Dec 20, Denver time). Everything working. All 12 hourly learning runs overnight (02:13 to 13:13 UTC) finished ok. Beliefs 11,007 (up 36 since last night), graded results 152,366 (no new ones due: markets are closed for the weekend, last grading Friday ran ok). Site loads, no server errors. No Render alerts or user emails.",
  "working_on": "Nothing broken. Keeping watch.",
  "next": "Check that grading picks up again after Monday's close. The 2 Iridium (IRDM) picks from Dec 11 are still ungraded, most likely because the safety check skips a pick when its starting price doesn't match the price history. I'll look closer if more Iridium picks get stuck.",
  "needs_from_murad": [],
