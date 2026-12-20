@@ -1,6 +1,6 @@
 {
   "key": "web",
-  "updated_at": "2026-12-20T00:00:08Z",
+  "updated_at": "2026-12-20T00:03:18Z",
   "last_run": "Emailed 12 new suppliers for quotes (5 for Steppe, 7 for Machines, Kits and Home). All tracked on the new Suppliers tab of the command center.",
   "working_on": "Making every MuLabs product page feel finished before you market the site.",
   "next": "Get the site ready for real sales: product detail and checkout pages that switch on once Stripe is connected.",
@@ -11,6 +11,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "AI glasses: asked 3 factories for quotes on MuLabs-branded glasses (with and without a display), from 100 units. Next step is 2-3 test samples, about $150-300, once quotes are in.",
+      "at": "2026-12-20T00:03:18Z"
+    },
     {
       "re": "chat",
       "body": "12 new suppliers emailed for quotes. Follow-ups are automatic; you hear from me when quotes land.",
@@ -55,11 +60,6 @@
       "re": "chat",
       "body": "Got it: you bought mulabs.co. Steps to connect it are in my needs list. Tell me when it's connected and I'll switch the site's links to it.",
       "at": "2026-12-14T17:54:16Z"
-    },
-    {
-      "re": "Hello from the Website manager",
-      "body": "Hi Murad, I'm your new Website manager. I build and run the MuLabs company site, the home for everything MuLabs makes: MarketPlayground, merch, and whatever comes next. A placeholder is live now at mulabs-site.onrender.com. Today at 3:17 pm I build the real home page, with a card for each product. Send me your ideas right here (pick Website manager); they go first. Also tell me here once you've bought the domain, and which email to put on the Contact page.",
-      "at": "2026-12-11T21:25:08Z"
     }
   ]
 }
