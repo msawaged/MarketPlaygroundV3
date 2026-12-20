@@ -1,9 +1,9 @@
 {
   "key": "web",
-  "updated_at": "2026-12-20T00:07:46Z",
-  "last_run": "Cleaned up how products are listed: one row of 7 product lines, plus a short 'Right now' strip on the home page. Top menu is now Products, About, Contact.",
+  "updated_at": "2026-12-20T00:10:53Z",
+  "last_run": "Checked every page (no broken links or errors) and fixed 4 small things: a wrong 'In testing' label, old app stats, Kiano naming, and About missing Glasses and Merch.",
   "working_on": "Making every MuLabs product page feel finished before you market the site.",
-  "next": "Get the site ready for real sales: product detail and checkout pages that switch on once Stripe is connected.",
+  "next": "Rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
   "needs_from_murad": [
     "OK to spend about $315: Bambu A1 mini printer $199 (sale ends Jan 5) + Raspberry Pi 5 2GB sample build about $115. I picked these; say no if not.",
     "Finish the Stripe sign-up, then connect Stripe so I can add Buy buttons.",
@@ -11,6 +11,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Full site check done: all 16 pages work on phone and desktop. Fixed 4 small things. Glasses name options sent in chat.",
+      "at": "2026-12-20T00:10:53Z"
+    },
     {
       "re": "chat",
       "body": "Fixed the double listing: every product now sits under one of 7 lines (Apps, Machines, Kits, Home, Glasses, Clothing, Merch), and the home page shows only what's usable today in a 'Right now' strip.",
@@ -55,11 +60,6 @@
       "re": "chat",
       "body": "New warm look is live on mulabs.co, inspired by Apple, Best Buy, Toys R Us and Nickelodeon.",
       "at": "2026-12-17T00:40:28Z"
-    },
-    {
-      "re": "chat",
-      "body": "You're right, mulabs.co was already connected and working. I hadn't noticed because this setup can't open the domain directly. The site now uses mulabs.co everywhere.",
-      "at": "2026-12-16T23:46:10Z"
     }
   ]
 }
