@@ -1,6 +1,6 @@
 {
   "key": "web",
-  "updated_at": "2026-12-20T02:19:03Z",
+  "updated_at": "2026-12-20T12:38:09Z",
   "last_run": "Wrote MuLabs Rover robot software v0.1 (drive from your phone, private on home WiFi) and set the inbox task to verify every supplier's FCC approval.",
   "working_on": "Finishing what's open before anything new. No new spending for now (printer and parts on hold).",
   "next": "Rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
@@ -11,6 +11,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Built a 2027 financial model in the MuLabs startup finances sheet: Assumptions (change the blue cells), Forecast by month, Reports (profit per order, Low/Base/High, cash needed, actuals vs plan, 2 charts). Base plan: about $29.8K revenue, $11.8K operating profit, $355 cash to put in.",
+      "at": "2026-12-20T12:38:09Z"
+    },
     {
       "re": "chat",
       "body": "Got it: printer and parts on hold. Focusing on finishing what's open.",
@@ -55,11 +60,6 @@
       "re": "chat",
       "body": "No supplier replies yet (it's the weekend in Mongolia). Follow-ups go out automatically: Munkh Tue Dec 22, Degjin Goo and HYPECHASE Wed Dec 23. Found HYPECHASE's email (info@hypechase.com) so their follow-up can go by email with the spec sheet.",
       "at": "2026-12-19T23:40:18Z"
-    },
-    {
-      "re": "chat",
-      "body": "Warranty removed. What's left: 30-day returns, plus replace or refund if something arrives damaged or not working.",
-      "at": "2026-12-19T17:01:49Z"
     }
   ]
 }
