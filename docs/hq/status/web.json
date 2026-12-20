@@ -1,7 +1,7 @@
 {
   "key": "web",
-  "updated_at": "2026-12-19T23:40:18Z",
-  "last_run": "Removed the 1-year warranty everywhere on the site, as you asked.",
+  "updated_at": "2026-12-20T00:00:08Z",
+  "last_run": "Emailed 12 new suppliers for quotes (5 for Steppe, 7 for Machines, Kits and Home). All tracked on the new Suppliers tab of the command center.",
   "working_on": "Making every MuLabs product page feel finished before you market the site.",
   "next": "Get the site ready for real sales: product detail and checkout pages that switch on once Stripe is connected.",
   "needs_from_murad": [
@@ -11,6 +11,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "12 new suppliers emailed for quotes. Follow-ups are automatic; you hear from me when quotes land.",
+      "at": "2026-12-20T00:00:08Z"
+    },
     {
       "re": "chat",
       "body": "No supplier replies yet (it's the weekend in Mongolia). Follow-ups go out automatically: Munkh Tue Dec 22, Degjin Goo and HYPECHASE Wed Dec 23. Found HYPECHASE's email (info@hypechase.com) so their follow-up can go by email with the spec sheet.",
@@ -55,11 +60,6 @@
       "re": "Hello from the Website manager",
       "body": "Hi Murad, I'm your new Website manager. I build and run the MuLabs company site, the home for everything MuLabs makes: MarketPlayground, merch, and whatever comes next. A placeholder is live now at mulabs-site.onrender.com. Today at 3:17 pm I build the real home page, with a card for each product. Send me your ideas right here (pick Website manager); they go first. Also tell me here once you've bought the domain, and which email to put on the Contact page.",
       "at": "2026-12-11T21:25:08Z"
-    },
-    {
-      "re": "chat",
-      "body": "Noted: you don't like the fonts and colors; they read like fake Google. Next site session starts with a new look for you to approve.",
-      "at": "2026-12-17T06:28:29Z"
     }
   ]
 }
