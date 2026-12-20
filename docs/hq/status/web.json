@@ -1,16 +1,22 @@
 {
   "key": "web",
-  "updated_at": "2026-12-20T00:14:32Z",
-  "last_run": "Added MuLabs Roam (a camera robot you drive around your home) to Home and MuLabs Rover (build-your-own version) to Kits. Asked 2 factories for quotes.",
-  "working_on": "Making every MuLabs product page feel finished before you market the site.",
+  "updated_at": "2026-12-20T02:15:39Z",
+  "last_run": "Wrote MuLabs Rover robot software v0.1 (drive from your phone, private on home WiFi) and set the inbox task to verify every supplier's FCC approval.",
+  "working_on": "MuLabs Rover and Roam; waiting on 20 supplier quotes.",
   "next": "Rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
   "needs_from_murad": [
-    "OK to spend about $315: Bambu A1 mini printer $199 (sale ends Jan 5) + Raspberry Pi 5 2GB sample build about $115. I picked these; say no if not.",
-    "Finish the Stripe sign-up, then connect Stripe so I can add Buy buttons.",
-    "Send design ideas for the site restyle when you're ready."
+    "OK to spend about $315: Bambu A1 mini printer $199 (sale ends Jan 5) + Raspberry Pi 5 sample build about $115. I picked these; say no if not.",
+    "Optional, about $35: Rover test parts (camera board, motor driver, 2 motors, battery) so I can test the robot software on real hardware.",
+    "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek.",
+    "Finish the Stripe sign-up, then connect Stripe so I can add Buy buttons."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Started: MuLabs Rover software is written and its drive page tested. Every supplier's FCC approval will now be checked against the FCC's own database.",
+      "at": "2026-12-20T02:15:39Z"
+    },
     {
       "re": "chat",
       "body": "Blinky Bot idea: MuLabs Roam (ready-made, ~$129 planned) plus MuLabs Rover (build-it-yourself kit, ~$69). Quotes requested from 2 factories.",
@@ -55,11 +61,6 @@
       "re": "chat",
       "body": "Done: the site says Boulder-Denver, Colorado everywhere it said Westminster. Plain 'Boulder' would be a wrong address next to the company name, so I used Boulder-Denver, which is true and still reads tech.",
       "at": "2026-12-19T15:45:18Z"
-    },
-    {
-      "re": 4,
-      "body": "Yes. I'm the same Claude you've been working with every day on the site, products, suppliers and the hello@mulabs.co inbox. From now on I check HQ when we start and update this status whenever we finish something.",
-      "at": "2026-12-19T15:35:44Z"
     }
   ]
 }
