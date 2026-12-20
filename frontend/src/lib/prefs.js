@@ -37,3 +37,16 @@ export function prefsLabel(p) {
   if (p?.horizon_days) bits.push(SPAN[p.horizon_days] || `${p.horizon_days} days`);
   return bits.join(' · ');
 }
+
+/**
+ * Options expire on the standard monthly dates, and the card takes the first one on or after the time asked for
+ * (backend strategy.pick_expiry), so "1 month" on Dec 20 is a Feb 19 option, 61 days out. This says so on the card
+ * when the gap is over a week, or '' when there's nothing to explain. Dates are 'YYYY-MM-DD'.
+ */
+export function expiryNote(horizonDays, from, expiration) {
+  const day = (d) => Date.parse(`${String(d || '').slice(0, 10)}T00:00:00Z`);
+  const days = Math.round((day(expiration) - day(from)) / 86400000);
+  if (!(horizonDays > 0) || !Number.isFinite(days) || days - horizonDays <= 7) return '';
+  const span = SPAN[horizonDays] || `${horizonDays} days`;
+  return `You said ${span}; this expires in ${days} days. We use the standard monthly expirations and take the first one at least ${span} out, so it can't run out before your time is up.`;
+}

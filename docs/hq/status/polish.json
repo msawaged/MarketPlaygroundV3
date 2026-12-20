@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-19T17:46:00Z",
- "last_run": "Walked every public page on a phone: nothing broken or cut off. Fixed two things. The top News story was a mine explosion that killed at least 50 people, with an 'Invest in this' button under it; stories about people being killed are now kept out of News, story mode and the market-open alert. And Portfolio showed the same options trade as 965 shares in one place and 964 in another; both now say 964.",
+ "updated_at": "2026-12-20T18:10:00Z",
+ "last_run": "Walked every public page on a phone and the signed-in screens on a test copy: nothing broken or cut off, and the numbers I checked add up. Fixed one thing: if you ask for a 1-month options trade today, the app picks one that expires in 61 days but still labelled it '1 month'. The card now says how many days it really runs and why.",
  "working_on": "Nothing open.",
  "next": "Re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and New Year's Day.",
  "needs_from_murad": [],

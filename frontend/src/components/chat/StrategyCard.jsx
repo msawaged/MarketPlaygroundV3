@@ -17,6 +17,7 @@ import RealMoneySheet from './RealMoneySheet';
 import PriceCheck from './PriceCheck';
 import StrategyGuide from './StrategyGuide';
 import { shortName } from '../../lib/text';
+import { expiryNote } from '../../lib/prefs';
 import { publicOrigin, publicHost } from '../../lib/native';
 import { volTitle, volTiles, volMoveLine, volCompare, volStance, grossVega, VOL_NOTE } from '../../lib/volContext';
 
@@ -273,6 +274,8 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   const isOptions = model?.kind === 'options';
   const avoid = model?.kind === 'avoid';
   const legs = pick.trade?.trade_legs || [];
+  // counted from the card's own date, so it matches "N days to go" in the odds panel
+  const lateExpiry = expiryNote(data.prefs?.horizon_days, pick.entry_date, pick.trade?.expiration);
   // Real money handles single listed calls/puts only (no spreads yet): one "Buy" option leg with a date.
   const realLeg = legs.length === 1 && legs[0].option_type && String(legs[0].action).toLowerCase() === 'buy' && legs[0].expiration && legs[0].strike_price
     ? legs[0] : null;
@@ -492,12 +495,13 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
             {pick.budget && !avoid && !useAlt[basePick.pick_id] && (
               <p className={`text-xs mt-1.5 font-semibold ${pick.budget.fits ? 'text-emerald-300' : 'text-amber-200'}`}>
                 {pick.budget.fits
-                  ? `Fits your $${Number(pick.budget.budget).toLocaleString()}${pick.budget.unit === 'contracts' ? `: ${pick.budget.units} contract${pick.budget.units === 1 ? '' : 's'} for $${Number(pick.budget.cost).toLocaleString()}` : pick.budget.unit === 'shares' ? `: about ${Number(pick.budget.units).toFixed(2)} shares` : ''}${data.prefs?.horizon_days ? ` · ${({ 30: '1 month', 90: '3 months', 180: '6 months', 365: '1 year' })[data.prefs.horizon_days] || `${data.prefs.horizon_days} days`}` : ''}`
+                  ? `Fits your $${Number(pick.budget.budget).toLocaleString()}${pick.budget.unit === 'contracts' ? `: ${pick.budget.units} contract${pick.budget.units === 1 ? '' : 's'} for $${Number(pick.budget.cost).toLocaleString()}` : pick.budget.unit === 'shares' ? `: about ${Number(pick.budget.units).toFixed(2)} shares` : ''}${data.prefs?.horizon_days && !lateExpiry ? ` · ${({ 30: '1 month', 90: '3 months', 180: '6 months', 365: '1 year' })[data.prefs.horizon_days] || `${data.prefs.horizon_days} days`}` : ''}`
                   : /^(Protective Put|Collar)$/.test(pick.structure)
                     ? `With the 100 shares included, 1 contract costs more than your $${Number(pick.budget.budget).toLocaleString()}`
                     : `Doesn't fit $${Number(pick.budget.budget).toLocaleString()} even at 1 contract`}
               </p>
             )}
+            {lateExpiry && <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{lateExpiry}</p>}
             {pick.structure_reason && pick.structure_reason !== 'rule' && !(avoid && /what you said matters most/.test(pick.structure_reason)) && (
               <p className="text-xs text-blue-200 mt-1.5 leading-relaxed"><span className="font-semibold">Why this strategy: </span>{pick.structure_reason}</p>
             )}

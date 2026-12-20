@@ -4160,3 +4160,28 @@ multiplied by the contracts (the error grows with size).
 Changed 2: strategy.position_greeks takes units and rounds after scaling. Now 964 and $47,361 in both places.
 Files: backend/v4/{movers,strategy,practice_options}.py, backend/v4/tests/{test_movers_tragedy,test_risk}.py.
 Checks: vite build passes, backend tests pass in a fresh venv (585 passed).
+
+## 2026-12-20 (~17:25-18:05 UTC = Sun 12:25-1:05 PM ET, market closed; forty-eighth run for Dec 10-20)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 8 s or less. No new HQ messages (latest
+#4). /live adds up: 152,366 = 42,188 real time + 110,178 practice ✓; next grading "Tue 12:13 AM ET" = 35h 48m ✓. /methods:
+4.42% simple 3-month = 4.40% continuous ✓, a 0.40-point lower rate = 0.7% off a 30-day at-the-money call ✓; "early
+exercise pulled the readings down by about 18 points" looks odd but is right in size (a few dimes of put premium at the top
+of a ±4% strike band, annualized over a month). Locally (offline server, throwaway SQLite, local-only account) at 375:
+CMG $39 Long Put x3 at $3.27 = $981 ✓, breakeven $35.73 ✓, max $10,719 ✓, -20% = +$1,599 ✓; NVDA Bull Put Spread
+$177.50/$162.50 x4: $473 each, $1,892 collected, $4,108 at risk ✓; Basket builder: $62,893 = +528.9% = 44.5% a year for 5
+years ✓; Portfolio with a protective put and a long call ✓; Close Call SPY $675 Dec 31: $543.42 + $456.58 = $1,000 ✓,
+"closed Fri Jan 1" note ✓.
+Found: asked for "1 month" today, the option card said "Fits your $5,000: 4 contracts for $4,108 · 1 month" over a spread
+that expires Feb 19, 61 days out ("3 months" gets Apr 16, 117 days). strategy.pick_expiry takes the first monthly
+expiration on or after the time asked for (Jan 15 is 26 days out, so it's skipped); that's deliberate, but nothing on the
+card said so, and a longer option costs more. The gap can reach 34 days.
+Changed: prefs.expiryNote. When the expiration is over a week past the time asked for, the card says "You said 1 month;
+this expires in 61 days. We use the standard monthly expirations and take the first one at least 1 month out, so it can't
+run out before your time is up", and the "Fits your $" line no longer ends in "· 1 month". Counted from the card's own
+date, so it matches "61 days to go". /methods now gives the rule (it only said "at least 30 days out"). Which expiration
+is picked didn't change.
+Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/{MethodsPage.jsx,chat/StrategyCard.jsx},
+frontend/package.json.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (589 passed).

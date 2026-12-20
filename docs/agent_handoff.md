@@ -5565,3 +5565,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Dec 19: Murad: no printer/parts purchases yet ("not yet, finish other things first"). Do not push spending; finish open items.
 - Dec 20: solder kit sourcing compared (Learn to Solder Kits, Elenco SP-1A via Jameco, SparkFun WeevilEye/Simon Says, Alibaba practice kits, Pinecil). New hardware/mulabs-moo-kit/README.md: our own cow-shaped learn-to-solder board (spec only, nothing ordered). Note Reese's Law (16 CFR 1263) applies to any kit with a coin cell.
 - Dec 20: Steppe page shows only the Seal Kit concept image now (parka and base-layer concepts removed: not in the Steppe line, per the launch plan picture rule). Launch plan doc got a content calendar (13 posts to Jan 15 with status dropdown), captions 5-13, IG bio, DM template, Kit welcome email.
+
+## 2026-12-20 ~18:10 UTC (Polish, key `polish`): option cards say why the expiration is later than the time asked for
+- No new HQ messages (latest #4). "1 month" asked today gives a Feb 19 option (61 days), and the card still said "· 1 month".
+- `lib/prefs.js expiryNote(horizonDays, entry_date, expiration)` explains gaps over 7 days on the card; /methods states the
+  rule. Wording only: `strategy.pick_expiry` is unchanged. If you change that rule, change both texts.
+- Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/{MethodsPage.jsx,chat/StrategyCard.jsx},
+  frontend/package.json, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
