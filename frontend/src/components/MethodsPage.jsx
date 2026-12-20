@@ -114,6 +114,15 @@ export default function MethodsPage() {
           still trade today (survivorship). Real-time calls were made before the result existed and have neither: a company
           that later stops trading stays in, graded at its last price. The
           Brain page shows real-time results beside practice ones, and only real-time calls can let a new way of ranking go live.</p>
+        <p id="beta" className="scroll-mt-6 font-semibold text-white">Matched for market risk (beta)</p>
+        <p>Stock minus S&amp;P treats every stock as if it moved one for one with the market. Beside the live forward test, the
+          Brain page also shows the lead with each idea set against the S&amp;P at its own beta: the stock's return minus
+          beta times the S&amp;P's, sign flipped for a bearish idea, then the #1 minus the average idea as before. Beta comes
+          from a year of daily returns up to the call, never after it, and is kept between -1 and 4. A stock with under
+          about 6 months of prices counts as 1, the plain grade.</p>
+        <p>Not in it: the interest earned on (or paid for) the gap between beta and 1, about 0.03 points per 0.1 of beta over
+          30 days at 4%, and other known tilts: small companies, cheap stocks, recent winners. So a matched lead isn't yet
+          proof of skill. It doesn't change any grade or pick.</p>
         <p id="costs" className="scroll-mt-6 font-semibold text-white">After trading costs</p>
         <p>Grades are before costs. Beside the live forward test, the Brain page also takes off what trading each idea would
           have cost: buying at the ask and selling at the bid (the other way round for a bearish idea) costs the stock's
@@ -141,6 +150,9 @@ export default function MethodsPage() {
             A close-to-close check will land near it, not on it.</Dot>
           <Dot><code className="whitespace-nowrap text-[13px]">ordered_by</code> says what put the #1 first: the app's own score, or the
             ranker that passed the gate below.</Dot>
+          <Dot><code className="whitespace-nowrap text-[13px]">pick1_beta</code> is the #1's beta, and the mean of{' '}
+            <code className="whitespace-nowrap text-[13px]">lead_beta_matched_pct</code> is the lead matched for market risk. Both are blank
+            on the newest rows until the hourly job has filled them in.</Dot>
         </ul>
         <p>Left out: calls that came from people, which are theirs (the Brain page says how many), and the prices
           themselves: they come from a data feed that isn't ours to pass on in bulk.</p>

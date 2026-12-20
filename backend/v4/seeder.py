@@ -536,6 +536,11 @@ def main() -> None:
             print("quoted spreads:", json.dumps(costs.hourly()))
         except Exception as e:
             print(f"quoted spreads failed: {e}")
+        try:  # reporting only, like the spreads
+            from . import betamatch
+            print("idea betas:", json.dumps(betamatch.hourly()))
+        except Exception as e:
+            print(f"idea betas failed: {e}")
         return
     print(json.dumps(run(args.mode, args.n, args.generate, args.years, args.concurrency, args.max_usd, args.model), indent=2))
 

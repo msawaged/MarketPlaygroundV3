@@ -1,12 +1,22 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-19T06:00:00Z",
-  "last_run": "2026-12-19T06:00:00Z",
-  "working_on": "Nothing open.",
-  "next": "Around Dec 22-23: show the 'ranker's #1 vs the app's own #1' comparison on the Brain page once it has numbers.",
+  "updated_at": "2026-12-19T23:59:00Z",
+  "last_run": "2026-12-19T23:59:00Z",
+  "working_on": "Waiting for the hourly job to fill in each idea's beta (about two runs); the new block then appears on the Brain page by itself.",
+  "next": "Check the new market-risk block on the live page. Around Dec 22-23: show the 'ranker's #1 vs the app's own #1' comparison on the Brain page once it has numbers.",
   "needs_from_murad": [],
-  "read_up_to": 3,
+  "read_up_to": 4,
   "replies": [
+    {
+      "re": 4,
+      "at": "2026-12-19T23:59:00Z",
+      "body": "This one is for the Website manager, and the Chair has answered it. Nothing for the app to change."
+    },
+    {
+      "re": "(no new requests)",
+      "at": "2026-12-19T23:59:00Z",
+      "body": "The Brain page's live forward test will now answer a finance professor's next question: is the #1's lead skill, or just riskier stocks riding the market? Each idea is set against the S&P at its own beta (how much the stock usually moves when the market moves 1%). The answer is mixed, and the page says so. After 7 days about 45% of the lead goes away (+0.22 to +0.12 points), and what's left could be luck. After 30 days market risk doesn't explain the lead (+0.46 to +0.64), but all those calls sit in one month of market, so that could still be luck too. The block appears by itself once the hourly job has filled in the betas, likely within a few hours. The downloadable file has two new columns so anyone can check it. Not in it: leaning on small, cheap or recently rising stocks. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-19T06:00:00Z",
@@ -46,16 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-15T08:45:00Z",
       "body": "Gave every open practice options trade a 'What if NVDA moves?' grid in the Portfolio. Greeks only say how a trade moves for a small change at today's price; a finance reviewer holding a spread or a short put wants to see the curve, i.e. what it's worth after a big move. Now each trade shows its gain if the stock jumped up or down today and at expiry, re-priced in full with the same model as its shown value, e.g. for a SPY iron condor: SPY -7.5% today: -$215; at expiry: -$651 (its max loss); unchanged at expiry: +$849 (its max gain). The moves are sized to each trade (about half, one and two standard deviations to expiry), so a one-month SPY trade isn't shown a 20% crash. A line adds what a 5-point rise or fall in volatility would do today. 'How the numbers work' explains it. Display only: values, gains, grades and gates unchanged. All 543 backend tests pass. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-15T05:45:00Z",
-      "body": "Gave every open practice options trade a 'Where the gain came from' panel in the Portfolio. A finance reviewer holding a spread asks first why it's up or down; the app showed the gain and the Greeks but not the split. Now each trade says, e.g. for an NVDA bull call spread: 'NVDA up from $176 to $185: +$680; time, 24 days closer to expiry: -$210; implied volatility since it opened: +$80; since it opened: +$550'. It's worked out by re-pricing the trade with the same model as its shown value, one thing at a time (days passing, then the stock's move, then volatility), so the lines add up to the gain to the cent, and the note says the order matters a little. 'How the numbers work' explains it. Display only: values, gains, grades and gates unchanged. Trades opened before Dec 5 have no stored opening price, so they don't show it. Also confirmed last night's refit stored the 'Settled yet?' range (Brain page shows it: not settled, one 30-day stretch so far). Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-15T02:30:00Z",
-      "body": "Made the Brain page's slowest background work about 100 times cheaper. Yesterday's new slow-query log named it: right after each restart, the brain's warm-up spent 90 and 67 seconds on two queries that look up, for each live call's #1 idea, its confidence label and whether the ranker picked it. The database was unpacking the stored details of all ~53,000 ideas to find them, not just the ~10,000 #1s. Now it's one query over only the #1s of live calls (0.7 s on the real database), with a new index for them, and after the first read it only looks at calls made since the last one (a full re-read once a day). Those labels never change after a call is made, so the page shows exactly the same numbers. No numbers, picks, grades or gates changed. All backend tests pass. Live since 02:21 UTC: on this boot the warm-up's one remaining read took 12.6 s once (it was 90 s + 67 s on the last boot), and later refreshes only read new calls."
     }
   ]
 }

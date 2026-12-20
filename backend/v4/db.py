@@ -233,6 +233,11 @@ def _schema() -> list[str]:
             read_at TEXT NOT NULL,
             PRIMARY KEY (ticker, slot)
         )""",
+        # each graded real-time idea's beta, copied out of its features (betamatch.py)
+        """CREATE TABLE IF NOT EXISTS pick_betas (
+            pick_id TEXT PRIMARY KEY,
+            beta REAL NOT NULL
+        )""",
         "CREATE INDEX IF NOT EXISTS ix_outcomes_graded ON outcomes(graded_at)",
         "CREATE INDEX IF NOT EXISTS ix_outcomes_checkpoint ON outcomes(checkpoint_days)",
         """CREATE TABLE IF NOT EXISTS feedback (

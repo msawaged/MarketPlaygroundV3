@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { request, API_BASE } from '../lib/api';
 import { recordView } from '../lib/record';
 import { afterCostsView } from '../lib/afterCosts';
+import { betaMatchView } from '../lib/betaMatch';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
 import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
@@ -1045,6 +1046,27 @@ export default function BrainPage({ viewOnly = false }) {
                 No hindsight here: these calls were made before the outcome existed. Early numbers swing a lot; the 90-day result, the one the scorecard above uses, counts most
                 {!f.by_days['90'] && f.since ? `. The first live calls reach 90 days on ${day(f.since, 91)}.` : '.'}
               </p>
+              {(() => {
+                const BM = betaMatchView(f.by_days);
+                return BM && (
+                  <div className="mt-3 border-t border-slate-700/70 pt-3 text-[11px] text-slate-400">
+                    <div className="text-sm font-bold text-white">Is it just market risk?</div>
+                    <p className="mt-1">A stock with a beta of 1.5 tends to move 1.5% when the S&amp;P moves 1%, so leaning on jumpy or calm stocks can look like skill. Here each idea is set against the S&amp;P at its own beta instead. The lead (the #1 over our average idea) is in points:</p>
+                    <table className="mt-2 w-full text-left tabular-nums">
+                      <thead><tr className="align-bottom text-slate-500">
+                        <th className="py-0.5 pr-2 font-normal">After</th><th className="pr-2 font-normal">S&amp;P, average</th><th className="pr-2 font-normal">Beta, #1 / avg</th><th className="pr-2 font-normal">Lead as graded</th><th className="font-normal">Lead matched</th>
+                      </tr></thead>
+                      <tbody className="text-slate-200">
+                        {BM.rows.map((r) => (
+                          <tr key={r.days}><td className="whitespace-nowrap py-0.5 pr-2">{r.days} days</td><td className="pr-2">{r.spy}</td><td className="whitespace-nowrap pr-2">{r.beta} / {r.betaAvg}</td><td className="pr-2">{r.before}</td><td className="font-bold">{r.after}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {BM.verdicts.map((t) => <p key={t} className="mt-2">{t}</p>)}
+                    <p className="mt-2">Before trading costs.{BM.cover} It allows for market risk only, not for leaning on small, cheap or recently rising stocks. <Link to="/methods#beta" className="text-slate-300 underline">How it's worked out</Link></p>
+                  </div>
+                );
+              })()}
               {(() => {
                 const AC = afterCostsView(f.by_days);
                 return AC && (

@@ -5545,3 +5545,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Site: new /products/glasses/ page (MuLabs Glasses Display, planned under $200; MuLabs Glasses Audio, under $130), home card, footer link, sitemap. Says samples are being lined up, not tested: update when samples arrive.
 - Site structure (Murad asked why things were listed twice, Dec 19): ONE list of 7 product lines everywhere: Apps, Machines, Kits, Home, Glasses, Clothing (=Steppe), Merch. Home: "Our products" = the 7-line row (#products); the old mixed 8-card grid is replaced by a 3-card "Right now" strip (MarketPlayground, Kiano demo, Steppe waitlist). Top menu: Products, About, Contact (Steppe removed). Footer lists the same 7 lines. Single products live on their line page (Kiano/MarketPlayground under Apps, Custom under Machines). Keep it this way.
 - Full site check Dec 19: 16 pages crawled at 390/1280, no broken links, errors, overflow, missing titles/alt. Fixed: Machines "In testing" -> "Researching" (no sample yet); MarketPlayground stats refreshed from /v4/brain (150,000+ graded, 42,000+ real time, as of Dec 19); Apps cards say "MuLabs Kiano"; About now lists all 7 lines (added Glasses, Merch).
+
+
+## 2026-12-19 ~23:59 UTC (Builder, key `builder`): the live forward test's lead matched for beta
+- No request from Murad (latest #4 is for the Website manager). Every proposal in feature_ideas.md is built, so this closes
+  a gap: the live forward test never said how much of its lead is plain market risk (only the practice scorecard did).
+- `betamatch.py`, same definition as `research.load`'s `exa`: sign x (return - beta x S&P). `brain._forward` adds
+  `by_days.<d>.risk`; under 90% of calls covered it holds only `calls` and `cover`, and the Brain page shows nothing.
+- New table `pick_betas`, filled by the hourly job's last step (log line "idea betas: {...}"), because reading beta out of
+  every pick's features takes Postgres ~29 s. Don't read it from `features` in a page query. Backlog ~27,000 ideas, about 2 runs.
+- Read-only check on the live database: 7 days +0.22 to +0.12 pts matched; 30 days +0.46 to +0.64 (S&P averaged -4.2%).
+- /v4/record.csv gains two last columns, `pick1_beta` and `lead_beta_matched_pct` (blank until stored). /methods#beta explains.
+- Reporting only: no pick, grade, ranker or gate reads it. Not built: size / value / momentum adjustment.
+- Files: backend/v4/{betamatch,brain,db,record,seeder}.py, backend/v4/tests/test_betamatch.py,
+  frontend/src/lib/betaMatch{.js,.test.mjs}, frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx,
+  frontend/package.json, docs/{expert_review,agent_handoff}.md, docs/hq/status/builder.json.

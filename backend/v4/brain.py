@@ -13,7 +13,7 @@ import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-from . import costs, db, learning, lineages, market, nn
+from . import betamatch, costs, db, learning, lineages, market, nn
 
 _cache = {"at": 0.0, "v": None}
 _lock = threading.Lock()
@@ -373,8 +373,10 @@ def _forward() -> dict:
     This is the number to trust before real money; the walk-forward test is history, this is the future arriving."""
     import math
     rows = db.query(
-        """SELECT p.belief_id, p.ticker, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at, b.as_of_date, b.source
+        """SELECT p.belief_id, p.ticker, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at, b.as_of_date, b.source,
+                  p.direction, o.ret, o.spy_ret, x.beta
            FROM outcomes o JOIN picks p ON p.id = o.pick_id JOIN beliefs b ON b.id = p.belief_id
+                LEFT JOIN pick_betas x ON x.pick_id = p.id
            WHERE b.source <> 'seed_backfill' AND p.direction IN ('bullish', 'bearish')""")
     first = db.query_one("SELECT MIN(created_at) AS t FROM beliefs WHERE source <> 'seed_backfill'") or {}
     out = {"since": str(first.get("t") or "")[:10], "by_days": {}, "by_confidence": {}, "confidence_since": None}
@@ -393,7 +395,9 @@ def _forward() -> dict:
     for r in rows:
         if r["source"] in OPEN_SOURCES:
             opened.add(r["belief_id"])
-        groups.setdefault((int(r["d"]), r["belief_id"]), []).append((r["final_rank"], float(r["ex"]), r["ticker"]))
+        groups.setdefault((int(r["d"]), r["belief_id"]), []).append((r["final_rank"], float(r["ex"]), r["ticker"], r["beta"],
+            None if r["beta"] is None else betamatch.excess(r["direction"], r["ret"], r["spy_ret"], r["beta"]),
+            float(r["spy_ret"])))
         # The call's market day (as_of_date), like the research scorecard's real-time block: a call written on a
         # Saturday rides Monday's market, so counting UTC calendar days read "495 calls on 7 days" beside that
         # block's "499 graded 30 days on ... made on 6 days" for the same calls.
@@ -435,11 +439,11 @@ def _forward() -> dict:
 
     cost = _safe_costs()
     for d in sorted({k[0] for k in groups}):
-        tops, lifts, dts, by_c, bids, names = [], [], [], {}, [], []
+        tops, lifts, dts, by_c, bids, names, risk = [], [], [], {}, [], [], []
         for (dd, bid), ideas in groups.items():
             if dd != d or len(ideas) < 2:
                 continue
-            top = [(ex, t) for rank, ex, t in ideas if rank == 0]  # final_rank is 0-based
+            top = [(i[1], i[2]) for i in ideas if i[0] == 0]  # final_rank is 0-based
             if not top:
                 continue
             lift = top[0][0] - sum(i[1] for i in ideas) / len(ideas)
@@ -447,6 +451,8 @@ def _forward() -> dict:
             names.append((top[0][1], [i[2] for i in ideas]))
             lifts.append(lift)
             dts.append(made.get(bid, ""))
+            risk.append({"lift": lift, "day": made.get(bid, ""), "spy": sum(i[5] for i in ideas) / len(ideas),
+                         "ideas": [(i[0] == 0, i[3], i[4]) for i in ideas]})
             bids.append(bid)
             if bid in conf:
                 by_c.setdefault(conf[bid], ([], [], []))
@@ -469,6 +475,10 @@ def _forward() -> dict:
         after = costs.net([(*c, *n) for *c, n in zip(tops, lifts, dts, names)], cost, lambda a, b, c: summary(a, b, c, d))
         if after:
             out["by_days"][str(d)]["net"] = after
+        # the same calls with each idea set against the S&P at its own beta (betamatch.py; reporting only)
+        level = betamatch.matched(risk, lambda a, b, c: summary(a, b, c, d))
+        if level:
+            out["by_days"][str(d)]["risk"] = level
         if by_c:
             out["by_confidence"][str(d)] = {c: summary(*v, d) for c, v in by_c.items()}
             out["by_confidence"][str(d)]["all"] = summary([x for v in by_c.values() for x in v[0]],

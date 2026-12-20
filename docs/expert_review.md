@@ -144,3 +144,6 @@ What a derivatives desk will check first (fix or label honestly; never hide):
   5th at 11:00 and the 20th at 14:00 New York), median of a stock's last three, (ask - bid) / mid. The #1 pays its own,
   the average idea pays the ideas' average; calls with an unmeasured stock are left out (shown from 90% cover). Not in it:
   impact, commissions, borrow fees, wider quotes at the open or overnight. Reporting only.
+- **Is the lead just beta?** Done 2026-12-19 (Builder): the live forward test's lead is also shown with each idea against
+  the S&P at its own one-year beta as of the call (`betamatch.py`, the research scorecard's risk-matched definition).
+  Not in it: the risk-free return on (1 - beta), and size, value and momentum tilts. Reporting only.
