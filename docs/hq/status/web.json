@@ -1,7 +1,7 @@
 {
   "key": "web",
-  "updated_at": "2026-12-20T00:06:47Z",
-  "last_run": "New MuLabs Glasses page (mulabs.co/products/glasses/) plus a home page card and footer link.",
+  "updated_at": "2026-12-20T00:07:46Z",
+  "last_run": "Cleaned up how products are listed: one row of 7 product lines, plus a short 'Right now' strip on the home page. Top menu is now Products, About, Contact.",
   "working_on": "Making every MuLabs product page feel finished before you market the site.",
   "next": "Get the site ready for real sales: product detail and checkout pages that switch on once Stripe is connected.",
   "needs_from_murad": [
@@ -11,6 +11,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Fixed the double listing: every product now sits under one of 7 lines (Apps, Machines, Kits, Home, Glasses, Clothing, Merch), and the home page shows only what's usable today in a 'Right now' strip.",
+      "at": "2026-12-20T00:07:46Z"
+    },
     {
       "re": "chat",
       "body": "Site updated: MuLabs Glasses has its own page, marked In development with planned prices under $200 (display) and under $130 (audio).",
@@ -55,11 +60,6 @@
       "re": "chat",
       "body": "You're right, mulabs.co was already connected and working. I hadn't noticed because this setup can't open the domain directly. The site now uses mulabs.co everywhere.",
       "at": "2026-12-16T23:46:10Z"
-    },
-    {
-      "re": "chat",
-      "body": "Merch: I wrote 'MuLabs white-label product finds' with the best picks (a MarketPlayground desk display, artist merch, tap cards) and a 30-day plan. The site's Merch page is live as coming soon.",
-      "at": "2026-12-14T18:06:35Z"
     }
   ]
 }

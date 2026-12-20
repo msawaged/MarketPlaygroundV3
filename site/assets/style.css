@@ -90,6 +90,9 @@ em.accent{font-style:normal;color:var(--blue)}
 .shopby .soon{font:600 11px/1.2 var(--mono);text-transform:uppercase;color:var(--quiet)}
 .shopby.six{grid-template-columns:repeat(3,1fr);row-gap:24px}
 @media (min-width:900px){.shopby.six{grid-template-columns:repeat(6,1fr)}}
+.shopby.seven{grid-template-columns:repeat(4,1fr);row-gap:24px}
+@media (max-width:420px){.shopby.seven .soon{font-size:10px}}
+@media (min-width:900px){.shopby.seven{grid-template-columns:repeat(7,1fr)}}
 @media (min-width:720px){.shopby .disc{width:96px;height:96px}.shopby .disc svg{width:48px;height:48px}}
 
 /* cards and product tiles */
