@@ -1,17 +1,21 @@
 {
   "key": "web",
-  "updated_at": "2026-12-20T02:15:39Z",
+  "updated_at": "2026-12-20T02:19:03Z",
   "last_run": "Wrote MuLabs Rover robot software v0.1 (drive from your phone, private on home WiFi) and set the inbox task to verify every supplier's FCC approval.",
-  "working_on": "MuLabs Rover and Roam; waiting on 20 supplier quotes.",
+  "working_on": "Finishing what's open before anything new. No new spending for now (printer and parts on hold).",
   "next": "Rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
   "needs_from_murad": [
-    "OK to spend about $315: Bambu A1 mini printer $199 (sale ends Jan 5) + Raspberry Pi 5 sample build about $115. I picked these; say no if not.",
-    "Optional, about $35: Rover test parts (camera board, motor driver, 2 motors, battery) so I can test the robot software on real hardware.",
-    "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek.",
-    "Finish the Stripe sign-up, then connect Stripe so I can add Buy buttons."
+    "Finish the Stripe sign-up, then connect Stripe so I can add Buy buttons.",
+    "Send design ideas for the site restyle.",
+    "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Got it: printer and parts on hold. Focusing on finishing what's open.",
+      "at": "2026-12-20T02:19:03Z"
+    },
     {
       "re": "chat",
       "body": "Started: MuLabs Rover software is written and its drive page tested. Every supplier's FCC approval will now be checked against the FCC's own database.",
@@ -56,11 +60,6 @@
       "re": "chat",
       "body": "Warranty removed. What's left: 30-day returns, plus replace or refund if something arrives damaged or not working.",
       "at": "2026-12-19T17:01:49Z"
-    },
-    {
-      "re": "chat",
-      "body": "Done: the site says Boulder-Denver, Colorado everywhere it said Westminster. Plain 'Boulder' would be a wrong address next to the company name, so I used Boulder-Denver, which is true and still reads tech.",
-      "at": "2026-12-19T15:45:18Z"
     }
   ]
 }
