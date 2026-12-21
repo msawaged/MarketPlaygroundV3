@@ -5572,3 +5572,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   rule. Wording only: `strategy.pick_expiry` is unchanged. If you change that rule, change both texts.
 - Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/{MethodsPage.jsx,chat/StrategyCard.jsx},
   frontend/package.json, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-20 ~17:30 UTC (Builder, key `builder`): Brain page shows the rule's #1 against the old #1 on the same calls
+- No new HQ messages (latest #4). Every feature_ideas.md proposal is built, so this finishes the brain upgrade of Dec 17:
+  `research.ranker_vs_app` (skill.realtime.by_days.<d>.ranker_vs_app) was stored but never shown.
+- New "Did the rule beat the old #1?" block in the live forward test (after "Is it just market risk?"): per checkpoint
+  calls, share with the same #1, gap (rule's #1 minus the old #1, pts), calls where they differ and their gap; a verdict
+  per checkpoint. Under 10 call days it never says "unlikely to be luck" (the upgrade's own 10+ days bar). Until 30 calls
+  are graded it shows a waiting line (first 7-day grades ~Dec 23; live today: n 0, 1,924 ordered calls lack app0).
+- `lib/headToHead.js` hardcodes H2H_SINCE 'Dec 15' (when engine began storing app0). /methods#h2h explains it.
+- Display only: no gate, pick, grade or live_check change. No backend change.
+- Files: frontend/src/lib/headToHead{.js,.test.mjs}, frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx,
+  frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.

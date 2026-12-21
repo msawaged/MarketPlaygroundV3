@@ -115,6 +115,14 @@ export default function MethodsPage() {
           still trade today (survivorship). Real-time calls were made before the result existed and have neither: a company
           that later stops trading stays in, graded at its last price. The
           Brain page shows real-time results beside practice ones, and only real-time calls can let a new way of ranking go live.</p>
+        <p id="h2h" className="scroll-mt-6 font-semibold text-white">The rule's #1 against the old #1</p>
+        <p>Since early December a fixed research rule decides which idea is #1. From Dec 15, each call it orders also keeps
+          the score our old way gave every idea, so the #1 the old way would have shown can be rebuilt exactly, among ideas
+          pointing the same way as the belief. Both are graded on the same call at the same checkpoint: the rule's #1 minus
+          the old #1, in points of return vs the S&amp;P (calls where both chose the same idea count as 0). Its t is the more
+          cautious of two counts (each call alone, or calls made close together grouped), and the Brain page won't call a
+          result clear of luck from fewer than 10 call days. Shown from 30 graded calls. Reporting only: the rule's own
+          on/off check is separate and unchanged.</p>
         <p id="beta" className="scroll-mt-6 font-semibold text-white">Matched for market risk (beta)</p>
         <p>Stock minus S&amp;P treats every stock as if it moved one for one with the market. Beside the live forward test, the
           Brain page also shows the lead with each idea set against the S&amp;P at its own beta: the stock's return minus

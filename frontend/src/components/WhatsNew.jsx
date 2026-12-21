@@ -3,8 +3,9 @@
 // To update: add a line at the top of UPDATES and bump the date.
 import React from 'react';
 
-export const UPDATED = 'Dec 19';
+export const UPDATED = 'Dec 20';
 export const UPDATES = [
+  "New: the Brain page's live forward test now grades the research rule's #1 against the #1 our old way would have shown on the same calls, once enough are graded",
   "New: the Brain page's live forward test now says how much of its lead is just market risk: each idea set against the S&P at its stock's own beta, beside the plain lead",
   "New: the Brain page's live forward test now shows its lead after trading costs: what buying at the ask and selling at the bid would have cost, measured from each stock's quoted prices",
   "New: download every real-time call behind the Brain page's live forward test as a spreadsheet file (CSV), with the totals it should add up to, so you can check our numbers yourself",

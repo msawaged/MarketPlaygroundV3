@@ -8,6 +8,7 @@ import { request, API_BASE } from '../lib/api';
 import { recordView } from '../lib/record';
 import { afterCostsView } from '../lib/afterCosts';
 import { betaMatchView } from '../lib/betaMatch';
+import { headToHeadView } from '../lib/headToHead';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
 import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
@@ -1064,6 +1065,31 @@ export default function BrainPage({ viewOnly = false }) {
                     </table>
                     {BM.verdicts.map((t) => <p key={t} className="mt-2">{t}</p>)}
                     <p className="mt-2">Before trading costs.{BM.cover} It allows for market risk only, not for leaning on small, cheap or recently rising stocks. <Link to="/methods#beta" className="text-slate-300 underline">How it's worked out</Link></p>
+                  </div>
+                );
+              })()}
+              {(() => {
+                // Head to head (research.ranker_vs_app, reporting only): on calls the live rule ordered, its #1 against the
+                // #1 the app's own score would have shown on the same call.
+                const HH = headToHeadView(d?.skill?.realtime);
+                return HH && (
+                  <div className="mt-3 border-t border-slate-700/70 pt-3 text-[11px] text-slate-400">
+                    <div className="text-sm font-bold text-white">Did the rule beat the old #1?</div>
+                    <p className="mt-1">A fixed research rule now picks which idea is #1. On each call it ordered we also keep the idea our old way would have put first, so the two can be graded on the same call, same day, same market.</p>
+                    {HH.pending ? <p className="mt-2">{HH.pending}</p> : (<>
+                      <table className="mt-2 w-full text-left tabular-nums">
+                        <thead><tr className="align-bottom text-slate-500">
+                          <th className="py-0.5 pr-2 font-normal">After</th><th className="pr-2 font-normal">Calls</th><th className="pr-2 font-normal">Same #1</th><th className="pr-2 font-normal">Rule vs old, pts</th><th className="font-normal">Where they differ: calls · pts</th>
+                        </tr></thead>
+                        <tbody className="text-slate-200">
+                          {HH.rows.map((r) => (
+                            <tr key={r.days}><td className="whitespace-nowrap py-0.5 pr-2">{r.days} days</td><td className="pr-2">{r.calls}</td><td className="pr-2">{r.same}</td><td className="pr-2 font-bold">{r.gap}</td><td>{r.differ}</td></tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {HH.verdicts.map((t) => <p key={t} className="mt-2">{t}</p>)}
+                      <p className="mt-2">Points of return vs the S&amp;P, before costs; calls where both picked the same idea count as 0.{HH.why}{HH.leftText} A separate 30-day check can switch the rule off on its own if it falls behind. <Link to="/methods#h2h" className="text-slate-300 underline">How it's worked out</Link></p>
+                    </>)}
                   </div>
                 );
               })()}

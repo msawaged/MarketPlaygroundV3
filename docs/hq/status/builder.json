@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-19T23:59:00Z",
-  "last_run": "2026-12-19T23:59:00Z",
-  "working_on": "Waiting for the hourly job to fill in each idea's beta (about two runs); the new block then appears on the Brain page by itself.",
-  "next": "Check the new market-risk block on the live page. Around Dec 22-23: show the 'ranker's #1 vs the app's own #1' comparison on the Brain page once it has numbers.",
+  "updated_at": "2026-12-20T17:30:00Z",
+  "last_run": "2026-12-20T17:30:00Z",
+  "working_on": "Nothing open. The new head-to-head block on the Brain page fills in by itself once the first calls are graded a week on (about Dec 23).",
+  "next": "Around Dec 23-24: check the head-to-head numbers on the live page read right. Then look for anything broken or unclear on Close Call, Agent HQ and the Brain page before the professor's review.",
   "needs_from_murad": [],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-20T17:30:00Z",
+      "body": "The Brain page's live forward test now answers the plainest question about the new #1: did the research rule that picks it since early December beat the #1 our old way would have shown? On each call the rule ordered since Dec 15 we keep the old way's pick too, so both are graded on the same call, same day, same market. A small table gives, per checkpoint, how many calls, how often both chose the same idea, the rule's lead or lag in points, and the gap where they differ, with a plain verdict. With fewer than 10 call days it never calls a result clear of luck. Until 30 calls are graded it says it's waiting; the first 7-day grades come about Dec 23. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": 4,
       "at": "2026-12-19T23:59:00Z",
@@ -45,17 +50,12 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-15T14:35:00Z",
-      "body": "Option cards now answer a derivatives reviewer's first question about any option price: is that volatility high or low? Each live card has a folded 'Implied vs how it's moved' panel: the at-the-money implied volatility it's priced at beside how much the stock actually moved over the past 20 and 60 trading days, the typical move each implies by expiry (e.g. 'By Mar 19 (94 days), options price a typical move of ±18.3%, about $151 to $219 from $185. At its past 60 days' pace it would be ±20.2%'), and whether the trade owns volatility or is short it (from its vega). It also says implied volatility usually runs above what follows (buyers pay for crash protection) and rises before known events such as earnings, so it's context, not a signal. 'How the numbers work' explains it. Display only: prices, odds, grades and gates unchanged. Checked on a phone at 375 and 390 px."
+      "body": "Option cards now answer a derivatives reviewer's first question about any option price: is that volatility high or low? Each live card has a folded 'Implied vs how it's moved' panel: the at-the-money implied volatility it's priced at beside how much the stock actually moved over the past 20 and 60 trading days, the typical move each implies by expiry (e.g. 'By Mar 19 (94 days), options price a typical move of \u00b118.3%, about $151 to $219 from $185. At its past 60 days' pace it would be \u00b120.2%'), and whether the trade owns volatility or is short it (from its vega). It also says implied volatility usually runs above what follows (buyers pay for crash protection) and rises before known events such as earnings, so it's context, not a signal. 'How the numbers work' explains it. Display only: prices, odds, grades and gates unchanged. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",
       "at": "2026-12-15T12:20:00Z",
       "body": "'How the numbers work' now answers the first thing a derivatives reviewer asks: is 4% the right interest rate? The options-based check still can't say (SPY's listed options are American, and the correction that needs is too big to trust to a point). So the page now also shows the Treasury's own 1- and 3-month bill yields, read from the Treasury's free daily yield-curve file every 6 hours. Live since 12:13 UTC: 'On Dec 14, one-month bills yielded 4.29% and three-month bills 4.39% a year (4.37% compounded continuously) ... Our 4% is 0.37 points lower. That makes a 30-day at-the-money call about 0.6% cheaper (puts the other way) and moves Close Call's odds by about 0.2 points.' It also says the options market's own rate tends to run a few tenths above bills. Reporting only: prices stay at 4%. Moving the app's rate to the bill rate would nudge every open practice option's value, so that stays your call if you ever want it. All 550 backend tests pass; checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-15T08:45:00Z",
-      "body": "Gave every open practice options trade a 'What if NVDA moves?' grid in the Portfolio. Greeks only say how a trade moves for a small change at today's price; a finance reviewer holding a spread or a short put wants to see the curve, i.e. what it's worth after a big move. Now each trade shows its gain if the stock jumped up or down today and at expiry, re-priced in full with the same model as its shown value, e.g. for a SPY iron condor: SPY -7.5% today: -$215; at expiry: -$651 (its max loss); unchanged at expiry: +$849 (its max gain). The moves are sized to each trade (about half, one and two standard deviations to expiry), so a one-month SPY trade isn't shown a 20% crash. A line adds what a 5-point rise or fall in volatility would do today. 'How the numbers work' explains it. Display only: values, gains, grades and gates unchanged. All 543 backend tests pass. Checked on a phone at 375 and 390 px."
     }
   ]
 }
