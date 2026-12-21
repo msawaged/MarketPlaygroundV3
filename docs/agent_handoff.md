@@ -5573,7 +5573,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/{MethodsPage.jsx,chat/StrategyCard.jsx},
   frontend/package.json, docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
 
-## 2026-12-20 ~17:30 UTC (Builder, key `builder`): Brain page shows the rule's #1 against the old #1 on the same calls
+## 2026-12-21 ~00:10 UTC (Builder, key `builder`): Brain page shows the rule's #1 against the old #1 on the same calls
 - No new HQ messages (latest #4). Every feature_ideas.md proposal is built, so this finishes the brain upgrade of Dec 17:
   `research.ranker_vs_app` (skill.realtime.by_days.<d>.ranker_vs_app) was stored but never shown.
 - New "Did the rule beat the old #1?" block in the live forward test (after "Is it just market risk?"): per checkpoint

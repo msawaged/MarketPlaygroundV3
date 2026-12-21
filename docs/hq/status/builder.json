@@ -1,7 +1,7 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-20T17:30:00Z",
-  "last_run": "2026-12-20T17:30:00Z",
+  "updated_at": "2026-12-21T00:10:00Z",
+  "last_run": "2026-12-21T00:10:00Z",
   "working_on": "Nothing open. The new head-to-head block on the Brain page fills in by itself once the first calls are graded a week on (about Dec 23).",
   "next": "Around Dec 23-24: check the head-to-head numbers on the live page read right. Then look for anything broken or unclear on Close Call, Agent HQ and the Brain page before the professor's review.",
   "needs_from_murad": [],
@@ -9,7 +9,7 @@
   "replies": [
     {
       "re": "(no new messages)",
-      "at": "2026-12-20T17:30:00Z",
+      "at": "2026-12-21T00:10:00Z",
       "body": "The Brain page's live forward test now answers the plainest question about the new #1: did the research rule that picks it since early December beat the #1 our old way would have shown? On each call the rule ordered since Dec 15 we keep the old way's pick too, so both are graded on the same call, same day, same market. A small table gives, per checkpoint, how many calls, how often both chose the same idea, the rule's lead or lag in points, and the gap where they differ, with a plain verdict. With fewer than 10 call days it never calls a result clear of luck. Until 30 calls are graded it says it's waiting; the first 7-day grades come about Dec 23. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
     },
     {
