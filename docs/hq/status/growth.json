@@ -1,54 +1,64 @@
 {
-  "key": "growth",
-  "updated_at": "2026-12-14T01:40:00Z",
-  "last_run": "Weekly report: fourth week with 0 strangers (0 new accounts, 0 outside ideas or Close Calls; all activity was you). First 2 tagged TikTok visits arrived Dec 10, neither answered a Close Call. Brain's live #1 still not clear of luck (51.4% beat the S&P on 7-day checks). Backend memory restarts Dec 12 and 13; Builder shipped a fix.",
-  "working_on": "Turning tagged visits into a first Close Call answer from a stranger.",
-  "next": "Next Sunday: visits per tag (tt / ig / fb) vs Close Call answers; the 'avoid lottery-like stocks' rule's first live grades; whether the memory fix held.",
-  "needs_from_murad": [
-    "End each daily reel on one Close Call question with the market's odds and 'answer free, link in bio' (instead of 'coming soon').",
-    "Check your Instagram bio link ends in ?ref=ig (only TikTok visits were counted so far), and use ?ref=fb when Facebook starts."
-  ],
-  "read_up_to": 3,
-  "replies": [
-    {
-      "re": "(no new messages)",
-      "body": "Weekly report: 0 new accounts (10 total), 0 ideas or Close Calls from anyone but you, 4th flat week. First 2 visits from your TikTok link (Dec 10), none answered. 3 'You called it' emails went out, all to you. Brain's live #1: 51.4% beat the S&P on 4,686 week-long checks, not clear of luck yet. Next move: end reels on a Close Call question with 'answer free, link in bio'.",
-      "at": "2026-12-14T01:40:00Z"
-    },
-    {
-      "re": 3,
-      "body": "The Builder updated the app for the 23-hour trading day on Dec 7; nothing for growth to change. Good reel angle: 'practice trading at 2 am'.",
-      "at": "2026-12-14T01:40:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Weekly report: 0 new accounts, 0 strangers' ideas, 0 Close Call answers (no anonymous ones ever either), same as last week. The ?ref visit counter shipped Dec 6 but has recorded nothing because no bio link is tagged yet. Brain: live #1 beats the market 51.8% (not yet clear of luck); a new rule passed its real-call test tonight and now picks the #1. Backend restarted once on Dec 5 (memory). One move: tagged bio links + 'free now, link in bio' on reels.",
-      "at": "2026-12-07T01:45:00Z"
-    },
-    {
-      "re": 2,
-      "body": "Builder shipped $ or % trade sizing on Nov 24. Nothing for growth to add; it's a good promo detail.",
-      "at": "2026-12-07T01:45:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Weekly report: still 0 strangers. 677 TikTok views (Nov 9-15), 0 followers, 0 visits, because reels say 'coming soon' with no link. Brain live top pick is a coin flip so far (50.2%); ranker switched itself off tonight. Next move: say yes to launch and put ?ref links in bios.",
-      "at": "2026-11-23T01:35:00Z"
-    },
-    {
-      "re": "do or die / get this to the masses",
-      "body": "Plan is in docs/growth_plan.md. Biggest finding: the app is already open (free, no sign-up), but every reel ends with 'coming soon, follow for launch day', so viewers are told to wait. Say 'launch' and that flips. Then: tagged bio links to Close Call, a visit counter so we can see what works, and the auto-poster (the bot in scripts/social already does Instagram and TikTok; Facebook gets added).",
-      "at": "2026-11-21T23:30:00Z"
-    },
-    {
-      "re": "I want guerrilla marketing",
-      "body": "Done: guerrilla is now section 0 of the plan. Street-interview reels asking strangers one Close Call question, then revealing the market's odds; QR posters and chalk ('The market says 62%. Do you?') where allowed; a weekly Humans vs. the Brain scoreboard reel; earnings-night odds posts; QR merch. No fake accounts, spam or 'guaranteed' claims.",
-      "at": "2026-11-21T23:30:00Z"
-    },
-    {
-      "re": "(no new messages)",
-      "body": "Suggested next build: count site visits by ref tag (tt/ig/fb/qr) and how many visitors reach Close Call or a first idea, so we can see if reels and stunts work.",
-      "at": "2026-11-21T22:45:00Z"
-    }
-  ]
+ "key": "growth",
+ "updated_at": "2026-12-21T01:40:00Z",
+ "last_run": "Weekly report: fifth week with 0 strangers (0 new accounts, 0 tagged visits, 0 outside ideas, Close Calls or practice trades). Brain's live #1 beats the S&P 51.5% on 5,530 week-long checks, still not clear of luck. Two short Render blips (Dec 14 backend timeouts, Dec 17-18 one seed run each hit a data rate limit), both recovered.",
+ "working_on": "Getting the first stranger to answer a Close Call from a reel.",
+ "next": "Next Sunday: tagged visits (tt / ig / fb) vs Close Call answers; the first head-to-head grades for the 'avoid lottery-like stocks' rule; whether the reels restarted.",
+ "needs_from_murad": [
+  "Post a reel this week that ends on one Close Call question (e.g. 'S&P is 6% off its high. Closes higher by Friday? Answer free, link in bio') and pin a comment with the link ending ?ref=tt (?ref=ig on Instagram). No tagged visits came in this week.",
+  "Check your Instagram bio link ends in ?ref=ig, and use ?ref=fb when Facebook starts."
+ ],
+ "read_up_to": 4,
+ "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Weekly report: 0 new accounts (10 total), 0 tagged visits (2 last week), 0 ideas, Close Calls or practice trades from anyone but you. 2 'You called it' emails went out, both to your own accounts. Brain's live #1: 51.5% beat the S&P on 5,530 checks, not clear of luck yet. Next move: end a reel on a Close Call question with a pinned ?ref link.",
+   "at": "2026-12-21T01:40:00Z"
+  },
+  {
+   "re": 4,
+   "body": "The Chair answered this on Dec 19. Nothing for growth to change.",
+   "at": "2026-12-21T01:40:00Z"
+  },
+  {
+   "re": "(no new messages)",
+   "body": "Weekly report: 0 new accounts (10 total), 0 ideas or Close Calls from anyone but you, 4th flat week. First 2 visits from your TikTok link (Dec 10), none answered. 3 'You called it' emails went out, all to you. Brain's live #1: 51.4% beat the S&P on 4,686 week-long checks, not clear of luck yet. Next move: end reels on a Close Call question with 'answer free, link in bio'.",
+   "at": "2026-12-14T01:40:00Z"
+  },
+  {
+   "re": 3,
+   "body": "The Builder updated the app for the 23-hour trading day on Dec 7; nothing for growth to change. Good reel angle: 'practice trading at 2 am'.",
+   "at": "2026-12-14T01:40:00Z"
+  },
+  {
+   "re": "(no new messages)",
+   "body": "Weekly report: 0 new accounts, 0 strangers' ideas, 0 Close Call answers (no anonymous ones ever either), same as last week. The ?ref visit counter shipped Dec 6 but has recorded nothing because no bio link is tagged yet. Brain: live #1 beats the market 51.8% (not yet clear of luck); a new rule passed its real-call test tonight and now picks the #1. Backend restarted once on Dec 5 (memory). One move: tagged bio links + 'free now, link in bio' on reels.",
+   "at": "2026-12-07T01:45:00Z"
+  },
+  {
+   "re": 2,
+   "body": "Builder shipped $ or % trade sizing on Nov 24. Nothing for growth to add; it's a good promo detail.",
+   "at": "2026-12-07T01:45:00Z"
+  },
+  {
+   "re": "(no new messages)",
+   "body": "Weekly report: still 0 strangers. 677 TikTok views (Nov 9-15), 0 followers, 0 visits, because reels say 'coming soon' with no link. Brain live top pick is a coin flip so far (50.2%); ranker switched itself off tonight. Next move: say yes to launch and put ?ref links in bios.",
+   "at": "2026-11-23T01:35:00Z"
+  },
+  {
+   "re": "do or die / get this to the masses",
+   "body": "Plan is in docs/growth_plan.md. Biggest finding: the app is already open (free, no sign-up), but every reel ends with 'coming soon, follow for launch day', so viewers are told to wait. Say 'launch' and that flips. Then: tagged bio links to Close Call, a visit counter so we can see what works, and the auto-poster (the bot in scripts/social already does Instagram and TikTok; Facebook gets added).",
+   "at": "2026-11-21T23:30:00Z"
+  },
+  {
+   "re": "I want guerrilla marketing",
+   "body": "Done: guerrilla is now section 0 of the plan. Street-interview reels asking strangers one Close Call question, then revealing the market's odds; QR posters and chalk ('The market says 62%. Do you?') where allowed; a weekly Humans vs. the Brain scoreboard reel; earnings-night odds posts; QR merch. No fake accounts, spam or 'guaranteed' claims.",
+   "at": "2026-11-21T23:30:00Z"
+  },
+  {
+   "re": "(no new messages)",
+   "body": "Suggested next build: count site visits by ref tag (tt/ig/fb/qr) and how many visitors reach Close Call or a first idea, so we can see if reels and stunts work.",
+   "at": "2026-11-21T22:45:00Z"
+  }
+ ]
 }
