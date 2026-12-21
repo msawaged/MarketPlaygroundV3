@@ -50,3 +50,24 @@ export function expiryNote(horizonDays, from, expiration) {
   const span = SPAN[horizonDays] || `${horizonDays} days`;
   return `You said ${span}; this expires in ${days} days. We use the standard monthly expirations and take the first one at least ${span} out, so it can't run out before your time is up.`;
 }
+
+/**
+ * The amount the person said they want to put in, when the belief itself says so ("..., I have $3,000", "invest 2k",
+ * "$500 to spend"), so the "How much?" step starts from it instead of "Not sure" (live: "AI chip demand will keep
+ * rising over the next 2 weeks, I have $3,000" got cards for one $1,181 contract, never sized to the $3,000).
+ * Only with a word that makes it a budget and a "$", "dollars", "bucks" or "k": a price or market-size claim
+ * ("NVDA hits $250", "a $5 trillion company", "with $100 oil") is not one. Returns whole dollars, or 0.
+ */
+const AMT = String.raw`\$\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|thousand)?(?![\w.,]*\s*(?:%|percent|trillion|billion|million|bn|mn)\b)(?!\s*(?:a|per)\s+share)|(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(?:(k|thousand)\s*(?:dollars|bucks|usd)?|(?:dollars|bucks|usd))\b`;
+const BEFORE = new RegExp(String.raw`\b(?:i\s+(?:have|had|got|can\s+(?:spare|spend|put|invest|risk|use)|want\s+to\s+(?:put|invest|spend|risk|use)|ll\s+(?:put|invest|spend|risk|use))|i'(?:ve\s+got|ll\s+(?:put|invest|spend|risk|use))|invest(?:ing)?|put(?:ting)?(?:\s+in)?|spend(?:ing)?|risk(?:ing)?|budget(?:\s+(?:of|is))?|bet(?:ting)?)\s+(?:about\s+|around\s+|roughly\s+|up\s+to\s+|only\s+|just\s+)?(?:${AMT})`, 'i');
+const AFTER = new RegExp(String.raw`(?:${AMT})\s+(?:to\s+(?:invest|spend|put|play\s+with|risk|bet|trade)|budget)\b`, 'i');
+
+export function budgetFromText(text) {
+  const s = String(text || '');
+  const m = s.match(BEFORE) || s.match(AFTER);
+  if (!m) return 0;
+  const num = m[1] ?? m[3];
+  const k = m[2] ?? m[4];
+  const n = Number(String(num).replace(/,/g, '')) * (k ? 1000 : 1);
+  return Number.isFinite(n) && n >= 10 ? Math.round(n) : 0;
+}

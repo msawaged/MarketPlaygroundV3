@@ -5584,3 +5584,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Display only: no gate, pick, grade or live_check change. No backend change.
 - Files: frontend/src/lib/headToHead{.js,.test.mjs}, frontend/src/components/{BrainPage,MethodsPage,WhatsNew}.jsx,
   frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-21 ~18:15 UTC (Polish, key `polish`): the "How much?" step starts from an amount written in the belief
+- No new HQ messages (latest #4). "..., I have $3,000" got the step on "Not sure", so the cards weren't sized to it.
+- `lib/prefs.js budgetFromText(text)` (budget word + "$"/dollars/k only; prices, targets and "$5 trillion" stay 0) fills
+  the typed amount in `chat/HowToTrade.jsx`, with a "From what you wrote" line. Frontend only; the request is unchanged
+  (`budget_usd` as before). Holiday wording on Close Call (Dec 24 1 pm, Dec 25, Jan 1) checked and right.
+- Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/HowToTrade.jsx,
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.

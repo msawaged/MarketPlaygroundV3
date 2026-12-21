@@ -1,7 +1,7 @@
 // Asked before every belief (unless the person chose "remember"): how do you want to trade this?
 import React, { useState } from 'react';
 import { TrendingUp, Target, Shuffle } from 'lucide-react';
-import { GOALS } from '../../lib/prefs';
+import { GOALS, budgetFromText } from '../../lib/prefs';
 
 const CHOICES = [  // `bits` kept for reference; the card shows only `line` (Dec 2026 trim)
   { id: 'shares', icon: TrendingUp, title: 'Shares', line: 'Own a piece of the company. Any amount, no end date.',
@@ -36,8 +36,10 @@ export default function HowToTrade({ belief, onPick, saved }) {
   const [remember, setRemember] = useState(false);
   const [pickStyle, setPickStyle] = useState(!(saved && saved.remember));
   const [goalStep, setGoalStep] = useState(false);
-  const [budget, setBudget] = useState(0);
-  const [typed, setTyped] = useState('');
+  // An amount written into the belief ("..., I have $3,000") starts the "How much?" step, so it isn't asked again.
+  const said = Math.min(budgetFromText(belief), MAX_BUDGET);
+  const [budget, setBudget] = useState(said);
+  const [typed, setTyped] = useState(said ? String(said) : '');
   const [days, setDays] = useState(0);
   const pick = (instrument, goal = '') => onPick({ instrument, goal, remember, budget_usd: budget, horizon_days: days });
   return (
@@ -57,6 +59,7 @@ export default function HowToTrade({ belief, onPick, saved }) {
           }}
           className="w-28 bg-transparent text-right font-bold text-white placeholder:text-slate-500 focus:outline-none" />
       </label>
+      {said > 0 && typed === String(said) && <p className="text-[11px] text-slate-500 mt-1">From what you wrote. Change it or pick another amount.</p>}
       {typed && Math.round(Number(typed)) < 10 && <p className="text-[11px] text-amber-200 mt-1">The smallest amount is $10.</p>}
       {Number(typed) > MAX_BUDGET && <p className="text-[11px] text-amber-200 mt-1">A practice account starts with ${MAX_BUDGET.toLocaleString()}, so this uses ${MAX_BUDGET.toLocaleString()}. Each idea then checks it against your spare cash.</p>}
       <Chips label="For how long?" value={days} onChange={setDays} items={TIMES.map((t) => ({ v: t.d, l: t.l }))} />

@@ -4185,3 +4185,23 @@ is picked didn't change.
 Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/{MethodsPage.jsx,chat/StrategyCard.jsx},
 frontend/package.json.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (589 passed).
+
+## 2026-12-21 (~17:20-18:10 UTC = Mon 12:20-1:10 PM ET, market open; forty-ninth run for Dec 10-21)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /hot-trades, /my on the live site at
+390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 12 s or less. No new HQ messages (latest
+#4). Moving now's moves are this session's (change_day 2026-12-21, "partly before this news" for noon stories) ✓.
+Holiday wording (yesterday's "next"), locally (offline server, throwaway SQLite, local-only account): Close Call lists Tue
+Dec 22, Wed Dec 23, Thu Dec 24, Thu Dec 31; Dec 24 says "closes early on Thu Dec 24 (1 pm ET), so this settles at the 1 pm
+close", and pin risk says "after the 1 pm early close" ✓; Dec 31 notes Fri Jan 1 ✓. SPY $675 Dec 22: YES $643.89 + NO $356
+≈ $1,000 ✓, ask $669 = 67% and $356 = 36% ✓, round trips $36 / $15 ✓. NVDA Bull Call Spread $185/$220: $20.24 - $8.43 =
+$1,181 ✓, max gain $2,319 ✓, breakeven $196.81 ✓.
+Found: "AI chip demand will keep rising over the next 2 weeks, I have $3,000" got the "How much?" step on "Not sure" with
+the box empty, so tapping on gave cards for one $1,181 contract, never sized to the $3,000 the person had just typed.
+Changed: prefs.budgetFromText reads a stated budget ("I have $3,000", "invest $500", "I can risk 2k", "$1,500 to invest",
+"300 dollars") and the step starts with it filled in, under "From what you wrote. Change it or pick another amount." Only
+with a budget word plus "$"/dollars/k, so "NVDA hits $250", "a $5 trillion company", "oil goes back to $100" stay 0. Now:
+"Fits your $3,000: 2 contracts for $2,362 ... leaving $638 unspent" ✓. The time chips are unchanged ("AI decides" already
+reads "2 weeks" from the wording).
+Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/HowToTrade.jsx.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (589 passed).

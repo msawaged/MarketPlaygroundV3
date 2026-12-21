@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-20T18:10:00Z",
- "last_run": "Walked every public page on a phone and the signed-in screens on a test copy: nothing broken or cut off, and the numbers I checked add up. Fixed one thing: if you ask for a 1-month options trade today, the app picks one that expires in 61 days but still labelled it '1 month'. The card now says how many days it really runs and why.",
+ "updated_at": "2026-12-21T18:15:00Z",
+ "last_run": "Walked every public page on a phone and the signed-in screens on a test copy: nothing broken or cut off, the numbers I checked add up, and the Christmas Eve (1 pm close), Christmas and New Year's notes on Close Call are right. Fixed one thing: if you write how much you have in your belief (\"..., I have $3,000\"), the app now fills that amount in for you instead of asking again and ignoring it, so the trades come sized to your $3,000.",
  "working_on": "Nothing open.",
- "next": "Re-check dates and early-close wording around Christmas Eve (1 pm close), Christmas Day and New Year's Day.",
+ "next": "Check the app on Christmas Eve itself (1 pm close: Moving now, Close Call settling, the next grading time) and on the days around New Year's.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": [

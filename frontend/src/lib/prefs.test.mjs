@@ -14,3 +14,24 @@ assert.equal(expiryNote(null, '2026-12-20', '2027-02-19'), '');
 assert.equal(expiryNote(30, undefined, '2027-02-19'), '');
 assert.equal(expiryNote(30, '2026-12-20', null), '');
 console.log('prefs ok');
+
+// budgetFromText: an amount stated as the person's budget, nothing else
+import { budgetFromText as bt } from './prefs.js';
+assert.equal(bt('AI chip demand will keep rising over the next 2 weeks, I have $3,000'), 3000);
+assert.equal(bt('I want to invest $500 in clean energy'), 500);
+assert.equal(bt('airlines will crash, I can risk 2k'), 2000);
+assert.equal(bt('Everyone is getting a pet. $1,500 to invest'), 1500);
+assert.equal(bt('putting in $750 on chip stocks'), 750);
+assert.equal(bt('I have 300 dollars, oil goes up'), 300);
+assert.equal(bt('budget of $2.5k, AI keeps growing'), 2500);
+assert.equal(bt("I've got $10,000 and think banks will rally"), 10000);
+// prices, targets and market sizes are not budgets
+assert.equal(bt('NVDA will hit $250 by summer'), 0);
+assert.equal(bt('Nvidia becomes a $5 trillion company'), 0);
+assert.equal(bt('oil goes back to $100'), 0);
+assert.equal(bt('I have a feeling AAPL drops to $150'), 0);
+assert.equal(bt('I bet $5 trillion gets spent on AI'), 0);
+assert.equal(bt('Potatoes are in demand'), 0);
+assert.equal(bt('I have $5'), 0);   // under the $10 minimum
+assert.equal(bt(''), 0);
+console.log('budgetFromText ok');
