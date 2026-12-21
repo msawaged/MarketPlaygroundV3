@@ -5597,3 +5597,8 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Rule's own first 5 call dates (Dec 7-11): +0.41% at 7 days (630 calls), every direction/ETF segment ahead. Monday's
   05:13 grading of 0 is expected (weekend calls grade on Monday's close, in Tuesday's pass). Details in brain_upgrades.md.
 - Files: docs/{brain_upgrades,agent_handoff}.md, docs/hq/status/brain.json. No code change.
+- Dec 21 (Murad: "keep looking and thinking of products, update the site"): site updated from supplier evidence.
+  Glasses: camera + audio model is "First up"; Display moved to "Later", "under $200" claim removed (factories quote
+  $280-320/unit for display glasses at 100 pcs). Home: MuLabs Roam "On hold" (only offer is an unverified trader at
+  $82-89 FOB; the same generic robot sells ~$50 on Amazon), card points to the Rover kit. Steppe: Seal Kit = yak core
+  band, beanie, gaiter made in Mongolia; felt insoles are an add-on (Murad's Dec 21 strategy). About: glasses line reworded.
