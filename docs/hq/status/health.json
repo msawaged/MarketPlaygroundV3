@@ -1,16 +1,10 @@
 {
  "key": "health",
- "updated_at": "2026-12-21T02:15:00Z",
- "last_run": "Health check (evening of Dec 20, Denver time). Everything working. Latest hourly learning run at 01:25 UTC finished ok. Beliefs 11,052 (up 45 since this morning). Graded results 152,366, unchanged because markets are closed for the weekend; last grading Friday ran ok. Site loads. No Render alerts or user emails.",
+ "updated_at": "2026-12-21T14:15:00Z",
+ "last_run": "Health check (Monday morning Dec 21, Denver time). Everything working. Latest hourly learning run at 13:28 UTC finished ok. Beliefs 11,143 (up 91 since last night, 73 added today). Graded results 152,366, unchanged over the weekend as expected; last grading Friday ran ok. Site loads. No Render alerts or user emails.",
  "working_on": "Nothing broken. Keeping watch.",
- "next": "Check that grading picks up again after Monday's close. Still watching the 2 Iridium (IRDM) picks from Dec 11 that are ungraded.",
+ "next": "Check that grading runs after today's market close and graded results grow. Still watching the 2 Iridium (IRDM) picks from Dec 11 that are ungraded.",
  "needs_from_murad": [],
  "read_up_to": 4,
- "replies": [
-  {
-   "re": 4,
-   "body": "This one is for the Website manager, who has it. Nothing for me to do on the health side.",
-   "at": "2026-12-20T02:12:28Z"
-  }
- ]
+ "replies": []
 }
