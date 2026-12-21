@@ -1319,3 +1319,31 @@ passed (fresh venv).
 nightly. The ranker is helping users if, over 10+ call dates, `gap` stays positive (the 7-day research preview says
 about +0.3 pts: rule +0.45% vs shown +0.17%). If `gap` is negative with |t| > 2 over 10+ dates, the next run should
 look at why before ~Jan 14, when the unchanged 30-day `live_check` can switch the rule off on its own.
+
+## 2026-12-21 ~21:00 UTC (weekly) — Nothing built: the live rule's own first week of grades matches its research preview
+
+**Checked.** Health OK (learning 20:28 UTC; grade-and-train last ran Dec 18 22:47 UTC and runs again tonight 22:47, Mon-Fri).
+Monday's 05:13 grading pass graded 0 ideas: expected, not a fault. Weekend calls (Dec 12-13, 805 ideas) reach their
+7-day mark on a Saturday, so they grade on the next close (Mon Dec 21) in tomorrow's 05:13 pass, the same as Dec 5-6
+did on Dec 15. 11-45 price lookups per run hit the data feed's 429 limit and retry next run (no backlog). HQ: one new
+message (#4, for the Website manager; nothing for the brain). No brain-side "proposed" items in docs/feature_ideas.md.
+Ranker v2 **on** ("avoid right-skewed stocks"): walk-forward +1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43),
+3 of 4 stretches ahead, last stretch (Feb-Jul 2026) -0.39% vs the old way's -0.74%, CUSUM quiet (old way's fired),
+decay not clear. NN shadow unchanged (11,408 train / 3,299 test rows, lift +0.58%, t 1.21; retrains on the same rows
+until real-time calls reach 90 days, late January). Lineages: all 7 alive strategists have live n 0 for the same
+reason (90-day checkpoint; born Nov 11 or later).
+
+**The rule's own calls, first full week (read-only SQL, real-time, 7-day, #1 vs the belief's other directional ideas).**
+Dec 7 -1.20% (131 calls), Dec 8 -0.25% (110), Dec 9 +0.77% (133), Dec 10 +2.06% (130), Dec 11 +0.58% (126): over 5
+call dates **+0.41%** (630 calls, #1 ahead 55.4% of the time), in line with the research preview (+0.45%) and ahead of
+the app's old real-time #1 (+0.17%). By segment, every group is ahead: bearish stock #1s +0.61% (244), bullish stock
++0.31% (299), bullish ETF +0.97% (54), bearish ETF +0.01% (44). No segment to drop or down-weight.
+
+**Why nothing was built.** Every lever on real results is waiting on time, not code: the head-to-head on the same calls
+(`ranker_vs_app`) gets its first grades from tomorrow's pass, the 30-day `live_check` from ~Jan 14, and the NN and
+lineages from late January. The rule is doing what its research said on its own calls, so changing how the #1 is
+chosen now would muddy its first real record. No job, gate or data path is broken.
+
+**What would count as a win next week.** `skill.realtime.by_days.7.ranker_vs_app.n` > 0 and growing, with `gap`
+positive over the first call dates; the rule's own 7-day lift stays positive as Dec 12-18 calls grade. If the
+bearish-ETF #1s (now +0.01%) turn clearly negative over 100+ calls, that is the first segment to look at.

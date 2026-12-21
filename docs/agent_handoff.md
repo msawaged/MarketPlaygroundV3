@@ -5592,3 +5592,8 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (`budget_usd` as before). Holiday wording on Close Call (Dec 24 1 pm, Dec 25, Jan 1) checked and right.
 - Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/HowToTrade.jsx,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-21 ~21:00 UTC (weekly brain upgrade, key `brain`): nothing built, docs only
+- Rule's own first 5 call dates (Dec 7-11): +0.41% at 7 days (630 calls), every direction/ETF segment ahead. Monday's
+  05:13 grading of 0 is expected (weekend calls grade on Monday's close, in Tuesday's pass). Details in brain_upgrades.md.
+- Files: docs/{brain_upgrades,agent_handoff}.md, docs/hq/status/brain.json. No code change.

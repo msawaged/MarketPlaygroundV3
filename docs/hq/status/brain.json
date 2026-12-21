@@ -1,12 +1,17 @@
 {
  "key": "brain",
- "updated_at": "2026-12-17T21:10:00Z",
- "last_run": "Weekly check. Everything is healthy. The 'avoid lottery-like stocks' rule that picks the #1 idea keeps doing well on real-time calls (about +0.45 points ahead of a belief's other ideas after a week, +1.24 after a month). I added a direct scorecard: on each call the rule ordered, its #1 against the #1 the app would have shown without it. It starts filling in around Dec 22.",
- "working_on": "Waiting for the first week of grades on the new head-to-head scorecard.",
- "next": "Next run: read the head-to-head as it fills in. If the rule's #1 trails the app's own #1 clearly over 10+ days, look into why before the automatic 30-day check (mid-January) can switch it off.",
+ "updated_at": "2026-12-21T21:00:00Z",
+ "last_run": "Weekly check. Everything is healthy. The rule that picks the #1 idea has its first full week of its own grades: across 630 calls from Dec 7-11 its #1 beat the belief's other ideas by about 0.4 points after a week, which is what the research predicted. No weak spot to fix, so I changed nothing.",
+ "working_on": "Waiting for the head-to-head scorecard (the rule's #1 vs the #1 the app would have shown) to get its first grades, from tomorrow.",
+ "next": "Next run: read the head-to-head as it fills in. If the rule's #1 trails the app's old #1 clearly over 10+ days, look into why before the automatic 30-day check in mid-January.",
  "needs_from_murad": [],
- "read_up_to": 3,
+ "read_up_to": 4,
  "replies": [
+  {
+   "re": 4,
+   "body": "That question was for the Website manager, so nothing changed on the brain's side.",
+   "at": "2026-12-21T21:00:00Z"
+  },
   {
    "re": 3,
    "body": "On the brain's side nothing needed to change for the 23-hour trading day: ideas are still graded against the 4 pm closing price. The Builder updated the app for it on Dec 7.",
