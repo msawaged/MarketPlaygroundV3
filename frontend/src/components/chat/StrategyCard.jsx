@@ -275,7 +275,10 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   const avoid = model?.kind === 'avoid';
   const legs = pick.trade?.trade_legs || [];
   // counted from the card's own date, so it matches "N days to go" in the odds panel
-  const lateExpiry = expiryNote(data.prefs?.horizon_days, pick.entry_date, pick.trade?.expiration);
+  // with "AI decides" (no time chosen) the expiry follows the AI's reading of the belief, so explain that one instead
+  const lateExpiry = data.prefs?.horizon_days
+    ? expiryNote(data.prefs.horizon_days, pick.entry_date, pick.trade?.expiration)
+    : expiryNote(data.interpretation?.horizon_days, pick.entry_date, pick.trade?.expiration, { read: true });
   // Real money handles single listed calls/puts only (no spreads yet): one "Buy" option leg with a date.
   const realLeg = legs.length === 1 && legs[0].option_type && String(legs[0].action).toLowerCase() === 'buy' && legs[0].expiration && legs[0].strike_price
     ? legs[0] : null;

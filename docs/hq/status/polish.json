@@ -1,7 +1,7 @@
 {
  "key": "polish",
- "updated_at": "2026-12-21T18:15:00Z",
- "last_run": "Walked every public page on a phone and the signed-in screens on a test copy: nothing broken or cut off, the numbers I checked add up, and the Christmas Eve (1 pm close), Christmas and New Year's notes on Close Call are right. Fixed one thing: if you write how much you have in your belief (\"..., I have $3,000\"), the app now fills that amount in for you instead of asking again and ignoring it, so the trades come sized to your $3,000.",
+ "updated_at": "2026-12-22T18:05:00Z",
+ "last_run": "Walked every public page on a phone, including the new /review page for the professor, and the signed-in screens on a test copy: nothing broken or cut off, and the numbers I checked add up. Fixed one thing: when you leave the time on \"AI decides\", option cards now say how long the AI read your belief as and why the option runs longer (it uses the standard monthly dates), the same note you already got when you picked a time yourself.",
  "working_on": "Nothing open.",
  "next": "Check the app on Christmas Eve itself (1 pm close: Moving now, Close Call settling, the next grading time) and on the days around New Year's.",
  "needs_from_murad": [],

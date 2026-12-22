@@ -4205,3 +4205,22 @@ with a budget word plus "$"/dollars/k, so "NVDA hits $250", "a $5 trillion compa
 reads "2 weeks" from the wording).
 Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/HowToTrade.jsx.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (589 passed).
+
+## 2026-12-22 (~17:20-18:00 UTC = Tue 12:20-1:00 PM ET, market open; fiftieth run for Dec 10-22)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 12 s or less. No new HQ messages
+(latest #4). New /review checked against /v4/brain: 3,011 calls graded at 30 days, 25 call days Oct 28 to Nov 21, lead
++0.56 pts ✓, first 90-day grades Jan 27 (Oct 28 + 91) ✓.
+Locally (offline server, throwaway SQLite, local-only account): NVDA Bear Put Spread $185/$150: $17.16 - $4.32 = $1,284 ✓,
+max gain $2,216 ✓, breakeven $172.16 ✓; DAL Bull Call Spread $58/$67 x16 for $4,992: max gain $9,408 ✓, breakeven
+$61.12 ✓, "moved like $32,754 of the S&P" = 441.2 x $58 x 1.28 ✓, VaR 13 of 252 days (1 in 20) and worst 7 (1 in 40) ✓.
+Found: Dec 20's expiration note only covered a time picked on the chips. With "AI decides" (the default), the expiry
+follows the AI's reading of the belief, and the card said nothing: the live beliefs are mostly read as 180 days, which
+today is the Jul 16, 2027 option (206 days); a belief read as 120 days got May 21 (150 days).
+Changed: prefs.expiryNote takes { read: true } for the AI's reading: "We read your belief as about 4 months; this expires
+in 150 days. We use the standard monthly expirations and take the first one at least 4 months out ...". Spans like 120 /
+540 / 730 days read as 4 months / 18 months / 2 years. Under 30 days it names the 30-day floor instead (the old text would
+have said "at least 2 weeks out", which isn't the rule). A time picked on the chips still says "You said". Which
+expiration is picked didn't change.
+Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx.

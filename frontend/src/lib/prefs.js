@@ -43,12 +43,28 @@ export function prefsLabel(p) {
  * (backend strategy.pick_expiry), so "1 month" on Dec 20 is a Feb 19 option, 61 days out. This says so on the card
  * when the gap is over a week, or '' when there's nothing to explain. Dates are 'YYYY-MM-DD'.
  */
-export function expiryNote(horizonDays, from, expiration) {
+// With "AI decides" the time comes from the AI's reading of the belief (beliefs.horizon_days: mostly 180, also 90,
+// 120, 365, 540, 730), so the card says it read it rather than "You said". Under 30 days the floor
+// (strategy.MIN_DAYS_TO_EXPIRY) sets the date, not the belief's time.
+const MIN_DAYS = 30;
+function spanText(d) {
+  if (SPAN[d]) return SPAN[d];
+  if (d % 365 === 0) return `${d / 365} years`;
+  if (d % 30 === 0) return `${d / 30} months`;
+  if (d % 7 === 0) return d === 7 ? '1 week' : `${d / 7} weeks`;
+  return `${d} days`;
+}
+
+export function expiryNote(horizonDays, from, expiration, { read = false } = {}) {
   const day = (d) => Date.parse(`${String(d || '').slice(0, 10)}T00:00:00Z`);
   const days = Math.round((day(expiration) - day(from)) / 86400000);
-  if (!(horizonDays > 0) || !Number.isFinite(days) || days - horizonDays <= 7) return '';
-  const span = SPAN[horizonDays] || `${horizonDays} days`;
-  return `You said ${span}; this expires in ${days} days. We use the standard monthly expirations and take the first one at least ${span} out, so it can't run out before your time is up.`;
+  if (!(horizonDays > 0) || !Number.isFinite(days)) return '';
+  const floor = Math.max(horizonDays, MIN_DAYS);
+  if (days - floor <= 7) return '';
+  const span = spanText(horizonDays);
+  const lead = read ? `We read your belief as about ${span}` : `You said ${span}`;
+  if (horizonDays < MIN_DAYS) return `${lead}; this expires in ${days} days. Options here are never shorter than ${MIN_DAYS} days, and we use the standard monthly expirations, so this is the first one at least ${MIN_DAYS} days out.`;
+  return `${lead}; this expires in ${days} days. We use the standard monthly expirations and take the first one at least ${span} out, so it can't run out before your time is up.`;
 }
 
 /**

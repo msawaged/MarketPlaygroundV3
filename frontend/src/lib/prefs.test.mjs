@@ -13,6 +13,13 @@ assert.equal(expiryNote(30, '2026-12-16', '2027-01-15'), '');
 assert.equal(expiryNote(null, '2026-12-20', '2027-02-19'), '');
 assert.equal(expiryNote(30, undefined, '2027-02-19'), '');
 assert.equal(expiryNote(30, '2026-12-20', null), '');
+// "AI decides": the AI's own reading (mostly 180 days) is explained as read, not said
+assert.match(expiryNote(180, '2026-12-22', '2027-07-16', { read: true }), /^We read your belief as about 6 months; this expires in 206 days\. .*at least 6 months out/);
+assert.match(expiryNote(120, '2026-12-22', '2027-05-21', { read: true }), /^We read your belief as about 4 months; this expires in 150 days\./);
+assert.match(expiryNote(730, '2026-12-22', '2029-01-19', { read: true }), /about 2 years/);
+// under 30 days the 30-day floor sets the date, and the note says so
+assert.match(expiryNote(14, '2026-12-22', '2027-02-19', { read: true }), /about 2 weeks; this expires in 59 days\. Options here are never shorter than 30 days/);
+assert.equal(expiryNote(14, '2026-12-16', '2027-01-15', { read: true }), '');
 console.log('prefs ok');
 
 // budgetFromText: an amount stated as the person's budget, nothing else

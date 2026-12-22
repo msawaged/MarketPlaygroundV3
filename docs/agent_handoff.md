@@ -5614,3 +5614,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Display only: no backend change, no pick, grade, price or gate touched. If a feature named in CHECKS is renamed, update it.
 - Files: frontend/src/lib/review{.js,.test.mjs}, frontend/src/components/{ReviewPage,MethodsPage,BrainPage}.jsx,
   frontend/src/App.jsx, frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.
+
+## 2026-12-22 ~18:00 UTC (Polish, key `polish`): option cards explain the expiration with "AI decides" too
+- No new HQ messages (latest #4). Live pages clean at 390; /review numbers match /v4/brain.
+- `lib/prefs.js expiryNote(h, from, exp, { read: true })` is now also used when no time was chosen, from
+  `data.interpretation.horizon_days`: "We read your belief as about 6 months; this expires in 206 days ...". Under 30 days
+  it names the 30-day floor (strategy.MIN_DAYS_TO_EXPIRY, copied as MIN_DAYS in prefs.js: change both together).
+  Wording only; strategy.pick_expiry unchanged.
+- Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx,
+  docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
