@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-22T02:15:00Z",
- "last_run": "Health check (Monday evening Dec 21, Denver time). Everything working. Latest hourly learning run at 01:28 UTC finished ok; grading after today's close (22:54 UTC) finished ok. Beliefs 11,202 (132 added today). Graded results 152,369 (+3), normal for a Monday: weekend calls are graded in Tuesday's run. Site loads. No Render alerts or user emails.",
+ "updated_at": "2026-12-22T14:12:00Z",
+ "last_run": "Health check (Tuesday morning Dec 22, Denver time). Everything working. Latest hourly learning run at 13:21 UTC finished ok; last grading (Dec 21, 22:54 UTC) finished ok. Beliefs 11,275 (57 added so far today). Graded results 155,929 (+3,560 since yesterday, the expected weekend catch-up). Site loads. No Render alerts or user emails.",
  "working_on": "Nothing broken. Keeping watch.",
- "next": "Check that Tuesday's grading adds the weekend and Friday calls (graded results should jump by a few thousand). Still watching the 2 Iridium (IRDM) picks from Dec 11 that are ungraded.",
+ "next": "Check that tonight's grading run (~22:50 UTC) finishes ok. Still watching the 2 Iridium (IRDM) picks from Dec 11 that are ungraded.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []
