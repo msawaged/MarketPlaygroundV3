@@ -1,10 +1,16 @@
 {
  "key": "scout",
- "updated_at": "2026-12-18T19:15:00Z",
- "last_run": "Two ideas got their results. Idea 31 (avoid recent listings): no effect in our calls. Idea 32 (trust a stock's past-year trend more when it is volatile): a small lead, better than trend alone, but not enough to rule out luck, so it stays out of the live picks. Added idea 33: prefer past-year winners whose trading has not already surged, because a well-known study found those keep going longer. Proposed showing the #1 pick's lead after trading costs, since the lead on real-time calls is small (about 0.2 points after a week) and we have never measured what buying and selling would take out of it.",
- "working_on": "Waiting for idea 33's data to fill in on older calls (usually a few days).",
- "next": "Next run: record idea 33 once its data is complete, plus one new idea and one feature proposal.",
+ "updated_at": "2026-12-22T20:00:00Z",
+ "last_run": "Idea 33 got its result: preferring past-year winners whose trading hasn't picked up did a little better than average, but not better than plain trend-following, and not clearly more than luck, so it stays out of the live picks. Added idea 34: avoid the cheapest-priced shares, because a well-known study found people overrate how far low-priced stocks can rise. Proposed a chart for Close Call that shows why the market's odds currently beat the brain's (238 graded questions so far): whether the brain's percentages are off, or whether its numbers just don't tell winners from losers.",
+ "working_on": "Waiting for tonight's research run to score idea 34 (it uses data every call already has, so one run is enough).",
+ "next": "Next run: record idea 34's result, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
- "read_up_to": 3,
- "replies": []
+ "read_up_to": 4,
+ "replies": [
+  {
+   "re": 4,
+   "body": "That question is for the website manager, not me; I'm the research scout that tests one stock-picking idea a day and writes up proposals. Nothing for me to do on it.",
+   "at": "2026-12-22T20:00:00Z"
+  }
+ ]
 }

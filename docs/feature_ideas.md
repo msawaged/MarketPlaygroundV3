@@ -1263,3 +1263,49 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   worse than it is: say "estimate", and do the check above first. It leaves out price impact, short-borrow fees on bearish
   calls and commissions, so it is not the full cost of trading. Estimates must use bars up to the pick's date only. A later
   wish to gate on `lift_net` would be a deliberate, separate decision written up in brain_upgrades.
+
+## 2026-12-22 — "Why is the market's guess better?": a stable reliability diagram and score split for Close Call
+- **Area:** brain (honesty of Close Call, and a lesson for users on what "calibrated" means). Proposal only, reporting
+  only. No change to the learning gate (`min_t` 1.5, test share, min days), the starting rules, prices or grades.
+- **Status:** proposed.
+- **Problem:** Close Call says *that* the brain loses to the market's odds, not *why*, so nobody can tell what would fix
+  it. `/v4/yesno/scorecard` today: 238 graded questions over 19 expiration days; Brier **0.2497** for the brain vs
+  **0.2391** for the market (gain -0.0107, se 0.0031, verdict "worse"); the brain's side was right 56.7% of the time vs
+  the market's 61.8%, and on the 50 questions where they disagreed the brain was right 19 times (38%). The learned
+  stage tried and stayed off (test n 65, gain +0.0058, t 0.29). A Brier gap can come from two different faults with
+  different cures: **miscalibration** (the brain's 60% happens 50% of the time, or it leans one way across the board:
+  on the 12 newest open questions today brain_p is above market_p 10 times, by +3.3 points on average) or **poor discrimination** (its numbers
+  don't sort what happens from what doesn't any better than a constant). The first is fixable by recalibrating; the
+  second means the inputs carry no edge and the honest move is to say so. Users who see the "How well-calibrated are
+  you?" card on My Calls also get no picture of what good calibration looks like on a real forecaster.
+- **Source(s):**
+  - Dimitriadis, Gneiting & Jordan (2021), "Stable reliability diagrams for probabilistic classifiers", PNAS 118(8),
+    e2016191118: https://pmc.ncbi.nlm.nih.gov/articles/PMC7923594 (arXiv: https://arxiv.org/abs/2008.03033). The
+    CORP approach: isotonic regression (pool-adjacent-violators) maps each forecast to a calibrated probability, with
+    the bins chosen automatically, no tuning, and consistent, unlike binning-and-counting diagrams, which change shape
+    with the number of bins. The mean score splits exactly as MCB - DSC + UNC (miscalibration, discrimination,
+    uncertainty); for the Brier score these match Murphy's reliability and resolution terms. Resampled consistency
+    bands show how far from the diagonal a calibrated forecaster could land by chance at this sample size.
+  - Murphy (1973), "A New Vector Partition of the Probability Score", Journal of Applied Meteorology 12, 595-600 (the
+    classic split; named for readers, not needed for the build).
+- **Build sketch (S-M):**
+  - `backend/v4/yesno.py`: `corp(ps, ys)` → PAV fit (numpy, ~25 lines; no new dependency), and MCB, DSC, UNC for the
+    Brier score. Run it for brain_p and market_p on the same graded questions (UNC is shared). Store in the scorecard
+    as `reliability: {brain: {mcb, dsc, curve}, market: {...}, n, days}` (curve = the PAV step points, a few dozen).
+  - Error bars: resample whole expiration days (the scorecard already clusters by day because 15 stocks move together),
+    ~500 resamples, report a 90% range for each term and for the brain-minus-market difference in MCB and in DSC.
+  - Close Call page: a small reliability chart (forecast on x, what happened on y, diagonal, consistency band) for the
+    brain and the market, and one sentence chosen from the numbers: "The brain loses mostly on calibration (its 60%s
+    came true about X%)" or "The brain loses mostly on discrimination: its numbers sort outcomes no better than ..." or
+    "Too few questions to tell" when the ranges overlap zero. /methods: two paragraphs on what MCB and DSC mean.
+  - Optional later, separate decision: the same chart for the user's own "How sure are you?" calls on My Calls.
+  - Test: a planted forecaster that is the truth plus a constant +0.1 shows high MCB and the same DSC as the truth; a
+    constant forecaster shows DSC 0; MCB - DSC + UNC equals the mean Brier to 1e-12; PAV output is non-decreasing.
+- **How we'd know it worked:** the Close Call verdict comes with a reason that matches the curve, and the next brain
+  upgrade can target the right fault (e.g. if MCB carries the gap, a recalibration tested through the existing learning
+  gate; if DSC does, stop tuning and say the inputs don't help). The terms should be stable from one night to the next
+  (CORP's point), not jump as a few questions grade.
+- **Risks:** 238 questions on 19 days is small: the bands will be wide, so the page must say "too few to tell" when they
+  are and never pick a cause the ranges don't support. Questions on the same day share one market move, so iid
+  bootstraps would understate the error: resample days. Reporting only: any recalibration that follows must go through
+  the existing learning gate unchanged and be written up in brain_upgrades.md.

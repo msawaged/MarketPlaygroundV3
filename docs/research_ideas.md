@@ -1302,4 +1302,42 @@ the app's (52.9%).
 - **Caveat:** recent listings read the neutral 0 (no third year back). They can't be told apart from "no change".
 - **Note:** until enrich backfills older picks they read 0.0; trust the result once `dvol` is out of `provisional`.
   Backfilled after `list_age` in the same loop (volumes only, cheap).
+- **Result (run 2026-12-21 23:06 UTC, n=2,703, `dvol` coverage 100%, out of provisional):** small and not clear of
+  luck; it does not beat plain momentum. Raw lift **+0.54%** (beat 52.0%, t 1.73, t_nw 1.25, block t 1.02 on 7
+  stretches, needs 2.45); risk-matched **+0.32%** (beat 54.0%, t 1.08, t_nw 0.82, block t 0.52). lift_w +0.45% (t 1.77,
+  t_nw 1.25), median call +0.25%, and the top 10 calls are 74% of the summed lift. Ahead in 3 of 4 stretches (-0.11%,
+  +0.41%, +1.31%, latest +0.52%). Same #1 as the app 32% of the time and +0.01% ahead where they differ (n_diff 1,847,
+  t 0.02): nothing new over the app. Plain "12-1 momentum (z_mom_12_1)" on the same calls: +0.66% (t 1.94, t_nw 1.48),
+  so subtracting the change in volume made it slightly worse, not better: the paper's life-cycle effect doesn't show
+  in our calls (as in the European replication). Under the luck bar (3.35). Not a candidate; it sits in 4 of 5 folds of
+  the composite.
+
+### 34. Nominal price illusion: avoid the lowest-priced shares (Birru & Wang)
+- **Added:** 2026-12-22
+- **Source:** Birru & Wang (2016), "Nominal price illusion", Journal of Financial Economics 119(3), 578-598:
+  https://ideas.repec.org/a/eee/jfinec/v119y2016i3p578-598.html . Investors overestimate how much room low-priced
+  shares have to grow: they expect more skewness from them than they later show (expected skewness jumps on split days,
+  realized skewness falls). Companion paper, "The Nominal Price Premium" (Birru & Wang, 2016 working paper), summarized
+  by Swedroe: https://www.etf.com/sections/index-investor-corner/swedroe-low-priced-stocks-no-bargain . Long high,
+  short low (fitted) price earns a four-factor alpha of about 0.85% a month (1968-2013), larger after 1995; most of it
+  is the short leg (-0.78% a month for the cheapest, +0.08% for the dearest), and it is stronger where arbitrage is
+  hard and sentiment is high. Index providers and some fund managers (DFA, Bridgeway) have long screened out
+  low-priced stocks.
+- **Why:** no rule reads the share price itself. `log_price` is stored for every pick and fed to the learned models,
+  but no fixed rule tests it. Beliefs about themes (AI, space, crypto, EVs) often mix $5-$20 names with $200+ ones.
+  Related to the lottery and skewness rules (MAX, rskew) but a different input: the price tag, not the past returns.
+- **Computed as:** rule `avoid low-priced stocks (z_log_price)` = z_log_price for a bullish call, -z_log_price for a
+  bearish one, z-scored within the belief as usual. Reads only the stored `log_price` (the log of the pick's close on its
+  own date), 100% filled: no new feature, no backfill, nothing for `research.enrich`, no memory cost. `log_price` is not
+  in DIRECTIONAL (the models use it raw), so the rule flips it on the call's own direction (`f["bearish"]`); that makes
+  it non-linear, so `rule_weights` returns None: it can be studied but cannot compete to order the live #1 as written.
+- **Differences from the paper:** the paper sorts on a *fitted* price (from per-share assets, book, earnings and
+  dividends) because the raw price also carries a discount-rate effect that works against the premium; we have no
+  fundamentals, so we use the raw price and expect a weaker signal. It sorts the whole market monthly; we rank a
+  belief's few ideas and hold ~90 days. ETF prices are arbitrary; they sit in the same z-score.
+- **What to look at:** raw and risk-matched lift, t, t_nw, block t, lift_w, same_as_app / lift_diff, pos_blocks, and the
+  luck bar (now 66 tries). Read next to "avoid lottery stocks (-z_max5)" (-1.35%), "avoid right-skewed stocks
+  (-z_rskew)" (+1.45%) and "high vol (z_vol60)" (+1.05%): cheap stocks are volatile, and high vol led in our test period,
+  so a negative raw lift with a near-zero risk-matched lift would be volatility again, not price.
+- **Note:** reads only `log_price`, 100% filled, so the first run after deploy is final.
 - **Result:** pending.

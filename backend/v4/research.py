@@ -1410,6 +1410,12 @@ def fixed_rules() -> dict:
         # winner whose trading has NOT picked up, for a long (the past-year loser whose trading has picked up most, for a
         # short). Both inputs are directional, so a bearish call flips both: exactly the paper's early-stage trade
         "early-stage momentum (z_mom_12_1 - z_dvol)": lambda f: f["z_mom_12_1"] - f["z_dvol"],
+        # idea log, added 2026-12-22: nominal price illusion (Birru & Wang 2016) — investors overrate the upside of
+        # low-priced shares, so the cheapest ones are overpriced and lag. The higher-priced stock for a long, the
+        # cheapest one for a short (most of the paper's premium is the cheap stocks' underperformance). log_price is
+        # not directional, so the sign flips on the call's direction here; that makes the rule non-linear
+        # (rule_weights None): it can be studied but not compete to order the live #1 as written
+        "avoid low-priced stocks (z_log_price)": lambda f: (1.0 - 2.0 * f["bearish"]) * f["z_log_price"],
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],

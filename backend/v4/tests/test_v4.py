@@ -9013,6 +9013,36 @@ def test_early_stage_momentum_rule_and_enrich_backfill(monkeypatch):
     assert abs(num["dvol"] - _m.log(2.0)) < 1e-12 and {k: num[k] for k in have} == have
 
 
+def test_nominal_price_rule():
+    # Birru & Wang (2016): low-priced shares are overpriced and lag; prefer the dearer one for a long, short the cheapest
+    from backend.v4 import research
+    import datetime as _dt, random as _r
+    rule = research.fixed_rules()["avoid low-priced stocks (z_log_price)"]
+    assert research.rule_inputs(rule) == ["log_price"]
+    assert "log_price" not in research.DIRECTIONAL                       # so the rule flips it on the call's direction
+    assert rule({"bearish": 0.0, "z_log_price": 1.0}) > rule({"bearish": 0.0, "z_log_price": -1.0})
+    assert rule({"bearish": 1.0, "z_log_price": -1.0}) > rule({"bearish": 1.0, "z_log_price": 1.0})
+    assert research.rule_weights(rule) is None                          # non-linear: studied, can't order the live #1
+    # planted: the cheaper the share, the worse its later return, in either direction of the call
+    rng = _r.Random(1222)
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-np-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            lp = rng.uniform(0.5, 6.0)
+            ex = 0.02 * (lp - 3.0) * (-1 if bear else 1)
+            pid = f"p-np-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0,
+                        db.dumps({"num": {"log_price": lp}}), q))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.003), asof))
+    r = research.run(data=research.load())["results"]["avoid low-priced stocks (z_log_price)"]
+    assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3
+
+
 def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(monkeypatch):
     # live Sun 2026-12-13: fiscal.ai posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday and
     # BIRK's Friday drop read "before this news", though the results (and the drop) were Friday's

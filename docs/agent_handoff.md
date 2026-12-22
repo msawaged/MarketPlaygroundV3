@@ -5623,3 +5623,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Wording only; strategy.pick_expiry unchanged.
 - Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
+
+## 2026-12-22 ~20:00 UTC (CTO scout, key `scout`): idea 33 recorded, idea 34 added, Close Call calibration proposal
+- HQ message #4 (Dec 19) is for the website manager, not this task; answered in scout.json.
+- Idea 33 (early-stage momentum) is in: +0.54% raw (t_nw 1.25), +0.32% risk-matched; not better than plain momentum.
+- Idea 34: new fixed rule `avoid low-priced stocks (z_log_price)` (Birru & Wang 2016) in `research.fixed_rules`. Reads
+  the stored `log_price` only (no new feature, no enrich, no memory cost) and flips it with `f["bearish"]`, so it is
+  non-linear (`rule_weights` None): research-only, can't order the live #1. Gate, ranker v2 and live picks untouched.
+- Part B: proposed a CORP reliability diagram + MCB/DSC/UNC split for Close Call (brain vs market, day-clustered
+  bootstrap), reporting only. Not built.
+- Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/{research_ideas,feature_ideas,agent_handoff}.md,
+  docs/hq/status/scout.json.
