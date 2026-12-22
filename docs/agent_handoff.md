@@ -5624,7 +5624,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx,
   docs/{polish_log,agent_handoff}.md, docs/hq/status/polish.json.
 
-## 2026-12-22 ~20:00 UTC (CTO scout, key `scout`): idea 33 recorded, idea 34 added, Close Call calibration proposal
+## 2026-12-22 ~19:00 UTC (CTO scout, key `scout`): idea 33 recorded, idea 34 added, Close Call calibration proposal
 - HQ message #4 (Dec 19) is for the website manager, not this task; answered in scout.json.
 - Idea 33 (early-stage momentum) is in: +0.54% raw (t_nw 1.25), +0.32% risk-matched; not better than plain momentum.
 - Idea 34: new fixed rule `avoid low-priced stocks (z_log_price)` (Birru & Wang 2016) in `research.fixed_rules`. Reads

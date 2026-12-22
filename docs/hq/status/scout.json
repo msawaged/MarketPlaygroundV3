@@ -1,6 +1,6 @@
 {
  "key": "scout",
- "updated_at": "2026-12-22T20:00:00Z",
+ "updated_at": "2026-12-22T19:00:00Z",
  "last_run": "Idea 33 got its result: preferring past-year winners whose trading hasn't picked up did a little better than average, but not better than plain trend-following, and not clearly more than luck, so it stays out of the live picks. Added idea 34: avoid the cheapest-priced shares, because a well-known study found people overrate how far low-priced stocks can rise. Proposed a chart for Close Call that shows why the market's odds currently beat the brain's (238 graded questions so far): whether the brain's percentages are off, or whether its numbers just don't tell winners from losers.",
  "working_on": "Waiting for tonight's research run to score idea 34 (it uses data every call already has, so one run is enough).",
  "next": "Next run: record idea 34's result, plus one new idea and one feature proposal.",
@@ -10,7 +10,7 @@
   {
    "re": 4,
    "body": "That question is for the website manager, not me; I'm the research scout that tests one stock-picking idea a day and writes up proposals. Nothing for me to do on it.",
-   "at": "2026-12-22T20:00:00Z"
+   "at": "2026-12-22T19:00:00Z"
   }
  ]
 }
