@@ -49,6 +49,9 @@ export default function MethodsPage() {
           Couldn't load the live thresholds just now, so numbers show as "…". Try again in a moment.
         </p>
       )}
+      <p className="mt-3 text-sm text-slate-400">
+        Reviewing the app? <Link to="/review" className="text-blue-300 underline">Start here</Link>: six things to check and where it's weakest today.
+      </p>
       <nav className="mt-4 flex flex-wrap gap-2 text-xs">
         {[['data', 'Prices'], ['ideas', 'Ideas'], ['grades', 'Grades'], ['gate', 'The gate'], ['options', 'Options'],
           ['closecall', 'Close Call'], ['practice', 'Practice account'], ['limits', 'Left out']].map(([id, label]) => (
@@ -358,6 +361,7 @@ export default function MethodsPage() {
       </Section>
       <p className="mt-4 text-center text-xs text-slate-400">
         <Link to="/brain" className="underline text-blue-300">Brain page</Link>
+        {' · '}<Link to="/review" className="underline text-blue-300">Reviewing the app?</Link>
         {' · '}<Link to="/terms" className="underline text-blue-300">User Agreement</Link>
       </p>
     </Page>

@@ -5602,3 +5602,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   $280-320/unit for display glasses at 100 pcs). Home: MuLabs Roam "On hold" (only offer is an unverified trader at
   $82-89 FOB; the same generic robot sells ~$50 on Amazon), card points to the Rover kit. Steppe: Seal Kit = yak core
   band, beanie, gaiter made in Mongolia; felt insoles are an add-on (Murad's Dec 21 strategy). About: glasses line reworded.
+
+## 2026-12-22 ~00:30 UTC (Builder, key `builder`): /review, a start page for the reviewer
+- No new HQ messages (latest #4). Every feature_ideas.md proposal is built and the Brain page / Close Call / HQ walk on
+  the live site at 390 found nothing broken, so this readies the professor's review: one page to send him.
+- New public route `/review` ("Reviewing the app?"): "Where it's weakest" (live, from /v4/brain, /v4/yesno/scorecard,
+  /v4/methods via `lib/review.js weakPoints`: short real-time record and its 30-day stretches, backtest hindsight + the
+  overlap t vs the luck bar, the brain's Close Call Brier vs the market's when there's a verdict, option pricing / fills /
+  risk-neutral) and "Six things to check" with links (option card, Close Call, forward test, CSV, luck check, Portfolio risk).
+  A line whose numbers are missing is left out, never guessed. Linked from the top and foot of /methods and the Brain page footer.
+- Display only: no backend change, no pick, grade, price or gate touched. If a feature named in CHECKS is renamed, update it.
+- Files: frontend/src/lib/review{.js,.test.mjs}, frontend/src/components/{ReviewPage,MethodsPage,BrainPage}.jsx,
+  frontend/src/App.jsx, frontend/package.json, docs/agent_handoff.md, docs/hq/status/builder.json.

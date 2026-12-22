@@ -1254,6 +1254,7 @@ export default function BrainPage({ viewOnly = false }) {
         <p className="mt-4 text-[11px] text-slate-500">
           Practice money only. Past results don't predict future ones. Not investment advice.{' '}
           <Link to="/methods" className="text-slate-300 underline">How the numbers work</Link>
+          {' · '}<Link to="/review" className="text-slate-300 underline">Reviewing the app?</Link>
         </p>
       </div>
       {account && !viewOnly && <BottomNavigation />}

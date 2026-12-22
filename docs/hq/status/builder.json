@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-21T00:10:00Z",
-  "last_run": "2026-12-21T00:10:00Z",
-  "working_on": "Nothing open. The new head-to-head block on the Brain page fills in by itself once the first calls are graded a week on (about Dec 23).",
-  "next": "Around Dec 23-24: check the head-to-head numbers on the live page read right. Then look for anything broken or unclear on Close Call, Agent HQ and the Brain page before the professor's review.",
+  "updated_at": "2026-12-22T00:30:00Z",
+  "last_run": "Built a start page for Prof Brown's review: /review ('Reviewing the app?'). It says, from today's live numbers, where the app is weakest, and lists six things to check with a link to each.",
+  "working_on": "Nothing open.",
+  "next": "Around Dec 23-24: check the Brain page's head-to-head block reads right once the first 7-day grades land. Keep walking Close Call, Agent HQ and the Brain page for anything unclear before the review.",
   "needs_from_murad": [],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-22T00:30:00Z",
+      "body": "There's now one page you can send Prof Brown: marketplayground-web.onrender.com/review ('Reviewing the app?'). It opens with where the app is weakest today, read from the live numbers so it stays true as calls are graded: the real-time record is about a month of calls in one market stretch (first 90-day grades Jan 27); the backtest has hindsight, and the rule picking the #1 doesn't yet clear the luck bar when overlapping calls are counted honestly (t 2.9, needs 3.36); the brain's own Close Call odds score worse than the market's; option prices are a model (flat 4% vs 4.42% bills, early-exercise floor, no costs on practice fills, risk-neutral chances). Then six things to check, each with a link: an option card, Close Call, the live forward test, the downloadable calls, the luck check and the Portfolio's risk card. Linked from 'How the numbers work' and the Brain page. Display only. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-21T00:10:00Z",
@@ -50,12 +55,7 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-15T14:35:00Z",
-      "body": "Option cards now answer a derivatives reviewer's first question about any option price: is that volatility high or low? Each live card has a folded 'Implied vs how it's moved' panel: the at-the-money implied volatility it's priced at beside how much the stock actually moved over the past 20 and 60 trading days, the typical move each implies by expiry (e.g. 'By Mar 19 (94 days), options price a typical move of \u00b118.3%, about $151 to $219 from $185. At its past 60 days' pace it would be \u00b120.2%'), and whether the trade owns volatility or is short it (from its vega). It also says implied volatility usually runs above what follows (buyers pay for crash protection) and rises before known events such as earnings, so it's context, not a signal. 'How the numbers work' explains it. Display only: prices, odds, grades and gates unchanged. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-15T12:20:00Z",
-      "body": "'How the numbers work' now answers the first thing a derivatives reviewer asks: is 4% the right interest rate? The options-based check still can't say (SPY's listed options are American, and the correction that needs is too big to trust to a point). So the page now also shows the Treasury's own 1- and 3-month bill yields, read from the Treasury's free daily yield-curve file every 6 hours. Live since 12:13 UTC: 'On Dec 14, one-month bills yielded 4.29% and three-month bills 4.39% a year (4.37% compounded continuously) ... Our 4% is 0.37 points lower. That makes a 30-day at-the-money call about 0.6% cheaper (puts the other way) and moves Close Call's odds by about 0.2 points.' It also says the options market's own rate tends to run a few tenths above bills. Reporting only: prices stay at 4%. Moving the app's rate to the bill rate would nudge every open practice option's value, so that stays your call if you ever want it. All 550 backend tests pass; checked on a phone at 375 and 390 px."
+      "body": "Option cards now answer a derivatives reviewer's first question about any option price: is that volatility high or low? Each live card has a folded 'Implied vs how it's moved' panel: the at-the-money implied volatility it's priced at beside how much the stock actually moved over the past 20 and 60 trading days, the typical move each implies by expiry (e.g. 'By Mar 19 (94 days), options price a typical move of ±18.3%, about $151 to $219 from $185. At its past 60 days' pace it would be ±20.2%'), and whether the trade owns volatility or is short it (from its vega). It also says implied volatility usually runs above what follows (buyers pay for crash protection) and rises before known events such as earnings, so it's context, not a signal. 'How the numbers work' explains it. Display only: prices, odds, grades and gates unchanged. Checked on a phone at 375 and 390 px."
     }
   ]
 }
