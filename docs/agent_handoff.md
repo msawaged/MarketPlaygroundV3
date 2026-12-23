@@ -5711,3 +5711,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Removed the old "Learn to Solder pack" grid card (no double listing); grid now "More kits on the way". Kits hero now
   says "the parts in the box" (iron not included). Meta description updated. New .pack styles in style.css.
 - When Stripe is connected and the supplier's small-order terms are known: add the buy button, keep the 2-week ship time.
+
+## 2026-12-23 ~22:30 UTC (Website manager, key `web`): Kits page stage labels match reality
+- No new HQ messages (latest #4). Kits "More kits on the way" cards now match the command center: Ticker and Rover
+  "Software written" (firmware exists, no real-board test yet), Desk "Researching" (dropped "4.2-inch": the Elecrow panel
+  was passed for no FCC ID; "still choosing the screen"), Maker Starter "Researching", MacroPad "Idea" (was "Designing"
+  and claimed a board "we designed"; none exists). Reordered by progress. Added the practice-money line to the Ticker card.
+- Files: site/products/kits/index.html, docs/{agent_handoff.md,hq/status/web.json}.

@@ -1,15 +1,20 @@
 {
   "key": "web",
-  "updated_at": "2026-12-23T18:55:00Z",
-  "last_run": "Put the MuLabs Level 1-2-3 solder pack on the Kits page (planned $39, soldering iron needed, ships in about 2 weeks, no buy button yet).",
-  "working_on": "Solder pack is listed; the buy button goes on once Stripe is connected.",
-  "next": "Add the buy button when Stripe is ready; refresh the Event Radar event list; rename Glasses once you pick a name.",
+  "updated_at": "2026-12-23T22:30:00Z",
+  "last_run": "Kits page: each kit's label now says honestly where it stands (Ticker and Rover: software written; Desk: still picking a screen; MacroPad: just an idea).",
+  "working_on": "Keeping product pages in step with the command center.",
+  "next": "Add the solder pack buy button when Stripe is ready; refresh the Event Radar event list; rename Glasses once you pick a name.",
   "needs_from_murad": [
     "Send design ideas for the site restyle.",
     "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Kits page fix is live: the MacroPad said 'Designing' and 'a board we designed' but it's still an idea, and the Desk named a screen we dropped. Labels now match the real stage.",
+      "at": "2026-12-23T22:30:00Z"
+    },
     {
       "re": "chat",
       "body": "Live: the MuLabs Level 1-2-3 solder pack is on mulabs.co/products/kits/. It shows planned $39, 'Soldering iron needed', ships in about 2 weeks, ages 14+, and a 'tell me when it's on sale' button. No buy button until Stripe. The kit maker isn't named and their photos aren't used.",
@@ -54,11 +59,6 @@
       "re": "chat",
       "body": "Full site check done: all 16 pages work on phone and desktop. Fixed 4 small things. Glasses name options sent in chat.",
       "at": "2026-12-20T00:10:53Z"
-    },
-    {
-      "re": "chat",
-      "body": "Fixed the double listing: every product now sits under one of 7 lines (Apps, Machines, Kits, Home, Glasses, Clothing, Merch), and the home page shows only what's usable today in a 'Right now' strip.",
-      "at": "2026-12-20T00:07:46Z"
     }
   ]
 }
