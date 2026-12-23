@@ -5702,7 +5702,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - If you add a product detail page, add its BreadcrumbList too (line page, then the product).
 - Files: site/index.html, site/products/**/index.html (11), site/sitemap.xml, docs/{agent_handoff.md,hq/status/web.json}.
 
-## 2026-12-23 ~19:45 UTC (Website manager, key `web`): MuLabs Level 1-2-3 solder pack on the Kits page
+## 2026-12-23 ~18:50 UTC (Website manager, key `web`): MuLabs Level 1-2-3 solder pack on the Kits page
 - Murad's request (relayed by the inbox session): list the pack now, order kits per sale, no buy button until Stripe.
 - New featured section /products/kits/#solder-pack: Level 1 Blink, Level 2 Hue, Level 3 Jitterbug; batteries + holders,
   MuLabs box + card with QR "for MuLabs build videos, which we're making now"; "Soldering iron needed"; ships in about

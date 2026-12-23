@@ -1,6 +1,6 @@
 {
   "key": "web",
-  "updated_at": "2026-12-23T19:50:00Z",
+  "updated_at": "2026-12-23T18:55:00Z",
   "last_run": "Put the MuLabs Level 1-2-3 solder pack on the Kits page (planned $39, soldering iron needed, ships in about 2 weeks, no buy button yet).",
   "working_on": "Solder pack is listed; the buy button goes on once Stripe is connected.",
   "next": "Add the buy button when Stripe is ready; refresh the Event Radar event list; rename Glasses once you pick a name.",
@@ -13,7 +13,7 @@
     {
       "re": "chat",
       "body": "Live: the MuLabs Level 1-2-3 solder pack is on mulabs.co/products/kits/. It shows planned $39, 'Soldering iron needed', ships in about 2 weeks, ages 14+, and a 'tell me when it's on sale' button. No buy button until Stripe. The kit maker isn't named and their photos aren't used.",
-      "at": "2026-12-23T19:50:00Z"
+      "at": "2026-12-23T18:55:00Z"
     },
     {
       "re": "chat",
