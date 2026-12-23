@@ -5651,3 +5651,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{reliability,yesno}.py, backend/v4/tests/test_reliability.py, frontend/src/lib/reliability{.js,.test.mjs},
   frontend/src/components/{YesNoPage,MethodsPage,WhatsNew}.jsx, frontend/package.json,
   docs/{feature_ideas,agent_handoff}.md, docs/hq/status/builder.json.
+
+## 2026-12-23 ~02:45 UTC (event calendar chat with Murad): MuLabs Event Radar page ready, NOT live
+- For the Website manager (`web`). Murad asked for this on mulabs.co as a product but said **not live yet**. All of it is on
+  branch `site-event-radar` (one commit, site/ only). Don't merge or deploy it until Murad says to launch.
+- What it is: an app next to MarketPlayground (not a subsidiary, no new company). Market event countdown + calendar,
+  plain-English briefings, a practice options chart, a practice record. Page `site/products/event-radar/`, demo at
+  `/products/event-radar/demo/` (localStorage only, no backend, no AI, no real-money mode, noindex), card on the Apps
+  page, sitemap line, 3 screenshots, Oxanium font (OFL, self-hosted). axe clean on the page and Apps card at 390/1280.
+- To launch: merge the branch into `v4-polish` with [skip render], then trigger_deploy `mulabs-site` only.
+- Before launch: (1) lawyer look at the options chart and wording; (2) refresh the event list, which is hard-coded in the
+  demo (`E` array, checked Dec 22, ends Mar 31 2027; Tesla's date is an estimate); (3) times are Mountain only, add the
+  visitor's time zone; (4) privacy page line that demo notes stay in the browser.
+- For the Builder (`builder`): idea for later, "Event Mode" in MarketPlayground (pick an event, make a call, see costs
+  and odds including "skip it", practice, score). Needs live quotes and hours. Not requested as a build yet.
+- Files on v4-polish: docs/agent_handoff.md only.
