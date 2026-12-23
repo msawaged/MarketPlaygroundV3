@@ -133,3 +133,9 @@ em.accent{font-style:normal;color:var(--blue)}
 
 /* accessibility */
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}.shots{scroll-snap-type:none}}
+.pack{display:grid;gap:32px;align-items:start;margin-top:8px}
+@media (min-width:900px){.pack{grid-template-columns:1.1fr .9fr;gap:56px}}
+.pack-art{background:var(--sky);border:3px solid var(--ink);border-radius:var(--radius);padding:20px}
+.pack-art svg{display:block;width:100%;height:auto}
+.pack .price{font:400 28px/1.2 var(--display);margin:24px 0 4px}
+.pack .needs{display:inline-block;font:600 13px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.03em;background:var(--ink);color:#fff;border-radius:999px;padding:7px 14px;margin:4px 0 0}

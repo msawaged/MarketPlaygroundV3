@@ -1,15 +1,20 @@
 {
   "key": "web",
-  "updated_at": "2026-12-23T18:50:00Z",
-  "last_run": "Checked all 18 pages (no broken links or errors) and added behind-the-scenes labels so Google knows who MuLabs is and where each product sits.",
-  "working_on": "Keeping the site accurate as products move. Buy buttons wait until the EIN and other forms come through, then Stripe.",
-  "next": "Refresh the Event Radar demo's event list; rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
+  "updated_at": "2026-12-23T19:50:00Z",
+  "last_run": "Put the MuLabs Level 1-2-3 solder pack on the Kits page (planned $39, soldering iron needed, ships in about 2 weeks, no buy button yet).",
+  "working_on": "Solder pack is listed; the buy button goes on once Stripe is connected.",
+  "next": "Add the buy button when Stripe is ready; refresh the Event Radar event list; rename Glasses once you pick a name.",
   "needs_from_murad": [
     "Send design ideas for the site restyle.",
     "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Live: the MuLabs Level 1-2-3 solder pack is on mulabs.co/products/kits/. It shows planned $39, 'Soldering iron needed', ships in about 2 weeks, ages 14+, and a 'tell me when it's on sale' button. No buy button until Stripe. The kit maker isn't named and their photos aren't used.",
+      "at": "2026-12-23T19:50:00Z"
+    },
     {
       "re": "chat",
       "body": "Site check: all 18 pages work on phone and desktop. Added search-engine labels (company info, page trails) so MuLabs shows up better in Google. Nothing looks different.",
@@ -54,11 +59,6 @@
       "re": "chat",
       "body": "Fixed the double listing: every product now sits under one of 7 lines (Apps, Machines, Kits, Home, Glasses, Clothing, Merch), and the home page shows only what's usable today in a 'Right now' strip.",
       "at": "2026-12-20T00:07:46Z"
-    },
-    {
-      "re": "chat",
-      "body": "Site updated: MuLabs Glasses has its own page, marked In development with planned prices under $200 (display) and under $130 (audio).",
-      "at": "2026-12-20T00:06:47Z"
     }
   ]
 }

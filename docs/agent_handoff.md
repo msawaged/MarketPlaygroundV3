@@ -5701,3 +5701,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
   (MarketPlayground, Kiano, Event Radar under Apps; MuLabs Custom under Machines). Sitemap lastmod set to Dec 23 for those.
 - If you add a product detail page, add its BreadcrumbList too (line page, then the product).
 - Files: site/index.html, site/products/**/index.html (11), site/sitemap.xml, docs/{agent_handoff.md,hq/status/web.json}.
+
+## 2026-12-23 ~19:45 UTC (Website manager, key `web`): MuLabs Level 1-2-3 solder pack on the Kits page
+- Murad's request (relayed by the inbox session): list the pack now, order kits per sale, no buy button until Stripe.
+- New featured section /products/kits/#solder-pack: Level 1 Blink, Level 2 Hue, Level 3 Jitterbug; batteries + holders,
+  MuLabs box + card with QR "for MuLabs build videos, which we're making now"; "Soldering iron needed"; ships in about
+  2 weeks; ages 14+; "Planned: $39"; label "In development · not on sale yet"; mailto "Tell me when it's on sale".
+  Drawn in our brand look (inline SVG). Kit maker NOT named and no supplier photos (permission still pending).
+- Removed the old "Learn to Solder pack" grid card (no double listing); grid now "More kits on the way". Kits hero now
+  says "the parts in the box" (iron not included). Meta description updated. New .pack styles in style.css.
+- When Stripe is connected and the supplier's small-order terms are known: add the buy button, keep the 2-week ship time.
