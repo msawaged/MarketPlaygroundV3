@@ -5686,3 +5686,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   docs/{agent_handoff.md,hq/status/web.json}. Command center Products row 16 updated.
 - (web, follow-up run) Command center row 16 Stage set to Live. Live demo page re-checked: loads, practice-only and
   not-investment-advice lines present, no sign-up form, no live prices. Event list still current (checked Dec 22).
+
+## 2026-12-23 ~18:30 UTC (daily polish walk, key `polish`): /live next-grading time skips market holidays
+- brain._next_runs now needs the day before the 12:13 AM ET run to be a trading session (market._is_session), so Christmas
+  and New Year's Day show the Tue run after Monday's close, not "Sat, once Friday's close". Display only; grading unchanged.
+- BrainPage: countdowns of 2+ days read "3d 14h"; a run more than a day away shows its date ("Tue, Dec 29, 12:13 AM ET").
+- Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/BrainPage.jsx, docs/{polish_log,agent_handoff}.md,
+  docs/hq/status/polish.json.

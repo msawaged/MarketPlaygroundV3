@@ -106,14 +106,16 @@ def _next_runs(now: datetime) -> dict:
 
     The grader only uses closes from before today's New York date (grader.grade skips tk[0] >= today), so a
     trading day's close is graded by the first hourly run after midnight ET: 12:13 AM ET Tuesday to Saturday.
-    The 22:47 UTC grade-and-train job runs before midnight ET, so it grades nothing new (it retrains)."""
+    The 22:47 UTC grade-and-train job runs before midnight ET, so it grades nothing new (it retrains).
+    Market holidays have no close to grade: after Christmas (Fri Dec 25) the page said "Sat 12:13 AM ET, once
+    Friday's close is final", so the day before the run must be a trading session (market._is_session)."""
     nxt = now.replace(minute=13, second=0, microsecond=0)
     if nxt <= now:
         nxt += timedelta(hours=1)
     g = nxt
     for _ in range(24 * 8):
         ny = g.astimezone(market.NY) if market.NY else g - timedelta(hours=5)
-        if ny.hour == 0 and 1 <= ny.weekday() <= 5:  # just after midnight following Mon..Fri
+        if ny.hour == 0 and market._is_session(ny.date() - timedelta(days=1)):  # just after midnight following a session
             break
         g += timedelta(hours=1)
     return {"learning": nxt.isoformat(), "grading": g.isoformat()}

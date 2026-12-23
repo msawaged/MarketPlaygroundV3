@@ -187,6 +187,8 @@ function until(iso, now) {
   const h = Math.floor(sec / 3600); sec -= h * 3600;
   const m = Math.floor(sec / 60), s = sec % 60;
   // "48m 04s", not "48:04": beside the grading tile's "25h 48m", a bare 48:04 reads as 48 hours.
+  // Over two days (a weekend or a holiday such as Christmas) "86h 13m" is hard to read: "3d 14h".
+  if (h >= 48) return `${Math.floor(h / 24)}d ${h % 24}h`;
   return h > 0 ? `${h}h ${m}m` : `${m}m ${String(s).padStart(2, '0')}s`;
 }
 
@@ -346,7 +348,7 @@ export default function BrainPage({ viewOnly = false }) {
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3">
               <div className="text-[11px] text-slate-500">Next market grading</div>
               <div className="mt-0.5 text-2xl font-extrabold tabular-nums">{until(d.next.grading, now)}</div>
-              <div className="text-[11px] text-slate-400">{new Date(d.next.grading).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET, once {new Date(Date.parse(d.next.grading) - 86400000).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' })}'s close is final</div>
+              <div className="text-[11px] text-slate-400">{new Date(d.next.grading).toLocaleString('en-US', { weekday: 'short', ...(Date.parse(d.next.grading) - now > 86400000 ? { month: 'short', day: 'numeric' } : {}), hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET, once {new Date(Date.parse(d.next.grading) - 86400000).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' })}'s close is final</div>
             </div>
           </div>
         )}

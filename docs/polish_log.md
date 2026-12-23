@@ -4224,3 +4224,23 @@ in 150 days. We use the standard monthly expirations and take the first one at l
 have said "at least 2 weeks out", which isn't the rule). A time picked on the chips still says "You said". Which
 expiration is picked didn't change.
 Files: frontend/src/lib/prefs{.js,.test.mjs}, frontend/src/components/chat/StrategyCard.jsx.
+
+## 2026-12-23 (~17:20-18:30 UTC = Wed 12:20-1:30 PM ET, market open; fifty-first run for Dec 10-23)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 10 s or less. No new HQ messages
+(latest #4). Close Call teaser: AMD $478.65 vs $480 line 52% yes, AVGO $397.10 vs $400 44% yes, Mon Dec 28 (skips the
+Christmas Fri) ✓. Locally (offline server, throwaway SQLite, local-only account): DAL Bull Call Spread $58/$67 x6, $5.00 -
+$1.92 = $308 each, $1,848 ✓, max gain $3,552 ✓, breakeven $61.08 ✓; Portfolio after paper trade: odds 39% gain / 23% max
+gain / 51% max loss (the other ~10% between $58 and $61.12) ✓, VaR 13 of 252 days ✓.
+Found: /live's "Next market grading" ignored market holidays. brain._next_runs took the first 12:13 AM ET run after any
+Mon-Fri, so on Christmas Day (Fri Dec 25) the tile would read "Sat 12:13 AM ET, once Friday's close is final", and on
+New Year's Day the same; there is no Friday close, and nothing is graded until Monday Dec 28's close (Tue 12:13 AM).
+(Thanksgiving had the same slip: "Fri 12:13 AM, once Thursday's close".) Over a weekend the countdown also read "86h 13m"
+beside a bare "Tue".
+Changed: the day before the run must be a trading session (market._is_session, the NYSE holiday list). Countdowns of two
+days or more read "3d 14h", and when the run is over a day away the time names the date: "Tue, Dec 29, 12:13 AM ET, once
+Monday's close is final". Grading itself is unchanged (display only). Tests: Dec 24 after the 1 pm close -> Fri 12:13 AM;
+Dec 25 -> Tue Dec 29; Thanksgiving -> Sat Nov 28; Jan 1 2027 -> Tue Jan 5.
+Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/BrainPage.jsx.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (598 passed).

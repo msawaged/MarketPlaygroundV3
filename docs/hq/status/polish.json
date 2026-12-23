@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-22T18:05:00Z",
- "last_run": "Walked every public page on a phone, including the new /review page for the professor, and the signed-in screens on a test copy: nothing broken or cut off, and the numbers I checked add up. Fixed one thing: when you leave the time on \"AI decides\", option cards now say how long the AI read your belief as and why the option runs longer (it uses the standard monthly dates), the same note you already got when you picked a time yourself.",
+ "updated_at": "2026-12-23T18:30:00Z",
+ "last_run": "Walked every public page on a phone and the signed-in screens on a test copy: nothing broken or cut off, and the option and portfolio numbers I checked add up. Fixed one thing before the holidays: the Live page's \"Next market grading\" would have said Saturday on Christmas and New Year's Day, as if there were a Friday close; it now skips market holidays and shows the date when the next grading is days away.",
  "working_on": "Nothing open.",
- "next": "Check the app on Christmas Eve itself (1 pm close: Moving now, Close Call settling, the next grading time) and on the days around New Year's.",
+ "next": "Look at the app on Christmas Eve's early close and the days after (Moving now, Close Call settling, the Live page countdown) and around New Year's.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": [

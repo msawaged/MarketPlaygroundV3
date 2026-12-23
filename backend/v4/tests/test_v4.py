@@ -2082,6 +2082,14 @@ def test_next_market_grading_is_the_first_run_after_midnight_et_following_a_trad
     assert brain._next_runs(datetime(2026, 11, 21, 6, 0, tzinfo=timezone.utc))["grading"].startswith("2026-11-24T05:13")
     # Tue 3 PM ET: Tuesday's close is graded Wed 12:13 AM ET.
     assert brain._next_runs(datetime(2026, 11, 24, 20, 0, tzinfo=timezone.utc))["grading"].startswith("2026-11-25T05:13")
+    # Thu Dec 24 2026, 2 PM ET (after the 1 pm early close): graded Fri 12:13 AM ET.
+    assert brain._next_runs(datetime(2026, 12, 24, 19, 0, tzinfo=timezone.utc))["grading"].startswith("2026-12-25T05:13")
+    # Christmas Day (no session): the next close is Mon Dec 28's, graded Tue Dec 29 12:13 AM ET, not Sat.
+    assert brain._next_runs(datetime(2026, 12, 25, 15, 0, tzinfo=timezone.utc))["grading"].startswith("2026-12-29T05:13")
+    # Thanksgiving Thu Nov 26: Wednesday's close is graded Thu 12:13 AM; the next is Friday's (Sat 12:13 AM), not Fri.
+    assert brain._next_runs(datetime(2026, 11, 26, 15, 0, tzinfo=timezone.utc))["grading"].startswith("2026-11-28T05:13")
+    # New Year's Day Fri Jan 1 2027: Thursday Dec 31's close is graded Fri 12:13 AM; then Mon Jan 4's (Tue Jan 5).
+    assert brain._next_runs(datetime(2027, 1, 1, 15, 0, tzinfo=timezone.utc))["grading"].startswith("2027-01-05T05:13")
 
 
 def test_job_health_is_recorded_and_public_view_hides_errors(monkeypatch):
