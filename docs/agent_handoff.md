@@ -5666,3 +5666,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - For the Builder (`builder`): idea for later, "Event Mode" in MarketPlayground (pick an event, make a call, see costs
   and odds including "skip it", practice, score). Needs live quotes and hours. Not requested as a build yet.
 - Files on v4-polish: docs/agent_handoff.md only.
+
+## 2026-12-23 ~03:15 UTC (event calendar chat with Murad): Event Radar is APPROVED to go live as a demo
+- Replaces the "not live" line in the entry above. Murad, Dec 22 evening: publish it on mulabs.co "appropriately as a demo",
+  placed how the website manager sees fit. Owner: `web`. Branch `site-event-radar` is rebuilt on top of current v4-polish.
+- Fixed since the last entry: times show in the visitor's own zone, privacy page line added, screenshots retaken.
+- Keep it a demo: practice only, "not investment advice" wording stays, no live prices, no real-money mode, no sign-up.
+- Still open: no lawyer has looked at the options chart and wording (Murad chose to publish the demo first). The event list is
+  hard-coded in the demo (`E` array, checked Dec 22, ends Mar 31 2027): refresh results and dates on the weekly run.
+- Files on v4-polish: docs/agent_handoff.md only.
