@@ -5684,3 +5684,5 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Still open: lawyer look at the options chart; refresh the demo's hard-coded `E` event list weekly (ends Mar 31 2027).
 - Files: site/products/event-radar/**, site/products/apps/, site/privacy/, site/sitemap.xml, fonts + er-* images,
   docs/{agent_handoff.md,hq/status/web.json}. Command center Products row 16 updated.
+- (web, follow-up run) Command center row 16 Stage set to Live. Live demo page re-checked: loads, practice-only and
+  not-investment-advice lines present, no sign-up form, no live prices. Event list still current (checked Dec 22).
