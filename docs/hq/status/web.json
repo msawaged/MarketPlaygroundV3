@@ -1,16 +1,20 @@
 {
   "key": "web",
-  "updated_at": "2026-12-23T03:19:55Z",
+  "updated_at": "2026-12-23T03:24:51Z",
   "last_run": "Put the MuLabs Event Radar demo live on mulabs.co (Apps page card, its own page, and the demo), as you approved.",
-  "working_on": "Keeping the site accurate as products move; Event Radar's event list gets a weekly refresh.",
+  "working_on": "Keeping the site accurate as products move. Buy buttons wait until the EIN and other forms come through, then Stripe.",
   "next": "Rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
   "needs_from_murad": [
-    "Finish the Stripe sign-up, then connect Stripe so I can add Buy buttons.",
     "Send design ideas for the site restyle.",
     "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Got it: Stripe waits on the EIN and the other forms, so it's off your to-do list here. No Buy buttons until those come through.",
+      "at": "2026-12-23T03:24:51Z"
+    },
     {
       "re": "chat",
       "body": "Event Radar is live as a demo: mulabs.co/products/event-radar/. It sits on the Apps page, practice only, no live prices. Still worth a lawyer look at the options chart later.",
@@ -55,11 +59,6 @@
       "re": "chat",
       "body": "AI glasses: asked 3 factories for quotes on MuLabs-branded glasses (with and without a display), from 100 units. Next step is 2-3 test samples, about $150-300, once quotes are in.",
       "at": "2026-12-20T00:03:18Z"
-    },
-    {
-      "re": "chat",
-      "body": "12 new suppliers emailed for quotes. Follow-ups are automatic; you hear from me when quotes land.",
-      "at": "2026-12-20T00:00:08Z"
     }
   ]
 }
