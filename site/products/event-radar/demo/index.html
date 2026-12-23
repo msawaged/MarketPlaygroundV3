@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MuLabs Event Radar: demo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="MuLabs Event Radar demo: see the next big market event, understand it, make a call and test a practice trade.">
+<link rel="canonical" href="https://mulabs.co/products/event-radar/demo/">
+<link rel="icon" type="image/png" href="/assets/img/apple-touch-icon.png">
+<style>
+@font-face{font-family:Oxanium;src:url(/assets/fonts/oxanium-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Oxanium;src:url(/assets/fonts/oxanium-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Archivo;src:url(/assets/fonts/archivo-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Archivo;src:url(/assets/fonts/archivo-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+html,:root[data-theme]{color-scheme:dark}
+:root{--bg:#04191f;--ink:#e8fbf8;--mute:#9dbdbd;--soft:#0b2c35;--up:#123d48;--red:#ff7d5e;--blue:#bba9ff;--ice:#6fe3e1;--yel:#e6f27a;--on:#04191f;--cut:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+section,header{padding:clamp(22px,3.4vw,44px) max(4vw,16px)}section>*,header>*{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-family:Oxanium,Archivo,sans-serif;font-weight:800;line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:clamp(26px,3.6vw,34px)}h4{font:700 16px/1.3 Archivo,sans-serif;color:var(--ice);margin:0 0 4px}
+p{margin:0 0 12px}.m{color:var(--mute)}a{color:var(--ice)}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border:0;background:var(--up);border-radius:0;padding:9px 14px}
+input,select,textarea{box-shadow:inset 0 -2px 0 var(--ice)}
+button{cursor:pointer;font-weight:600;clip-path:var(--cut)}button:hover{background:#1a5361}button[aria-pressed=true],.go,.go:hover{background:var(--ice);color:var(--on)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.data{background:var(--red);color:var(--on)}.fed{background:var(--ice);color:var(--on)}.earn{background:var(--blue);color:var(--on)}.shut{background:var(--up);color:var(--mute)}.mine{background:var(--yel);color:var(--on)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:radial-gradient(circle at 78% 40%,#0f4753,#04191f 62%);overflow:hidden}
+#hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,34vw,360px);gap:16px 28px;align-items:center}
+#cd{font:800 clamp(38px,9.4vw,104px)/1 Oxanium,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+#nn{font:700 clamp(19px,3vw,30px)/1.2 Oxanium,sans-serif;margin:12px 0 4px}
+#dial{width:100%;display:block}#sw{transform-origin:100px 100px;animation:sw 9s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+@media(max-width:560px){#hero{grid-template-columns:minmax(0,1fr)}#dial{max-width:210px;margin:auto;order:-1}}
+#main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-top:14px}
+@media(min-width:860px){#main{grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);max-width:calc(1240px + 8vw);margin:auto}}
+#main>*{margin:0;max-width:none}@media(min-width:860px){#main{align-items:start}#main>div:first-child{position:sticky;top:16px}}
+#bar{justify-content:space-between;margin-bottom:12px}#bar h2{margin:0}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#grid i{font-style:normal;font-weight:600;font-size:14px;padding:6px 4px;color:var(--mute)}
+#grid button{min-height:clamp(78px,9.6vw,104px);padding:7px 3px;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch;background:var(--soft);color:var(--ink);font-variant-numeric:tabular-nums;clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px)}
+#grid button:hover{background:var(--up)}#grid button.out{background:none;color:var(--mute)}#grid button.today>b{color:var(--yel)}
+#grid button[aria-pressed=true]{background:#1c6170;box-shadow:inset 0 -4px 0 var(--ice)}
+#grid b{font:700 18px/1.2 Oxanium,sans-serif;padding-inline:5px}
+#grid span{font-size:13px;line-height:1.2;font-weight:700;padding:3px;white-space:nowrap;overflow:hidden}
+#grid .off{display:none}#filt{margin-top:16px}#filt .data[aria-pressed=true]{background:var(--red)}#filt .earn[aria-pressed=true]{background:var(--blue)}#filt .shut[aria-pressed=true]{background:var(--up);color:var(--ink)}#filt .mine[aria-pressed=true]{background:var(--yel)}#filt button[aria-pressed=false]{background:var(--soft);color:var(--mute);text-decoration:line-through}
+</style>
+<header><div id="hero"><div><p style="margin-bottom:14px"><a href="/products/event-radar/">MuLabs Event Radar</a> demo. Practice only, no real money.</p><h1>Market event radar</h1><p id="cd" aria-hidden="true">--:--:--</p><p id="nn"></p><p id="next" class="m" style="margin:0"></p></div>
+<svg id="dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="#1d5a66" stroke-width="12" pathLength="240" stroke-dasharray=".8 9.2"/><circle cx="100" cy="100" r="76" fill="none" stroke="#123d48" stroke-width="13"/><circle id="arc" cx="100" cy="100" r="76" fill="none" stroke="#ff7d5e" stroke-width="13" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)"/><g id="sw"><path d="M100 100L100 40A60 60 0 0 1 142 58Z" fill="#6fe3e1" opacity=".22"/><path d="M100 100V40" stroke="#6fe3e1" stroke-width="2"/></g><circle cx="100" cy="100" r="60" fill="none" stroke="#1d5a66"/><circle cx="100" cy="100" r="30" fill="none" stroke="#1d5a66"/><circle cx="100" cy="100" r="5" fill="#e8fbf8"/><g id="blips"></g></svg></div></header><main>
+<section id="main">
+<div>
+<div id="bar" class="row"><h2 id="mon"></h2><div class="row"><button id="prev" aria-label="Back, previous month">Back</button><button id="tod">Today</button><button id="fwd" aria-label="Next month">Next</button></div></div>
+<div id="grid"></div>
+<div id="filt" class="row" aria-label="Show or hide event types"></div>
+</div>
+<style>
+#side{background:var(--soft);padding:clamp(18px,2.4vw,28px);scroll-margin-top:12px;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+#dayh{font-size:18px;color:var(--mute);font-weight:700;padding-left:14px}
+.ev{padding:10px 0 22px}.ev+.ev{border-top:1px solid #2b6874;padding-top:22px}.ev p{margin-bottom:8px}.big{font-size:18px;line-height:1.5}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 9px;margin:0 0 10px}
+.when{font:700 19px Oxanium,sans-serif}
+.sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:18px 0}.sig div{background:var(--up);padding:12px 10px}.sig b{display:block;font:700 17px/1.2 Oxanium,sans-serif;margin-bottom:5px}.sig span{font-size:14px;line-height:1.35;display:block}
+.sig div:nth-child(1){box-shadow:inset 0 5px 0 var(--ice)}.sig div:nth-child(2){box-shadow:inset 0 5px 0 var(--mute)}.sig div:nth-child(3){box-shadow:inset 0 5px 0 var(--red)}
+details summary{cursor:pointer;font-weight:700;padding:11px 0;min-height:44px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px;align-items:end}
+form label{font-weight:600;font-size:15px}form input,form select,form textarea{display:block;width:100%;margin-top:4px;font-weight:400;font-size:16px}
+.w{grid-column:1/-1}.msg{font-weight:700;color:var(--red);margin:0;min-height:24px}
+</style>
+<div id="side"><h2 id="dayh"></h2><div id="evs"></div>
+<button id="addb" style="margin-top:14px">Add my own event</button>
+<form id="addf" hidden><label class="w">What's happening<input id="nt" maxlength="60" required></label><label>Time, optional<input id="ntm" type="time"></label><div style="align-self:end"><button class="go">Add it</button></div></form>
+<p class="msg" id="gmsg" aria-live="polite"></p></div>
+</section>
+<style>
+#lab{background:linear-gradient(#0a2831,#04191f)}#lab .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-block:14px;align-items:end}
+#lab label{font-weight:600;font-size:15px}#lab .f input,#lab .f select{display:block;width:100%;margin-top:4px;font-weight:400;font-size:16px}
+#out{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-block:12px}#out b{display:block;font-family:Oxanium,sans-serif;font-size:clamp(22px,3.4vw,32px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+#say{font-size:clamp(18px,2.6vw,23px);font-weight:700;margin-block:14px 6px;min-height:2.6em}
+#ch{display:block;width:100%;height:340px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}#ch text{font:600 13px Archivo,Arial,sans-serif;fill:var(--ink)}
+#lab input[type=range]{box-shadow:none;background:none;width:100%;border:0;padding:0;accent-color:var(--red);display:block}.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 28px}
+.k{display:inline-block;width:26px;height:5px;vertical-align:middle;margin-right:6px}
+</style>
+<section id="lab"><h2>Test the trade</h2>
+<p>Pick an event and a trade, type the prices you see at your broker, then drag across the chart.</p>
+<div class="f"><label for="xe">Event<select id="xe"></select></label><label for="xk">Trade<select id="xk"></select></label>
+<label for="xs"><span id="lxs">SPY price</span><input id="xs" type="number" step="0.01" min="0" inputmode="decimal"></label>
+<label for="x1"><span id="lx1"></span><input id="x1" type="number" step="0.5" min="0" inputmode="decimal"></label>
+<label for="x2" id="w2"><span id="lx2"></span><input id="x2" type="number" step="0.5" min="0" inputmode="decimal"></label>
+<label for="xp"><span id="lxp"></span><input id="xp" type="number" step="0.01" min="0" inputmode="decimal"></label>
+<label for="xn">Contracts<input id="xn" type="number" step="1" min="1" inputmode="numeric"></label>
+<label for="xd">Trading days left<input id="xd" type="number" step="0.5" min="0.1" max="60" inputmode="decimal"></label></div>
+<p id="pn" class="m"></p><p class="msg" id="xm" aria-live="polite"></p>
+<div id="body"><p id="say" aria-live="polite"></p>
+<svg id="ch" role="img" aria-label="Profit or loss at each price"></svg>
+<p><span class="k" style="background:var(--red)"></span>When you sell &nbsp; <span class="k" style="background:var(--ink)"></span>If held to expiration</p>
+<div class="sl"><label for="xx">Price when you sell<input id="xx" type="range" step="0.05"></label>
+<label for="xt"><span id="lxt"></span><input id="xt" type="range" min="0" max="100" step="1"></label>
+<label for="xv"><span id="lxv"></span><input id="xv" type="range" min="-50" max="50" step="5"></label></div>
+<div id="out"></div>
+<div class="row"><button id="xsave" class="go">Save this trade to the event</button><button id="xre">Start over</button><span id="xok" aria-live="polite"></span></div>
+<p class="m" style="margin-top:12px">Estimates from a standard pricing model, before fees and bid-ask costs. Real fills will differ, most of all right after news. Prices here are not live.</p></div>
+</section>
+<style>
+#score{background:#0a2831}#nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-block:14px}
+#nums b{display:block;font-family:Oxanium,sans-serif;font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+#log div{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 12px;border-top:1px solid #2b6874;padding:10px 0}#log span:last-child{font-weight:700}
+</style>
+<section id="score"><h2>Your record</h2>
+<div id="nums"></div><div id="log"></div></section>
+<section><p class="m">Times are shown in your time zone; dates are US dates. Last checked December 22, 2026. Dates can change, so confirm them before you trade. Notes are saved only in this browser. MuLabs never sees them. Practice only, not investment advice. Options are risky, and losing the full amount is common.</p></section>
+
+</main>
+<script>
+// Notes live in this browser only (localStorage). Same small interface the page's data code expects.
+(function(){var K='mulabs-event-radar',L={},S;try{S=JSON.parse(localStorage.getItem(K))||{};localStorage.setItem(K,JSON.stringify(S))}catch(e){S=null}
+if(!S)return;function fire(c){(L[c]||[]).forEach(function(f){f({docs:Object.keys(S).filter(function(k){return k.indexOf(c+'/')===0}).map(function(k){return{id:k.slice(c.length+1),data:function(){return S[k]}}})})})}
+function save(p){localStorage.setItem(K,JSON.stringify(S));fire(p.split('/')[0])}
+window.claude={use:async function(n){return n!=='db'?null:{doc:function(p){return{set:async function(v){S[p]=v;save(p)},delete:async function(){delete S[p];save(p)}}},collection:function(c){return{onSnapshot:function(f){(L[c]=L[c]||[]).push(f);setTimeout(function(){fire(c)},0)}}}}}}})();
+{
+const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const E=[
+['payx','2026-12-22','06:30','PAYX','Paychex earnings','earn','Reports before the open, so any options trade has to be placed the day before.','Around 6:30 AM'],
+['conf-dec','2026-12-22','08:00','Conf.','Consumer confidence','data','Came in at 92.2, well below the 102 expected. Stocks fell that morning, with chip stocks leading.'],
+['kbh','2026-12-22','14:10','KBH','KB Home earnings','earn','Reports after the close. Options priced in about 11.7%, against a 7.7% average earnings move.'],
+['pce-dec','2026-12-23','06:30','PCE','Core PCE and GDP','data','Forecasts center on 0.2% for the month. A hot number is 0.3% or more. SPY options trade 5:30 AM to 7:25 AM if your broker offers it.'],
+['xeve','2026-12-24','11:00','Early','Market closes early','shut','Stocks close at 11:00 AM.'],
+['xmas','2026-12-25','','Shut','Christmas Day','shut','Market closed.'],
+['ny','2027-01-01','','Shut','New Year\'s Day','shut','Market closed.'],
+['jobs-jan','2027-01-08','06:30','Jobs','Jobs report, December','data','Payrolls, unemployment and wages. Lands before the regular open.'],
+['cpi-jan','2027-01-13','06:30','CPI','CPI inflation, December','data','The better-known inflation report. Lands before the regular open.'],
+['jpm','2027-01-14','05:00','JPM','JPMorgan earnings','earn','Other big banks report the same morning. You would need to be in by Wednesday\'s close.'],
+['ppi-jan','2027-01-14','06:30','PPI','Producer prices, December','data','Prices businesses receive. Feeds into PCE forecasts.'],
+['mlk','2027-01-18','','Shut','Martin Luther King Jr. Day','shut','Market closed.'],
+['nflx','2027-01-21','14:01','NFLX','Netflix earnings','earn','Reports just after the close. Options get expensive beforehand.'],
+['fed-jan','2027-01-27','12:00','Fed','Fed rate decision','fed','Lands while options are trading, so you can enter and exit the same day. Press conference at 12:30 PM.'],
+['tsla','2027-01-27','14:05','TSLA?','Tesla earnings, estimated date','earn','Not confirmed. Expected in late January, after the close.','After the close'],
+['pce-jan','2027-01-28','06:30','PCE','Core PCE and first Q4 GDP','data','Comes the morning after the Fed decision.'],
+['jobs-feb','2027-02-05','06:30','Jobs','Jobs report, January','data','Payrolls, unemployment and wages.'],
+['cpi-feb','2027-02-11','06:30','CPI','CPI inflation, January','data','Lands before the regular open.'],
+['ppi-feb','2027-02-12','06:30','PPI','Producer prices, January','data','Feeds into PCE forecasts.'],
+['pres','2027-02-15','','Shut','Presidents\' Day','shut','Market closed.'],
+['pce-feb','2027-02-25','06:30','PCE','Core PCE, January','data','The Fed\'s preferred inflation measure.'],
+['jobs-mar','2027-03-05','06:30','Jobs','Jobs report, February','data','The last jobs report before the March Fed meeting.'],
+['cpi-mar','2027-03-10','06:30','CPI','CPI inflation, February','data','The last CPI before the March Fed meeting.'],
+['fed-mar','2027-03-17','12:00','Fed','Fed rate decision and forecasts','fed','Includes the Fed\'s new economic projections. Lands while options are trading.'],
+['gf','2027-03-26','','Shut','Good Friday','shut','Market closed.'],
+['pce-mar','2027-03-31','06:30','PCE','Core PCE, February','data','The Fed\'s preferred inflation measure.']
+].map(([id,d,t,s,n,k,x,tl])=>({id,d,t,s,n,k,x,tl}));
+const INF=[['Below forecast','Stocks often rise'],['As expected','Usually a small move'],['Above forecast','Stocks often fall']];
+const ERN=[['Misses','Stock often falls'],['In line','Outlook decides it'],['Beats','Often rises, but can still fall']];
+const BR={
+pce:['How fast prices are rising, using the measure the Fed trusts most. It matters because hot inflation makes another rate hike more likely.',INF],
+cpi:['The best-known inflation report. It shows how fast everyday prices are rising, and it comes out before PCE.',INF],
+ppi:['What businesses pay for goods and services. It can hint at where consumer prices are heading.',INF],
+jobs:['How many jobs were added and how many people are out of work. It shows how strong the economy is.',[['Weak','Growth fears, but less rate pressure'],['As expected','Usually a small move'],['Strong','Good economy, but more rate pressure']]],
+fed:['The Federal Reserve sets interest rates. Higher rates make borrowing cost more, which usually weighs on stocks.',[['Softer than expected','Stocks often rise'],['As expected','The press conference decides it'],['Tougher than expected','Stocks often fall']]],
+earn:['The company reports how much it sold and earned, and what it expects next. The outlook often moves the stock more than the results.',ERN],
+conf:['A survey of how people feel about jobs and the economy.',null]};
+const kindOf=e=>e.k==='earn'?'earn':e.k==='fed'?'fed':e.id.split('-')[0];
+const SP={'pce-dec':[['0.1% or lower','Cool. Stocks often rise'],['0.2%','Expected. Usually a small move'],['0.3% or higher','Hot. Stocks often fall']],'fed-jan':[['No hike','Stocks often rise'],['Hikes 0.25 point','Mostly expected. The press conference decides it'],['Hikes more','Stocks often fall']]};
+const getin=e=>{if(!e.t)return'';if(e.t<'05:30')return'You\'d need to own the option the day before and hold overnight.';if(e.t<'07:30')return e.k==='earn'?'You\'d need to own the option the day before and hold overnight.':'Lands before the regular open. SPY options trade from 5:30 AM if your broker supports it. If not, you\'d hold overnight.';if(e.t<'14:00')return'Lands while options are trading, so you can get in and out the same day.';return'Lands after the close. You\'d buy before 2:00 PM, hold overnight and sell the next morning.'};
+const K={data:'Economic data',fed:'Fed',earn:'Earnings',shut:'Market hours',mine:'Mine'};
+const MO=['2026-12','2027-01','2027-02','2027-03'];
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Denver'}).format(new Date());
+const U=d=>new Date(d+'T12:00Z'),fmt=(d,o)=>U(d).toLocaleDateString('en-US',{timeZone:'UTC',...o});
+// Times above are Mountain time. Show them in the visitor's own zone.
+const lt=(d,t,z)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',...(z?{timeZoneName:'short'}:{})}).format(new Date(d+'T'+t+':00'+(d>='2027-03-14'?'-06:00':'-07:00')));
+const loc=(s,d)=>s.replace(/(\d{1,2}):(\d\d) (AM|PM)/g,(_,h,m,a)=>lt(d,String(h%12+(a==='PM'?12:0)).padStart(2,'0')+':'+m));
+const tm=e=>{if(e.tl)return loc(e.tl,e.d);if(!e.t)return'All day';const l=new Intl.DateTimeFormat('en-CA').format(new Date(stamp(e)));return lt(e.d,e.t,1)+(l!==e.d?', '+fmt(l,{month:'short',day:'numeric'})+' where you are':'')};
+const usd=n=>(n<0?'-$':n>0?'+$':'$')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const clamp=m=>m<MO[0]?MO[0]:m>MO[3]?MO[3]:m;
+let sel=today(),mon=clamp(sel.slice(0,7)),hide={},plans={},mine={},db=null,ready=false,draft={},open={};
+if(sel<'2026-12-01'||sel>'2027-03-31')sel='2027-03-31';
+const all=()=>[...E,...Object.entries(mine).map(([id,e])=>({id,d:e.d,t:e.t||'',s:'Mine',n:e.n,k:'mine',x:''}))].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+function grid(){
+ $('mon').textContent=fmt(mon+'-01',{month:'long',year:'numeric'});
+ const a=U(mon+'-01'),st=new Date(a);st.setUTCDate(1-a.getUTCDay());const ev=all(),t=today();let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<i>${x}</i>`).join('');
+ const days=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0)).getUTCDate(),n=Math.ceil((a.getUTCDay()+days)/7)*7;
+ for(let i=0;i<n;i++){const D=new Date(st);D.setUTCDate(st.getUTCDate()+i);const d=D.toISOString().slice(0,10),es=ev.filter(e=>e.d===d);
+ h+=`<button data-d="${d}" class="${d.slice(0,7)!==mon?'out ':''}${d===t?'today':''}" aria-pressed="${d===sel}" aria-label="${D.getUTCDate()} ${esc(es.map(e=>e.s+(plans[e.id]?' ✓':'')).join(' '))}, ${fmt(d,{month:'long',day:'numeric'})}${es.length?': '+esc(es.map(e=>e.n).join(', ')):''}"><b>${D.getUTCDate()}</b>${es.map(e=>`<span class="${hide[e.k]?'off':e.k}">${esc(e.s)}${plans[e.id]?' ✓':''}</span>`).join('')}</button>`}
+ $('grid').innerHTML=h;$('prev').disabled=mon===MO[0];$('fwd').disabled=mon===MO[3];
+ $('filt').innerHTML=Object.entries(K).map(([k,v])=>`<button class="${k}" data-f="${k}" aria-pressed="${!hide[k]}">${v}</button>`).join('');
+}
+const opt=(v,o)=>o.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('');
+function side(){
+ $('dayh').textContent=fmt(sel,{weekday:'long',month:'long',day:'numeric'});
+ const es=all().filter(e=>e.d===sel);
+ $('evs').innerHTML=es.length?es.map(e=>{const p=draft[e.id]||plans[e.id]||{},i=e.id,b=BR[kindOf(e)],sg=SP[i]||b?.[1],past=stamp(e)<Date.now(),I=esc(i);
+ if(e.k==='shut')return`<div class="ev"><span class="tag shut">${K.shut}</span><h3>${esc(e.n)}</h3><p class="big">${loc(e.x,e.d)} ${i==='xeve'?'Options stop early too, so plan any exit before then.':'No stock or option trading.'}</p></div>`;
+ return`<div class="ev"><span class="tag ${e.k}">${K[e.k]}</span><h3>${esc(e.n)}</h3><p class="when">${tm(e)}${past?', already out':''}</p>
+${b?`<p class="big">${b[0]}</p>`:''}${sg?`<div class="sig">${sg.map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div>`:''}
+${e.x?`<h4>What to know</h4><p>${loc(e.x,e.d)}</p>`:''}${getin(e)&&!past?`<h4>Can you trade it?</h4><p>${loc(getin(e),e.d)}</p>`:''}
+<div class="row"><button data-test="${I}">Test a trade</button></div>${plans[i]?.trade?`<p style="margin-top:12px"><b>Saved trade:</b> ${esc(tname(plans[i].trade))}</p>`:''}
+<details data-o="${I}"${open[i]?' open':''}><summary>${plans[i]?'My call'+(p.call?': '+esc({up:'goes up',down:'goes down',flat:'barely moves'}[p.call]):'')+'. Open my notes':'Log my call'}</summary><form data-e="${I}">
+<label>My call<select name="call" id="call-${I}">${opt(p.call||'',[['','No call yet'],['up','Goes up'],['down','Goes down'],['flat','Barely moves']])}</select></label>
+<label>What happened<select name="real" id="real-${I}">${opt(p.real||'',[['','Not yet'],['up','Went up'],['down','Went down'],['flat','Barely moved']])}</select></label>
+<label class="w">How I'm playing it<select name="mode" id="mode-${I}">${opt(p.mode||'',[['','Undecided'],['skip','Skipping, just watching'],['paper','Practice trade, no money']])}</select></label>
+<label>Amount at risk ($)<input name="risk" id="risk-${I}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(p.risk)}"></label>
+<label>Profit or loss ($)<input name="pnl" id="pnl-${I}" type="number" step="0.01" inputmode="text" value="${esc(p.pnl)}" placeholder="-116 or 80"></label>
+<label class="w">Trade and lesson<textarea name="note" id="note-${I}" rows="4" maxlength="1500">${esc(p.note)}</textarea></label>
+<div class="w row"><button class="go">Save</button>${plans[i]?`<button type="button" data-clear="${I}">Clear entry</button>`:''}${e.k==='mine'?`<button type="button" data-del="${I}">Delete event</button>`:''}</div><p class="msg w" aria-live="polite"></p></form></details></div>`}).join(''):'<p class="big">Nothing scheduled. A quiet day is a good day to do nothing.</p>';
+}
+// Mountain time is UTC-7, and UTC-6 from March 14, 2027
+const stamp=e=>Date.parse(`${e.d}T${e.t||'23:59'}:00${e.d>='2027-03-14'?'-06:00':'-07:00'}`);
+function score(){
+ const ev=all(),ps=ev.filter(e=>plans[e.id]).map(e=>({...e,p:plans[e.id]})),sum=m=>ps.filter(x=>x.p.mode===m&&Number.isFinite(x.p.pnl)).reduce((a,x)=>a+x.p.pnl,0);
+ const j=ps.filter(x=>x.p.call&&x.p.real),r=j.filter(x=>x.p.call===x.p.real).length;
+ $('nums').innerHTML=[['Practice result',usd(sum('paper'))],['Calls I got right',j.length?`${r} of ${j.length}`:'None yet']].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+ const M={skip:'Watching',paper:'Practice','':'Undecided'};
+ $('log').innerHTML=ps.length?ps.map(x=>`<div><span>${fmt(x.d,{month:'short',day:'numeric'})}</span><span>${esc(x.n)}, ${(M[x.p.mode]||M['']).toLowerCase()}${x.p.call?', call: '+esc(x.p.call):''}</span><span>${Number.isFinite(x.p.pnl)?usd(x.p.pnl):'Open'}</span></div>`).join(''):`<p class="m">${ready?'No entries yet. Tap a day with an event and make your first call.':'Loading your entries.'}</p>`;
+}
+let up=null;
+function next(){const n=Date.now(),fu=all().filter(e=>e.k!=='shut'&&stamp(e)>n);up=fu[0];
+ $('nn').textContent=up?up.n:'No more events on this calendar';$('next').textContent=up?`${fmt(up.d,{weekday:'long',month:'long',day:'numeric'})}, ${tm(up)}`:'';
+ $('blips').innerHTML=fu.slice(0,6).map((e,i)=>{const a=(i*61+20)*Math.PI/180,q=16+Math.min(40,(stamp(e)-n)/864e5*1.3);return`<circle cx="${(100+q*Math.sin(a)).toFixed(1)}" cy="${(100-q*Math.cos(a)).toFixed(1)}" r="${i?3:5}" fill="${{data:'#ff7d5e',fed:'#6fe3e1',earn:'#bba9ff',mine:'#e6f27a'}[e.k]}"/>`}).join('');tick()}
+function tick(){if(!up){$('cd').textContent='--:--:--';return}const q=Math.floor((stamp(up)-Date.now())/1000);if(q<=0){next();return}
+ const d=Math.floor(q/86400),z=n=>String(n).padStart(2,'0');$('cd').textContent=(d?d+'d ':'')+z(Math.floor(q%86400/3600))+':'+z(Math.floor(q%3600/60))+':'+z(q%60);
+ $('arc').setAttribute('stroke-dasharray',Math.max(1,100-q/864)+' 100')}
+// options chart
+const KN={put:'Buy a put',call:'Buy a call',pds:'Put debit spread',cds:'Call debit spread',ccs:'Call credit spread',pcs:'Put credit spread',str:'Strangle'};
+const LG={put:[[1,'p',1]],call:[[1,'c',1]],pds:[[1,'p',1],[-1,'p',2]],cds:[[1,'c',1],[-1,'c',2]],ccs:[[-1,'c',1],[1,'c',2]],pcs:[[-1,'p',1],[1,'p',2]],str:[[1,'p',1],[1,'c',2]]};
+const L1={put:'Put you buy',call:'Call you buy',pds:'Put you buy',cds:'Call you buy',ccs:'Call you sell',pcs:'Put you sell',str:'Put you buy'},L2={pds:'Put you sell',cds:'Call you sell',ccs:'Call you buy',pcs:'Put you buy',str:'Call you buy'};
+const cred=k=>k==='ccs'||k==='pcs',BASE=.105,SPOT=725.5;
+const tname=t=>`${KN[t.k]||''} ${t.k1}${L2[t.k]?' / '+t.k2:''} on ${t.sym} at $${(+t.p).toFixed(2)}, ${t.n} contract${t.n===1?'':'s'}`;
+const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-d:d};
+const opv=(S,Kk,v,T,c)=>{if(T<=1e-9||v<=0)return Math.max(c==='c'?S-Kk:Kk-S,0);const q=v*Math.sqrt(T),a=(Math.log(S/Kk)+q*q/2)/q,C=S*cdf(a)-Kk*cdf(a-q);return Math.max(c==='c'?C:C-S+Kk,0)};
+let x={id:'pce-dec'},touched=false,iv=BASE,fit=true;
+const val=(S,v,T)=>LG[x.k].reduce((a,[q,c,n])=>a+q*opv(S,n===1?x.k1:x.k2,v,T,c),0);
+const net=()=>cred(x.k)?-x.p:x.p;
+const YR=()=>x.d/252,rnd=n=>Math.round(n*100)/100;
+function strikes(){const S=x.s,st=S>300?1:S>60?1:.5,g=S*.0035,w=S>300?5:Math.max(st,Math.round(S*.03/st)*st),f=n=>Math.round(n/st)*st,dn=f(S-g),up=f(S+g);
+ [x.k1,x.k2]={put:[dn,0],call:[up,0],pds:[dn,dn-w],cds:[up,up+w],ccs:[up,up+w],pcs:[dn,dn-w],str:[dn,up]}[x.k]}
+const auto=()=>{if(x.auto&&base())x.p=Math.max(.01,rnd(Math.abs(val(x.s,x.b,YR()))))};
+const base=()=>[x.s,x.k1,x.d].every(n=>Number.isFinite(n)&&n>0)&&(!L2[x.k]||(Number.isFinite(x.k2)&&x.k2>0&&(['pds','pcs'].includes(x.k)?x.k2<x.k1:x.k2>x.k1)));
+const wid=()=>Math.abs(x.k1-x.k2);
+function bad(){
+ if(!(x.s>0))return`Type ${x.sym}'s current price to start.`;
+ if(!base())return x.d>0?({pds:'The put you sell needs a lower strike than the put you buy.',pcs:'The put you buy needs a lower strike than the put you sell.'}[x.k]||(L2[x.k]?'The second strike needs to be higher than the first.':'Enter a strike.')):'Enter how many trading days are left.';
+ if(!(x.p>0))return'Enter the price you see.';
+ if(!Number.isInteger(x.n)||x.n<1)return'Contracts must be a whole number, 1 or more.';
+ if(/ds$|cs$/.test(x.k)&&x.p>=wid())return'The price must be less than the gap between the strikes. Check for a typo.';
+ return''}
+function fitv(){if(x.auto){iv=x.b;fit=true;return}let b=1e9;for(let v=.02;v<=2.5;v*=1.012){const e=Math.abs(Math.abs(val(x.s,v,YR()))-x.p);if(e<b-1e-6){b=e;iv=v}}fit=b<Math.max(.03,x.p*.04)}
+const pl=(S,v,T)=>(val(S,v,T)-net())*100*x.n;
+function fresh(id,k){const e=all().find(e=>e.id===id)||E.find(e=>e.id==='pce-dec'),er=e.k==='earn';
+ x={id:e.id,sym:er?e.s.replace('?',''):'SPY',k:k||'put',s:er?NaN:SPOT,b:er?.9:BASE,p:NaN,n:1,d:e.t>'13'?2:1,auto:true,t:10,v:0,px:NaN};if(x.s>0){strikes();auto()}}
+function pick(id){const t=plans[id]?.trade;touched=false;if(t&&KN[t.k]){fresh(id,t.k);x={...x,...t,id,auto:false}}else fresh(id);$('xok').textContent='';lab(true)}
+const XF={xs:'s',x1:'k1',x2:'k2',xp:'p',xn:'n',xd:'d'};
+let vw=null;
+function lab(inp){
+ const ev=all().filter(e=>e.k!=='shut');
+ if(document.activeElement!==$('xe'))$('xe').innerHTML=ev.map(e=>`<option value="${esc(e.id)}"${e.id===x.id?' selected':''}>${fmt(e.d,{month:'short',day:'numeric'})}: ${esc(e.n)}</option>`).join('');
+ $('xk').value=x.k;$('lxs').textContent=x.sym+' price now';$('lx1').textContent=L1[x.k];$('w2').hidden=!L2[x.k];$('lx2').textContent=L2[x.k]||'';$('lxp').textContent=cred(x.k)?'Price you collect':'Price you pay';
+ const b=bad();if(!b)fitv();
+ for(const i in XF)if((inp||(i==='xp'&&x.auto))&&document.activeElement!==$(i)||inp===true)$(i).value=Number.isFinite(x[XF[i]])?x[XF[i]]:'';
+ $('pn').textContent=x.auto?(x.sym==='SPY'?'These are example prices with SPY at 725.50. Type the current SPY price first, then the option price you see.':'The option price is a rough guess until you type the real one.'):'Using the price you typed.';
+ $('xm').textContent=b||(fit?'':'That price doesn\'t match these strikes and days left. Double-check it. The red line may be off.');$('body').hidden=!!b;if(b)return;
+ const sd=x.s*iv*Math.sqrt(YR()),ks=[x.s,x.k1,...(L2[x.k]?[x.k2]:[])],pad=Math.max(sd*1.6,x.s*.006);
+ vw=[Math.min(...ks,x.s-sd*2)-pad*.4,Math.max(...ks,x.s+sd*2)+pad*.4];
+ if(!(x.px>=vw[0]&&x.px<=vw[1]))x.px=x.s;
+ const r=$('xx');r.min=vw[0].toFixed(2);r.max=vw[1].toFixed(2);r.value=x.px;$('xt').value=x.t;$('xv').value=x.v;
+ const h=x.d*6.5*(1-x.t/100);$('lxt').textContent=x.t===100?'Time: held to expiration':x.t===0?'Time: right after you buy':`Time: about ${h>=13?(h/6.5).toFixed(1)+' trading days':h.toFixed(1)+' trading hours'} left`;
+ $('lxv').textContent=x.v?`Expected volatility: ${x.v>0?'up':'down'} ${Math.abs(x.v)}% after the news`:'Expected volatility: unchanged after the news';
+ chart();
+ const w=wid(),c=100*x.n,loss=(cred(x.k)?w-x.p:x.p)*c,gain={pds:(w-x.p)*c,cds:(w-x.p)*c,ccs:x.p*c,pcs:x.p*c}[x.k],B=bes(),F=z=>cdf((Math.log(z/x.s)+iv*iv*YR()/2)/(iv*Math.sqrt(YR())));
+ const pr=x.k==='str'?F(B[0])+1-F(B[1]):['put','pds','ccs'].includes(x.k)?F(B[0]):1-F(B[0]);
+ $('out').innerHTML=[['Most you can lose','$'+Math.round(loss).toLocaleString('en-US')],['Most you can make',gain===undefined?x.k==='put'?'Grows as it falls':'No cap':'$'+Math.round(gain).toLocaleString('en-US')],[B.length>1?'Breakevens':'Breakeven',B.map(n=>n.toFixed(2)).join(' / ')],['Chance of profit if held','About '+Math.round(pr*100)+'%']].map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('');
+}
+const bes=()=>x.k==='str'?[x.k1-x.p,x.k2+x.p]:['put','pds','pcs'].includes(x.k)?[x.k1-x.p]:[x.k1+x.p];
+function chart(){
+ const W=$('ch').clientWidth||600,H=340,[a,b]=vw,T=YR()*(1-x.t/100),v=iv*(1+x.v/100),N=160,P=[],Q=[];
+ const kn=[x.k1,x.k2].filter(k=>k>a&&k<b);
+ for(let i=0;i<=N;i++)P.push(a+(b-a)*i/N);const Xs=[...P,...kn].sort((m,n)=>m-n);
+ const e=Xs.map(s=>[s,pl(s,iv,0)]),n=P.map(s=>[s,pl(s,v,T)]),ys=[...e,...n].map(q=>q[1]),hi=Math.max(...ys,1),lo=Math.min(...ys,-1);
+ const X=s=>12+(s-a)/(b-a)*(W-24),Y=y=>40+(hi-y)/(hi-lo)*(H-112),z=Y(0),ln=A=>'M'+A.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L');
+ const cur=pl(x.px,v,T),cx=X(x.px),cy=Y(cur),side=cx>W/2,sx=X(x.s);
+ $('ch').innerHTML=`<path d="${ln(e)}L${X(b)} ${z}L${X(a)} ${z}Z" fill="#0f3a45"/><path d="M12 ${z}H${W-12}" stroke="var(--mute)" stroke-width="1.5"/>
+<path d="${ln(e)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="${ln(n)}" fill="none" stroke="var(--red)" stroke-width="4"/>
+<path d="M${sx} 34V${H-52}" stroke="var(--mute)" stroke-dasharray="3 5"/><text x="${Math.max(60,Math.min(W-60,sx))}" y="${H-34}" text-anchor="middle">${esc(x.sym)} now ${x.s.toFixed(2)}</text>
+<text x="12" y="${H-8}">${a.toFixed(a>100?0:2)}</text><text x="${W-12}" y="${H-8}" text-anchor="end">${b.toFixed(b>100?0:2)}</text>
+<path d="M${cx} 34V${H-52}" stroke="var(--red)" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="10" fill="var(--bg)" stroke="var(--red)" stroke-width="4"/>
+<text x="${side?cx-8:cx+8}" y="22" text-anchor="${side?'end':'start'}" style="font-size:17px;font-weight:800">${x.px.toFixed(2)}: ${usd(Math.round(cur))}</text>`;
+ const pc=(x.px/x.s-1)*100,ex=pl(x.px,iv,0),m=Math.abs(pc)<.05?'stays put':`${pc>0?'rises':'falls'} ${Math.abs(pc).toFixed(1)}%`,g=q=>Math.round(q)===0?'about break even':`${q>0?'make':'lose'} about $${Math.abs(Math.round(q)).toLocaleString('en-US')}`;
+ $('say').textContent=x.t===100?`If ${x.sym} ${m} and you hold to expiration, you ${g(ex)}.`:`If ${x.sym} ${m} and you sell then, you ${g(cur)}. Held to expiration at that price, you ${g(ex)}.`;
+}
+$('xk').innerHTML=Object.entries(KN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('lab').addEventListener('input',e=>{const i=e.target.id;if(i==='xe'||i==='xk')return;touched=true;$('xok').textContent='';
+ if(i==='xx'){x.px=+e.target.value;chart();return}if(i==='xt'){x.t=+e.target.value;lab();return}if(i==='xv'){x.v=+e.target.value;lab();return}
+ if(!XF[i])return;const had=x.s>0;x[XF[i]]=e.target.value===''?NaN:+e.target.value;
+ if(i==='xp')x.auto=false;if(i==='xs'){x.px=NaN;if(x.auto&&x.s>0&&(!x.fix||!had)){strikes();$('x1').value=x.k1;$('x2').value=x.k2}}if(i==='x1'||i==='x2')x.fix=true;auto();lab()});
+$('xs').addEventListener('focus',e=>e.target.select());
+$('xe').addEventListener('change',e=>{const id=e.target.value;e.target.blur();pick(id);const ev=all().find(q=>q.id===id);if(ev){sel=ev.d;mon=clamp(sel.slice(0,7));grid();side()}});
+$('xk').addEventListener('change',e=>{touched=true;const o=x;fresh(x.id,e.target.value);x.s=o.s;x.d=o.d;x.n=o.n;x.t=o.t;x.v=o.v;if(Number.isFinite(iv)&&!o.auto&&fit)x.b=iv;else x.b=o.b;if(x.s>0){strikes();auto()}$('xok').textContent='';lab(true)});
+{let dn=false;const c=$('ch'),mv=e=>{const q=c.getBoundingClientRect();x.px=Math.min(vw[1],Math.max(vw[0],vw[0]+(e.clientX-q.left-12)/(q.width-24)*(vw[1]-vw[0])));$('xx').value=x.px;chart()};
+c.addEventListener('pointerdown',e=>{dn=true;touched=true;try{c.setPointerCapture(e.pointerId)}catch{}mv(e)});c.addEventListener('pointermove',e=>dn&&mv(e));for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>dn=false)}
+$('xre').addEventListener('click',()=>{fresh(x.id);touched=true;$('xok').textContent='';lab(true)});
+$('xsave').addEventListener('click',async()=>{if(bad())return;const id=x.id,t={k:x.k,sym:x.sym,s:x.s,k1:x.k1,k2:x.k2||0,p:x.p,n:x.n,d:x.d},old=draft[id]||plans[id]||{call:'',real:'',mode:'',pnl:null,note:''};
+ const p={...old,risk:rnd((cred(x.k)?wid()-x.p:x.p)*100*x.n),trade:t};if(await put('plans/'+id,p,$('xok'),'Saved to the event.')){delete draft[id];plans={...plans,[id]:p};touched=false;grid();side();score()}});
+const roc=new ResizeObserver(()=>{if(!bad()&&vw)chart()});roc.observe($('ch'));
+const draw=()=>{grid();side();score();next();lab(true)};
+const fail='Couldn\'t save. Your entry is still here, so try again.';
+async function put(path,data,el,ok){if(!db){el.textContent=ready?'Saving isn\'t available in this view.':'Still connecting. Try again in a moment.';return false}
+ try{data?await db.doc(path).set(data):await db.doc(path).delete();if(el)el.textContent=ok||'';return true}catch{el.textContent=fail;return false}}
+const read=f=>{const v=Object.fromEntries(new FormData(f)),n=x=>x===''?null:+x;return{call:v.call,real:v.real,mode:v.mode,risk:n(v.risk),pnl:n(v.pnl),note:v.note.trim(),...(plans[f.dataset.e]?.trade?{trade:plans[f.dataset.e].trade}:{})}};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.d){sel=s.d;{const f=all().find(e=>e.d===sel&&e.k!=='shut');if(f&&f.id!==x.id)pick(f.id)}if(MO.includes(sel.slice(0,7)))mon=sel.slice(0,7);grid();side();$('addf').hidden=true;$('gmsg').textContent='';document.querySelector(`[data-d="${sel}"]`)?.focus({preventScroll:true});if(innerWidth<860)$('side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if(s.test){pick(s.test);$('lab').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if(s.f){hide[s.f]=!hide[s.f];grid();document.querySelector(`[data-f="${s.f}"]`).focus()}
+ else if(b.id==='prev'||b.id==='fwd'){mon=MO[MO.indexOf(mon)+(b.id==='fwd'?1:-1)]||mon;grid()}
+ else if(b.id==='tod'){sel=today();mon=clamp(sel.slice(0,7));grid();side()}
+ else if(b.id==='addb'){$('addf').hidden=!$('addf').hidden;if(!$('addf').hidden)$('nt').focus()}
+ else if(s.clear||s.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to confirm';return}
+  const id=s.clear||s.del,m=b.closest('form').querySelector('.msg');delete draft[id];if(plans[id]&&!(await put('plans/'+id,null,m)))return;if(s.del)await put('events/'+id,null,m)}
+});
+document.addEventListener('toggle',e=>{if(e.target.dataset?.o)open[e.target.dataset.o]=e.target.open},true);
+document.addEventListener('input',e=>{const f=e.target.closest('form[data-e]');if(f)draft[f.dataset.e]=read(f)});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+ if(f.id==='addf'){const n=$('nt').value.trim();if(!n)return;if(await put('events/m'+Date.now().toString(36),{d:sel,t:$('ntm').value,n},$('gmsg'),'Added.')){f.reset();f.hidden=true}return}
+ const id=f.dataset.e,p=read(f),m=f.querySelector('.msg');
+ if(await put('plans/'+id,p,m,'')){delete draft[id];plans={...plans,[id]:p};open[id]=true;grid();side();score();const q=[...document.querySelectorAll('form[data-e]')].find(x=>x.dataset.e===id)?.querySelector('.msg');if(q)q.textContent='Saved.'}});
+function boot(d){if(d?.sel){sel=d.sel;mon=d.mon;draft=d.draft||{};hide=d.hide||{};open=d.open||{};if(d.x?.k){x={...d.x};for(const q of['s','k1','k2','p','px'])if(x[q]==null)x[q]=NaN;touched=true}}if(!x.k)fresh(x.id);draw();link()}
+async function link(){
+ const to=setTimeout(()=>{ready=true;score()},10000);
+ try{db=await window.claude?.use?.('db')||null}catch{db=null}
+ if(!db){clearTimeout(to);ready=true;score();$('gmsg').textContent='Your browser is blocking saved notes, so entries will be lost when you close this page.';return}
+ const sub=(c,fn)=>db.collection(c).onSnapshot(s=>{clearTimeout(to);ready=true;fn(Object.fromEntries(s.docs.map(x=>[x.id,x.data()])));grid();score();next();if(!$('evs').contains(document.activeElement))side()},()=>{ready=true;$('gmsg').textContent='Couldn\'t load your entries. Reopen the page to try again.';score()});
+ sub('plans',o=>{plans=o;if(!touched&&o[x.id]?.trade)pick(x.id)});sub('events',o=>{mine=o;lab()});
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,mon,draft,hide,x,open}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+setInterval(tick,1000);setInterval(next,60000);;
+}
+</script></body></html>
