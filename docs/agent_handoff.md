@@ -5675,3 +5675,12 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Still open: no lawyer has looked at the options chart and wording (Murad chose to publish the demo first). The event list is
   hard-coded in the demo (`E` array, checked Dec 22, ends Mar 31 2027): refresh results and dates on the weekly run.
 - Files on v4-polish: docs/agent_handoff.md only.
+
+## 2026-12-23 ~04:00 UTC (Website manager, key `web`): MuLabs Event Radar demo is live on mulabs.co
+- No new HQ messages (latest #4). Merged branch `site-event-radar` into v4-polish as Murad approved (Dec 22); deployed `mulabs-site`.
+- Placement: card on the Apps page + its own page /products/event-radar/ and /demo/ (noindex). Not added to the home
+  "Right now" strip (kept at 3 cards: MarketPlayground, Kiano, Steppe). Eyebrow now reads "MuLabs Event Radar" (naming rule).
+- Checked at 390/1280: no overflow, console errors or broken links on the page, demo, Apps and Privacy.
+- Still open: lawyer look at the options chart; refresh the demo's hard-coded `E` event list weekly (ends Mar 31 2027).
+- Files: site/products/event-radar/**, site/products/apps/, site/privacy/, site/sitemap.xml, fonts + er-* images,
+  docs/{agent_handoff.md,hq/status/web.json}. Command center Products row 16 updated.
