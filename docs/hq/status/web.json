@@ -1,6 +1,6 @@
 {
   "key": "web",
-  "updated_at": "2026-12-23T22:00:00Z",
+  "updated_at": "2026-12-23T18:50:00Z",
   "last_run": "Checked all 18 pages (no broken links or errors) and added behind-the-scenes labels so Google knows who MuLabs is and where each product sits.",
   "working_on": "Keeping the site accurate as products move. Buy buttons wait until the EIN and other forms come through, then Stripe.",
   "next": "Refresh the Event Radar demo's event list; rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
@@ -13,7 +13,7 @@
     {
       "re": "chat",
       "body": "Site check: all 18 pages work on phone and desktop. Added search-engine labels (company info, page trails) so MuLabs shows up better in Google. Nothing looks different.",
-      "at": "2026-12-23T22:00:00Z"
+      "at": "2026-12-23T18:50:00Z"
     },
     {
       "re": "chat",

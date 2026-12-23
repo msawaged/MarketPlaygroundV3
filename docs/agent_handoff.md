@@ -5694,7 +5694,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/BrainPage.jsx, docs/{polish_log,agent_handoff}.md,
   docs/hq/status/polish.json.
 
-## 2026-12-23 ~evening UTC (Website manager, key `web`): search engines can now read who MuLabs is
+## 2026-12-23 ~18:45 UTC (Website manager, key `web`): search engines can now read who MuLabs is
 - No new HQ messages (latest #4). Full crawl of all 18 linked pages at 390/1280: no broken links, overflow or console errors.
 - Added schema.org JSON-LD (no visible change): Organization + WebSite on the home page (MuLabs LLC, hello@mulabs.co,
   Instagram, CO/US, ships within the US), and a BreadcrumbList on each of the 7 line pages and the 4 detail pages
