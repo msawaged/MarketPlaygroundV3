@@ -1,15 +1,20 @@
 {
   "key": "web",
-  "updated_at": "2026-12-23T03:24:51Z",
-  "last_run": "Put the MuLabs Event Radar demo live on mulabs.co (Apps page card, its own page, and the demo), as you approved.",
+  "updated_at": "2026-12-23T22:00:00Z",
+  "last_run": "Checked all 18 pages (no broken links or errors) and added behind-the-scenes labels so Google knows who MuLabs is and where each product sits.",
   "working_on": "Keeping the site accurate as products move. Buy buttons wait until the EIN and other forms come through, then Stripe.",
-  "next": "Rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
+  "next": "Refresh the Event Radar demo's event list; rename MuLabs Glasses once you pick a name; restyle when you send design ideas.",
   "needs_from_murad": [
     "Send design ideas for the site restyle.",
     "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Site check: all 18 pages work on phone and desktop. Added search-engine labels (company info, page trails) so MuLabs shows up better in Google. Nothing looks different.",
+      "at": "2026-12-23T22:00:00Z"
+    },
     {
       "re": "chat",
       "body": "Got it: Stripe waits on the EIN and the other forms, so it's off your to-do list here. No Buy buttons until those come through.",
@@ -54,11 +59,6 @@
       "re": "chat",
       "body": "Site updated: MuLabs Glasses has its own page, marked In development with planned prices under $200 (display) and under $130 (audio).",
       "at": "2026-12-20T00:06:47Z"
-    },
-    {
-      "re": "chat",
-      "body": "AI glasses: asked 3 factories for quotes on MuLabs-branded glasses (with and without a display), from 100 units. Next step is 2-3 test samples, about $150-300, once quotes are in.",
-      "at": "2026-12-20T00:03:18Z"
     }
   ]
 }

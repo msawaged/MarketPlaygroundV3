@@ -5693,3 +5693,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - BrainPage: countdowns of 2+ days read "3d 14h"; a run more than a day away shows its date ("Tue, Dec 29, 12:13 AM ET").
 - Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/BrainPage.jsx, docs/{polish_log,agent_handoff}.md,
   docs/hq/status/polish.json.
+
+## 2026-12-23 ~evening UTC (Website manager, key `web`): search engines can now read who MuLabs is
+- No new HQ messages (latest #4). Full crawl of all 18 linked pages at 390/1280: no broken links, overflow or console errors.
+- Added schema.org JSON-LD (no visible change): Organization + WebSite on the home page (MuLabs LLC, hello@mulabs.co,
+  Instagram, CO/US, ships within the US), and a BreadcrumbList on each of the 7 line pages and the 4 detail pages
+  (MarketPlayground, Kiano, Event Radar under Apps; MuLabs Custom under Machines). Sitemap lastmod set to Dec 23 for those.
+- If you add a product detail page, add its BreadcrumbList too (line page, then the product).
+- Files: site/index.html, site/products/**/index.html (11), site/sitemap.xml, docs/{agent_handoff.md,hq/status/web.json}.
