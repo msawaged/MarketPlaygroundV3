@@ -10,6 +10,7 @@ import { leanText, learnText } from '../lib/lean';
 import { trackRefStep } from '../lib/visits';
 import { oddsCheckText, swingText, barNote } from '../lib/oddsCheck';
 import { regularHours } from '../lib/marketHours.js';
+import { reliabilityText, stepPath, bandPoints } from '../lib/reliability';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A strike as the market lists it: $185, $182.50 (not $182.5).
@@ -150,6 +151,70 @@ function OddsCheck({ check, minDays, swing }) {
           <p className="mt-2 text-[11px] text-slate-500">One move per stock, closing day and day asked, however many lines were asked on it, from its price when asked to its close. "Priced in" is the options' implied volatility over that time; the size compares moves up or down alike (root-mean-square).</p>
         </div>
       )}
+    </div>
+  );
+}
+
+// Where the brain's score gap comes from: calibration (do its 60%s happen 60% of the time?) or sorting (do the questions
+// it rates higher come true more often?). CORP reliability curves and Brier split (backend reliability.py).
+function Reliability({ rel }) {
+  const t = reliabilityText(rel);
+  if (!t) return null;
+  const W = 300; const H = 230; const L = 34; const R = 16; const T = 8; const B = 30;
+  const sx = (p) => L + Number(p) * (W - L - R);
+  const sy = (p) => T + (1 - Number(p)) * (H - T - B);
+  const ticks = [0, 0.25, 0.5, 0.75, 1];
+  const band = bandPoints(rel.brain.band, sx, sy);
+  return (
+    <div className="mt-4 pt-3 border-t border-slate-800" id="why-gap">
+      <div className="text-xs text-slate-400 font-semibold">Where the gap with the market comes from</div>
+      <p className="mt-2 text-slate-300">Odds can lose in two ways. <b className="text-slate-200">Calibration</b>: do its 60%s come true about 60% of the time? <b className="text-slate-200">Sorting</b>: do the questions it gives higher odds come true more often than the ones it gives lower odds? Re-tuning fixes the first; only better information fixes the second.</p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full max-w-sm" role="img" aria-label="Reliability chart: the odds given against how often the question came true, for the brain and the market">
+        {ticks.map((v) => (
+          <g key={v}>
+            <line x1={sx(0)} x2={sx(1)} y1={sy(v)} y2={sy(v)} stroke="#1e293b" />
+            <text x={L - 4} y={sy(v) + 3} textAnchor="end" fontSize="9" fill="#64748b">{Math.round(v * 100)}%</text>
+            <text x={sx(v)} y={H - B + 12} textAnchor="middle" fontSize="9" fill="#64748b">{Math.round(v * 100)}%</text>
+          </g>
+        ))}
+        <text x={(sx(0) + sx(1)) / 2} y={H - 4} textAnchor="middle" fontSize="9" fill="#94a3b8">Odds of ending above the line</text>
+        <text x={10} y={(sy(0) + sy(1)) / 2} textAnchor="middle" fontSize="9" fill="#94a3b8" transform={`rotate(-90 10 ${(sy(0) + sy(1)) / 2})`}>How often it did</text>
+        <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="#475569" strokeDasharray="3 3" />
+        {band && <polygon points={band} fill="rgba(59,130,246,0.15)" />}
+        <path d={stepPath(rel.market.curve, sx, sy)} fill="none" stroke="#cbd5e1" strokeWidth="2" />
+        <path d={stepPath(rel.brain.curve, sx, sy)} fill="none" stroke="#3b82f6" strokeWidth="2" />
+      </svg>
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-400">
+        <span><span className="inline-block w-3 h-0.5 bg-blue-500 align-middle mr-1" />Brain</span>
+        <span><span className="inline-block w-3 h-0.5 bg-slate-300 align-middle mr-1" />Market</span>
+        <span><span className="inline-block w-3 h-2 bg-blue-500/20 align-middle mr-1" />Brain, 90% range</span>
+        <span><span className="inline-block w-3 border-t border-dashed border-slate-500 align-middle mr-1" />Perfectly calibrated</span>
+      </div>
+      {t.example && <p className="mt-2 text-slate-300">{t.example}</p>}
+      <p className="mt-2 text-slate-300">{t.head}</p>
+      <table className="mt-2 w-full text-xs tabular-nums">
+        <thead>
+          <tr className="text-slate-500 text-left">
+            <th className="font-normal py-1" />
+            <th className="font-normal py-1 text-right">Miscalibration<span className="block text-[10px]">lower is better</span></th>
+            <th className="font-normal py-1 text-right">Sorting<span className="block text-[10px]">higher is better</span></th>
+            <th className="font-normal py-1 text-right">Brier<span className="block text-[10px]">lower is better</span></th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-800">
+          {t.rows.map((r) => (
+            <tr key={r.who} className="text-slate-300">
+              <td className="py-1.5">{r.who}</td>
+              <td className="py-1.5 text-right">{r.mcb}</td>
+              <td className="py-1.5 text-right">{r.dsc}</td>
+              <td className="py-1.5 text-right">{r.brier}{r.adds ? '' : '*'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {t.rows.some((r) => !r.adds) && <p className="mt-1 text-[11px] text-slate-500">* Off by 0.001 from the parts because each is rounded.</p>}
+      <p className={`mt-2 ${t.tone === 'notable' ? 'text-amber-200/90' : 'text-slate-300'}`}>{t.verdict}</p>
+      <p className="mt-2 text-[11px] text-slate-500">Each curve is how often questions came true at each level of odds, fitted so it can only rise (no bins to choose). The 90% ranges resample whole closing days, since a day's questions share one market move, and a cause is named only when its range clears zero. Same questions as the record above, each asked once. <a href="/methods#reliability" className="text-blue-300">How it works</a></p>
     </div>
   );
 }
@@ -566,6 +631,7 @@ export default function YesNoPage() {
             <p className="mt-2 text-xs text-slate-400">{learnText(score.learning, score.graded)}</p>
           )}
           <BrainQuestions graded={score.graded_recent} recent={score.recent} />
+          {score.graded > 0 && <Reliability rel={score.reliability} />}
           {score.graded > 0 && <OddsCheck check={score.odds_check} minDays={score.min_days} swing={score.swing_check} />}
         </Card>
       )}

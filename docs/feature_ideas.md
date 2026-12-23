@@ -1267,7 +1267,7 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 ## 2026-12-22 — "Why is the market's guess better?": a stable reliability diagram and score split for Close Call
 - **Area:** brain (honesty of Close Call, and a lesson for users on what "calibrated" means). Proposal only, reporting
   only. No change to the learning gate (`min_t` 1.5, test share, min days), the starting rules, prices or grades.
-- **Status:** proposed.
+- **Status:** built 2026-12-22, 2e551dc (Builder). First live read: the gap is in sorting (DSC 0.013 vs 0.026, diff range -0.021 to -0.003), not calibration (MCB diff -0.002, range -0.009 to +0.006).
 - **Problem:** Close Call says *that* the brain loses to the market's odds, not *why*, so nobody can tell what would fix
   it. `/v4/yesno/scorecard` today: 238 graded questions over 19 expiration days; Brier **0.2497** for the brain vs
   **0.2391** for the market (gain -0.0107, se 0.0031, verdict "worse"); the brain's side was right 56.7% of the time vs

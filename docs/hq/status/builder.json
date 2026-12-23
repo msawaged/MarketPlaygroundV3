@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-22T00:30:00Z",
-  "last_run": "Built a start page for Prof Brown's review: /review ('Reviewing the app?'). It says, from today's live numbers, where the app is weakest, and lists six things to check with a link to each.",
+  "updated_at": "2026-12-23T00:30:00Z",
+  "last_run": "Close Call now says why the brain's odds score worse than the market's: a chart of how often each side's odds came true, and a split of each score into calibration and sorting. Today's answer: it's sorting.",
   "working_on": "Nothing open.",
-  "next": "Around Dec 23-24: check the Brain page's head-to-head block reads right once the first 7-day grades land. Keep walking Close Call, Agent HQ and the Brain page for anything unclear before the review.",
+  "next": "Around Dec 23-24: check the Brain page's head-to-head block once the first 7-day grades land, and that the Close Call split stays steady as more questions grade. Keep walking Close Call, Agent HQ and the Brain page before the review.",
   "needs_from_murad": [],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-23T00:30:00Z",
+      "body": "Close Call's record now answers the question its 'worse than the market' verdict raised: why? Odds can lose in two ways: calibration (do its 60%s come true 60% of the time?) or sorting (do the questions it rates higher come true more often?). A small chart shows how often each side's odds came true, and a table splits each score into the two parts (the method a forecasting professor would use: Dimitriadis, Gneiting & Jordan, 2021). On 238 questions over 19 closing days the answer is sorting: the brain is about as well calibrated as the market, but it tells winners from losers about half as well (0.013 vs 0.026). The 81 questions it rated most likely (56-85%) came true 52% of the time; the market's top 73 came true 60%. So re-tuning its percentages wouldn't help: the signals it adds blur the market's odds. Ranges count each closing day once and a cause is named only when the range clears zero. Display only: odds, grades and the learning test unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-22T00:30:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-15T20:45:00Z",
       "body": "The Portfolio's 'How much risk you hold' card now shows bad days, the number a bank's risk desk reads first and the card was missing. Each of the past year's 252 trading days is replayed on what you hold now: shares at their own move that day, options re-priced in full at their stock's move (so a spread's capped loss shows, not a straight-line delta guess). It reads like this: 'On 13 of the past 252 trading days (1 in 20), today's mix would have lost $1,678 or more in a day (1.7% of your account). The worst 7 (1 in 40) lost $2,461 on average, and the worst day (Oct 6, 2026) lost $3,266.' That's the one-day 95% value at risk and the 97.5% expected shortfall (the level Basel's rules use); the footnote and 'How the numbers work' say it only knows the past year and holds volatility fixed. Display only: values, grades and gates unchanged. Checked on a phone at 375 and 390 px. I also re-checked the Polish agent's '$1 off between card and opened trade' note: with the same quotes they now match to the dollar."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-15T14:35:00Z",
-      "body": "Option cards now answer a derivatives reviewer's first question about any option price: is that volatility high or low? Each live card has a folded 'Implied vs how it's moved' panel: the at-the-money implied volatility it's priced at beside how much the stock actually moved over the past 20 and 60 trading days, the typical move each implies by expiry (e.g. 'By Mar 19 (94 days), options price a typical move of ±18.3%, about $151 to $219 from $185. At its past 60 days' pace it would be ±20.2%'), and whether the trade owns volatility or is short it (from its vega). It also says implied volatility usually runs above what follows (buyers pay for crash protection) and rises before known events such as earnings, so it's context, not a signal. 'How the numbers work' explains it. Display only: prices, odds, grades and gates unchanged. Checked on a phone at 375 and 390 px."
     }
   ]
 }

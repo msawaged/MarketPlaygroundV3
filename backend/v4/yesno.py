@@ -2153,7 +2153,13 @@ def scorecard() -> dict:
                                       "FROM yesno_calls WHERE graded_at IS NOT NULL AND features IS NOT NULL"))
     except Exception:
         swings = None
-    return {"learning": learning, "graded": n, "recent": recent, "graded_recent": graded_recent, "disagree": disagree, "open": open_n, "brain_open": brain_open, "brier_market": round(bm, 4), "brier_brain": round(bb, 4),
+    try:   # why the brain's score differs from the market's: calibration vs discrimination (reliability.py)
+        from . import reliability
+        rel = reliability.cached(rows)
+    except Exception as e:
+        print(f"[yesno] reliability failed: {e}")
+        rel = None
+    return {"learning": learning, "reliability": rel, "graded": n, "recent": recent, "graded_recent": graded_recent, "disagree": disagree, "open": open_n, "brain_open": brain_open, "brier_market": round(bm, 4), "brier_brain": round(bb, 4),
             "brain_better": v["verdict"] == "better", "brain_side_right": round(lean_right, 3),
             "market_side_right": round(market_right, 3), "days": v["days"], "brier_gain": v["gain"], "brier_se": v["se"], "luck_bar": v["bar"],
             "verdict": v["verdict"], "min_days": MIN_VERDICT_DAYS, "odds_check": odds_check(rows), "swing_check": swings,

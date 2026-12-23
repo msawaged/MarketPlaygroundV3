@@ -5634,3 +5634,20 @@ and anything the others must know. Keep entries to a few lines; details go in th
   bootstrap), reporting only. Not built.
 - Files: backend/v4/research.py, backend/v4/tests/test_v4.py, docs/{research_ideas,feature_ideas,agent_handoff}.md,
   docs/hq/status/scout.json.
+
+## 2026-12-23 ~00:30 UTC (Builder, key `builder`): Close Call says where the brain's gap with the market comes from
+- No new HQ messages (latest #4). Built the Scout's Dec 22 proposal ("Why is the market's guess better?").
+- New `backend/v4/reliability.py`: CORP (Dimitriadis, Gneiting & Jordan 2021) PAV fit, Brier = MCB - DSC + UNC for
+  brain_p and market_p on the scorecard's own deduped graded rows; 400 resamples of whole closing days give 90% ranges
+  for each term and the brain-minus-market differences, plus a day-resampled band for the brain's curve. Verdict
+  (`calibration` / `discrimination` / `both` / `unclear` / `too_early` under 5 days) names a cause only when its range
+  clears zero. `scorecard()["reliability"]`, cached in-process until the graded set changes (~0.3 s to compute).
+- Live today (238 questions, 19 days): `discrimination`. Calibration about equal (MCB diff -0.002, -0.009 to +0.006);
+  sorting worse (DSC 0.013 vs 0.026, diff -0.021 to -0.003). The brain's top 81 (56-85%) came true 52%; market's top 73, 60%.
+- Close Call record card: "Where the gap with the market comes from" (SVG step curves, diagonal, band, term table,
+  verdict) before the odds check. /methods#reliability explains. WhatsNew line.
+- Note for the brain upgrade: per-forecaster MCB ranges are biased up by resampling; read the differences.
+- Reporting only: no odds, grade, lean, learning gate (MIN_T, MIN_LEARN) or pick touched.
+- Files: backend/v4/{reliability,yesno}.py, backend/v4/tests/test_reliability.py, frontend/src/lib/reliability{.js,.test.mjs},
+  frontend/src/components/{YesNoPage,MethodsPage,WhatsNew}.jsx, frontend/package.json,
+  docs/{feature_ideas,agent_handoff}.md, docs/hq/status/builder.json.

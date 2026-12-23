@@ -284,6 +284,20 @@ export default function MethodsPage() {
           the same questions, and with three looks one of them clears a 5% bar by luck far more often than 1 time in 20,
           so each band is held to 5% split three ways (Bonferroni): 2.75 errors at 14 closing days instead of 2.16. The
           overall line is the one main test and keeps the single bar.</p>
+        <p id="reliability" className="scroll-mt-6 font-semibold text-white">Where the gap with the market comes from</p>
+        <p>A worse Brier score can mean two different things. Miscalibration: the odds are off (its 60%s come true 50% of
+          the time, or it leans one way across the board), which re-tuning the percentages can fix. Poor sorting
+          (discrimination): its odds don't separate what happens from what doesn't, which means its inputs add no
+          information, and no re-tuning helps. Close Call splits each score exactly as Brier = miscalibration − sorting +
+          uncertainty, by the CORP method (Dimitriadis, Gneiting and Jordan, PNAS 2021; the same split as Murphy's 1973
+          reliability and resolution). Isotonic regression (pool-adjacent-violators) fits how often questions came true
+          at each level of odds with a curve that can only rise, so no bins are chosen by hand; miscalibration is how
+          much that refit improves the score, and sorting is how much the refit beats always saying the base rate.
+          Uncertainty depends only on the questions, so it's the same for the brain and the market.</p>
+        <p>The 90% ranges come from 400 resamples of whole closing days (a day's questions share one market move, so
+          resampling questions one by one would make the ranges too narrow). The page names a cause only when the range
+          of the brain-minus-market difference in that part clears zero, and waits for 5 closing days. It's reporting
+          only: any re-tuning of the brain's odds would still have to pass the learning test above.</p>
       </Section>
 
       <Section id="practice" title="Practice account">
