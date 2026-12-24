@@ -5,7 +5,7 @@
 // look-ahead peek (ranker.old_pit) when the stored version looks better than it (d856c72); otherwise the #1 as stored.
 // The paragraphs under the glance still describe each check in full, including the stored version.
 
-const pts = (v) => `${v >= 0 ? '+' : ''}${(Number(v) * 100).toFixed(1)}`;
+const pts = (v) => { const x = Math.round(Number(v) * 1000) / 10; return `${x >= 0 ? '+' : ''}${x.toFixed(1)}`; }; // same rounding as /review (0.0055 -> +0.6 on both)
 const num = (v) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v));
 
 /**
@@ -195,9 +195,12 @@ export function luckGlance(sk, forward) {
     // while the rule itself was +1.7 pts on the same 784 calls).
     const mark = own.d < 90 ? 'early' : (own.t >= 2 && own.lift > 0 ? 'pass' : 'fail');
     rows.push({
-      key: 'live', mark, label: 'Real-time calls (no hindsight)',
+      // The rule is kept on only while it beats the old way on these same real-time calls (research.live_check), so
+      // its score on them is not a clean, no-hindsight test: say so (the clean one is the head-to-head on calls it ordered).
+      key: 'live', mark, label: 'Real-time calls, scored after the fact',
       value: `after ${own.d} days: ${pts(own.lift)} pts, t ${own.t.toFixed(1)}${own.floored ? ' (counting every call as independent)' : ''} on ${own.n.toLocaleString()} calls`
-        + `${own.dates ? ` made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}${own.d < 90 ? '; the 90-day test is what counts' : ''}`,
+        + `${own.dates ? ` made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}; the rule is kept on partly by how it does on these calls, so this has hindsight in it`
+        + `${own.d < 90 ? '. The 90-day test is what counts' : ''}`,
     });
   } else if (fd) {
     const f = forward.by_days[String(fd)];
@@ -310,9 +313,14 @@ export function headlineNotes(sk) {
   const rt = sk?.realtime || {};
   const by = rt.by_days || {};
   let x = null, d = null;
+  let shown = null;  // with a rule on: the #1 each call actually showed when it was made, at the same checkpoint
   if (H.basis === 'ranker') {
     const own = ruleRealtime(sk);
-    if (own) { x = own; d = own.d; }
+    if (own) {
+      x = own; d = own.d;
+      const a = by[String(d)]?.rules?.['app (current #1)'];
+      if (a && num(a.lift) != null && num(a.n)) shown = { lift: num(a.lift), n: num(a.n), dates: num(a.dates ?? by[String(d)].dates) };
+    }
   } else {
     const ds = Object.keys(by).map(Number).filter((k) => by[String(k)]?.rules?.['app (current #1)']).sort((a, b) => b - a);
     const r = ds.length ? by[String(ds[0])].rules['app (current #1)'] : null;
@@ -329,9 +337,17 @@ export function headlineNotes(sk) {
       first90 = t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
     }
   }
-  const days = x.dates ? ` made on ${x.dates} ${x.dates === 1 ? 'day' : 'days'}` : '';
-  const early = x.dates != null && x.dates < need ? `, too few days to judge yet (we wait for ${need})` : '';
-  const realtime = ` On calls made in real time (no hindsight), ${d} days on: ${pts(x.lift)} pts vs its average idea on ${Number(x.n).toLocaleString('en-US')} calls${days}${early}${first90 ? `; the first 90-day grades arrive ${first90}` : ''}.`;
+  const daysOf = (y) => (y.dates ? ` made on ${y.dates} ${y.dates === 1 ? 'day' : 'days'}` : '');
+  const earlyOf = (y) => (y.dates != null && y.dates < need ? `, too few days to judge yet (we wait for ${need})` : '');
+  const calls = (y) => `${Number(y.n).toLocaleString('en-US')} calls${daysOf(y)}${earlyOf(y)}`;
+  // Today's rule is kept on only while it leads the old way on these same real-time calls (research.live_check), so
+  // its score there is after the fact. The no-hindsight number is the #1 each call showed when it was made (as /review).
+  const realtime = H.basis !== 'ranker'
+    ? ` On calls made in real time (no hindsight), ${d} days on: ${pts(x.lift)} pts vs its average idea on ${calls(x)}${first90 ? `; the first 90-day grades arrive ${first90}` : ''}.`
+    : (shown
+      ? ` On calls made in real time (no hindsight), ${d} days on, the #1 each call showed then led its average idea by ${pts(shown.lift)} pts on ${calls(shown)}. Today's rule scores ${pts(x.lift)} pts on the same calls, but it is kept on partly by how it does on them, so that has hindsight in it.`
+      : ` On calls made in real time, ${d} days on, today's rule scores ${pts(x.lift)} pts vs its average idea on ${calls(x)}, but it is kept on partly by how it does on them, so that has hindsight in it.`)
+      + (first90 ? ` The first 90-day grades arrive ${first90}.` : '');
   return { basis, realtime };
 }
 
@@ -354,7 +370,7 @@ export function forwardWho(sk, forward) {
   });
   let line = `These grade the #1 each call showed when it was made: ${parts.join('; ')}.`;
   if (own) {
-    line += ` Today's #1, ${rankerWho(sk.ranker).name}, scored on the real-time calls: ${pts(own.lift)} pts after ${own.d} days (t ${own.t.toFixed(1)}${own.floored ? ' if every call were independent' : ''}${own.dates ? `, calls made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}), in the table above.`;
+    line += ` Today's #1, ${rankerWho(sk.ranker).name}, scored on the same real-time calls after the fact: ${pts(own.lift)} pts after ${own.d} days (t ${own.t.toFixed(1)}${own.floored ? ' if every call were independent' : ''}${own.dates ? `, calls made on ${own.dates} ${own.dates === 1 ? 'day' : 'days'}` : ''}), in the table above. It is kept on partly by how it does on these calls, so that score has hindsight in it.`;
   }
   return line;
 }

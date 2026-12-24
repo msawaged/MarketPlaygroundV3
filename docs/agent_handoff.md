@@ -5718,3 +5718,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   was passed for no FCC ID; "still choosing the screen"), Maker Starter "Researching", MacroPad "Idea" (was "Designing"
   and claimed a board "we designed"; none exists). Reordered by progress. Added the practice-money line to the Ticker card.
 - Files: site/products/kits/index.html, docs/{agent_handoff.md,hq/status/web.json}.
+
+## 2026-12-23 ~23:30 UTC (Builder, key `builder`): Brain page no longer calls today's rule's real-time score "no hindsight"
+- No new HQ messages (latest #4). Head-to-head block is live and correct (36 calls, 1 call day, waiting for 10 days).
+- Found: the Brain page headline said "On calls made in real time (no hindsight), 30 days on: +1.0 pts" while /review
+  said +0.6 on the same 26 call days. The +1.0 is today's rule (-z_rskew) re-scored on those calls; the rule stays on
+  only while research.live_check finds it beats the old way on them, so that figure has hindsight in it. The +0.6 is the
+  #1 each call actually showed (the clean number /review uses).
+- Now: headline gives the as-shown #1 first, then the rule's score flagged as after the fact; luck card row renamed
+  "Real-time calls, scored after the fact"; forward test note says the same; /methods has one sentence on it.
+- Rounding: luck.js and four Brain page pts() helpers now round half up like /review (0.0055 showed +0.5 on Brain,
+  +0.6 on /review). Display only: picks, grades, gates unchanged.
+- Files: frontend/src/lib/luck.js, luck.test.mjs, components/BrainPage.jsx, MethodsPage.jsx, docs/{agent_handoff.md,hq/status/builder.json}.

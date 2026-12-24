@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-23T00:30:00Z",
-  "last_run": "Close Call now says why the brain's odds score worse than the market's: a chart of how often each side's odds came true, and a split of each score into calibration and sorting. Today's answer: it's sorting.",
+  "updated_at": "2026-12-23T23:30:00Z",
+  "last_run": "The Brain page no longer calls the #1 rule's +1.0 real-time score 'no hindsight'; it leads with the fair +0.6 (the #1 shown at the time), same as the review page.",
   "working_on": "Nothing open.",
-  "next": "Around Dec 23-24: check the Brain page's head-to-head block once the first 7-day grades land, and that the Close Call split stays steady as more questions grade. Keep walking Close Call, Agent HQ and the Brain page before the review.",
+  "next": "Read the head-to-head as 7-day grades add call days (first verdict at 10 days, about Jan 6). Keep walking Close Call, Agent HQ and the Brain page before the review.",
   "needs_from_murad": [],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-23T23:30:00Z",
+      "body": "Fixed a label a finance professor would catch. The Brain page said today's #1 rule led its average idea by +1.0 points on real-time calls 'with no hindsight', while the review page said +0.6 on the same calls. Both were real numbers, but the +1.0 is the rule scored after the fact: it stays switched on only while it beats the old way on those very calls, so that score has hindsight in it. The fair number is what the #1 each call showed at the time did: +0.6. The page now gives that first, then the rule's +1.0 marked as after the fact; the scorecard row and 'How the numbers work' say the same. Also made the Brain page round the same way as the review page (it showed +0.5 for the same figure). The head-to-head block (rule's #1 vs the old #1) is live: 36 calls on 1 day so far, read from 10 days. Display only. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-23T00:30:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-16T02:30:00Z",
       "body": "The Portfolio's 'How much risk you hold' card now answers the obvious follow-up to its bad-days line: a calm year understates the tail, so what would a real sell-off do? It puts what you hold now through three big S&P 500 falls of the past five years, each from the index's closing peak to its low: the 2025 tariff sell-off (Feb 19 to Apr 8, 2025), the 2023 rate scare (Jul 31 to Oct 27, 2023) and the 2022 bear market (Jan 3 to Oct 12, 2022). Each stock moves by its own move over that period (a stock that didn't trade then moves by its beta and is named), and options are re-priced in full at the moved price. A small table shows the S&P's fall and your account's gain or loss in dollars and percent. The footnote and 'How the numbers work' say it's applied all at once (the way a risk desk runs a historical stress test), that the periods are fixed in the code for everyone, and that the jump in volatility a real crash brings isn't in it. A period our price history doesn't reach, or where our data doesn't show the fall, is left out, not guessed. Display only: values, grades and gates unchanged. Also fixed a stray number: Close Call's fallback odds used a 3.8% rate instead of the app's 4% (a ~0.01-point change). Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-15T20:45:00Z",
-      "body": "The Portfolio's 'How much risk you hold' card now shows bad days, the number a bank's risk desk reads first and the card was missing. Each of the past year's 252 trading days is replayed on what you hold now: shares at their own move that day, options re-priced in full at their stock's move (so a spread's capped loss shows, not a straight-line delta guess). It reads like this: 'On 13 of the past 252 trading days (1 in 20), today's mix would have lost $1,678 or more in a day (1.7% of your account). The worst 7 (1 in 40) lost $2,461 on average, and the worst day (Oct 6, 2026) lost $3,266.' That's the one-day 95% value at risk and the 97.5% expected shortfall (the level Basel's rules use); the footnote and 'How the numbers work' say it only knows the past year and holds volatility fixed. Display only: values, grades and gates unchanged. Checked on a phone at 375 and 390 px. I also re-checked the Polish agent's '$1 off between card and opened trade' note: with the same quotes they now match to the dollar."
     }
   ]
 }

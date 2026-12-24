@@ -312,10 +312,12 @@ console.log('scorecard headline follows today\'s #1 ok');
   assert.deepEqual(ruleRealtime(skR), { d: 30, lift: 0.0166, t: 4.83, n: 784, dates: 8, floored: true });
   const live = luckGlance(skR, fwdR).rows.find((r) => r.key === 'live');
   assert.equal(live.mark, 'early');
-  assert.equal(live.value, 'after 30 days: +1.7 pts, t 4.8 (counting every call as independent) on 784 calls made on 8 days; the 90-day test is what counts');
+  assert.equal(live.label, 'Real-time calls, scored after the fact');
+  assert.equal(live.value, 'after 30 days: +1.7 pts, t 4.8 (counting every call as independent) on 784 calls made on 8 days; the rule is kept on partly by how it does on these calls, so this has hindsight in it. The 90-day test is what counts');
   assert.equal(forwardWho(skR, fwdR),
     "These grade the #1 each call showed when it was made: at 7 days, 1,150 of 3,786 were ordered by a ranker that was on then, the rest the old way; all 776 at 30 days were the old way's."
-    + " Today's #1, the research rule “avoid right-skewed stocks”, scored on the real-time calls: +1.7 pts after 30 days (t 4.8 if every call were independent, calls made on 8 days), in the table above.");
+    + " Today's #1, the research rule “avoid right-skewed stocks”, scored on the same real-time calls after the fact: +1.7 pts after 30 days (t 4.8 if every call were independent, calls made on 8 days), in the table above."
+    + " It is kept on partly by how it does on these calls, so that score has hindsight in it.");
   // A rule whose inputs are still filling in on real-time calls: back to the forward test, labeled as shown.
   const skM = { ...skR, realtime: { by_days: { 30: { rules: { [RULE]: { verdict: 'inputs_missing', n: 0 } } } } } };
   assert.equal(ruleRealtime(skM), null);
@@ -525,11 +527,13 @@ console.log('stretch view ok');
   live.realtime.by_days['90'] = { n: 0, status: 'too_few', rules: {} }; // as stored before any 90-day real-time grade
   const N = headlineNotes(live);
   assert.match(N.basis, /^Today's #1, on 2,703 practice calls it never saw\. Practice calls were written this autumn as of past dates, so hindsight can flatter them\.$/);
-  assert.equal(N.realtime, ' On calls made in real time (no hindsight), 30 days on: +1.7 pts vs its average idea on 1,709 calls made on 15 days, too few days to judge yet (we wait for 20); the first 90-day grades arrive Jan 27.');
+  // with a rule on, the no-hindsight number is the #1 each call showed then; the rule's own score is after the fact
+  assert.equal(N.realtime, ' On calls made in real time (no hindsight), 30 days on, the #1 each call showed then led its average idea by +0.6 pts on 1,696 calls made on 15 days, too few days to judge yet (we wait for 20). Today\'s rule scores +1.7 pts on the same calls, but it is kept on partly by how it does on them, so that has hindsight in it. The first 90-day grades arrive Jan 27.');
   // enough call days: no "too few" clause; a 90-day row: no "arrive" date
   const later = JSON.parse(JSON.stringify(live));
   later.realtime.by_days['90'] = { from: '2026-10-28', dates: 25, rules: { [live.ranker.rule]: { n: 3000, dates: 25, lift: -0.004, t: -0.8 } } };
-  assert.equal(headlineNotes(later).realtime, ' On calls made in real time (no hindsight), 90 days on: -0.4 pts vs its average idea on 3,000 calls made on 25 days.');
+  // no as-shown row at that checkpoint: the rule's score alone, still flagged as after the fact
+  assert.equal(headlineNotes(later).realtime, ' On calls made in real time, 90 days on, today\'s rule scores -0.4 pts vs its average idea on 3,000 calls made on 25 days, but it is kept on partly by how it does on them, so that has hindsight in it.');
   // the old way's #1 (ranker off): its own real-time row, our #1 as shown
   const off = JSON.parse(JSON.stringify(live));
   off.ranker.active = false;

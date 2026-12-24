@@ -446,7 +446,7 @@ export default function BrainPage({ viewOnly = false }) {
         {d?.skill?.top && (() => {
           const H = scoreHeadline(d.skill);
           if (!H) return null;
-          const pts = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}`;
+          const pts = (v) => { const x = Math.round(v * 1000) / 10; return `${x >= 0 ? '+' : ''}${x.toFixed(1)}`; }; // rounds half up like lib/luck.js and /review
           return (
             <div className="mt-8">
               <h2 className="text-2xl">How good is it?</h2>
@@ -506,7 +506,7 @@ export default function BrainPage({ viewOnly = false }) {
 
         {d?.skill?.top && (() => {
           const sk = d.skill;
-          const pts = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}`;
+          const pts = (v) => { const x = Math.round(v * 1000) / 10; return `${x >= 0 ? '+' : ''}${x.toFixed(1)}`; };
           // The #1 as stored on practice calls carries look-ahead (d856c72); research rebuilds it point-in-time
           // (ranker.old_pit). When the stored version flatters, the headline tiles show the rebuild (lib/luck.js
           // scoreHeadline) and the stored numbers become the "with the peek" aside.
@@ -932,7 +932,7 @@ export default function BrainPage({ viewOnly = false }) {
         })()}
 
         {d?.skill?.ranker?.confidence?.high?.n > 0 && (() => {
-          const c = d.skill.ranker.confidence, pts = (v) => `${v >= 0 ? '+' : ''}${((v || 0) * 100).toFixed(1)}`;
+          const c = d.skill.ranker.confidence, pts = (v) => `${v >= 0 ? '+' : ''}${(Math.round((v || 0) * 1000) / 10).toFixed(1)}`;
           const top = Math.max(...['high', 'mid', 'low'].map((k) => Math.abs(c[k]?.lift || 0)), 0.005);
           const rows = [['high', 'Most confident'], ['mid', 'In between'], ['low', 'Least confident']];
           // Same rule as research.confidence_backed: the badge is shown only while the top third beats the bottom one.
@@ -964,7 +964,7 @@ export default function BrainPage({ viewOnly = false }) {
         })()}
 
         {d?.forward?.by_days && Object.keys(d.forward.by_days).length > 0 && (() => {
-          const f = d.forward, pts = (v) => { const x = ((v || 0) * 100).toFixed(1); return x === '-0.0' || x === '0.0' ? '0.0' : `${v > 0 ? '+' : ''}${x}`; };
+          const f = d.forward, pts = (v) => { const x = (Math.round((v || 0) * 1000) / 10).toFixed(1); return x === '-0.0' || x === '0.0' ? '0.0' : `${v > 0 ? '+' : ''}${x}`; };
           const day = (iso, plus = 0) => { const t = new Date(`${iso}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + plus); return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
           // Luck is judged on the overlap-honest t (calls made the same days share the same market moves), the
           // same way the scorecard above counts overlap; lift_t (every call independent) is the fallback.

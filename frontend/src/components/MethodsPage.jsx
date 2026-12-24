@@ -117,7 +117,11 @@ export default function MethodsPage() {
           biases: the AI reading them may already know what happened next (hindsight), and they only use companies that
           still trade today (survivorship). Real-time calls were made before the result existed and have neither: a company
           that later stops trading stays in, graded at its last price. The
-          Brain page shows real-time results beside practice ones, and only real-time calls can let a new way of ranking go live.</p>
+          Brain page shows real-time results beside practice ones, and only real-time calls can let a new way of ranking go live.
+          That gate cuts both ways: a rule stays on only while it beats the old way on graded real-time calls, so its own
+          score on those calls is after the fact and has some hindsight in it. The clean real-time numbers are the #1 each
+          call showed when it was made (the live forward test) and the rule's #1 against the old #1 on calls the rule
+          ordered itself (below).</p>
         <p id="h2h" className="scroll-mt-6 font-semibold text-white">The rule's #1 against the old #1</p>
         <p>Since early December a fixed research rule decides which idea is #1. From Dec 15, each call it orders also keeps
           the score our old way gave every idea, so the #1 the old way would have shown can be rebuilt exactly, among ideas
