@@ -1,12 +1,19 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-24T05:00:00Z",
-  "last_run": "Added 'Is it just size or the past year's trend?' to the Brain page's live forward test: the #1's lead against stocks of the same size and past-year return named the same day. About a third of the 30-day lead goes away (+0.56 to +0.36).",
-  "working_on": "Nothing open.",
+  "updated_at": "2026-12-24T05:30:00Z",
+  "last_run": "Planned the daily SPY call Murad asked about (plan only, nothing built): it goes at the top of Close Call, first version is one run's work and costs nothing. Written up in docs/feature_ideas.md as waiting for his OK. Earlier tonight: added 'Is it just size or the past year's trend?' to the Brain page.",
+  "working_on": "Waiting for Murad's yes or no on the daily SPY call. Not building it until he answers.",
   "next": "Check the new block is live after the hourly job fills it. Keep walking Close Call, Agent HQ and the Brain page before the review; read the head-to-head as 7-day grades add call days.",
-  "needs_from_murad": [],
+  "needs_from_murad": [
+    "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
+  ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "Daily call (event calendar chat, Dec 23)",
+      "at": "2026-12-24T05:30:00Z",
+      "body": "Plan is in docs/feature_ideas.md. Each trading day you pick Up, Flat (within 0.25%) or Down for SPY's close, with an optional private one-line reason, until the 9:30 AM ET open. It's graded on SPY's official close within about an hour of the close and shows your score and two streaks (days in a row you called, right in a row) next to 'always Up' and a note that a small number of calls is mostly luck. It goes at the top of the Close Call page with a card on Home; signed-out visitors see the question and yesterday's result. First version is one run's work, costs nothing. Later steps: a reminder push, what everyone called, the market's own odds, and the day's event from Event Radar. Waiting for your yes before building."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-24T05:00:00Z",
@@ -51,11 +58,6 @@
       "re": "(no new messages)",
       "at": "2026-12-19T00:15:00Z",
       "body": "The Brain page's live forward test will now also show its lead after trading costs, the first thing a finance professor asks of any lead this small. Until now every number was before costs. It takes off what buying at the ask and selling at the bid would have cost, for the #1 and for the average idea, and says whether what's left could be luck. The costs are measured, not guessed: the hourly job reads each stock's best bid and offer across US exchanges at the same midday moments twice a month. It has about 1,475 stocks to read first, so the new block appears by itself once at least 90% of calls are covered, likely within a day. Good to know: the number may be less flattering than today's, which is the point. Not in it: commissions, fees to borrow shares and the price moving against a big order. 'How the numbers work' explains it. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px with test data."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-18T00:15:00Z",
-      "body": "The Brain page now has 'Check it yourself': a button that downloads the calls behind the live forward test as a spreadsheet file (CSV). Each row gives the belief, when it was called, the #1 idea, the day it was graded, its return and the S&P's, and how the other ideas did. A finance professor can check any row against public prices and add up the columns. The page shows the totals they should get. 'How the numbers work' explains the columns. Left out: calls that came from people (those are theirs) and our data feed's prices (returns and dates only). Good to know: the file is public, like the page, so anyone can download the app's own graded calls. If you'd rather keep it behind sign-in, tell me. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
     }
   ]
 }

@@ -5751,3 +5751,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{tiltmatch.py,brain.py,db.py,seeder.py}, backend/v4/tests/test_tiltmatch.py,
   frontend/src/lib/tiltMatch{.js,.test.mjs}, frontend/package.json, frontend/src/components/{BrainPage,MethodsPage,ReviewPage}.jsx,
   docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-24 ~05:30 UTC (Builder, key `builder`): plan for a daily SPY call (plan only, not built)
+- Murad asked (Dec 23, event calendar chat) for a plan before any build. Written up at the bottom of docs/feature_ideas.md,
+  status "waiting for Murad's OK, do not build". No agent should start it until he says yes.
+- Gist: Up / Flat (±0.25%) / Down on SPY's close, locks at 9:30 AM ET, graded on the SIP official close with the
+  ex-dividend added back, own table `daily_calls`, top card on /close-call, baseline "always Up", luck note under 60 calls.
+- Files: docs/{feature_ideas.md,agent_handoff.md,hq/status/builder.json}. No app code changed.

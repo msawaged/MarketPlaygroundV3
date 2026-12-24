@@ -1309,3 +1309,69 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   are and never pick a cause the ranges don't support. Questions on the same day share one market move, so iid
   bootstraps would understate the error: resample days. Reporting only: any recalibration that follows must go through
   the existing learning gate unchanged and be written up in brain_upgrades.md.
+
+## 2026-12-24 — "Today's call": guess whether SPY closes up, flat or down, graded after the close (Murad's request)
+
+- **Status:** waiting for Murad's OK, do not build. Planned by the Builder at Murad's request (Dec 23 evening, event
+  calendar chat: "tell me how you plan to do it before you do it"). No agent should start this until Murad says yes;
+  when he does, the Builder builds the first version and marks this "built <date>, <commit>".
+- **The idea:** each trading day, before the open, a signed-in user picks Up, Flat (within 0.25%) or Down for SPY's
+  close and may write one line on why. After the close it is graded; they see a score and streaks, so there is a reason
+  to come back on ordinary days, not only on big ones.
+- **Fit with what exists (checked in the code):**
+  - Close Call (`yesno.py`, `/close-call`) is the same family: a question about one close, graded after it, with a
+    record and an honest "is this luck?" verdict. Daily call belongs on that page, as the top card ("Today's call"),
+    not as a new screen or a new bottom-nav tab. It must not reuse `yesno_calls`: Close Call is two-way, priced from
+    options and opens a practice trade; this is three-way, has no trade and no price. Own table, own endpoints.
+  - My calls (`/my`) is for beliefs and their picks; the daily call only gets a one-line link there later.
+  - The grader (`grader.py`, 12:13 AM ET) grades picks on IEX closes; the daily call grades on SPY's official close
+    instead (below), in its own small phase of the hourly job, so it's graded within about an hour of the close.
+  - Push (`push.py`): there is one web push a day, "Market's open" at 9:35 AM ET, which is after the lock. A reminder
+    before the lock is a later step.
+  - Not a bad fit, with one change from the request: the one-line "why" stays private (shown only to its writer, never
+    on a public page or in the downloadable calls, never fed to the brain), like people's beliefs today.
+- **How it would work (first version):**
+  - **Where:** top of `/close-call` ("Today's call: will SPY close up, flat or down?"), plus a small card on Home linking
+    to it. Three big buttons, an optional 140-character line, then "Locked at 9:30 AM ET".
+  - **Which day / when it locks:** the call is for the next regular session (market._is_session, the NYSE holiday list).
+    It opens when the previous session's close is in (4 pm ET, or 1 pm on an early-close day) and locks at the 9:30 AM
+    ET open; one call per user per session, changeable until the lock. Weekends and holidays: the card names the next
+    session ("Monday, Dec 28"). With trading now close to round the clock (23/5), SPY moves before 9:30, so we store
+    SPY's price when the call was made and show "SPY was already +0.4% in early trading when you called"; the grade is
+    still the full day, previous close to close.
+  - **Grading:** move = today's official close / previous official close - 1, from the consolidated tape (SIP daily bar,
+    free once 15 minutes old; feedcheck.py already reads it). Not the IEX bars: they sit a median 2 bps and up to ~12 bps
+    off the official close, enough to flip calls near the band's edge. On SPY's ex-dividend days (four a year, ~0.3%) the
+    cash dividend is added back, or every ex-day would lean "down". Rounded to 0.01%: Flat if -0.25% <= move <= +0.25%,
+    so an exact 0.25% is Flat; Up above, Down below. Early closes are graded the same way on the 1 pm close. If the close
+    can't be read, the call stays "waiting", never guessed; a session that never happens (sudden closure) voids its calls.
+  - **Score and streaks:** score = calls right / calls graded. "Days in a row" = sessions in a row with a call (a missed
+    trading day breaks it; weekends and holidays don't). "Right in a row" = graded calls in a row that were right.
+  - **Next to a baseline (on the same days the user called):** "always Up" and "same as yesterday's move", plus how
+    often each outcome happened. Below 60 graded calls the card says "Too few calls to tell skill from luck" and shows
+    the range a pure guesser could land in; after that, the user's lead over "always Up" with that range.
+  - **Stored:** new table `daily_calls (id, user_id, session_date, pick up|flat|down, note, spy_at_call, made_at,
+    prev_close, close, move, outcome, graded_at)`, unique on (user_id, session_date). Nothing else changes.
+  - **Signed-out visitor:** sees today's question, yesterday's result ("SPY closed +0.42%: Up") and how often each
+    outcome came in over the last 60 sessions, then "Create a free account to make your call". No calls without an account
+    (a streak needs to know who you are).
+  - **Honest wording:** "Practice only. No money, prizes or rewards. Not investment advice." on the card; /methods gets
+    a short section (band, which close, dividends, baselines, luck range).
+- **Later steps (each its own decision):**
+  1. Reminder push at about 8:45 AM ET to people who turned alerts on and haven't called ("Today's call locks at
+     9:30"), and an "you were right / wrong" push after grading. Same web push as today; opt-in only.
+  2. "What everyone called": after the lock, the share of Up / Flat / Down across players (shown from 20 calls a day).
+  3. The market's own odds of Up / Flat / Down from SPY's same-day options (the Close Call method), as a second
+     baseline. Harder: those options have thin quotes before the open.
+  4. Event of the day from MuLabs Event Radar ("Today: CPI at 8:30 AM ET, Fed decision 2 PM"). It fits, but the demo's
+     list is hard-coded in site/products/event-radar/demo (`E`, ends Mar 31 2027). Do it only with one shared list the
+     Website manager refreshes weekly that the app reads too, and hide the line when the list is out of date.
+- **Size:** first version M (one backend module + table + 3 endpoints + a grading step + the card + tests, one run).
+  Each later step S.
+- **Cost:** none. SPY closes come from the free data plan (SIP with a 15-minute delay), push is free web push, and no AI
+  calls are needed. No new services; tiny memory use.
+- **Risks:** a 0.25% band makes Flat roughly a fifth to a quarter of days, so "always Up" is a strong baseline; we
+  show it so the score isn't flattering. Few calls are mostly luck, so the card never calls anyone skilled early. Streaks
+  can push people to play daily for its own sake: no rewards, no "don't lose your streak!" nagging pushes. The NYSE
+  holiday list in market.py ends with 2027 and needs adding to before then (already true for the rest of the app).
+  Private notes are user text: capped length, plain text only, never shown to others.
