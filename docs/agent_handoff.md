@@ -5776,3 +5776,8 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Left alone on purpose: research.last_final_close / in_session and benchmark.level_before still treat early closes as
   4 pm (grading/research paths; conservative per their docstrings).
 - Files: backend/v4/{practice_options,movers}.py, backend/v4/tests/{test_paper,test_v4}.py, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-24 ~21:00 UTC (Brain weekly upgrade, key `brain`): nothing built
+- Health OK, no new HQ messages (latest #4). Live rule's own real-time calls Dec 7-16: #1 +0.55% vs the other ideas
+  at 7 days (988 calls, 10 dates). NN and lineages wait on 90-day grades (late January); 30-day live_check from ~Jan 14.
+- No code changed. Files: docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}.

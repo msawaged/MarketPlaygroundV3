@@ -1,9 +1,9 @@
 {
  "key": "brain",
- "updated_at": "2026-12-21T21:00:00Z",
- "last_run": "Weekly check. Everything is healthy. The rule that picks the #1 idea has its first full week of its own grades: across 630 calls from Dec 7-11 its #1 beat the belief's other ideas by about 0.4 points after a week, which is what the research predicted. No weak spot to fix, so I changed nothing.",
- "working_on": "Waiting for the head-to-head scorecard (the rule's #1 vs the #1 the app would have shown) to get its first grades, from tomorrow.",
- "next": "Next run: read the head-to-head as it fills in. If the rule's #1 trails the app's old #1 clearly over 10+ days, look into why before the automatic 30-day check in mid-January.",
+ "updated_at": "2026-12-24T21:00:00Z",
+ "last_run": "Weekly check. Everything is healthy. The rule that picks the #1 idea now has 10 days of its own calls graded (Dec 7-16, about 990 calls): its #1 beat the belief's other ideas by about half a point after a week, a bit better than the research predicted. Nothing is clearly going wrong, so I changed nothing.",
+ "working_on": "Waiting for more grades on the head-to-head (the rule's #1 vs the #1 the app would have shown on the same calls). It has its first day so far.",
+ "next": "Next run: read the head-to-head as it fills in, and watch the bullish calls, which are the weaker half. The automatic 30-day check on the rule starts mid-January; the neural net gets new training data from late January.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": [

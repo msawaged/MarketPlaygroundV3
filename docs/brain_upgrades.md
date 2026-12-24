@@ -1347,3 +1347,29 @@ chosen now would muddy its first real record. No job, gate or data path is broke
 **What would count as a win next week.** `skill.realtime.by_days.7.ranker_vs_app.n` > 0 and growing, with `gap`
 positive over the first call dates; the rule's own 7-day lift stays positive as Dec 12-18 calls grade. If the
 bearish-ETF #1s (now +0.01%) turn clearly negative over 100+ calls, that is the first segment to look at.
+
+## 2026-12-24 ~21:00 UTC (weekly) — Nothing built: the live rule's own record now covers 10 call dates and is ahead
+
+**Checked.** Health OK (learning Dec 24 20:21 UTC, grade-and-train Dec 23 22:48 UTC). HQ: no new messages from Murad
+(latest #4, answered). No brain-side "proposed" items in docs/feature_ideas.md (the one open item, the daily SPY call,
+is waiting for Murad's OK and is not the brain's to build). Ranker v2 **on** ("avoid right-skewed stocks"): walk-forward
++1.45% (t 4.96, t_nw 2.90), risk-matched +1.51% (t 5.43), 3 of 4 stretches ahead, CUSUM quiet (the old way's fired),
+decay not clear. Real-time 7-day "app (current #1)" +0.23% over 49 call dates (5,953 calls). NN shadow unchanged
+(11,408 train / 3,299 test rows, lift +0.58%, t 1.21): it still retrains on the same rows because it learns from
+90-day grades, which real-time calls first reach in late January. Lineages: all alive strategists still at live n 0
+for the same reason. Head-to-head on the same calls (`ranker_vs_app`, 7 days): 36 calls, 1 date (Dec 15), gap +0.62%.
+
+**The rule's own calls (read-only SQL, real-time, 7-day, #1 vs the belief's other ideas).** Dec 7-16, 10 call dates,
+988 calls: **+0.55%**, #1 ahead 55.1% of the time. By date: -0.85, -0.37, +0.65, +2.10, +0.06, -0.86, +1.71, +0.24,
++0.84, +0.80 (roughly t 1.4 across dates; positive but not settled). Bearish #1s are the stronger half (ahead 54-72% on
+9 of 10 dates); bullish #1s are mixed (ahead 40-65%) but not negative overall. No segment is clearly losing, so nothing
+to drop or down-weight.
+
+**Why nothing was built.** Same as Dec 21: every lever on real results is waiting on time, not code. The head-to-head
+fills from now on, the 30-day `live_check` (the gate that can switch the rule off) from ~Jan 14, and the NN and
+lineages from late January. The rule is doing what its research said on its own calls; changing how the #1 is chosen
+now would muddy its first real record. No job, gate or data path is broken.
+
+**What would count as a win next week.** `skill.realtime.by_days.7.ranker_vs_app` reaches 5+ dates with `gap`
+positive; the rule's own 7-day lift stays positive as Dec 17-23 calls grade. If bullish #1s turn negative over 300+
+calls while bearish stay ahead, that is the first segment to look at.
