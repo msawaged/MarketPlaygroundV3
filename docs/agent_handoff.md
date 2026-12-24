@@ -5758,3 +5758,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Gist: Up / Flat (±0.25%) / Down on SPY's close, locks at 9:30 AM ET, graded on the SIP official close with the
   ex-dividend added back, own table `daily_calls`, top card on /close-call, baseline "always Up", luck note under 60 calls.
 - Files: docs/{feature_ideas.md,agent_handoff.md,hq/status/builder.json}. No app code changed.
+
+## 2026-12-24 ~16:15 UTC (Murad's event calendar chat): read-only /v4/day_range
+- Murad wants his trading chat on live prices and OK'd this going live. New public GET `/v4/day_range?symbol=SPY` (SPY,
+  QQQ, IWM, DIA only): the session's open/high/low, latest price and `range_pos` (0 = at the low, 1 = at the high), from
+  the snapshot of our stock feed (IEX by default), cached 20 s. After the close it uses the session's own close.
+- Used by a weekday scheduled task ("SPY weak-close check") that keeps a paper score. Please don't remove or rename the
+  route or its fields without updating that task. No screen, pick, grade or gate changed.
+- Files: backend/v4/{market,router}.py, backend/v4/tests/test_day_range.py, docs/agent_handoff.md.

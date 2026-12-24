@@ -746,6 +746,47 @@ def latest_price(symbol: str) -> float:
     return closes[-1]
 
 
+_range_cache: dict = {}
+RANGE_SYMBOLS = ("SPY", "QQQ", "IWM", "DIA")
+RANGE_TTL = 20  # seconds
+
+
+def day_range(symbol: str = "SPY") -> dict:
+    """The latest regular session's open/high/low, the latest price and where that price sits in the day's range
+    (0 = at the low, 1 = at the high). Daily bars and trades come from our stock feed (IEX by default: one exchange,
+    so the high and low can differ from the official ones by a few cents). Index funds only; cached RANGE_TTL seconds."""
+    import time as _t
+    symbol = (symbol or "").upper().strip()
+    if symbol not in RANGE_SYMBOLS:
+        raise MarketDataError("day_range covers " + ", ".join(RANGE_SYMBOLS))
+    hit = _range_cache.get(symbol)
+    if hit and _t.time() - hit[0] < RANGE_TTL:
+        return hit[1]
+    feed = os.getenv("ALPACA_DATA_FEED", "iex")
+    try:
+        r = _session.get(f"{_data_base()}/v2/stocks/{symbol}/snapshot", headers=_headers(), params={"feed": feed}, timeout=8)
+    except requests.RequestException as e:
+        raise MarketDataError(f"snapshot fetch failed for {symbol}: {e}") from e
+    if r.status_code != 200:
+        raise MarketDataError(f"snapshot {symbol}: HTTP {r.status_code}")
+    d = r.json()
+    bar, prev, trade = d.get("dailyBar") or {}, d.get("prevDailyBar") or {}, d.get("latestTrade") or {}
+    if not bar.get("h") or not bar.get("l"):
+        raise MarketDataError(f"no daily bar for {symbol}")
+    day = str(bar.get("t") or "")[:10]
+    open_now = is_open()
+    live = bool(open_now and day == today().isoformat() and trade.get("p"))
+    last = float(trade["p"]) if live else float(bar["c"])  # after hours the session is judged on its own close
+    hi, lo = max(float(bar["h"]), last), min(float(bar["l"]), last)
+    out = {"symbol": symbol, "session": day, "live": live, "market_open": bool(open_now), "open": float(bar["o"]),
+           "high": hi, "low": lo, "last": last, "last_at": trade.get("t") if live else None,
+           "prev_close": float(prev["c"]) if prev.get("c") else None,
+           "range_pos": round((last - lo) / (hi - lo), 4) if hi > lo else None,
+           "feed": feed, "as_of": datetime.now(timezone.utc).isoformat()}
+    _range_cache[symbol] = (_t.time(), out)
+    return out
+
+
 def _index_on_or_before(dates: list[str], d: str) -> int:
     return bisect.bisect_right(dates, d) - 1
 

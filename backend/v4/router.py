@@ -501,6 +501,16 @@ async def practice_exit_quote(user_id: str, position_id: str):
         return {"available": False, "why": "The listed quotes didn't load just now."}
 
 
+@router.get("/day_range")
+async def day_range(symbol: str = "SPY"):
+    """Public, read-only: an index fund's high, low and latest price today, and where it sits in that range."""
+    try:
+        return {"available": True, **await run_in_threadpool(market.day_range, symbol[:10])}
+    except Exception as e:
+        print(f"[v4] day range failed: {e}")
+        return {"available": False, "why": "The price feed didn't load just now, or that symbol isn't covered."}
+
+
 @router.get("/price_check")
 async def price_check(underlying: str, option_type: str, strike: float, expiration: str, pick_id: Optional[str] = None,
                       card_premium: Optional[float] = None, card_vol: Optional[float] = None,
