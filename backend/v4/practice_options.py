@@ -586,8 +586,11 @@ def _now_utc() -> str:
 
 
 def _expiry_close(exp: date) -> datetime:
-    """4pm New York on expiration day, when an expiring trade settles."""
-    return datetime.combine(exp, time(16), tzinfo=market.NY or timezone.utc)
+    """The close on expiration day (New York), when an expiring trade settles: 4pm, or 1pm on an early-close day
+    (market.NYSE_EARLY_CLOSE). Options stop trading at that close, so on Thu 2026-12-24 a 4pm cut-off would have let a
+    trade expiring that day be closed by hand from 1pm to 4pm at after-hours prices, after its settlement price was set."""
+    return datetime.combine(exp, time(13 if exp.isoformat() in market.NYSE_EARLY_CLOSE else 16),
+                            tzinfo=market.NY or timezone.utc)
 
 
 def _aware(ts) -> Optional[datetime]:
@@ -623,7 +626,8 @@ def _expired(legs: list[dict]) -> Optional[date]:
 
 
 def _past_expiry(legs: list[dict]) -> Optional[date]:
-    """The expiration date once its 4pm New York close has passed (the trade can no longer be closed by hand)."""
+    """The expiration date once its New York close (4pm, 1pm on an early close) has passed (the trade can no longer be
+    closed by hand)."""
     exp = _expired(legs)
     if exp and (exp < market.today() or market.now_ny() >= _expiry_close(exp)):
         return exp
@@ -933,7 +937,7 @@ def closed(user_id: str, limit: int = 50) -> list[dict]:
             exps = [l["expiration"] for l in legs if l.get("instrument") == "option"]
             exp = max(exps) if exps else None
             shut, opened = _aware(r["closed_at"]), _aware(r["opened_at"])
-            # expired = settled at (or after) 4pm New York on expiration day; a close earlier that day is a normal close
+            # expired = settled at (or after) the close on expiration day (4pm, 1pm early); a close earlier that day is normal
             expired = bool(exp and shut and shut >= _expiry_close(date.fromisoformat(exp)))
             settle = r["settle_price"] if expired else None
             if expired and settle is None and lookups < 5:  # settled before the price was stored: look it up once

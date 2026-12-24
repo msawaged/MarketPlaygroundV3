@@ -5766,3 +5766,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Used by a weekday scheduled task ("SPY weak-close check") that keeps a paper score. Please don't remove or rename the
   route or its fields without updating that task. No screen, pick, grade or gate changed.
 - Files: backend/v4/{market,router}.py, backend/v4/tests/test_day_range.py, docs/agent_handoff.md.
+
+## 2026-12-24 ~18:40 UTC (Daily polish walk, key `polish`): early-close fixes (1 pm on Dec 24)
+- No new HQ messages (latest #4). Live pages clean at 390x844.
+- practice_options._expiry_close is now 1 pm New York on market.NYSE_EARLY_CLOSE days (4 pm otherwise): a practice
+  trade expiring on an early-close day can no longer be closed by hand / quoted for exit between 1 and 4 pm at
+  after-hours prices. Settlement price (session's official close) unchanged.
+- movers.move_timing ends the session at 1 pm on those days (feed label "before this news" vs "partly before").
+- Left alone on purpose: research.last_final_close / in_session and benchmark.level_before still treat early closes as
+  4 pm (grading/research paths; conservative per their docstrings).
+- Files: backend/v4/{practice_options,movers}.py, backend/v4/tests/{test_paper,test_v4}.py, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

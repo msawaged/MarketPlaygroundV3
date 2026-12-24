@@ -709,6 +709,9 @@ def test_movers_feed_says_when_the_price_move_came_before_the_news(monkeypatch):
     assert movers.move_timing("2026-11-17T12:00:00Z", "2026-11-17") is None       # before the open: all after it
     assert movers.move_timing("2026-11-14T15:00:00Z", "2026-11-17") is None       # an older story
     assert movers.move_timing("", "2026-11-17") is None and movers.move_timing("2026-11-17T16:00:00Z", None) is None
+    # Thu Dec 24 2026 closes at 1 PM ET (18:00 UTC): a 2:30 PM story comes after the whole move, 12:30 PM during it
+    assert movers.move_timing("2026-12-24T19:30:00Z", "2026-12-24") == "before"
+    assert movers.move_timing("2026-12-24T17:30:00Z", "2026-12-24") == "during"
     item = {"headline": "H", "hunch": "x", "created_at": "2026-11-18T07:00:00Z",
             "companies": [{"ticker": "SERV", "direction": "up", "why": "w"}, {"ticker": "GIXI", "direction": "up", "why": "w"}]}
     monkeypatch.setattr(movers, "_stored", lambda: {"items": [item], "built_at": "x", "checked_at": "x", "ai": True})

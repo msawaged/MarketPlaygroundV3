@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-23T18:30:00Z",
- "last_run": "Walked every public page on a phone and the signed-in screens on a test copy: nothing broken or cut off, and the option and portfolio numbers I checked add up. Fixed one thing before the holidays: the Live page's \"Next market grading\" would have said Saturday on Christmas and New Year's Day, as if there were a Friday close; it now skips market holidays and shows the date when the next grading is days away.",
+ "updated_at": "2026-12-24T18:40:00Z",
+ "last_run": "Walked every public page on a phone and the signed-in option screens on a test copy: nothing broken, numbers add up. Fixed two things for today's 1 pm early close: a practice option expiring today could still be closed by hand from 1 to 4 pm at after-hours prices (now it stops at 1 pm, like real options), and news posted after 1 pm today would have said the stock's move was 'partly before this news' when it was all before.",
  "working_on": "Nothing open.",
- "next": "Look at the app on Christmas Eve's early close and the days after (Moving now, Close Call settling, the Live page countdown) and around New Year's.",
+ "next": "Check the app after Christmas: Close Call questions from Dec 24 settling on Monday, the Live page grading times, and the New Year's Day holiday.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": [

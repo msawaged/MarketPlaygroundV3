@@ -4244,3 +4244,27 @@ Monday's close is final". Grading itself is unchanged (display only). Tests: Dec
 Dec 25 -> Tue Dec 29; Thanksgiving -> Sat Nov 28; Jan 1 2027 -> Tue Jan 5.
 Files: backend/v4/brain.py, backend/v4/tests/test_v4.py, frontend/src/components/BrainPage.jsx.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (598 passed).
+
+## 2026-12-24 (~17:25-18:30 UTC = Thu 12:25-1:30 PM ET, the 1 pm early close; fifty-second run for Dec 10-24)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 12 s or less. No new HQ messages
+(latest #4). /live: "Next market grading 11h 48m, Fri 12:13 AM ET, once Thursday's close is final" ✓ (yesterday's fix).
+Close Call teaser AVGO $400 / AMD $490 / TSLA $400 on Wed Dec 30 ✓. Moving now: S&P +0.8% (SPY 734.48 -> 740.13 on
+/v4/day_range = +0.77%) ✓; NVDA +1.1% - 2.5 x 0.8 = -0.9 ✓, AMD -0.3% - 3.3 x 0.8 = -2.9 ✓ (betas from kv_cache).
+Locally (offline server, throwaway SQLite, local-only account) at 375: NVDA Bull Call Spread $185/$220 May 21, 2027:
+$20.02 - $8.24 = $1,178 ✓, max gain $2,322 ✓, breakeven $196.78 ✓; DAL Bear Put Spread $58/$49: $4.19 - $1.03 = $316 ✓,
+max gain $584 ✓, breakeven $54.84 ✓.
+Found 1 (today's early close): practice_options._expiry_close was 4 pm on every expiration day. Today options stop at the
+1 pm close, but a practice trade expiring Dec 24 (Close Call had Dec 24 questions) stayed open by hand from 1 pm to 4 pm:
+"Close" and the exit quote priced it at market.latest_price, which after 1 pm is an after-hours trade, i.e. after its
+settlement price was known. Settlement itself already used the session's official close.
+Changed 1: _expiry_close is 1 pm on market.NYSE_EARLY_CLOSE days (4 pm otherwise), so _past_expiry, close(), the exit
+quote and the "expired" label all cut off at the real close. Settlement price unchanged.
+Found 2: movers.move_timing treated early-close days as a 4 pm close, so a story posted 1-4 pm today would read "partly
+before this news" all holiday weekend, though the whole move was over before it.
+Changed 2: the session ends at 1 pm on NYSE_EARLY_CLOSE days. Display only (feed label).
+Not changed: research.last_final_close / in_session and benchmark.level_before also treat early closes as 4 pm; they feed
+grading and research, so they are left for a deliberate change (their docstrings say the gap can only overstate).
+Files: backend/v4/{practice_options,movers}.py, backend/v4/tests/{test_paper,test_v4}.py.
+Checks: vite build passes, backend tests pass in a fresh venv (610 passed).

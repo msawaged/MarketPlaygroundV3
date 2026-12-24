@@ -892,3 +892,19 @@ def test_apply_split_reverse_and_stock_legs():
     w = po.apply_split(legs, 3, 1000.0, 1100.0, 3.0)        # 3-for-1: 9 contracts of 100 shares at $4
     assert w["contracts"] == 9 and w["legs"][0]["quantity"] == 100 and w["legs"][1]["strike_price"] == 4.0
     assert abs(w["entry_value"] * 9 - 3000.0) < 1e-6
+
+
+def test_an_option_expiring_on_an_early_close_day_stops_at_1pm(monkeypatch):
+    """Thu 2026-12-24 closes at 1 pm ET: options stop trading then, so a trade expiring that day can't be closed by hand
+    from 1 pm to 4 pm at after-hours prices. Ordinary days keep 4 pm."""
+    from datetime import date, datetime
+    from backend.v4 import practice_options as po
+    ny = po.market.NY
+    assert po._expiry_close(date(2026, 12, 24)) == datetime(2026, 12, 24, 13, 0, tzinfo=ny)
+    assert po._expiry_close(date(2026, 12, 23)) == datetime(2026, 12, 23, 16, 0, tzinfo=ny)
+    legs = [{"instrument": "option", "expiration": "2026-12-24"}]
+    monkeypatch.setattr(po.market, "today", lambda: date(2026, 12, 24))
+    monkeypatch.setattr(po.market, "now_ny", lambda: datetime(2026, 12, 24, 13, 30, tzinfo=ny))
+    assert po._past_expiry(legs) == date(2026, 12, 24)
+    monkeypatch.setattr(po.market, "now_ny", lambda: datetime(2026, 12, 24, 12, 30, tzinfo=ny))
+    assert po._past_expiry(legs) is None

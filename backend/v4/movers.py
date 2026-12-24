@@ -870,7 +870,8 @@ def move_timing(created_at: Any, change_day: Any, url: Any = "", text: Any = "")
     'before': the story came out after that session closed, so none of the move can be a reaction to it (live
     2026-11-18 2:50 AM ET: a Wed 7 AM story showed SERV "story helps" next to "-2.8% on Tue"). 'during': it came out
     mid-session, so part of the move came first. None: it came out before the session opened (the whole move is
-    after it) or a time is missing. Early-close days are treated as a 4 PM close.
+    after it) or a time is missing. Early-close days (market.NYSE_EARLY_CLOSE) close at 1 PM: on Thu 2026-12-24 a
+    2:30 PM story would have read "partly before this news" all holiday weekend, though the whole move came first.
 
     The feed's time is when the feed posted the story, which can be days after the news (live Sun 2026-12-13: fiscal.ai
     posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday, and BIRK's Friday drop read "before
@@ -887,7 +888,7 @@ def move_timing(created_at: Any, change_day: Any, url: Any = "", text: Any = "")
         return None
     ny = ZoneInfo("America/New_York")
     opens = datetime(d.year, d.month, d.day, 9, 30, tzinfo=ny)
-    closes = datetime(d.year, d.month, d.day, 16, 0, tzinfo=ny)
+    closes = datetime(d.year, d.month, d.day, 13 if d.isoformat() in market.NYSE_EARLY_CLOSE else 16, 0, tzinfo=ny)
     if t >= closes:
         out = "before"
     elif t > opens:
