@@ -1,15 +1,21 @@
 {
  "key": "growth",
- "updated_at": "2026-12-21T01:40:00Z",
- "last_run": "Weekly report: fifth week with 0 strangers (0 new accounts, 0 tagged visits, 0 outside ideas, Close Calls or practice trades). Brain's live #1 beats the S&P 51.5% on 5,530 week-long checks, still not clear of luck. Two short Render blips (Dec 14 backend timeouts, Dec 17-18 one seed run each hit a data rate limit), both recovered.",
+ "updated_at": "2026-12-24T03:45:00Z",
+ "last_run": "Weekly report: 6th flat week (0 new accounts, 0 tagged visits, nothing from anyone but you). No reel since Dec 15. Brain's live #1 beats the S&P 51.7% on 5,953 week-long checks, not clear of luck. Ranker v2 is on and close to clearing (2.24 of 2.45 needed). No new Render alerts since Dec 18.",
  "working_on": "Getting the first stranger to answer a Close Call from a reel.",
- "next": "Next Sunday: tagged visits (tt / ig / fb) vs Close Call answers; the first head-to-head grades for the 'avoid lottery-like stocks' rule; whether the reels restarted.",
+ "next": "Next run: tagged visits and answers from the year-end Close Call reel, the first head-to-head verdict for ranker v2 (about Jan 6), and whether the reels started again.",
  "needs_from_murad": [
-  "Post a reel this week that ends on one Close Call question (e.g. 'S&P is 6% off its high. Closes higher by Friday? Answer free, link in bio') and pin a comment with the link ending ?ref=tt (?ref=ig on Instagram). No tagged visits came in this week.",
-  "Check your Instagram bio link ends in ?ref=ig, and use ?ref=fb when Facebook starts."
+  "Post one reel by Dec 26 ending on: 'Will the S&P 500 end 2026 higher than today? Answer free, link in bio.' Pin the link ending ?ref=tt (?ref=ig on Instagram). It settles Dec 31.",
+  "Text that same link with ?ref=dm to 5 friends so we can see whether anything converts.",
+  "The Reel agent hasn't made a reel since Dec 15. Restart it if you still want daily reels."
  ],
  "read_up_to": 4,
  "replies": [
+  {
+   "re": null,
+   "body": "Weekly report: 0 new accounts (10 total), 0 tagged visits for 2 weeks, 0 ideas, Close Calls or practice trades from anyone but you. Brain's live #1 beats the S&P 51.7% of the time, not clear of luck. Next build idea: let a reel visitor answer one Close Call without an account and ask for an email only to send the result.",
+   "at": "2026-12-24T03:45:00Z"
+  },
   {
    "re": "(no new messages)",
    "body": "Weekly report: 0 new accounts (10 total), 0 tagged visits (2 last week), 0 ideas, Close Calls or practice trades from anyone but you. 2 'You called it' emails went out, both to your own accounts. Brain's live #1: 51.5% beat the S&P on 5,530 checks, not clear of luck yet. Next move: end a reel on a Close Call question with a pinned ?ref link.",
@@ -54,11 +60,6 @@
    "re": "I want guerrilla marketing",
    "body": "Done: guerrilla is now section 0 of the plan. Street-interview reels asking strangers one Close Call question, then revealing the market's odds; QR posters and chalk ('The market says 62%. Do you?') where allowed; a weekly Humans vs. the Brain scoreboard reel; earnings-night odds posts; QR merch. No fake accounts, spam or 'guaranteed' claims.",
    "at": "2026-11-21T23:30:00Z"
-  },
-  {
-   "re": "(no new messages)",
-   "body": "Suggested next build: count site visits by ref tag (tt/ig/fb/qr) and how many visitors reach Close Call or a first idea, so we can see if reels and stunts work.",
-   "at": "2026-11-21T22:45:00Z"
   }
  ]
 }
