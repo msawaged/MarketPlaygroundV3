@@ -8,6 +8,7 @@ import { request, API_BASE } from '../lib/api';
 import { recordView } from '../lib/record';
 import { afterCostsView } from '../lib/afterCosts';
 import { betaMatchView } from '../lib/betaMatch';
+import { tiltMatchView } from '../lib/tiltMatch';
 import { headToHeadView } from '../lib/headToHead';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
@@ -1066,7 +1067,31 @@ export default function BrainPage({ viewOnly = false }) {
                       </tbody>
                     </table>
                     {BM.verdicts.map((t) => <p key={t} className="mt-2">{t}</p>)}
-                    <p className="mt-2">Before trading costs.{BM.cover} It allows for market risk only, not for leaning on small, cheap or recently rising stocks. <Link to="/methods#beta" className="text-slate-300 underline">How it's worked out</Link></p>
+                    <p className="mt-2">Before trading costs.{BM.cover} It allows for market risk only{tiltMatchView(f.by_days) ? '; size and the past year’s trend are next' : ', not for leaning on small, cheap or recently rising stocks'}. <Link to="/methods#beta" className="text-slate-300 underline">How it's worked out</Link></p>
+                  </div>
+                );
+              })()}
+              {(() => {
+                // "Is it just size or trend?" (tiltmatch.py, reporting only): each idea against stocks of its size and
+                // past-year return that our calls named the same day (a characteristic-matched benchmark).
+                const TM = tiltMatchView(f.by_days);
+                return TM && (
+                  <div className="mt-3 border-t border-slate-700/70 pt-3 text-[11px] text-slate-400">
+                    <div className="text-sm font-bold text-white">Is it just size or the past year's trend?</div>
+                    <p className="mt-1">Over the decades small companies have tended to beat big ones, and stocks that rose over the past year to keep rising for a while, so a #1 that leans on them can look like skill. Here each idea is set against stocks of its size and past-year return that our calls named the same day: we split that day's stocks into thirds by size, each third into thirds by past-year return, and take its group's average return. The lead (the #1 over our average idea) is in points:</p>
+                    <table className="mt-2 w-full text-left tabular-nums">
+                      <thead><tr className="align-bottom text-slate-500">
+                        <th className="py-0.5 pr-2 font-normal">After</th><th className="pr-2 font-normal">Size bet, #1 / avg</th><th className="pr-2 font-normal">Trend bet, #1 / avg</th><th className="pr-2 font-normal">Lead as graded</th><th className="font-normal">Lead matched</th>
+                      </tr></thead>
+                      <tbody className="text-slate-200">
+                        {TM.rows.map((r) => (
+                          <tr key={r.days}><td className="whitespace-nowrap py-0.5 pr-2">{r.days} days</td><td className="whitespace-nowrap pr-2">{r.size}</td><td className="whitespace-nowrap pr-2">{r.trend}</td><td className="pr-2">{r.before}</td><td className="font-bold">{r.after}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="mt-2">{TM.leans} A bet is where the stock ranks among that day's, from −50 to +50, counted + when the call rides it (bullish on a bigger company or a past winner, bearish on a smaller one or a past loser).</p>
+                    {TM.verdicts.map((t) => <p key={t} className="mt-2">{t}</p>)}
+                    <p className="mt-2">Before trading costs.{TM.cover} Size is dollars traded a day, which goes closely with company size. Value (cheap or dear on earnings) isn't in our data, so it isn't matched. <Link to="/methods#tilts" className="text-slate-300 underline">How it's worked out</Link></p>
                   </div>
                 );
               })()}

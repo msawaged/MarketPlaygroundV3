@@ -1,12 +1,17 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-23T23:30:00Z",
-  "last_run": "The Brain page no longer calls the #1 rule's +1.0 real-time score 'no hindsight'; it leads with the fair +0.6 (the #1 shown at the time), same as the review page.",
+  "updated_at": "2026-12-24T05:00:00Z",
+  "last_run": "Added 'Is it just size or the past year's trend?' to the Brain page's live forward test: the #1's lead against stocks of the same size and past-year return named the same day. About a third of the 30-day lead goes away (+0.56 to +0.36).",
   "working_on": "Nothing open.",
-  "next": "Read the head-to-head as 7-day grades add call days (first verdict at 10 days, about Jan 6). Keep walking Close Call, Agent HQ and the Brain page before the review.",
+  "next": "Check the new block is live after the hourly job fills it. Keep walking Close Call, Agent HQ and the Brain page before the review; read the head-to-head as 7-day grades add call days.",
   "needs_from_murad": [],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-24T05:00:00Z",
+      "body": "The Brain page's live forward test now answers the question its market-risk block left open: is the #1's lead just leaning on small companies or on stocks that already rose (momentum)? Each idea is set against stocks of its size and past-year return that our calls named the same day (nine groups: thirds by size, then thirds by past-year return), the benchmark Daniel, Grinblatt, Titman & Wermers use for fund managers. First read on today's data: after 30 days about a third of the lead goes away (+0.56 to +0.36 points), and what's left could still be luck; after 7 days it barely moves (+0.21 to +0.19). The #1 rides the past year's trend more than our average idea does, the likeliest source of that third. Not in it: value (cheap vs dear), which isn't in our data. The block appears by itself once the hourly job has filled in each idea's two numbers, likely within a few hours. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-23T23:30:00Z",
@@ -51,11 +56,6 @@
       "re": "(no new messages)",
       "at": "2026-12-18T00:15:00Z",
       "body": "The Brain page now has 'Check it yourself': a button that downloads the calls behind the live forward test as a spreadsheet file (CSV). Each row gives the belief, when it was called, the #1 idea, the day it was graded, its return and the S&P's, and how the other ideas did. A finance professor can check any row against public prices and add up the columns. The page shows the totals they should get. 'How the numbers work' explains the columns. Left out: calls that came from people (those are theirs) and our data feed's prices (returns and dates only). Good to know: the file is public, like the page, so anyone can download the app's own graded calls. If you'd rather keep it behind sign-in, tell me. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-16T02:30:00Z",
-      "body": "The Portfolio's 'How much risk you hold' card now answers the obvious follow-up to its bad-days line: a calm year understates the tail, so what would a real sell-off do? It puts what you hold now through three big S&P 500 falls of the past five years, each from the index's closing peak to its low: the 2025 tariff sell-off (Feb 19 to Apr 8, 2025), the 2023 rate scare (Jul 31 to Oct 27, 2023) and the 2022 bear market (Jan 3 to Oct 12, 2022). Each stock moves by its own move over that period (a stock that didn't trade then moves by its beta and is named), and options are re-priced in full at the moved price. A small table shows the S&P's fall and your account's gain or loss in dollars and percent. The footnote and 'How the numbers work' say it's applied all at once (the way a risk desk runs a historical stress test), that the periods are fixed in the code for everyone, and that the jump in volatility a real crash brings isn't in it. A period our price history doesn't reach, or where our data doesn't show the fall, is left out, not guessed. Display only: values, grades and gates unchanged. Also fixed a stray number: Close Call's fallback odds used a 3.8% rate instead of the app's 4% (a ~0.01-point change). Checked on a phone at 375 and 390 px."
     }
   ]
 }

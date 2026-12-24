@@ -238,6 +238,13 @@ def _schema() -> list[str]:
             pick_id TEXT PRIMARY KEY,
             beta REAL NOT NULL
         )""",
+        # each graded real-time idea's size (log dollars traded a day) and past-year return as of the call
+        # (tiltmatch.py); NULL = too little price history to say
+        """CREATE TABLE IF NOT EXISTS pick_tilts (
+            pick_id TEXT PRIMARY KEY,
+            ldvol REAL,
+            mom REAL
+        )""",
         "CREATE INDEX IF NOT EXISTS ix_outcomes_graded ON outcomes(graded_at)",
         "CREATE INDEX IF NOT EXISTS ix_outcomes_checkpoint ON outcomes(checkpoint_days)",
         """CREATE TABLE IF NOT EXISTS feedback (

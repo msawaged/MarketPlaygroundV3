@@ -13,7 +13,7 @@ import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-from . import betamatch, costs, db, learning, lineages, market, nn
+from . import betamatch, costs, db, learning, lineages, market, nn, tiltmatch
 
 _cache = {"at": 0.0, "v": None}
 _lock = threading.Lock()
@@ -376,9 +376,9 @@ def _forward() -> dict:
     import math
     rows = db.query(
         """SELECT p.belief_id, p.ticker, p.final_rank, o.checkpoint_days AS d, o.dir_excess AS ex, b.created_at, b.as_of_date, b.source,
-                  p.direction, o.ret, o.spy_ret, x.beta
+                  p.direction, o.ret, o.spy_ret, x.beta, z.ldvol, z.mom
            FROM outcomes o JOIN picks p ON p.id = o.pick_id JOIN beliefs b ON b.id = p.belief_id
-                LEFT JOIN pick_betas x ON x.pick_id = p.id
+                LEFT JOIN pick_betas x ON x.pick_id = p.id LEFT JOIN pick_tilts z ON z.pick_id = p.id
            WHERE b.source <> 'seed_backfill' AND p.direction IN ('bullish', 'bearish')""")
     first = db.query_one("SELECT MIN(created_at) AS t FROM beliefs WHERE source <> 'seed_backfill'") or {}
     out = {"since": str(first.get("t") or "")[:10], "by_days": {}, "by_confidence": {}, "confidence_since": None}
@@ -399,7 +399,7 @@ def _forward() -> dict:
             opened.add(r["belief_id"])
         groups.setdefault((int(r["d"]), r["belief_id"]), []).append((r["final_rank"], float(r["ex"]), r["ticker"], r["beta"],
             None if r["beta"] is None else betamatch.excess(r["direction"], r["ret"], r["spy_ret"], r["beta"]),
-            float(r["spy_ret"])))
+            float(r["spy_ret"]), r["direction"], r["ret"], r["ldvol"], r["mom"]))
         # The call's market day (as_of_date), like the research scorecard's real-time block: a call written on a
         # Saturday rides Monday's market, so counting UTC calendar days read "495 calls on 7 days" beside that
         # block's "499 graded 30 days on ... made on 6 days" for the same calls.
@@ -441,7 +441,7 @@ def _forward() -> dict:
 
     cost = _safe_costs()
     for d in sorted({k[0] for k in groups}):
-        tops, lifts, dts, by_c, bids, names, risk = [], [], [], {}, [], [], []
+        tops, lifts, dts, by_c, bids, names, risk, tilt = [], [], [], {}, [], [], [], []
         for (dd, bid), ideas in groups.items():
             if dd != d or len(ideas) < 2:
                 continue
@@ -455,6 +455,8 @@ def _forward() -> dict:
             dts.append(made.get(bid, ""))
             risk.append({"lift": lift, "day": made.get(bid, ""), "spy": sum(i[5] for i in ideas) / len(ideas),
                          "ideas": [(i[0] == 0, i[3], i[4]) for i in ideas]})
+            tilt.append({"lift": lift, "day": made.get(bid, ""),
+                         "ideas": [(i[0] == 0, i[2], i[6], i[7], i[8], i[9]) for i in ideas]})
             bids.append(bid)
             if bid in conf:
                 by_c.setdefault(conf[bid], ([], [], []))
@@ -481,6 +483,10 @@ def _forward() -> dict:
         level = betamatch.matched(risk, lambda a, b, c: summary(a, b, c, d))
         if level:
             out["by_days"][str(d)]["risk"] = level
+        # ...and against stocks of its size and past-year trend named the same day (tiltmatch.py; reporting only)
+        like = tiltmatch.matched(tilt, lambda a, b, c: summary(a, b, c, d))
+        if like:
+            out["by_days"][str(d)]["tilt"] = like
         if by_c:
             out["by_confidence"][str(d)] = {c: summary(*v, d) for c, v in by_c.items()}
             out["by_confidence"][str(d)]["all"] = summary([x for v in by_c.values() for x in v[0]],

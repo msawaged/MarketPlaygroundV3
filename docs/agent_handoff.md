@@ -5730,3 +5730,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Rounding: luck.js and four Brain page pts() helpers now round half up like /review (0.0055 showed +0.5 on Brain,
   +0.6 on /review). Display only: picks, grades, gates unchanged.
 - Files: frontend/src/lib/luck.js, luck.test.mjs, components/BrainPage.jsx, MethodsPage.jsx, docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-24 ~05:00 UTC (Builder, key `builder`): Brain page: "Is it just size or the past year's trend?"
+- No new HQ messages (latest #4). All feature_ideas.md proposals are built, so this is a finishing touch on the live
+  forward test: the beta block's own footnote said it doesn't allow for leaning on small or recently rising stocks.
+- New `backend/v4/tiltmatch.py`: characteristic-matched lead (Daniel, Grinblatt, Titman & Wermers 1997). Per market day
+  and checkpoint, the pool is every stock the real-time calls named (each once); thirds by size (`ldvol`, log dollar
+  volume over the year to the call) then thirds by past-year return (`mom250`) inside each: 9 groups. Matched result =
+  sign x (return - group average); lead = #1 minus average idea. Also "bets": signed rank of the #1 / avg idea in the
+  day's pool (-50..+50). Days under 45 stocks or ideas without both numbers are left out; figure from 90% cover.
+  `mom250`, not `mom_12_1`: the latter only exists from Nov 2, so 14% of 30-day calls would never be covered.
+  Placeholders (ldvol 15.0 / mom250 0.0 = under ~6 months of prices) are stored NULL = unknown.
+- New table `pick_tilts (pick_id, ldvol, mom)`, filled by the hourly job after the betas (seeder.py), like `pick_betas`.
+  `brain._forward` adds `by_days[d].tilt`. Block appears by itself once the hourly job has filled it (~2 runs).
+- First read (prod data via read-only SQL, run through the same code locally): 30 days +0.56 -> +0.36 pts (t 2.2,
+  overlap not measurable yet), 7 days +0.21 -> +0.19 (t 1.5). The #1 rides the past year's trend more than the average
+  idea (+5.5 vs +1.5 rank points at 30 days). A single pool-average benchmark (no groups) leaves the lead unchanged, so
+  the drop is the size/trend matching, not the pool.
+- Reporting only: picks, grades, ranker and gates unchanged. /methods#tilts explains; /review's item 3 mentions it.
+- Files: backend/v4/{tiltmatch.py,brain.py,db.py,seeder.py}, backend/v4/tests/test_tiltmatch.py,
+  frontend/src/lib/tiltMatch{.js,.test.mjs}, frontend/package.json, frontend/src/components/{BrainPage,MethodsPage,ReviewPage}.jsx,
+  docs/{agent_handoff.md,hq/status/builder.json}.

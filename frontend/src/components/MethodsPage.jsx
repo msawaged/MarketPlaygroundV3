@@ -137,8 +137,22 @@ export default function MethodsPage() {
           from a year of daily returns up to the call, never after it, and is kept between -1 and 4. A stock with under
           about 6 months of prices counts as 1, the plain grade.</p>
         <p>Not in it: the interest earned on (or paid for) the gap between beta and 1, about 0.03 points per 0.1 of beta over
-          30 days at 4%, and other known tilts: small companies, cheap stocks, recent winners. So a matched lead isn't yet
-          proof of skill. It doesn't change any grade or pick.</p>
+          30 days at 4%, and other known tilts: small companies, cheap stocks, recent winners (size and recent winners are
+          matched in the next check). So a matched lead isn't yet proof of skill. It doesn't change any grade or pick.</p>
+        <p id="tilts" className="scroll-mt-6 font-semibold text-white">Matched for size and the past year's trend</p>
+        <p>The next check sets each idea against stocks like it, the way Daniel, Grinblatt, Titman &amp; Wermers (1997) benchmark
+          fund managers. For each market day and checkpoint we take every stock our real-time calls named that day (each once),
+          split them into thirds by size and each third into thirds by past-year return, and use the average return of the
+          idea's group of the nine as its benchmark: the idea's return minus that average, sign flipped for a bearish idea,
+          then the #1 minus the average idea as before. Size is the average dollars traded a day over the year up to the call
+          (from our IEX feed, a slice of all trading, close enough to rank stocks by), which goes closely with company size;
+          past-year return is the last 250 sessions up to the call. Both are as of the call, never after it. A stock with under
+          about 6 months of prices, or a day with fewer than 45 named stocks, isn't matched, and a figure shows only once 90%
+          of calls are.</p>
+        <p>The "bet" columns say where an idea's stock ranks among that day's, from -50 to +50, counted + when the call rides
+          it: bullish on a bigger company or on a past winner, bearish on a smaller one or a past loser. Not in it: value
+          (cheap or dear on earnings or book; we don't keep those), and the benchmark is stocks we named, not the whole market,
+          so it asks whether the #1 beat stocks like it that we also named that day. Reporting only.</p>
         <p id="costs" className="scroll-mt-6 font-semibold text-white">After trading costs</p>
         <p>Grades are before costs. Beside the live forward test, the Brain page also takes off what trading each idea would
           have cost: buying at the ask and selling at the bid (the other way round for a bearish idea) costs the stock's

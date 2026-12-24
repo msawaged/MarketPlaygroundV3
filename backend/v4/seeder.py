@@ -541,6 +541,11 @@ def main() -> None:
             print("idea betas:", json.dumps(betamatch.hourly()))
         except Exception as e:
             print(f"idea betas failed: {e}")
+        try:  # reporting only, like the betas
+            from . import tiltmatch
+            print("idea size and trend:", json.dumps(tiltmatch.hourly()))
+        except Exception as e:
+            print(f"idea size and trend failed: {e}")
         return
     print(json.dumps(run(args.mode, args.n, args.generate, args.years, args.concurrency, args.max_usd, args.model), indent=2))
 

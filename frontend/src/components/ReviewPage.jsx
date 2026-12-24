@@ -24,7 +24,7 @@ const CHECKS = [
     title: 'The live forward test',
     where: 'Brain page, The full scorecard',
     to: '/brain',
-    body: 'Calls made before the result existed, graded 7 and 30 days on against the S&P 500 and against the average idea for the same belief: with overlapping calls counted honestly, matched for each stock\'s beta, after quoted bid/ask costs, and the research rule\'s #1 against the old #1 on the same calls.',
+    body: 'Calls made before the result existed, graded 7 and 30 days on against the S&P 500 and against the average idea for the same belief: with overlapping calls counted honestly, matched for each stock\'s beta and for size and past-year trend, after quoted bid/ask costs, and the research rule\'s #1 against the old #1 on the same calls.',
   },
   {
     title: 'Rebuild it from the file',
