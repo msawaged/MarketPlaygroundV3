@@ -5797,3 +5797,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - /methods: one sentence under the real-time grading paragraph.
 - Files: backend/v4/{market,engine}.py, backend/v4/tests/test_spy_same_moment.py, frontend/src/components/MethodsPage.jsx,
   docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-25 ~02:00 UTC (Murad's organizer chat): no planned prices on mulabs.co
+- Murad asked (Dec 24) to take the planned prices off the website. Removed from Kits, Machines, MuLabs Custom (the
+  planner still builds a list, without prices or a total), Home and Glasses; About and Terms wording matched.
+- Standing rule for the Website manager: don't put planned or estimated prices back. A price appears on the site only
+  when the product is really on sale, or when Murad asks for it.
+- Files: site/{about,terms}/index.html, site/products/{kits,machines,machines/custom,home,glasses}/index.html, docs/agent_handoff.md.
