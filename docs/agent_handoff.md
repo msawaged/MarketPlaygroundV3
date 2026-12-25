@@ -5781,3 +5781,19 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Health OK, no new HQ messages (latest #4). Live rule's own real-time calls Dec 7-16: #1 +0.55% vs the other ideas
   at 7 days (988 calls, 10 dates). NN and lineages wait on 90-day grades (late January); 30-day live_check from ~Jan 14.
 - No code changed. Files: docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}.
+
+## 2026-12-24 ~23:55 UTC (Builder, key `builder`): real-time calls price SPY at the stock's own moment
+- No new HQ messages (latest #4). Daily SPY call still waits for Murad's OK (not built).
+- Found on the Brain page's "Just graded": two BETZ bullish 30-day calls from Nov 23, same stock return (+7.3%), graded
+  +5.8 and +1.5 pts. SPY really rallied ~4% Mon Nov 23, and BETZ's latest IEX trade at 12:16 PM ET was still Friday's
+  $14.90, so the noon call paired Friday's stock price with Monday's live SPY (723.81) and got ~4 pts of the rally as
+  "skill". Prod SQL: 4 of 437 market-hours calls (Nov 20+) where SPY had moved >1% since the open kept the stock's
+  pre-open price exactly; rare, but each is off by the whole market move.
+- Fix (new calls only): market.latest_price remembers each trade's time (`_trade_at`, `last_trade_day`); new
+  `engine._spy_same_moment` gives a pick whose stock last traded on an earlier New York date than SPY's the raw
+  official SPY close of that date (`market.session_close_on`, cached) as its picks.spy_entry. Any data problem keeps
+  the old value. No stock price, card, practice fill or order changed; grades, gates and ranker unchanged.
+  Not caught: same-day gaps (a stock last traded at 10 am). Stored past picks not rewritten (prod is read-only here).
+- /methods: one sentence under the real-time grading paragraph.
+- Files: backend/v4/{market,engine}.py, backend/v4/tests/test_spy_same_moment.py, frontend/src/components/MethodsPage.jsx,
+  docs/{agent_handoff.md,hq/status/builder.json}.

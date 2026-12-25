@@ -726,6 +726,13 @@ def trend_features(symbol: str, as_of: Optional[date] = None) -> dict:
             "mu_flips": t["flips"] / 10.0}
 
 
+# When the trade latest_price last returned for each symbol happened: the trade's own time (ISO, UTC) or, when it fell
+# back to the daily history, that close's date. A thin stock's latest trade on our one-exchange feed can be a day or
+# more old while SPY's is seconds old (BETZ on Mon Nov 23 2026: Friday's $14.90 beside SPY up 4%), so a call's "vs the
+# S&P" grade would mix two moments. last_trade_day lets the engine price SPY at the stock's moment instead.
+_trade_at: dict = {}
+
+
 def latest_price(symbol: str) -> float:
     try:
         r = _session.get(
@@ -735,15 +742,32 @@ def latest_price(symbol: str) -> float:
             timeout=8,
         )
         if r.status_code == 200:
-            p = (r.json().get("trade") or {}).get("p")
+            tr = r.json().get("trade") or {}
+            p = tr.get("p")
             if p:
+                _trade_at[symbol.upper()] = tr.get("t")
                 return float(p)
     except requests.RequestException:
         pass
     dates, closes = daily_closes(symbol)
     if not closes:
         raise MarketDataError(f"no price for {symbol}")
+    _trade_at[symbol.upper()] = dates[-1]
     return closes[-1]
+
+
+def last_trade_day(symbol: str) -> Optional[str]:
+    """New York date (YYYY-MM-DD) of the price latest_price last returned for symbol, or None if unknown."""
+    t = _trade_at.get(symbol.upper())
+    if not t or not isinstance(t, str):
+        return None
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t):
+        return t
+    try:
+        dt = datetime.fromisoformat(t[:19]).replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    return (dt.astimezone(NY) if NY else dt - timedelta(hours=5)).date().isoformat()
 
 
 _range_cache: dict = {}

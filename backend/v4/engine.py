@@ -244,9 +244,11 @@ def process_belief(
     # SPY is priced at the same moment as the picks so the "vs the market" grade compares like with like,
     # whatever hour the belief comes in (before the open, after the close, weekends).
     spy_entry: Optional[float] = None
+    spy_day: Optional[str] = None
     if not backfill:
         try:
             spy_entry = float(market.latest_price("SPY"))
+            spy_day = market.last_trade_day("SPY")
         except Exception:
             spy_entry = None
     cands = interp["candidates"]
@@ -467,7 +469,8 @@ def process_belief(
         rows_picks.append((
             pick_id, belief_id, v["ticker"], pick["name"], v["exposure"], v["direction"], v["rationale"],
             v["rank"], v["score"], v["nn_score"], v["final_score"], final_rank, 1 if shown else 0,
-            v["entry_date"], v["price"], structure, db.dumps(trade), db.dumps(v["features"]), spy_entry,
+            v["entry_date"], v["price"], structure, db.dumps(trade), db.dumps(v["features"]),
+            _spy_same_moment(v["ticker"], spy_entry, spy_day),
             1 if v["info"].get("is_etf") else 0,
         ))
         rows_themes += [(pick_id, t) for t in interp["themes"]]
@@ -808,6 +811,27 @@ def _close_on(symbol: str, d: str) -> Optional[float]:
     import bisect
     i = bisect.bisect_right(dates, d) - 1
     return closes[i] if i >= 0 else None
+
+
+def _spy_same_moment(ticker: str, spy_entry: Optional[float], spy_day: Optional[str]) -> Optional[float]:
+    """SPY's price for a real-time pick, at the moment of the pick's own price. Normally that is spy_entry (both read
+    seconds apart). But a thin stock's latest trade on our feed can be from an earlier session than SPY's (BETZ on
+    Mon Nov 23 2026 at noon: Friday's $14.90, while SPY was up 4% since Friday): then the stock is priced at that
+    session and SPY's live price would grade the call on the S&P's move it never had. Such a pick gets SPY's raw
+    official close of the stock's last trading day instead. Uses only prices from before the call (no look-ahead);
+    any data problem keeps spy_entry. Same-day staleness (a stock last traded at 10 am) is not caught."""
+    if spy_entry is None or not spy_day:
+        return spy_entry
+    day = market.last_trade_day(ticker)
+    if not day or day >= spy_day:
+        return spy_entry
+    try:
+        got = market.session_close_on("SPY", date.fromisoformat(day))
+    except Exception:
+        got = None
+    if not got or not got[1] or got[0] != day:
+        return spy_entry
+    return float(got[1])
 
 
 def _split_since(symbol: str, entry_date: str, entry_price) -> float:

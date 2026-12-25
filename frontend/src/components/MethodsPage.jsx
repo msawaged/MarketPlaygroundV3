@@ -96,7 +96,10 @@ export default function MethodsPage() {
           only: a single stock outmoves the index most of the time, so big-move ideas would look like skill.</p>
         <p>Calls made in real time start from the live price when the call was made, so their grades are price change
           only. Practice calls (below) are graded on the adjusted history, so dividends count. The Brain page's
-          "Same yardstick?" box shows both ways on the same calls.</p>
+          "Same yardstick?" box shows both ways on the same calls. The S&amp;P is priced at the same moment as the stock.
+          If a thinly traded stock's last trade on our feed is from an earlier day (a call at noon Monday that finds only
+          Friday's price), the S&amp;P is set to that day's close too, so the call isn't graded on a market move it never
+          had (from Dec 24, 2026; same-day gaps are not caught).</p>
         <p>A company can stop trading before a checkpoint (bought out, delisted, gone bust). Its idea is then graded at
           its last price, as if the position turned to cash that day, while the S&amp;P runs on to the checkpoint. We
           call a stock stopped once it has had no trade for {v.stoppedWeeks} and our data provider no longer lists it.

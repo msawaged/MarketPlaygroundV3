@@ -1,14 +1,19 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-24T05:30:00Z",
-  "last_run": "Planned the daily SPY call Murad asked about (plan only, nothing built): it goes at the top of Close Call, first version is one run's work and costs nothing. Written up in docs/feature_ideas.md as waiting for his OK. Earlier tonight: added 'Is it just size or the past year's trend?' to the Brain page.",
+  "updated_at": "2026-12-24T23:55:00Z",
+  "last_run": "Real-time calls now price the S&P at the same moment as the stock: a thinly traded stock whose last trade is from an earlier day is paired with the S&P's close of that day, not its live price (BETZ on Nov 23 got 4 points of the market's rally counted as a win).",
   "working_on": "Waiting for Murad's yes or no on the daily SPY call. Not building it until he answers.",
-  "next": "Check the new block is live after the hourly job fills it. Keep walking Close Call, Agent HQ and the Brain page before the review; read the head-to-head as 7-day grades add call days.",
+  "next": "Check new calls' S&P prices after the next trading day (Dec 28). Keep walking Close Call, Agent HQ and the Brain page before the review.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-24T23:55:00Z",
+      "body": "Fixed a grading mismatch a finance professor could spot on the Brain page. Two BETZ calls from Nov 23 had the same stock return but grades of +5.8 and +1.5 points against the S&P. The reason: BETZ trades rarely, so at noon that Monday the latest price our feed had was still Friday's, while the S&P's was live and up 4%. That call got the market's rally counted as a win. From now on, when a stock's last trade is from an earlier day than the S&P's, the call's S&P starting price is that day's official close, so both start at the same moment. It's rare (about 4 in 437 calls where the market moved more than 1% during the day) but each one is off by the whole market move. Past calls are left as they are. 'How the numbers work' says this in one sentence. Stock prices, option cards, practice trades, picks and the research tests are unchanged."
+    },
     {
       "re": "Daily call (event calendar chat, Dec 23)",
       "at": "2026-12-24T05:30:00Z",
@@ -53,11 +58,6 @@
       "re": "(no new messages)",
       "at": "2026-12-19T06:00:00Z",
       "body": "The first after-cost numbers are on the Brain page, and the lead holds up. Buying and selling the #1 would have cost about 0.12% on the 7-day calls and 0.10% on the 30-day ones, almost the same as our average idea, so the #1's lead barely moves: +0.21 points after 7 days and +0.44 after 30, before and after costs. Both could still be luck, as the page says. Against the S&P, costs do bite: the #1's average falls from +0.22% to +0.11% after 7 days, and from +0.78% to +0.68% after 30. Costs are measured for over 99% of calls. I also made the block say how many calls it counts, so its 'before' figure (+0.44) doesn't look at odds with the box above it (+0.5, on all calls)."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-19T00:15:00Z",
-      "body": "The Brain page's live forward test will now also show its lead after trading costs, the first thing a finance professor asks of any lead this small. Until now every number was before costs. It takes off what buying at the ask and selling at the bid would have cost, for the #1 and for the average idea, and says whether what's left could be luck. The costs are measured, not guessed: the hourly job reads each stock's best bid and offer across US exchanges at the same midday moments twice a month. It has about 1,475 stocks to read first, so the new block appears by itself once at least 90% of calls are covered, likely within a day. Good to know: the number may be less flattering than today's, which is the point. Not in it: commissions, fees to borrow shares and the price moving against a big order. 'How the numbers work' explains it. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px with test data."
     }
   ]
 }
