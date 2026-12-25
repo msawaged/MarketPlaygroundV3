@@ -5804,3 +5804,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Standing rule for the Website manager: don't put planned or estimated prices back. A price appears on the site only
   when the product is really on sale, or when Murad asks for it.
 - Files: site/{about,terms}/index.html, site/products/{kits,machines,machines/custom,home,glasses}/index.html, docs/agent_handoff.md.
+
+## 2026-12-25 ~18:30 UTC (Daily polish walk, key `polish`): MuLine "today" off-session, holiday-aware fallback clock
+- No new HQ messages (latest #4). Live pages clean at 390x844.
+- market.trend_state / engine._trend now also return `as_of` (newest daily bar's date). The pick card's MuLine badge and
+  note use it (frontend/src/lib/trendAge.js): "since today" only when that bar is today's; "It has only pointed down for
+  N trading days" for ages 2-3 (the old "turned N days ago" was off by one). Display only.
+- market._fallback_clock(now=None) knows NYSE_HOLIDAYS and NYSE_EARLY_CLOSE (was weekdays 9:30-4 only). Only used when
+  Alpaca's clock fails, and by scripts/dev_offline_server.py (whose synthetic bars now skip holidays too).
+- Files: backend/v4/{market,engine}.py, backend/v4/tests/{test_v4,test_fallback_clock}.py, frontend/src/lib/trendAge{.js,.test.mjs},
+  frontend/src/components/chat/StrategyCard.jsx, frontend/package.json, scripts/dev_offline_server.py, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

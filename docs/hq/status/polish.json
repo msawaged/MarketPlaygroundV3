@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-24T18:40:00Z",
- "last_run": "Walked every public page on a phone and the signed-in option screens on a test copy: nothing broken, numbers add up. Fixed two things for today's 1 pm early close: a practice option expiring today could still be closed by hand from 1 to 4 pm at after-hours prices (now it stops at 1 pm, like real options), and news posted after 1 pm today would have said the stock's move was 'partly before this news' when it was all before.",
+ "updated_at": "2026-12-25T18:30:00Z",
+ "last_run": "Christmas Day walk: every public page works on a phone and the option screens add up. Fixed two holiday slips: the trend label on a pick card said the stock 'only turned down today' when the turn was on Thursday's close (markets are shut today), and the backup market clock, used if our data provider's clock is down, thought the market was open on holidays.",
  "working_on": "Nothing open.",
- "next": "Check the app after Christmas: Close Call questions from Dec 24 settling on Monday, the Live page grading times, and the New Year's Day holiday.",
+ "next": "After the holiday weekend: check Monday's first session (Close Call questions for Dec 30, the Live page grading times) and the New Year's Day holiday.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": [

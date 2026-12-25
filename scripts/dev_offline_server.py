@@ -46,7 +46,7 @@ def _series(sym: str):
     end = market.today()
     d = end - timedelta(days=365 * 5)
     days = [d + timedelta(days=i) for i in range((end - d).days + 1)]
-    days = [x for x in days if x.weekday() < 5]
+    days = [x for x in days if market._is_session(x)]  # no bar on weekends or NYSE holidays, like the real feed
     # Each stock = its beta x SPY's daily shock + its own noise, so betas measured from these prices look real
     # (Portfolio's risk-allowed view, Moving now's "vs S&P at beta"). SPY itself is the market shock.
     mkt = random.Random("SPY-market")

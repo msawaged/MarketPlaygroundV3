@@ -137,7 +137,7 @@ def _trend(ticker: str):
         return None
     if not t:
         return None
-    return {k: t[k] for k in ("dir", "age", "flips", "sma_dir", "sma_age", "sma_flips", "params", "chart", "volume_aware")} | {
+    return {k: t[k] for k in ("dir", "age", "flips", "as_of", "sma_dir", "sma_age", "sma_flips", "params", "chart", "volume_aware")} | {
         "close": round(t["close"], 2), "line": round(t["line"], 2), "dist": round(t["dist"], 4), "slope5": round(t["slope5"], 4)}
 
 

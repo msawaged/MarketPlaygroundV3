@@ -4268,3 +4268,30 @@ Not changed: research.last_final_close / in_session and benchmark.level_before a
 grading and research, so they are left for a deliberate change (their docstrings say the gap can only overstate).
 Files: backend/v4/{practice_options,movers}.py, backend/v4/tests/{test_paper,test_v4}.py.
 Checks: vite build passes, backend tests pass in a fresh venv (610 passed).
+
+## 2026-12-25 (~17:20-18:30 UTC = Fri 12:20-1:30 PM ET, Christmas Day, market closed; fifty-third run for Dec 10-25)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 11 s or less. No new HQ messages
+(latest #4). /live: "Next market grading 3d 11h, Tue, Dec 29, 12:13 AM ET, once Monday's close is final" ✓ (Dec 23 fix).
+Close Call teaser AVGO $400 / AMD $490 / TSLA $400 on Wed Dec 30 ✓; Moving now labels Thursday's moves "on Thu" ✓.
+Locally (offline server, throwaway SQLite, local-only account): NVDA Bull Call Spread $185/$212.50 Apr 16, 2027 (3 months
+-> first monthly at least 90 days out, 112 days) $17.77 - $8.07 = $970 ✓, max gain $1,780 ✓, breakeven $194.70 ✓; DAL
+Bull Call Spread $58/$65 x4 for $1,008: max gain $1,792 ✓, breakeven $60.52 ✓, "moved like $7,584 of the S&P" = 103 x
+$58 x 1.27 ✓; Portfolio "Stocks trade again Sunday 9:00pm ET ... share trades fill Monday 9:30am" ✓.
+Found 1: the MuLine badge said "since today" and the note "It only turned down today" whenever the trend's newest bar
+was its first in that direction, but off-session (weekends, holidays like today, before the open) the newest daily bar is
+the last session's, so on Christmas a turn on Thursday's bar read "today". Also "turned 2 trading days ago" was off by
+one: age counts the turn's own bar, so age 2 means it turned on the bar before the newest.
+Changed 1: market.trend_state returns as_of (the newest bar's date) and engine._trend passes it on. New
+frontend/src/lib/trendAge.js names the day from it: "since today" only when the bar is today's (New York), else "since
+yesterday" / "since Thu" / "since Nov 20"; ages 2-3 read "It has only pointed down for 2 trading days". Cards saved
+before as_of say "1 day" / "on the latest trading day". Trend values, picks and features unchanged (display only).
+Found 2: market._fallback_clock (used whenever Alpaca's clock can't be reached; and always by the offline dev server)
+ignored NYSE holidays and early closes: today it said the market was open at noon, so the practice-options "it opened
+at an estimate, it doesn't wait for the open" note was dropped, and on Dec 24 it would have said open until 4 pm.
+Changed 2: it uses _is_session / NYSE_EARLY_CLOSE (open 9:30-13:00 on early-close days, next_open skips holidays).
+Alpaca's own clock (normal production path) is unchanged. The offline dev server also skips holidays in its synthetic
+bars now, like the real feed.
+Files: backend/v4/{market,engine}.py, backend/v4/tests/{test_v4,test_fallback_clock}.py, frontend/src/lib/trendAge{.js,.test.mjs},
+frontend/src/components/chat/StrategyCard.jsx, frontend/package.json, scripts/dev_offline_server.py.

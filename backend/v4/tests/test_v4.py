@@ -2527,6 +2527,7 @@ def test_trend_state_turns_before_a_plain_average_and_never_looks_ahead(monkeypa
     assert t["dir"] == -1 and t["sma_dir"] == 1                             # MuLine already turned down, SMA 20 not yet
     assert len(t["chart"]["close"]) == len(t["chart"]["line"]) == len(t["chart"]["dates"]) == market.TREND_LOOKBACK
     assert t["chart"]["dates"][-1] == dates[peak + 6]
+    assert t["as_of"] == dates[peak + 6]                                    # the newest bar's date, for "turned today"
     f1 = market.trend_features("XYZ", date.fromisoformat(dates[peak + 6]))
     future = closes[: peak + 7] + [5.0] * (400 - peak - 7)                  # wreck everything after the date
     monkeypatch.setattr(market, "daily_closes", lambda s: (dates, future))

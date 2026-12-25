@@ -84,14 +84,18 @@ def _session_open_dt(d: str) -> datetime:
 _clock_cache: dict = {"at": 0.0, "v": None}
 
 
-def _fallback_clock() -> dict:
-    """Weekdays 9:30-16:00 New York (ignores holidays) when Alpaca's clock can't be reached."""
-    n = now_ny()
-    is_open = n.weekday() < 5 and (n.hour, n.minute) >= (9, 30) and n.hour < 16
+def _fallback_clock(now: Optional[datetime] = None) -> dict:
+    """NYSE sessions 9:30-16:00 New York (13:00 on NYSE_EARLY_CLOSE days, no session on NYSE_HOLIDAYS) when Alpaca's
+    clock can't be reached. Until 2026-12-25 it ignored holidays, so on Christmas Day it called the market open."""
+    n = now or now_ny()
+    if NY and n.tzinfo:
+        n = n.astimezone(NY)
+    close_h = 13 if n.date().isoformat() in NYSE_EARLY_CLOSE else 16
+    is_open = _is_session(n.date()) and (n.hour, n.minute) >= (9, 30) and n.hour < close_h
     d = n.date()
-    if n.weekday() >= 5 or (n.hour, n.minute) >= (9, 30):
+    if not _is_session(d) or (n.hour, n.minute) >= (9, 30):
         d += timedelta(days=1)
-    while d.weekday() >= 5:
+    while not _is_session(d):
         d += timedelta(days=1)
     return {"is_open": is_open, "next_open": _session_open_dt(d.isoformat()).isoformat(), "next_close": None, "source": "fallback"}
 
@@ -696,7 +700,9 @@ def trend_state(symbol: str, as_of: Optional[date] = None, chart: bool = False) 
         return None
     m_dir, m_age, m_flips = dir_turns(dirs)
     s_dir, s_age, s_flips = _turns(s_tail)
-    out = {"dir": m_dir, "age": m_age, "flips": m_flips, "close": px[-1], "line": m_tail[-1],
+    # as_of: the newest bar's date. Off-session (weekend, holiday, before the open) it is the last session's, not
+    # today's, so "turned today" needs it (2026-12-25, polish).
+    out = {"dir": m_dir, "age": m_age, "flips": m_flips, "as_of": dates[i], "close": px[-1], "line": m_tail[-1],
            "dist": px[-1] / m_tail[-1] - 1 if m_tail[-1] else 0.0,
            "slope5": m_tail[-1] / m_tail[-6] - 1 if m_tail[-6] else 0.0,
            "clean": round(efficiency(px[-TREND_N:]), 3), "volume_aware": bool(vv),
