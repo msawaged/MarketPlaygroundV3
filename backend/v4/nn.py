@@ -162,6 +162,8 @@ def make_features(
         "list_age": market.get("list_age", 2.5),
         # change in trading activity: log of the last ~6 months' mean volume over the year ~2-3 years back (research + ranker v2 only; not MODEL_NUMERIC)
         "dvol": market.get("dvol", 0.0),
+        # aggregate volatility risk: 1-month beta to VIXY (dVIX stand-in) beside SPY (research + ranker v2 only; not MODEL_NUMERIC)
+        "vxb": market.get("vxb", 0.0),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),

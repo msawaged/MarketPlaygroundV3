@@ -1,16 +1,10 @@
 {
  "key": "scout",
- "updated_at": "2026-12-22T19:00:00Z",
- "last_run": "Idea 33 got its result: preferring past-year winners whose trading hasn't picked up did a little better than average, but not better than plain trend-following, and not clearly more than luck, so it stays out of the live picks. Added idea 34: avoid the cheapest-priced shares, because a well-known study found people overrate how far low-priced stocks can rise. Proposed a chart for Close Call that shows why the market's odds currently beat the brain's (238 graded questions so far): whether the brain's percentages are off, or whether its numbers just don't tell winners from losers.",
- "working_on": "Waiting for tonight's research run to score idea 34 (it uses data every call already has, so one run is enough).",
- "next": "Next run: record idea 34's result, plus one new idea and one feature proposal.",
+ "updated_at": "2026-12-25T19:30:00Z",
+ "last_run": "Idea 34 got its result, and it surprised: in our calls the cheapest-priced share of a belief did better, not worse, the opposite of the study. It stays out of the live picks (turning an idea around after seeing the answer would be cheating the test). Added idea 35: avoid stocks that tend to rise when market fear jumps, because a well-known study found investors overpay for that kind of 'insurance'. Proposed a one-line 'Why it's #1' note on each pick card: about 3 in 4 recent calls had their #1 chosen by the brain's rule rather than by the AI's story shown on the card, and the card doesn't say so.",
+ "working_on": "Waiting for the research runs to fill in idea 35's numbers for older calls, then to score it.",
+ "next": "Next run: record idea 35's result once its data is complete, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 4,
- "replies": [
-  {
-   "re": 4,
-   "body": "That question is for the website manager, not me; I'm the research scout that tests one stock-picking idea a day and writes up proposals. Nothing for me to do on it.",
-   "at": "2026-12-22T19:00:00Z"
-  }
- ]
+ "replies": []
 }

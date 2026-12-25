@@ -1965,6 +1965,62 @@ def dvol_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"dvol": dvol(vols, i) if i >= 0 and vols else 0.0}
 
 
+VXB_PROXY = "VIXY"  # VIX short-term futures ETF: a traded stand-in for daily VIX changes (Alpaca has no index data)
+
+
+def vxb(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], vdates: list[str],
+        vcloses: list[float], i: int, window: int = 21, min_n: int = 17) -> float:
+    """Aggregate volatility risk (Ang, Hodrick, Xing & Zhang 2006, "The Cross-Section of Volatility and Expected
+    Returns", JF 61(1), 259-299): the stock's beta to innovations in market volatility, from a daily regression over the
+    last month r = b0 + b_mkt * SPY + b_vix * dVIX. Stocks that rise when market volatility jumps are a hedge, and
+    investors accept less for them: the paper's top fifth by b_vix earned 1.04% a month less than the bottom fifth
+    (0.83% FF-3 alpha), weaker with a 3- or 12-month formation window. No VIX index in our feed, so the daily return of
+    VIXY (short-term VIX futures) stands in for dVIX: same sign, different scale, which the within-belief z-score removes.
+    The paper's 1-month window: `window` sessions up to index i, at least `min_n` days matched across all three series
+    (the paper needs 17). Uses only closes up to index i. Returns b_vix clipped to [-3, 3]; 0.0 (neutral) without enough
+    days or with no variation."""
+    if i < 1 or i >= len(closes) or not sdates or not vdates:
+        return 0.0
+    spx = {d: c for d, c in zip(sdates, scloses)}
+    vix = {d: c for d, c in zip(vdates, vcloses)}
+    ys: list[float] = []
+    ms: list[float] = []
+    vs: list[float] = []
+    for k in range(max(1, i - window + 1), i + 1):
+        a, b = closes[k - 1], closes[k]
+        sa, sb = spx.get(dates[k - 1]), spx.get(dates[k])
+        va, vb = vix.get(dates[k - 1]), vix.get(dates[k])
+        if a <= 0 or b <= 0 or not sa or not sb or sa <= 0 or not va or not vb or va <= 0:
+            continue
+        ys.append(b / a - 1.0)
+        ms.append(sb / sa - 1.0)
+        vs.append(vb / va - 1.0)
+    n = len(ys)
+    if n < min_n:
+        return 0.0
+    my, mm, mv = sum(ys) / n, sum(ms) / n, sum(vs) / n
+    smm = sum((m - mm) ** 2 for m in ms)
+    svv = sum((v - mv) ** 2 for v in vs)
+    smv = sum((m - mm) * (v - mv) for m, v in zip(ms, vs))
+    sym = sum((y - my) * (m - mm) for y, m in zip(ys, ms))
+    syv = sum((y - my) * (v - mv) for y, v in zip(ys, vs))
+    det = smm * svv - smv * smv
+    if smm <= 1e-14 or svv <= 1e-14 or det <= 1e-12 * smm * svv:
+        return 0.0
+    b_vix = (smm * syv - smv * sym) / det
+    return max(-3.0, min(3.0, b_vix))
+
+
+def vxb_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"vxb": ...} using closes (stock, SPY and VIXY) up to as_of only. A VIXY or SPY outage raises (enrich then
+    retries the pick later instead of storing a placeholder)."""
+    dates, closes = daily_closes(symbol)
+    sdates, scloses = daily_closes("SPY")
+    vdates, vcloses = daily_closes(VXB_PROXY)
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"vxb": vxb(dates, closes, sdates, scloses, vdates, vcloses, i) if i >= 0 else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -2056,6 +2112,11 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
     j = _index_on_or_before(sdates, d)
     hi252 = max(closes[max(0, i - 251): i + 1])
     vol60 = realized_vol(closes, i, 60)
+    try:  # aggregate volatility risk needs VIXY; on an outage leave it out (research.enrich fills it in later)
+        vdates, vcloses = daily_closes(VXB_PROXY)
+        extra = {"vxb": vxb(dates, closes, sdates, scloses, vdates, vcloses, i)}
+    except Exception:
+        extra = {}
     return {
         "mom20": _ret(closes, i, 20),
         "mom60": _ret(closes, i, 60),
@@ -2091,6 +2152,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "cgo": cgo(closes, daily_volumes(symbol), i),
         "list_age": list_age(dates, i),
         "dvol": dvol(daily_volumes(symbol), i),
+        **extra,
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,
         "rs60": _ret(closes, i, 60) - (_ret(scloses, j, 60) if j >= 60 else 0.0),

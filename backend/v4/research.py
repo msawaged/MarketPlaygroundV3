@@ -100,13 +100,16 @@ FEATS = ("mom20", "mom60", "mom250", "rs60", "dist_high", "vol20", "vol60", "log
          # change in trading activity (Lee & Swaminathan 2000): log of the last ~6 months' mean volume over the year ~2-3
          # years back (high = trading has picked up, which the paper finds lowers later returns)
          "dvol",
+         # aggregate volatility risk (Ang, Hodrick, Xing & Zhang 2006): 1-month daily beta to VIXY returns (a dVIX
+         # stand-in) beside SPY (high = rises when market volatility jumps, a hedge the paper finds earns less)
+         "vxb",
          # MuLine (MuLabs' trend line): which way it points, how far price is from it, how long since it turned, how choppy
          "mu_dist", "mu_slope", "mu_up", "mu_age", "mu_flips")
 # beta is directional: in a bearish call the low-alpha side is the high-beta stock (short it), so -z_beta reads
 # "low beta for longs, high beta for shorts", the betting-against-beta trade in either direction. max5 likewise:
 # lottery stocks tend to lag, so -z_max5 avoids them for longs and shorts them for bearish calls
 DIRECTIONAL = {"mom20", "mom60", "mom250", "rs60", "dist_high", "mom_12_1", "resid_mom", "beta", "max5", "mom_12_7", "mad",
-               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "cgo", "list_age", "dvol", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
+               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "cgo", "list_age", "dvol", "vxb", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
                "mu_dist", "mu_slope", "mu_up"}
 VP_KEYS = ("vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value", "rvol")
 # market regime (same for every idea of a belief, so it only matters through interactions with the styles)
@@ -198,7 +201,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                   OR p.features NOT LIKE '%"corr"%' OR p.features NOT LIKE '%"st"%'
                   OR p.features NOT LIKE '%"atv"%' OR p.features NOT LIKE '%"ltail"%'
                   OR p.features NOT LIKE '%"cgo"%'
-                  OR p.features NOT LIKE '%"list_age"%' OR p.features NOT LIKE '%"dvol"%')""" +
+                  OR p.features NOT LIKE '%"list_age"%' OR p.features NOT LIKE '%"dvol"%'
+                  OR p.features NOT LIKE '%"vxb"%')""" +
         # real-time: whole calls together (a call counts in live_check only once every idea has the input)
         (" ORDER BY p.belief_id, p.id" if realtime else "") + """
            LIMIT ?""", (*params, max(1, limit) * 2))
@@ -212,7 +216,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
             or "hi_age" not in num or "ldvol" not in num or "vov" not in num or "rmom" not in num \
             or "eslope" not in num or "ear" not in num or "acc" not in num or "corr" not in num \
             or "st" not in num or "atv" not in num or "ltail" not in num or "cgo" not in num \
-            or "list_age" not in num or "dvol" not in num
+            or "list_age" not in num or "dvol" not in num or "vxb" not in num
     missing = [r for r in rows if _need(r)]
     todo = missing[:limit]
     done = 0
@@ -284,6 +288,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                 vp.update(market.list_age_features(r["ticker"], d0))
             if "dvol" not in have:
                 vp.update(market.dvol_features(r["ticker"], d0))
+            if "vxb" not in have:
+                vp.update(market.vxb_features(r["ticker"], d0))
         except Exception:
             continue
         f.setdefault("num", {}).update(vp)
@@ -1416,6 +1422,10 @@ def fixed_rules() -> dict:
         # not directional, so the sign flips on the call's direction here; that makes the rule non-linear
         # (rule_weights None): it can be studied but not compete to order the live #1 as written
         "avoid low-priced stocks (z_log_price)": lambda f: (1.0 - 2.0 * f["bearish"]) * f["z_log_price"],
+        # idea log, added 2026-12-25: aggregate volatility risk (Ang, Hodrick, Xing & Zhang 2006) — stocks that rise when
+        # market volatility jumps are a hedge investors overpay for, so they earn less. The stock with the lowest 1-month
+        # beta to VIXY (beside SPY) for a long; vxb is directional, so a bearish call shorts the highest one
+        "aggregate volatility risk (-z_vxb)": lambda f: -f["z_vxb"],
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],

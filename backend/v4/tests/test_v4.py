@@ -9055,6 +9055,73 @@ def test_nominal_price_rule():
     assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3
 
 
+def test_aggregate_volatility_risk_rule_and_enrich_backfill(monkeypatch):
+    # Ang, Hodrick, Xing & Zhang (2006): stocks that rise when market volatility jumps (a hedge) earn less
+    from backend.v4 import market, nn, research
+    import datetime as _dt, random as _r
+    rng = _r.Random(1225)
+    n = 80
+    dates = [(_dt.date(2024, 1, 1) + _dt.timedelta(days=k)).isoformat() for k in range(n)]
+    m = [rng.gauss(0, 0.01) for _ in range(n)]
+    v = [rng.gauss(0, 0.05) for _ in range(n)]
+    def path(rets):
+        out = [100.0]
+        for r in rets[1:]:
+            out.append(out[-1] * (1.0 + r))
+        return out
+    spy, vix = path(m), path(v)
+    stock = path([1.1 * a + 0.4 * b for a, b in zip(m, v)])          # b_mkt 1.1, b_vix 0.4, no noise
+    i = 50
+    assert abs(market.vxb(dates, stock, dates, spy, dates, vix, i) - 0.4) < 1e-9
+    later = stock[:i + 1] + [x * 5 for x in stock[i + 1:]]
+    assert market.vxb(dates, later, dates, spy, dates, vix, i) == market.vxb(dates, stock, dates, spy, dates, vix, i)  # no look-ahead
+    gap = [d for k, d in enumerate(dates) if not (35 <= k <= 45)]
+    assert market.vxb(dates, stock, dates, spy, gap, [vix[dates.index(d)] for d in gap], i) == 0.0  # under 17 matched days
+    assert market.vxb(dates, stock, dates, spy, [], [], i) == 0.0 and market.vxb(dates, stock, dates, spy, dates, vix, -1) == 0.0
+    big = path([1.1 * a + 9.0 * b for a, b in zip(m, v)])
+    assert market.vxb(dates, big, dates, spy, dates, vix, i) == 3.0                                   # clipped
+    assert "vxb" in research.FEATS and "vxb" in research.DIRECTIONAL and "vxb" not in nn.MODEL_NUMERIC
+    rule = research.fixed_rules()["aggregate volatility risk (-z_vxb)"]
+    assert research.rule_inputs(rule) == ["vxb"]
+    assert rule({"z_vxb": -1.0}) > rule({"z_vxb": 1.0})
+    # planted: high vix beta lags (and, for bearish calls, shorting it pays); the rule finds it
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-vx-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            vb = rng.gauss(0, 0.3)
+            ex = -0.05 * vb * (-1 if bear else 1)
+            pid = f"p-vx-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0,
+                        db.dumps({"num": {"vxb": vb}}), q))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.003), asof))
+    r = research.run(data=research.load())["results"]["aggregate volatility risk (-z_vxb)"]
+    assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3
+    # enrich backfills vxb as of each pick's own date only (from SPY and VIXY too), leaving the other features alone
+    series = {"XYZ": (dates, later), "SPY": (dates, spy), "VIXY": (dates, vix)}
+    monkeypatch.setattr(market, "daily_closes", lambda s: series[s])
+    have = {k: 0.5 for k in research.FEATS + research.REG_KEYS if k != "vxb"}
+    asof = dates[i]
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-vxx", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-vxx", "b-vxx", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-vxx", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-vxx'")["features"])["num"]
+    assert abs(num["vxb"] - 0.4) < 1e-9 and {k: num[k] for k in have} == have
+    # a VIXY outage leaves the pick for the next hour instead of storing a placeholder
+    db.execute("UPDATE picks SET features = ? WHERE id = 'p-vxx'", (db.dumps({"num": have}),))
+    series.pop("VIXY")
+    research.enrich(10000)
+    assert "vxb" not in db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-vxx'")["features"])["num"]
+
+
 def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(monkeypatch):
     # live Sun 2026-12-13: fiscal.ai posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday and
     # BIRK's Friday drop read "before this news", though the results (and the drop) were Friday's

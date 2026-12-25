@@ -670,6 +670,7 @@ const INPUT_LABEL = {
   mu_flips: 'how choppy the trend line is', atv: 'last month\'s trading volume vs its usual',
   ltail: 'its worst days over the past year', cgo: 'its price vs what holders paid', list_age: 'how long it has been listed',
   dvol: 'how much its trading has picked up in ~2 years',
+  vxb: 'how it moves when market fear jumps',
   // Same names as the market-mood box on this page (backend "trending" / "crisis" / "calm").
   reg_trend: 'the market mood (steady climb)', reg_crisis: 'the market mood (turbulent)',
   reg_calm: 'the market mood (in between)',

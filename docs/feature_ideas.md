@@ -1375,3 +1375,51 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   can push people to play daily for its own sake: no rewards, no "don't lose your streak!" nagging pushes. The NYSE
   holiday list in market.py ends with 2027 and needs adding to before then (already true for the rest of the app).
   Private notes are user text: capped length, plain text only, never shown to others.
+
+## 2026-12-25 — "Why it's #1": say on the pick card what put this idea first (the brain's rule, not the story)
+- **Area:** app (honesty, learning), with a brain benefit (users can see what the ranker is actually doing).
+- **Status:** proposed.
+- **Problem:** the pick card shows "Why: <the AI's story for the idea>" right under the #1 (StrategyCard.jsx), so it
+  reads as if the story is why the idea came first. Since ranker v2 went live, the order within the user's direction is
+  set by a rule (`research.WEIGHT` 1.0)
+  (now "avoid right-skewed stocks (-z_rskew)", per /v4/brain), not by the story. Read-only prod SQL, real-time calls
+  (seed_news + seed_live) Dec 16-24 with the app's own score stored (`app0`): on **295 of 1,101 calls (27%)** the #1
+  shown was also the idea the app's own score put first in the same direction; on the other ~73% the rule moved a
+  different idea to the top (n ≈ 4.9 ideas per call). In the walk-forward test the rule's #1 matches the app's only
+  25% of the time (`same_as_app` 0.25). Nothing on the card says any of this; the Brain page names the rule, but not
+  per pick. A user who learns "the story was right/wrong" from a #1 the story didn't choose learns the wrong lesson.
+- **Sources:**
+  - Yeomans, Shah, Mullainathan & Kleinberg (2019), "Making sense of recommendations", Journal of Behavioral Decision
+    Making 32(4): https://collaborate.princeton.edu/en/publications/making-sense-of-recommendations/ : a recommender beat
+    friends and family at predicting what people would like, yet people were averse to relying on it, partly because
+    they found the human process easier to understand; the authors conclude accuracy alone isn't enough, recommendations
+    must be understood.
+  - Bansal et al. (2021), "Does the Whole Exceed its Parts? The Effect of AI Explanations on Complementary Team
+    Performance", CHI 2021: https://arxiv.org/abs/2006.14779 : explanations raised the chance people accepted the AI's
+    recommendation *regardless of whether it was right*, without improving team accuracy. So the line must explain
+    honestly and state the rule's limits, not persuade.
+- **Build sketch (S-M, one Builder run):**
+  - `engine.py`, where `rv2` is applied: for the shown picks, store `features.rank_note` = {ranker name, the rule's input
+    key (`research.rule_inputs`), this idea's place on that input among the call's same-direction ideas (1 = what the
+    rule likes most) and how many there were, `moved` = whether the shown #1 differs from the `app0` #1, and that
+    #1's ticker}. Only for a single linear fixed rule; for a learned model or a mix store `{"kind": "learned"}` and
+    say "ordered by a learned model; it has no single reason" (no made-up attributions).
+  - `StrategyCard.jsx`: rename "Why:" to "Why it fits your belief:"; add one line under it, e.g. "Why it's #1: the
+    brain prefers the idea whose recent daily moves were least lottery-like (fewest rare big jumps up). This one was 1st
+    of 5 on that. Without the rule, NVDA would have been first." Plain words from `luck.js` INPUT_LABEL plus a short
+    per-rule sentence. Then the rule's tested record from /v4/brain in the existing style ("in past calls it never saw,
+    its #1 beat the call's average idea by +1.45% over 90 days; on any single call it is often wrong"), linked to
+    /methods. Hidden when the ranker is off (then the app's own score decides and the story line is the honest why).
+  - Data: all already stored per pick (`rskew` etc., `app0`, `rv2`); no new fetch, no model change.
+  - Tests: engine stores the note with the right place / moved flag on a planted call (rule on, rule off, mixed
+    directions, learned model); a node test for the card text.
+- **How we'd know it worked:** every shown #1 while a rule is live carries the line (count in the nightly skew check);
+  on a sample of calls the stated place matches a recomputation from stored features (100%). Behaviour: compare, on
+  calls where `moved` is true, how often people open a practice trade on the #1 vs the AI's own first idea before and
+  after; a jump in taking the #1 with no change in how those #1s grade would be the over-trust Bansal et al. warn of,
+  and a reason to soften the wording.
+- **Risks:** more text on a busy card (one line, collapsible on small screens). The rule can change at a refit, so the
+  line must be built from the live ranker each time, never hard-coded. A mixed ranker blends the app's score with the
+  model (`research.MIX_WEIGHT`), and the user's direction always leads, so "moved" must be computed from the stored
+  scores, not assumed. Explaining can raise trust in a #1 that is still often wrong: the line always carries the record and the
+  "often wrong on a single call" clause. No gate, grade, ranking or real-money behaviour changes.

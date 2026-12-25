@@ -1340,4 +1340,51 @@ the app's (52.9%).
   (-z_rskew)" (+1.45%) and "high vol (z_vol60)" (+1.05%): cheap stocks are volatile, and high vol led in our test period,
   so a negative raw lift with a near-zero risk-matched lift would be volatility again, not price.
 - **Note:** reads only `log_price`, 100% filled, so the first run after deploy is final.
+- **Result (run 2026-12-24 22:59 UTC, n=2,703, `log_price` coverage 100%, not provisional):** clearly the **wrong way
+  round** in our calls: the cheapest share of a belief did *better*, not worse. Raw lift **-1.39%** (beat 48.8%, t -4.31,
+  t_nw -4.31 with the overlap floor on, block t -2.94 on 7 stretches, needs 2.45); risk-matched **-1.18%** (beat 49.4%,
+  t -3.81, t_nw -3.81, block t -3.06). lift_w -1.13% (t -4.35), median call -1.07%: broad, not a few lottery tickets.
+  Behind in all 4 stretches (-1.16%, -1.92%, -0.73%, latest -1.77%). Same #1 as the app 24% of the time and -2.51%
+  behind it where they differ (n_diff 2,065, t -4.47, t_nw -2.87). Not volatility again: "high vol (z_vol60)" is +1.05%
+  raw but only +0.74% risk-matched, while this stays -1.18% after risk matching. So Birru & Wang's premium does not show
+  in our 2024-26 calls; a likely reading is that cheap, speculative names (the period's small-cap themes) ran, which a
+  raw price can't separate from the fitted price the paper uses. **Not a candidate** either way: the rule is non-linear
+  (`rule_weights` None), and its mirror image ("prefer the cheapest share") would clear the luck bar (3.36) on raw t,
+  but choosing a direction after seeing the result is a new idea tested on the same calls, so it is noted here, not
+  added. If someone wants to test it properly, it needs a reason written down first and calls the rule hasn't seen
+  (real-time grades from late January).
+
+### 35. Aggregate volatility risk: avoid the stocks that rise when market fear jumps (Ang, Hodrick, Xing & Zhang)
+- **Added:** 2026-12-25
+- **Source:** Ang, Hodrick, Xing & Zhang (2006), "The Cross-Section of Volatility and Expected Returns", Journal of
+  Finance 61(1), 259-299: https://econpapers.repec.org/RePEc:bla:jfinan:v:61:y:2006:i:1:p:259-299 (NBER working paper:
+  https://www.nber.org/papers/w10852). The paper's first result (idea 13 tested its second, idiosyncratic volatility):
+  stocks with high past sensitivity to daily changes in the VIX are a hedge against market turmoil, and investors
+  accept lower returns for that. Each month, the daily regression r = b0 + b_mkt x market + b_vix x dVIX over the past
+  month (17+ days); the top fifth by b_vix earned **1.04% a month less** than the bottom fifth (-0.83% FF-3 alpha),
+  all significant at 1%. With 3- or 12-month formation windows the effect weakens and loses significance (the betas
+  drift), which the authors read as time-varying exposure.
+- **Why:** no rule asks how a stock behaves when market fear spikes. Beta (idea 4), downside beta (11), coskewness (17)
+  and correlation (26) all read the stock against SPY's own moves; this reads it against changes in market volatility
+  with SPY held fixed: a separate, well-cited risk.
+- **Computed as:** rule `aggregate volatility risk (-z_vxb)`, equal weights. New feature `vxb` = b_vix from the
+  daily regression of the stock's return on SPY's return and VIXY's return over the last 21 sessions up to the pick's
+  own date (at least 17 days matched across all three; the paper's window and minimum), clipped to [-3, 3], 0.0 neutral.
+  `market.vxb` / `vxb_features`; stored for new picks via `market.features` (left out, not zeroed, if VIXY can't be
+  fetched, so enrich fills it later) and `nn.make_features` (not MODEL_NUMERIC); backfilled by `research.enrich` (a
+  VIXY outage skips the pick for the hour, never stores a placeholder). Directional: a bearish call shorts the stock
+  with the highest volatility beta. One extra daily series (VIXY) per process; no real memory cost.
+- **Differences from the paper:** no VIX index in our data feed, so VIXY (short-term VIX futures ETF) daily returns stand
+  in for dVIX: same sign and closely tied day to day, different scale (removed by the within-belief z-score), but VIX
+  futures move less than spot VIX on spikes. The paper sorts the whole market monthly and holds a month; we rank a
+  belief's few ideas and hold ~90 days, longer than the window over which the paper's effect is strongest, so a weaker
+  result is the honest expectation. Value-weighted portfolios in the paper; equal-weight calls here.
+- **What to look at:** raw and risk-matched lift, t, t_nw, block t, lift_w, same_as_app / lift_diff, pos_blocks, and the
+  luck bar (now 67 tries). Read next to "betting against beta (-z_beta)" (-1.82%) and "low idiosyncratic vol
+  (-z_ivol)" (-1.28%): VIX beta and market beta are entangled (a high-beta stock tends to have a negative VIX beta),
+  so a result that mirrors -z_beta with a near-zero risk-matched lift would be market beta again, not volatility risk.
+  Linear, so if it ever cleared the existing bar it could compete through `rule_candidates` like any linear rule
+  (gate untouched).
+- **Note:** until enrich backfills older picks they read 0.0; trust the result once `vxb` is out of `provisional`
+  (needs SPY and VIXY closes only, cheap).
 - **Result:** pending.

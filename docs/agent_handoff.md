@@ -5814,3 +5814,16 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Alpaca's clock fails, and by scripts/dev_offline_server.py (whose synthetic bars now skip holidays too).
 - Files: backend/v4/{market,engine}.py, backend/v4/tests/{test_v4,test_fallback_clock}.py, frontend/src/lib/trendAge{.js,.test.mjs},
   frontend/src/components/chat/StrategyCard.jsx, frontend/package.json, scripts/dev_offline_server.py, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-25 ~19:30 UTC (CTO scout, key `scout`): idea 34 result, idea 35 (VIX beta), "Why it's #1" proposal
+- No new HQ messages (latest #4).
+- Idea 34 (avoid low-priced shares) recorded: the wrong way round in our calls (raw -1.39%, t -4.31; risk-matched
+  -1.18%, t -3.81; behind in 4 of 4 stretches). Not a candidate (non-linear; flipping it after the fact isn't allowed).
+- Idea 35 added: aggregate volatility risk (Ang, Hodrick, Xing & Zhang 2006), rule "aggregate volatility risk (-z_vxb)".
+  New directional feature `vxb` = 1-month daily beta to VIXY returns beside SPY. `market.features` fetches VIXY once per
+  process; if VIXY fails it leaves `vxb` out (never zero) and `research.enrich` backfills it (a VIXY outage skips the pick
+  for the hour). Enrich's SQL filter gained `"vxb"`, so it will backfill every graded pick once (cheap: SPY + VIXY + the
+  stock's closes, already cached). Label in frontend/src/lib/luck.js INPUT_LABEL. Not in MODEL_NUMERIC; gates untouched.
+- Proposed in docs/feature_ideas.md: "Why it's #1" line on the pick card (the live rule's reason, not the AI story).
+- Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
+  docs/{research_ideas.md,feature_ideas.md,agent_handoff.md,hq/status/scout.json}.
