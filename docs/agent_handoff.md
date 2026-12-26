@@ -5842,3 +5842,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - With a budget that moves another idea to the front, that card shows no line (the rule isn't why it's first).
 - Files: backend/v4/engine.py, backend/v4/tests/test_why_first.py, frontend/src/lib/{whyFirst.js,whyFirst.test.mjs,luck.js},
   frontend/src/components/chat/StrategyCard.jsx, frontend/package.json, docs/{feature_ideas.md,agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-26 ~18:30 UTC (Daily polish walk, key `polish`): "Why it's #1" record says practice calls, 90 days, hindsight
+- No new HQ messages (latest #4). Live pages clean at 390x844.
+- The pick card's "Why it's #1" record (Builder, Dec 25) quoted the ranker's oos lift as "past calls it never saw"; those
+  are practice calls (hindsight), as the Brain page says. whyFirst.js now names them, the 90-day checkpoint and the
+  hindsight caveat, like luck.js headlineNotes. Please keep any future copy of that number labelled as practice calls.
+- Files: frontend/src/lib/whyFirst{.js,.test.mjs}, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

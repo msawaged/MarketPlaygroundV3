@@ -28,7 +28,8 @@ export function whyFirstText(w, ticker) {
   let lead = `The brain's research rule${name ? ` ("${name}")` : ''} puts first the idea ${end}. Of the ${w.of} ideas we found going your way, ${ticker} ranked 1st on that.`;
   lead += w.app_first ? ` Without the rule, ${w.app_first} would have been first.` : ' The app\'s own score had it first too.';
   const rec = w.lift != null && w.n > 0
-    ? `On ${Number(w.n).toLocaleString('en-US')} past calls it never saw, the rule's #1 beat the call's average idea by ${pts(Number(w.lift))} pts. It was chosen from many rules we tried, so part of that may be luck, and on any single call it is often wrong.`
+    // the same practice-call record the Brain page shows under "How good is it?" (90-day checkpoint), with its caveat
+    ? `On ${Number(w.n).toLocaleString('en-US')} practice calls it never saw, the rule's #1 beat the call's average idea by ${pts(Number(w.lift))} pts after 90 days. Practice calls were written this autumn as of past dates, so hindsight can flatter them, and the rule was chosen from many we tried, so part of that may be luck. On any single call it is often wrong.`
     : 'It was chosen from many rules we tried, and on any single call it is often wrong.';
   return { lead, record: rec };
 }

@@ -4295,3 +4295,25 @@ Alpaca's own clock (normal production path) is unchanged. The offline dev server
 bars now, like the real feed.
 Files: backend/v4/{market,engine}.py, backend/v4/tests/{test_v4,test_fallback_clock}.py, frontend/src/lib/trendAge{.js,.test.mjs},
 frontend/src/components/chat/StrategyCard.jsx, frontend/package.json, scripts/dev_offline_server.py.
+
+## 2026-12-26 (~17:25-18:30 UTC = Sat 12:25-1:30 PM ET, market closed; fifty-fourth run for Dec 10-26)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 18 s or less (/trending slowest).
+No new HQ messages (latest #4). /live: "Next market grading 2d 11h, Tue, Dec 29, 12:13 AM ET, once Monday's close is
+final" ✓. Close Call AVGO $400 / AMD $490 / TSLA $400 on Wed Dec 30 ✓. Checked three CARZ 7-day grades on /live
+(+3.3, +3.1, +0.2 pts, same day): same stale CARZ entry $83.48, different SPY entries (696.18 = Dec 16 close for the
+pre-open calls, 715.47 / 717.22 intraday) - consistent, not a bug. Locally (offline server, throwaway SQLite,
+local-only account) at 375: DAL Bear Put Spread $58/$48 Jul 16, 2027 (6 months -> first monthly at least 6 months out,
+202 days ✓): $4.75 - $1.20 = $355 ✓, max gain $645 ✓, breakeven $54.45 ✓; NVDA $1,000 shares = 5.4054 sh at $185 ✓.
+Found 1 (yesterday's new "Why it's #1" line on the pick card): its record read "On 2,703 past calls it never saw, the
+rule's #1 beat the call's average idea by +1.5 pts". Those 2,703 are practice calls written this autumn as of past dates
+(ranker oos, the 90-day number on the Brain page), which the Brain page labels "practice calls ... hindsight can flatter
+them" and "not clear of luck yet" (luck.js even notes the old "past calls it never saw" wording was retired there). The
+card brought back the unlabelled version, with no checkpoint.
+Changed 1: frontend/src/lib/whyFirst.js record now says "On 2,703 practice calls it never saw, the rule's #1 beat the
+call's average idea by +1.5 pts after 90 days. Practice calls were written this autumn as of past dates, so hindsight can
+flatter them, and the rule was chosen from many we tried, so part of that may be luck. On any single call it is often
+wrong." Test updated. Display only; no ranking, gate or grade change.
+Files: frontend/src/lib/whyFirst{.js,.test.mjs}.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (622 passed).

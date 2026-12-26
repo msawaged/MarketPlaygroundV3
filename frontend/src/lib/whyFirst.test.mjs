@@ -4,7 +4,7 @@ import { whyFirstText } from './whyFirst.js';
 const base = { kind: 'rule', rule: 'avoid right-skewed stocks (-z_rskew)', input: 'rskew', favours: 'low', place: 1, of: 5, app_first: 'NVDA', lift: 0.0145, n: 2703 };
 const t = whyFirstText(base, 'AMD');
 assert.equal(t.lead, 'The brain\'s research rule ("avoid right-skewed stocks") puts first the idea whose daily moves over the past 3 months had the fewest rare big jumps up (the least lottery-like). Of the 5 ideas we found going your way, AMD ranked 1st on that. Without the rule, NVDA would have been first.');
-assert.equal(t.record, 'On 2,703 past calls it never saw, the rule\'s #1 beat the call\'s average idea by +1.5 pts. It was chosen from many rules we tried, so part of that may be luck, and on any single call it is often wrong.');
+assert.equal(t.record, 'On 2,703 practice calls it never saw, the rule\'s #1 beat the call\'s average idea by +1.5 pts after 90 days. Practice calls were written this autumn as of past dates, so hindsight can flatter them, and the rule was chosen from many we tried, so part of that may be luck. On any single call it is often wrong.');
 
 // bearish end, the app agreed
 const b = whyFirstText({ ...base, favours: 'high', app_first: null }, 'XLE');

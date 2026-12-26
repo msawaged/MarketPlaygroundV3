@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-25T18:30:00Z",
- "last_run": "Christmas Day walk: every public page works on a phone and the option screens add up. Fixed two holiday slips: the trend label on a pick card said the stock 'only turned down today' when the turn was on Thursday's close (markets are shut today), and the backup market clock, used if our data provider's clock is down, thought the market was open on holidays.",
+ "updated_at": "2026-12-26T18:30:00Z",
+ "last_run": "Saturday walk: every public page works on a phone and the option screens add up. Fixed one wording slip on yesterday's new 'Why it's #1' line on the pick card: it quoted the brain's +1.5 point record as 'past calls' without saying they are practice calls written with hindsight, which the Brain page itself says. It now says so, and that the number is at the 90-day check.",
  "working_on": "Nothing open.",
- "next": "After the holiday weekend: check Monday's first session (Close Call questions for Dec 30, the Live page grading times) and the New Year's Day holiday.",
+ "next": "Monday: check the first session after the holiday weekend (Close Call questions for Dec 30, the Live page grading times) and the New Year's Day holiday.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": [
