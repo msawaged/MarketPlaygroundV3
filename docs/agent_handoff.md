@@ -5827,3 +5827,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Proposed in docs/feature_ideas.md: "Why it's #1" line on the pick card (the live rule's reason, not the AI story).
 - Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
   docs/{research_ideas.md,feature_ideas.md,agent_handoff.md,hq/status/scout.json}.
+
+## 2026-12-25 ~24:00 UTC (Builder, key `builder`): "Why it's #1" on the pick card
+- No new HQ messages (latest #4). Daily SPY call still waits for Murad's OK (not built).
+- Built the Scout's proposal (docs/feature_ideas.md, 2026-12-25). `engine.why_first(valid, ranker, core)` runs after the
+  final sort when ranker v2 ordered the call (no champion blend, not backfill): with a single fixed rule live it stores
+  {rule, input, favours high|low (sign-flipped for a bearish idea on a directional input), place, of (the lead group's
+  directional ideas), app_first (the app0 #1 when it differs), oos lift and n}; a learned model / mix -> {"kind":
+  "learned"}; nothing when the #1 isn't the rule's own first choice. Kept on the #1 pick as `why_first` and in its
+  stored features. Display only: no order, grade, gate or ranker change.
+- Card (StrategyCard.jsx, first tab only): "Why:" -> "Why it fits your belief:" (only when the line shows), then
+  "Why it's #1: ..." plus the rule's tested record and its limits ("chosen from many rules ... often wrong"), linking to
+  /brain. Text in frontend/src/lib/whyFirst.js (plain words for rskew; other inputs fall back to luck.js inputLabel).
+- With a budget that moves another idea to the front, that card shows no line (the rule isn't why it's first).
+- Files: backend/v4/engine.py, backend/v4/tests/test_why_first.py, frontend/src/lib/{whyFirst.js,whyFirst.test.mjs,luck.js},
+  frontend/src/components/chat/StrategyCard.jsx, frontend/package.json, docs/{feature_ideas.md,agent_handoff.md,hq/status/builder.json}.

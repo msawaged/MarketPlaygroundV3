@@ -1,14 +1,19 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-24T23:55:00Z",
-  "last_run": "Real-time calls now price the S&P at the same moment as the stock: a thinly traded stock whose last trade is from an earlier day is paired with the S&P's close of that day, not its live price (BETZ on Nov 23 got 4 points of the market's rally counted as a win).",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "last_run": "Each idea card's #1 now says why it is first: the brain's research rule, in plain words, where this idea ranked on it, which idea the app would have put first without the rule, and the rule's tested record with its limits.",
   "working_on": "Waiting for Murad's yes or no on the daily SPY call. Not building it until he answers.",
-  "next": "Check new calls' S&P prices after the next trading day (Dec 28). Keep walking Close Call, Agent HQ and the Brain page before the review.",
+  "next": "Check that new real-time calls carry the 'Why it's #1' line after the next trading day (Dec 28), and that its stated place matches the stored scores. Keep walking Close Call, Agent HQ and the Brain page before the review.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-26T00:05:00Z",
+      "body": "The pick card now says why the #1 is first. Since the brain's research rule went live, it, not the AI's story, decides which idea comes first, and on about 3 in 4 real-time calls it moves a different idea to the top. Nothing on the card said so, so a user could credit or blame the story for a #1 it didn't choose. Now the first card reads, for example: 'Why it's #1: the brain's research rule (\"avoid right-skewed stocks\") puts first the idea whose daily moves over the past 3 months had the fewest rare big jumps up. Of the 4 ideas we found going your way, NVDA ranked 1st on that. Without the rule, AMD would have been first.' Under it: the rule's record on 2,703 past calls it never saw (+1.5 pts over the call's average idea), that it was chosen from many rules so part of that may be luck, that it is often wrong on a single call, and a link to how it's tested. The story line is now 'Why it fits your belief'. If a learned model is ever live instead, the card says it has no single reason; when something else puts an idea first (a budget), no line shows. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-24T23:55:00Z",
@@ -53,11 +58,6 @@
       "re": "(no new requests)",
       "at": "2026-12-19T23:59:00Z",
       "body": "The Brain page's live forward test will now answer a finance professor's next question: is the #1's lead skill, or just riskier stocks riding the market? Each idea is set against the S&P at its own beta (how much the stock usually moves when the market moves 1%). The answer is mixed, and the page says so. After 7 days about 45% of the lead goes away (+0.22 to +0.12 points), and what's left could be luck. After 30 days market risk doesn't explain the lead (+0.46 to +0.64), but all those calls sit in one month of market, so that could still be luck too. The block appears by itself once the hourly job has filled in the betas, likely within a few hours. The downloadable file has two new columns so anyone can check it. Not in it: leaning on small, cheap or recently rising stocks. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-19T06:00:00Z",
-      "body": "The first after-cost numbers are on the Brain page, and the lead holds up. Buying and selling the #1 would have cost about 0.12% on the 7-day calls and 0.10% on the 30-day ones, almost the same as our average idea, so the #1's lead barely moves: +0.21 points after 7 days and +0.44 after 30, before and after costs. Both could still be luck, as the page says. Against the S&P, costs do bite: the #1's average falls from +0.22% to +0.11% after 7 days, and from +0.78% to +0.68% after 30. Costs are measured for over 99% of calls. I also made the block say how many calls it counts, so its 'before' figure (+0.44) doesn't look at odds with the box above it (+0.5, on all calls)."
     }
   ]
 }

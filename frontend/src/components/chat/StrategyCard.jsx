@@ -17,6 +17,7 @@ import RealMoneySheet from './RealMoneySheet';
 import PriceCheck from './PriceCheck';
 import StrategyGuide from './StrategyGuide';
 import { shortName } from '../../lib/text';
+import { whyFirstText } from '../../lib/whyFirst';
 import { expiryNote } from '../../lib/prefs';
 import { publicOrigin, publicHost } from '../../lib/native';
 import { volTitle, volTiles, volMoveLine, volCompare, volStance, grossVega, VOL_NOTE } from '../../lib/volContext';
@@ -215,6 +216,8 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   const [busy, setBusy] = useState(false);
   const [useAlt, setUseAlt] = useState({}); // pick_id -> true when showing the other version
   const basePick = picks[idx];
+  // only on the first card: the ranker's reason applies to the #1 it ordered (engine.why_first)
+  const why1 = idx === 0 && basePick ? whyFirstText(basePick.why_first, basePick.ticker) : null;
   const pick = basePick && useAlt[basePick.pick_id] && basePick.alt
     ? { ...basePick, structure: basePick.alt.structure, trade: basePick.alt.trade, structure_reason: '' }
     : basePick;
@@ -452,7 +455,15 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
             </div>
           </div>
 
-          <p className="text-sm text-slate-300 leading-relaxed"><span className="text-slate-500">Why: </span>{pick.rationale}</p>
+          <p className="text-sm text-slate-300 leading-relaxed"><span className="text-slate-500">{why1 ? 'Why it fits your belief: ' : 'Why: '}</span>{pick.rationale}</p>
+
+          {why1 && (
+            <div className="text-sm text-slate-300 leading-relaxed -mt-2">
+              <span className="text-slate-500">Why it's #1: </span>{why1.lead}
+              <span className="block mt-1 text-xs text-slate-400">{why1.record}{' '}
+                <button onClick={() => navigate('/brain')} className="underline text-slate-300">How it's tested</button></span>
+            </div>
+          )}
 
           <p className="text-sm text-slate-300 leading-relaxed -mt-2"><span className="text-slate-500"><Term k="fit">Fit with your belief</Term>: </span>{fit}%</p>
 

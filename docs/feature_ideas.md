@@ -1378,7 +1378,7 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 
 ## 2026-12-25 — "Why it's #1": say on the pick card what put this idea first (the brain's rule, not the story)
 - **Area:** app (honesty, learning), with a brain benefit (users can see what the ranker is actually doing).
-- **Status:** proposed.
+- **Status:** built 2026-12-25, see git log "Why it's #1" (Builder).
 - **Problem:** the pick card shows "Why: <the AI's story for the idea>" right under the #1 (StrategyCard.jsx), so it
   reads as if the story is why the idea came first. Since ranker v2 went live, the order within the user's direction is
   set by a rule (`research.WEIGHT` 1.0)

@@ -358,6 +358,14 @@ def process_belief(
     def _leads(v):
         return 1 if core not in ("bullish", "bearish") or v.get("direction") == core else 0
     valid.sort(key=lambda v: (_leads(v), v["final_score"]), reverse=True)
+    if rv2 and not raw and valid and not backfill:
+        try:
+            note = why_first(valid, research.ranker() or {}, core)
+            if note:
+                valid[0]["why_first"] = note
+                valid[0]["features"]["why_first"] = note  # kept with the pick, so the stated place can be re-checked
+        except Exception as e:
+            print(f"[engine] why_first: {e}")
 
     # How sure the live ranker is about the #1 idea: its score minus the belief's average, against the walk-forward
     # cuts for that model (thirds). In the walk-forward test the most confident third beat the S&P far more often.
@@ -461,6 +469,7 @@ def process_belief(
             "nn_score": None if v["nn_score"] is None else round(v["nn_score"], 4),
             "track_record": v["track"], "shown": shown, "alt": alt,
             "confidence": confidence if final_rank == 0 else "",
+            "why_first": v.get("why_first") if final_rank == 0 else None,
             "budget": strategy.size_for_budget(trade, float(v["price"]), prefs["budget_usd"]) if prefs.get("budget_usd") else None,
             "levels": None if backfill else _levels(v["ticker"]),
             "trend": None if backfill or not shown else _trend(v["ticker"]),
@@ -506,6 +515,46 @@ def process_belief(
     db.executemany("INSERT INTO pick_themes (pick_id, theme) VALUES (?,?)", rows_themes)
 
     return _legacy_shape(base, interp, picks_out, model_id, w)
+
+
+def why_first(valid: list[dict], rk: dict, core: str) -> dict | None:
+    """What put the shown #1 first, for the pick card's "Why it's #1" line (docs/feature_ideas.md, 2026-12-25).
+
+    Only facts read from this call's own stored scores, never assumed: with a single fixed research rule live (kind
+    "rule", one input), the #1's place on the rule among the lead group's ranked ideas (1 = what the rule likes most),
+    how many there were, and the idea the app's own score (app0, before the rule) would have put first when that
+    differs. A learned model or a mix has no single reason: {"kind": "learned"}. None when the #1 isn't one the
+    ranker ordered (a 'volatile' idea, or a lead group of one), or when it isn't the rule's own first choice (then the
+    rule isn't the reason it's first and the line would mislead). Display only; changes no order or grade."""
+    if not valid or not rk or not rk.get("active"):
+        return None
+    top = valid[0]
+    def _lead(v):
+        return core not in ("bullish", "bearish") or v.get("direction") == core
+    group = [v for v in valid if _lead(v) and "rv2" in v and research.directional(v.get("direction"))]
+    if top not in group or len(group) < 2:
+        return None
+    if rk.get("kind") != "rule" or rk.get("mix") or len(rk.get("keys") or []) != 1:
+        return {"kind": "learned"}
+    key = str(rk["keys"][0])
+    place = 1 + sum(1 for v in group if v["rv2"] > top["rv2"] + 1e-12)
+    if place != 1:
+        return None
+    app_first = max(group, key=lambda v: v["features"].get("app0", v.get("final_score", 0.0)))
+    w = float((rk.get("w") or [1.0])[0])
+    oos = rk.get("oos") or {}
+    name = str(rk.get("model") or "")
+    inp = key[2:] if key.startswith("z_") else key
+    # which end of the raw input the rule favours for THIS idea: a directional input is sign-flipped for a bearish
+    # idea before the rule reads it (research.score_candidates), so "least right-skewed" to buy is "most" to bet against
+    flip = -1 if (inp in research.DIRECTIONAL and str(top.get("direction")).lower() == "bearish") else 1
+    return {
+        "kind": "rule", "rule": name[5:] if name.startswith("rule:") else name,
+        "input": inp, "favours": "high" if w * flip > 0 else "low",
+        "direction": top.get("direction"), "place": place, "of": len(group),
+        "app_first": None if app_first is top else app_first["ticker"],
+        "lift": oos.get("lift"), "n": oos.get("n"),
+    }
 
 
 _FLIP = {"bullish": "bearish", "bearish": "bullish"}

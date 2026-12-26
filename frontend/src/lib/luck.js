@@ -676,6 +676,11 @@ const INPUT_LABEL = {
   reg_calm: 'the market mood (in between)',
 };
 
+/** Plain name of a research input ("rskew" -> "right-skew of daily returns"); the key itself when unnamed. */
+export function inputLabel(k) {
+  return INPUT_LABEL[k] || String(k || '');
+}
+
 /**
  * "Same inputs as in testing?" (research.skew_store, reporting only): a sample of recent real-time calls with their
  * price-based inputs re-computed the way practice calls get them (from a finished day's close). `s` is
