@@ -559,3 +559,27 @@ console.log('headline notes ok');
   assert.equal(beatBase(null), null);
 }
 console.log('beat base ok');
+
+// realtimeHeadline: the live forward test's newest checkpoint, as the Brain page's second headline row (Dec 26 live).
+{
+  const { realtimeHeadline } = await import('./luck.js');
+  assert.equal(realtimeHeadline(null), null);
+  assert.equal(realtimeHeadline({ by_days: {} }), null);
+  const f = { by_days: {
+    7: { beliefs: 6227, top_beat: 0.518, lift: 0.0023, lift_t: 3.42, lift_t_nw: 1.96, overlap_floor: false, im_q: 8, days: 51 },
+    30: { beliefs: 3391, top_beat: 0.522, lift: 0.0059, lift_t: 3.86, lift_t_nw: 3.86, overlap_floor: true, im_q: 1, days: 28 },
+  } };
+  const h = realtimeHeadline(f);
+  assert.equal(h.days, 30);                       // the newest checkpoint, like the forward test's own notes
+  assert.equal(h.n, 3391);
+  assert.equal(h.verdict, 'stretch');             // one 30-day stretch: never "unlikely to be luck", whatever the t
+  assert.match(h.beatText, /3,391 calls/);
+  assert.match(h.liftText, /too early to tell/);
+  // several stretches, overlap measured, t over 2 -> sure; t under 2 -> luck; overlap floored -> luck
+  const g = (x) => realtimeHeadline({ by_days: { 30: { beliefs: 900, top_beat: 0.55, lift: 0.004, im_q: 4, ...x } } });
+  assert.equal(g({ lift_t_nw: 2.4, overlap_floor: false }).verdict, 'sure');
+  assert.equal(g({ lift_t_nw: 1.4, overlap_floor: false }).verdict, 'luck');
+  assert.equal(g({ lift_t_nw: 2.4, overlap_floor: true }).verdict, 'luck');
+  assert.equal(realtimeHeadline({ by_days: { 30: { beliefs: 10, lift: 0.01 } } }), null);  // no beat rate: nothing shown
+}
+console.log('realtimeHeadline ok');

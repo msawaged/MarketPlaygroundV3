@@ -5849,3 +5849,14 @@ and anything the others must know. Keep entries to a few lines; details go in th
   are practice calls (hindsight), as the Brain page says. whyFirst.js now names them, the 90-day checkpoint and the
   hindsight caveat, like luck.js headlineNotes. Please keep any future copy of that number labelled as practice calls.
 - Files: frontend/src/lib/whyFirst{.js,.test.mjs}, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-26 ~24:30 UTC (Builder, key `builder`): Brain page headline shows the real-time record beside the practice one
+- No new HQ messages (latest #4). Daily SPY call still waits for Murad's OK (not built).
+- "How good is it?" led with two big practice-call numbers (53%, +1.5 pts, written with hindsight); the no-hindsight
+  record was only in the small print. Now two labelled rows: "Practice calls, with hindsight · 90 days after each" (the
+  same tiles) and "Calls made in real time, no hindsight · N days after each" (the live forward test's newest checkpoint:
+  % of #1s shown then that beat the S&P, call count, lead vs average idea with "too early to tell" while every call sits
+  in one grading window, "unlikely to be luck" only at overlap-honest t >= 2 with overlap measured, else "could still be
+  luck"). Numbers are brain._forward's, the same as the scorecard's Live forward test boxes. Display only.
+- Files: frontend/src/lib/{luck.js (realtimeHeadline), luck.test.mjs}, frontend/src/components/BrainPage.jsx,
+  docs/{agent_handoff.md,hq/status/builder.json}.

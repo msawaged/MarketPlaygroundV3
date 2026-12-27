@@ -759,3 +759,28 @@ export function yardstickView(rt, names = []) {
     : null;
   return { intro, result, spread, fill, d: h.d };
 }
+
+/**
+ * "How good is it?" second row: the live forward test's latest checkpoint (brain._forward, the same numbers as the
+ * "Live forward test" boxes in the full scorecard), so the headline shows the no-hindsight record beside the practice
+ * one instead of only in small print. The #1 graded is the one each call showed when it was made. Returns null while
+ * nothing is graded. verdict: 'stretch' (every call inside one grading window: too early to tell, whatever the t, as
+ * stretchView says), 'sure' (overlap-honest t 2 or more, overlap measured), else 'luck'. Display only.
+ */
+export function realtimeHeadline(forward) {
+  const by = forward?.by_days || {};
+  const days = Object.keys(by).map(Number).filter((k) => Number.isFinite(k) && k > 0).sort((a, b) => b - a)[0];
+  if (!days) return null;
+  const r = by[String(days)] || {};
+  const n = num(r.beliefs), beat = num(r.top_beat), lift = num(r.lift);
+  if (!n || beat == null || lift == null) return null;
+  const t = num(r.lift_t_nw ?? r.lift_t);
+  const q = num(r.im_q);
+  const verdict = q != null && q < 2 ? 'stretch' : t != null && Math.abs(t) >= 2 && !r.overlap_floor ? 'sure' : 'luck';
+  const note = verdict === 'stretch' ? 'too early to tell' : verdict === 'sure' ? 'unlikely to be luck' : 'could still be luck';
+  return {
+    days, n, beat, lift, dates: num(r.days), verdict,
+    beatText: `of the #1 picks shown then beat the S&P 500 (${n.toLocaleString('en-US')} calls)`,
+    liftText: `#1 vs its average idea (${note})`,
+  };
+}

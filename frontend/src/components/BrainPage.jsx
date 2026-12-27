@@ -12,7 +12,7 @@ import { tiltMatchView } from '../lib/tiltMatch';
 import { headToHeadView } from '../lib/headToHead';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
-import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
+import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, realtimeHeadline, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
 import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
@@ -451,16 +451,38 @@ export default function BrainPage({ viewOnly = false }) {
           return (
             <div className="mt-8">
               <h2 className="text-2xl">How good is it?</h2>
-              <div className="mt-3 grid grid-cols-2 gap-2.5">
+              {/* Two rows so the hindsight-free record isn't only in small print: practice calls (hindsight) first, then
+                  the live forward test's newest checkpoint (lib/luck.js realtimeHeadline, same numbers as its boxes). */}
+              <div className="mt-3 text-[11px] font-semibold text-slate-400">Practice calls, with hindsight · {d.skill.days} days after each</div>
+              <div className="mt-1.5 grid grid-cols-2 gap-2.5">
                 <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5">
                   <div className="text-3xl font-semibold tabular-nums">{Math.round(H.beat * 100)}%</div>
-                  <div className="text-xs text-slate-500">of its #1 picks beat the S&amp;P 500, {d.skill.days} days later{beatBase(H) ? ` (${beatBase(H).text})` : ''}</div>
+                  <div className="text-xs text-slate-500">of its #1 picks beat the S&amp;P 500{beatBase(H) ? ` (${beatBase(H).text})` : ''}</div>
                 </div>
                 <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5">
                   <div className="text-3xl font-semibold tabular-nums">{pts(H.edge)}<span className="text-lg text-slate-500"> pts</span></div>
                   <div className="text-xs text-slate-500">#1 pick vs its average idea{H.clears ? '' : ' (not clear of luck yet)'}</div>
                 </div>
               </div>
+              {(() => {
+                const R = realtimeHeadline(d.forward);
+                if (!R) return null;
+                return (
+                  <>
+                    <div className="mt-3 text-[11px] font-semibold text-slate-400">Calls made in real time, no hindsight · {R.days} days after each</div>
+                    <div className="mt-1.5 grid grid-cols-2 gap-2.5">
+                      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5">
+                        <div className="text-3xl font-semibold tabular-nums">{Math.round(R.beat * 100)}%</div>
+                        <div className="text-xs text-slate-500">{R.beatText}</div>
+                      </div>
+                      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5">
+                        <div className="text-3xl font-semibold tabular-nums">{pts(R.lift)}<span className="text-lg text-slate-500"> pts</span></div>
+                        <div className="text-xs text-slate-500">{R.liftText}</div>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
               <p className="mt-2 text-[11px] text-slate-500">
                 {headlineNotes(d.skill)?.basis}
                 {(() => {
