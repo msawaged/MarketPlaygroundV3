@@ -4566,6 +4566,43 @@ def test_trending_example_matches_the_theme_direction(monkeypatch):
     assert t["direction"] == "bearish" and t["example"] == "No snow hurts ski resorts."
 
 
+
+def test_belief_deadline_reads_the_beliefs_own_dates():
+    from datetime import date as _d
+    dl = engine.belief_deadline
+    made = "2026-10-29T01:58:37+00:00"
+    assert dl("SELLAS Life Sciences (SLS) will fall to $5 or below before the end of December.", made) == _d(2026, 12, 31)
+    assert dl("Rates fall by March.", made) == _d(2027, 3, 31)              # a month already past this year: next one
+    assert dl("Colorado will ban flavored vapes before 2029.", made) == _d(2029, 12, 31)   # lenient: whole year
+    assert dl("Esports will grow through 2027.", made) == _d(2027, 12, 31)
+    assert dl("Pet food companies will do well over the next month.", made) == _d(2026, 11, 30)
+    assert dl("Holiday sales beat this year.", made) == _d(2026, 12, 31)
+    assert dl("Chip demand keeps growing.", made) is None
+    assert dl("May the AI boom continue", made) is None                      # "May" not after by/before/in
+    assert dl("Demand in may rise; buyers of marijuana stocks gain.", made) is None   # not months
+    assert dl("After the crash in March 2025 and the selloff in 2022, banks will recover.", made) is None  # history
+    assert dl("Rates drop by Jan 2027.", made) == _d(2027, 1, 31)
+    assert dl("by December", None) is None                                   # no date made: can't tell
+
+
+def test_trending_drops_beliefs_whose_own_deadline_has_passed(monkeypatch):
+    import json as _j
+    def row(i, summ, made):
+        return {"id": f"b-{i}", "user_id": f"u-{i}", "norm_text": f"t{i}", "themes": _j.dumps(["biotech"]),
+                "direction": "bearish", "interpretation": _j.dumps({"summary": summ}), "source": "user",
+                "created_at": made}
+    rows = [row(1, "SLS will fall to $5 before the end of December.", "2026-10-29T01:00:00+00:00"),
+            row(2, "Biotech funding dries up.", "2026-10-20T01:00:00+00:00")]
+    real = engine.db.query
+    monkeypatch.setattr(engine.db, "query", lambda sql, args=(): rows if "FROM beliefs" in sql else [] if "FROM picks" in sql else real(sql, args))
+    from datetime import date as _d
+    monkeypatch.setattr(engine.market, "today", lambda: _d(2026, 12, 31))
+    t = engine.trending(days=14)["themes"][0]
+    assert t["beliefs"] == 2 and t["example"].startswith("SLS")           # still open on Dec 31
+    monkeypatch.setattr(engine.market, "today", lambda: _d(2027, 1, 2))
+    t = engine.trending(days=14)["themes"][0]
+    assert t["beliefs"] == 1 and t["example"] == "Biotech funding dries up."  # past its own deadline: not shown
+
 # ----------------------------------------------------------------------------- Yes / No (2026-11-12)
 
 def _fake_chain(monkeypatch, iv=0.4):

@@ -4317,3 +4317,29 @@ flatter them, and the rule was chosen from many we tried, so part of that may be
 wrong." Test updated. Display only; no ranking, gate or grade change.
 Files: frontend/src/lib/whyFirst{.js,.test.mjs}.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (622 passed).
+
+## 2026-12-27 (~17:25-18:45 UTC = Sun 12:25-1:45 PM ET, market closed; fifty-fifth run for Dec 10-27)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 10 s or less. No new HQ messages
+(latest #4). /live: "Next market grading 35h 48m, Tue, Dec 29, 12:13 AM ET" at 12:25 PM ET Sun ✓. Brain headline's new
+real-time row (52%, 3,391 calls, +0.6 pts, "too early to tell") matches /review's "3,391 ... 28 days ... +0.6" ✓. Story
+"vs S&P" = move - beta x 0.8: WULF 1.9 - 3.5 x 0.8 = -0.9 ✓, CIFR 0.1 - 3.6 x 0.8 = -2.8 ✓. Methods' stress windows
+(Jan 3-Oct 12 2022, Jul 31-Oct 27 2023, Feb 19-Apr 8 2025) are the S&P's closing peaks and lows ✓. Live "Why it's #1"
+payloads (picks.features, Dec 27) read sensibly for bullish (favours low skew) and bearish (high) ideas ✓. NYSE holiday
+list has Jan 1 and Jun 18, 2027 (Juneteenth observed; third_friday already moves that month's expiry to Thursday) ✓.
+Locally (offline server, throwaway SQLite, local-only account) at 375: NVDA Bull Call Spread $185/$212.50 Apr 16, 2027
+(110 days ✓): $17.67 - $7.98 = $969 ✓, max gain $1,781 ✓, breakeven $194.69 ✓, $31 unspent ✓. Portfolio after the paper
+trade: risk-neutral odds 39% gain / 25% max gain / 52% max loss re-derived at 41.2% vol, 110 days ✓; "moved like
+$9,005 of the S&P" = 23.86 x $185 x 2.04 ✓; beta 0.09 = 4.4% x 2.04 ✓.
+Found: "What people believe" on /trending (window "all time": only 8 user themes) shows "SELLAS Life Sciences (SLS) will
+fall to $5 or below before the end of December" with "Try this belief", and the pet-food card says "will do well over
+the next month" (made Nov 10). From Jan 1 (the week Prof Brown reviews) the first would invite a new user to back a call
+whose own deadline has passed, under "hunches people here are backing".
+Changed: engine.belief_deadline(text, created_at) reads the latest date a belief's own words tie it to ("by/before/until/
+through [the end of] <Month> [year]" with capitalised month names, "by/before/through <year>", "this/next/coming week|
+month|year" from when it was made). Lenient: a month without a year is its next one on or after the belief's month,
+"before 2029" counts to the end of 2029, "in March 2025" (history) and "in may rise" are not deadlines. engine.trending
+skips a belief once that date is before today (New York). Today nothing changes (SLS until Dec 31, pet food until Dec 31);
+from Jan 1 those two drop. Display only: no pick, grade or research change.
+Files: backend/v4/engine.py, backend/v4/tests/test_v4.py.

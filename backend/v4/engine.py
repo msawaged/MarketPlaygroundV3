@@ -680,6 +680,51 @@ def stats() -> dict:
     }
 
 
+_MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
+                                        "dec"), 1)}
+# Only words that set a deadline ("by", "before", "through"...): "a crash in March 2025" is history, not a deadline.
+# Month names must be capitalised ("by may" is not a date).
+_MONTH_RE = re.compile(r"\b(?i:by|before|until|till|through)\s+(?i:the\s+)?(?i:end\s+of\s+)?(?i:this\s+)?"
+                       r"(January|February|March|April|May|June|July|August|September|October|November|December|"
+                       r"Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)\b\.?(?:,?\s+(20\d\d))?\b")
+_YEAR_RE = re.compile(r"\b(?:by|before|until|till|through)\s+(?:the\s+)?(?:end\s+of\s+)?(20\d\d)\b", re.I)
+_REL_RE = re.compile(r"\b(this|next|coming)\s+(week|month|year)\b", re.I)
+
+
+def _month_end(y: int, m: int) -> date:
+    return (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1))
+
+
+def belief_deadline(text: str, created: Optional[str]) -> Optional[date]:
+    """The latest date a belief's own words tie it to ("before the end of December", "by 2027", "over the next month"),
+    read against when it was made, or None when it names none. Lenient on purpose: the latest date mentioned, a month
+    without a year is its next one on or after the belief's month, "before 2029" counts to the end of 2029, so a
+    belief is only called past when it plainly is."""
+    try:
+        made = datetime.fromisoformat(str(created).replace("Z", "+00:00")).date()
+    except (TypeError, ValueError):
+        return None
+    s = text or ""
+    found: list[date] = []
+    for m in _MONTH_RE.finditer(s):
+        mon = _MONTHS[m.group(1).lower()[:3]]
+        y = int(m.group(2)) if m.group(2) else made.year + (mon < made.month)
+        found.append(_month_end(y, mon))
+    for m in _YEAR_RE.finditer(s):
+        found.append(date(int(m.group(1)), 12, 31))
+    for m in _REL_RE.finditer(s):
+        which, unit = m.group(1).lower(), m.group(2).lower()
+        step = 0 if which == "this" else 1
+        if unit == "week":
+            found.append(made + timedelta(days=7 * step + 7))
+        elif unit == "month":
+            y, mo = divmod(made.month - 1 + step, 12)
+            found.append(_month_end(made.year + y, mo + 1))
+        else:
+            found.append(date(made.year + step, 12, 31))
+    return max(found) if found else None
+
+
 def trending(days: int = 14, limit: int = 8) -> dict:
     """
     What people believe right now, across all users: top themes with how many
@@ -690,7 +735,7 @@ def trending(days: int = 14, limit: int = 8) -> dict:
     from collections import Counter, defaultdict
 
     cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    cols = "SELECT id, user_id, norm_text, themes, direction, interpretation, source FROM beliefs "
+    cols = "SELECT id, user_id, norm_text, themes, direction, interpretation, source, created_at FROM beliefs "
     rows = db.query(cols + "WHERE created_at >= ? AND source = 'user' ORDER BY created_at DESC LIMIT 5000", (cutoff,))
     window = f"last {days} days"
     if len(rows) < 5:  # quiet period: fall back to all recent history
@@ -704,6 +749,7 @@ def trending(days: int = 14, limit: int = 8) -> dict:
     examples: dict = {}
     ids_by_theme: dict = defaultdict(list)
     seen_text: set = set()
+    today = market.today()
     key_of = lambda r: (r["norm_text"] or r["id"]).strip().lower()  # noqa: E731
     who: dict = defaultdict(set)
     for r in rows:
@@ -716,6 +762,11 @@ def trending(days: int = 14, limit: int = 8) -> dict:
         seen_text.add(key)
         t = themes[0]
         interp = db.loads(r["interpretation"], {})
+        # A belief whose own deadline has passed ("SLS will fall to $5 before the end of December", in January) is
+        # no longer one people are backing, and "Try this belief" would hand a new user an expired call.
+        dl = belief_deadline(interp.get("summary") or r["norm_text"] or "", r.get("created_at"))
+        if dl and dl < today:
+            continue
         counts[t] += 1
         people[t] |= who[key]
         dirs[t][r["direction"] or "neutral"] += 1

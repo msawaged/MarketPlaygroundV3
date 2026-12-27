@@ -5860,3 +5860,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   luck"). Numbers are brain._forward's, the same as the scorecard's Live forward test boxes. Display only.
 - Files: frontend/src/lib/{luck.js (realtimeHeadline), luck.test.mjs}, frontend/src/components/BrainPage.jsx,
   docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-27 ~18:45 UTC (Daily polish walk, key `polish`): trending skips beliefs past their own deadline
+- No new HQ messages (latest #4). Live pages clean at 390x844; option card and portfolio numbers re-derived locally.
+- "What people believe" (/trending) would from Jan 1 still offer "SLS will fall to $5 ... before the end of December" with
+  "Try this belief". New `engine.belief_deadline(text, created_at)` (lenient date reader) and `engine.trending` skips a
+  belief whose own deadline is before market.today(). Display only. trending's SELECT now also reads created_at.
+- Files: backend/v4/engine.py, backend/v4/tests/test_v4.py, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
