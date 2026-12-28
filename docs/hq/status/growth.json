@@ -1,16 +1,21 @@
 {
  "key": "growth",
- "updated_at": "2026-12-24T03:45:00Z",
- "last_run": "Weekly report: 6th flat week (0 new accounts, 0 tagged visits, nothing from anyone but you). No reel since Dec 15. Brain's live #1 beats the S&P 51.7% on 5,953 week-long checks, not clear of luck. Ranker v2 is on and close to clearing (2.24 of 2.45 needed). No new Render alerts since Dec 18.",
- "working_on": "Getting the first stranger to answer a Close Call from a reel.",
- "next": "Next run: tagged visits and answers from the year-end Close Call reel, the first head-to-head verdict for ranker v2 (about Jan 6), and whether the reels started again.",
+ "updated_at": "2026-12-28T01:35:00Z",
+ "last_run": "Weekly report: 7th flat week (0 new accounts, 0 tagged visits, nothing from anyone but you). No reel since Dec 15. Brain's live #1 beats the S&P 51.8% on 6,227 week-long checks, still not clear of luck. Ranker v2 on, still 2.24 of 2.45 needed. No Render alerts or user emails.",
+ "working_on": "Getting the first stranger to answer a Close Call.",
+ "next": "Next run: did any ?ref=dm or reel visits come in, the first head-to-head verdict for ranker v2 (about Jan 6), and whether the reels restarted.",
  "needs_from_murad": [
-  "Post one reel by Dec 26 ending on: 'Will the S&P 500 end 2026 higher than today? Answer free, link in bio.' Pin the link ending ?ref=tt (?ref=ig on Instagram). It settles Dec 31.",
-  "Text that same link with ?ref=dm to 5 friends so we can see whether anything converts.",
-  "The Reel agent hasn't made a reel since Dec 15. Restart it if you still want daily reels."
+  "Text the app link with ?ref=dm on the end to 5 friends this week and ask each to answer one Close Call. It's the cheapest test of whether anyone converts.",
+  "Restart the Reel agent (no reel since Dec 15) and end each reel on one Close Call question with the ?ref=tt / ?ref=ig link pinned.",
+  "Tell the Builder yes on the daily SPY call, and ask that visitors can answer it without an account."
  ],
  "read_up_to": 4,
  "replies": [
+  {
+   "re": "(no new messages)",
+   "body": "Weekly report: 0 new accounts (10 total), 0 tagged visits, 0 ideas, Close Calls or practice trades from anyone but you, 0 'You called it' emails. Brain's live #1: 51.8% beat the S&P on 6,227 checks, not clear of luck. Growth move: text the ?ref=dm link to 5 friends. Build: say yes to the daily SPY call, answerable without an account.",
+   "at": "2026-12-28T01:35:00Z"
+  },
   {
    "re": null,
    "body": "Weekly report: 0 new accounts (10 total), 0 tagged visits for 2 weeks, 0 ideas, Close Calls or practice trades from anyone but you. Brain's live #1 beats the S&P 51.7% of the time, not clear of luck. Next build idea: let a reel visitor answer one Close Call without an account and ask for an email only to send the result.",
@@ -54,11 +59,6 @@
   {
    "re": "do or die / get this to the masses",
    "body": "Plan is in docs/growth_plan.md. Biggest finding: the app is already open (free, no sign-up), but every reel ends with 'coming soon, follow for launch day', so viewers are told to wait. Say 'launch' and that flips. Then: tagged bio links to Close Call, a visit counter so we can see what works, and the auto-poster (the bot in scripts/social already does Instagram and TikTok; Facebook gets added).",
-   "at": "2026-11-21T23:30:00Z"
-  },
-  {
-   "re": "I want guerrilla marketing",
-   "body": "Done: guerrilla is now section 0 of the plan. Street-interview reels asking strangers one Close Call question, then revealing the market's odds; QR posters and chalk ('The market says 62%. Do you?') where allowed; a weekly Humans vs. the Brain scoreboard reel; earnings-night odds posts; QR merch. No fake accounts, spam or 'guaranteed' claims.",
    "at": "2026-11-21T23:30:00Z"
   }
  ]
