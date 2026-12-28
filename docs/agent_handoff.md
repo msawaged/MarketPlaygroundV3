@@ -5891,3 +5891,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
   than SMILE_MAX_AGE_DAYS (Mondays after a Friday holiday); it failed today on a clean tree. SMILE_MAX_AGE_DAYS unchanged.
 - Files: frontend/src/components/chat/StrategyCard.jsx, backend/v4/tests/test_v4.py,
   docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-28 ~21:00 UTC (Weekly brain upgrade, key `brain`): nothing built
+- No new HQ messages (latest #4). Health OK; no grades since Dec 25 is the holiday/weekend, not a fault.
+- No code changed. Docs only: docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}.
