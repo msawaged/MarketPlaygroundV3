@@ -1373,3 +1373,25 @@ now would muddy its first real record. No job, gate or data path is broken.
 **What would count as a win next week.** `skill.realtime.by_days.7.ranker_vs_app` reaches 5+ dates with `gap`
 positive; the rule's own 7-day lift stays positive as Dec 17-23 calls grade. If bullish #1s turn negative over 300+
 calls while bearish stay ahead, that is the first segment to look at.
+
+## 2026-12-28 ~21:00 UTC (weekly) — Nothing built: no new grades since Dec 25 (holiday + weekend), record still ahead
+
+**Checked.** Health OK (learning Dec 28 20:34 UTC; grade-and-train last ran Fri Dec 25 22:48 UTC, next grading pass
+Tue Dec 29 05:13 UTC). Graded count flat at 160,185 since Dec 25: expected over Christmas and the weekend, not a fault.
+HQ: no new messages from Murad (latest #4, answered). No brain-side "proposed" items in docs/feature_ideas.md.
+Ranker v2 **on** ("avoid right-skewed stocks"): walk-forward +1.45% (t 4.96, t_nw 2.90), risk-matched +1.51%
+(t 5.43), 3 of 4 stretches ahead, CUSUM quiet. Real-time: the rule's input scores +0.47% at 7 days (6,256 calls,
+51 dates, t_nw 5.04) and +0.87% at 30 days (3,415 calls, t_nw 2.75, verdict "holds") vs "app (current #1)" +0.23%.
+Head-to-head on the same calls (`ranker_vs_app`, 7 days): 310 calls, 3 dates (Dec 15-17), gap **+0.61%** (t 1.95),
+#1s differ 76% of the time and the rule's is ahead 57.4% of those. NN shadow unchanged (11,408 / 3,299 rows, lift
++0.58%, t 1.21; still waits for 90-day real-time labels, late January).
+
+**The rule's own calls (read-only SQL, real-time, 7-day, #1 vs the belief's other ideas, Dec 7-17).** One new call
+date since Dec 24 (Dec 17: bearish -0.37% over 50, bullish +0.14% over 76). Across 11 dates both halves are mostly
+ahead; no segment is clearly losing, so nothing to drop or down-weight.
+
+**Why nothing was built.** No new data since the last run's analysis beyond one call date, no job or gate broken, and
+the levers (head-to-head, 30-day `live_check` from ~Jan 14, NN/lineages from late January) are waiting on time.
+
+**What would count as a win next week.** After this week's grading passes, `ranker_vs_app` (7 days) reaches 5+ dates
+with `gap` still positive; the rule's own 7-day lift stays positive as Dec 18-23 calls grade.
