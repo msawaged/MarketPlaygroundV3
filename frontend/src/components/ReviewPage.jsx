@@ -18,7 +18,7 @@ const CHECKS = [
     title: 'Close Call is a digital option',
     where: 'Close Call',
     to: '/close-call',
-    body: 'A yes/no question on a close above a line. The odds come from the market\'s own call spread around the line, so the skew is in them; the screen names the strikes, the zone in between, and the listed bid/ask of the same spreads. YES and NO add up to the payout.',
+    body: 'A yes/no question on a close above a line. The odds come from the market\'s own call spread around the line, so the skew is in them; the screen names the strikes, the zone in between, and the listed bid/ask of the same spreads. YES and NO together cost the payout valued today at the app\'s rate (put-call parity), so a little under it; the card shows the sum.',
   },
   {
     title: 'The live forward test',

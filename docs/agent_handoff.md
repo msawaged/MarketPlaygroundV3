@@ -5867,3 +5867,17 @@ and anything the others must know. Keep entries to a few lines; details go in th
   "Try this belief". New `engine.belief_deadline(text, created_at)` (lenient date reader) and `engine.trending` skips a
   belief whose own deadline is before market.today(). Display only. trending's SELECT now also reads created_at.
 - Files: backend/v4/engine.py, backend/v4/tests/test_v4.py, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-28 ~00:30 UTC (Builder, key `builder`): Close Call says why YES + NO cost a little under the payout
+- No new HQ messages (latest #4). Daily SPY call still waits for Murad's OK (not built). No "proposed" items left in
+  docs/feature_ideas.md.
+- The review page told Prof Brown "YES and NO add up to the payout", but the card shows e.g. $542 + $457 for $1,000:
+  practice prices are the call/put spreads at the same vols, so by put-call parity they sum to the payout discounted at
+  RISK_FREE (4%), $998.69 twelve days out. New `yesno.pair_value(yes, no, width, years)` -> {total, payout_today,
+  payout, rate}, only when the sum lands within $0.05 of width*exp(-rT) (cent rounding; a $1 floor/cap or listed-mid
+  pricing can break it, then None and nothing is claimed). `quote()` returns it as `pair`. "How the odds work" shows one
+  line (frontend/src/lib/parity.js); review page and "How the numbers work" (Close Call section) worded to match.
+  Display only: odds, prices, grades and the learning gate unchanged.
+- Files: backend/v4/yesno.py, backend/v4/tests/test_yesno_pair.py, frontend/src/lib/{parity.js,parity.test.mjs},
+  frontend/src/components/{YesNoPage,ReviewPage,MethodsPage}.jsx, frontend/package.json,
+  docs/{agent_handoff.md,hq/status/builder.json}.

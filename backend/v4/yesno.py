@@ -1445,7 +1445,24 @@ def quote(ticker: str, level: float, expiration: str) -> dict:
             "spread_note": spread_note(u, k1, k2, width, level),
             "real_notes": real_trade_notes(u, k1, k2, exp, dv if pv else None),
             "dividend_pv": round(pv, 4), "dividend_note": dividend_note(u, dv, spot, exp) if pv else None,
+            "pair": pair_value(sides["yes"]["cost"], sides["no"]["cost"], width, years),
             "move": dict(move, lines=move_text(u, move, exp, isinstance(info, dict) and market.is_fund_info(info))) if move else None}
+
+
+def pair_value(yes_cost: Optional[float], no_cost: Optional[float], width: float, years: float) -> Optional[dict]:
+    """YES + NO together, beside the payout valued today. Whatever the close, the two spreads pay `width` between them
+    (between the strikes each pays part), so by put-call parity the pair is worth width * exp(-r T) today, a little
+    under the payout. Practice prices are rounded to the cent per spread and clamped to [$1, width - $1], so they can
+    miss that by a cent or two, or by more when a clamp bites: the pair is returned only when it lands within $0.05
+    (the screen then says why YES + NO is just under the payout); otherwise None, so no claim is made. Display only."""
+    from .strategy import RISK_FREE
+    if yes_cost is None or no_cost is None or not width or width <= 0:
+        return None
+    total = round(float(yes_cost) + float(no_cost), 2)
+    today = round(float(width) * math.exp(-RISK_FREE * max(0.0, float(years))), 2)
+    if abs(total - today) > 0.05:
+        return None
+    return {"total": total, "payout_today": today, "payout": round(float(width), 2), "rate": RISK_FREE}
 
 
 def _when(at: Optional[str]) -> str:

@@ -283,7 +283,11 @@ export default function MethodsPage() {
           their two strikes are tight enough to use; otherwise each strike is priced at an implied volatility read from
           the smile (or the line's), and the Close Call card says which. A spread is a slightly blurred
           digital: between its two strikes it pays part of the payout. The listed bid/ask of the same spreads is shown
-          beside, with the odds you'd need to break even at the ask.</p>
+          beside, with the odds you'd need to break even at the ask. Wherever the stock closes, the two spreads pay the
+          full payout between them, so by put-call parity YES + NO cost that payout valued today at the {v.riskFree}
+          {' '}rate every option price uses: a little under it (about $998.69 for $1,000 twelve days out at 4%). The card
+          shows the sum when the two practice prices land within 5 cents of that; a side held at its $1 floor or cap
+          can't, and then nothing is claimed.</p>
         <p>Practice spreads settle in cash at the official close. Listed stock and ETF options are American-style and
           settle in shares, so a real spread can be assigned early (a short call most often the day before an
           ex-dividend date), ends holding shares when the close lands between the strikes (the long option is exercised

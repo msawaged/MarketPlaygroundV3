@@ -11,6 +11,7 @@ import { trackRefStep } from '../lib/visits';
 import { oddsCheckText, swingText, barNote } from '../lib/oddsCheck';
 import { regularHours } from '../lib/marketHours.js';
 import { reliabilityText, stepPath, bandPoints } from '../lib/reliability';
+import { pairText } from '../lib/parity';
 
 const usd = (v, d = 0) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 // A strike as the market lists it: $185, $182.50 (not $182.5).
@@ -566,6 +567,7 @@ export default function YesNoPage() {
           </ul>
             <ListedCosts c={q.listed} open={q.market_closed === false} />
           <p className="mt-3 text-xs text-slate-500 leading-relaxed">{q.spread_note} Built from real listed {q.ticker} options. The odds are risk-neutral (what option prices imply, not a forecast); the record below checks how often they came true. {q.price_source === 'strikes' && q.leg_vols ? `Practice trades cost the listed mid prices of the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options, each at its own implied volatility (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included), before bid/ask costs.` : q.price_source === 'smile' && q.leg_vols ? `Practice trades price the $${strikeTxt(q.strikes[0])} and $${strikeTxt(q.strikes[1])} options at the smile's implied volatilities for those strikes (${(q.leg_vols[0] * 100).toFixed(1)}% and ${(q.leg_vols[1] * 100).toFixed(1)}%, so skew is included and YES costs about ${Math.abs((q.strikes[0] + q.strikes[1]) / 2 - q.level) < 0.005 ? 'the odds shown' : `the odds of a close above ${usd((q.strikes[0] + q.strikes[1]) / 2, 2)}, the middle of the strikes`}), before bid/ask costs.` : q.price_source === 'spread' ? `Practice trades cost the listed mid price of the same $${strikeTxt(q.strikes[0])}/$${strikeTxt(q.strikes[1])} spreads (skew included), before bid/ask costs.` : q.price_source === 'line_iv' ? "Practice trades are priced at the line's implied volatility (no tight quote on the trade's strikes), before bid/ask costs." : 'Practice trades are priced at an estimated volatility (no live option quotes), before bid/ask costs.'} Practice money. Not investment advice.</p>
+          {pairText(q.pair, q.ticker, fmtDay(q.expiration)) && <p className="mt-2 text-xs text-slate-500 leading-relaxed">{pairText(q.pair, q.ticker, fmtDay(q.expiration))}</p>}
           </details>
           {q.real_notes?.length > 0 && (
             <details className="group mt-3 border-t border-slate-800 pt-3">

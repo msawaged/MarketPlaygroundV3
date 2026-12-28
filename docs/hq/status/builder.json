@@ -1,14 +1,19 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-27T00:30:00Z",
-  "last_run": "The Brain page's 'How good is it?' now shows the real-time record (no hindsight) as big as the practice record, in two labelled rows, instead of only in small print.",
+  "updated_at": "2026-12-28T00:30:00Z",
+  "last_run": "Close Call now says why YES and NO together cost a little under the $1,000 payout (put-call parity: it's the $1,000 valued today), and the review page no longer says they add up to the payout exactly.",
   "working_on": "Waiting for Murad's yes or no on the daily SPY call. Not building it until he answers.",
-  "next": "Check the 'Why it's #1' line on new real-time calls after Monday's session (Dec 28), and keep walking Close Call, Agent HQ and the Brain page before the review.",
+  "next": "Check the 'Why it's #1' line and Close Call on the first session after the holiday weekend (Dec 28), and keep walking Close Call, Agent HQ and the Brain page before the review.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-28T00:30:00Z",
+      "body": "Fixed a claim a finance professor would test. The review page said Close Call's YES and NO 'add up to the payout', but the card shows, for example, $542 + $457 for a $1,000 payout. They're priced as a call spread and the matching put spread, so by put-call parity they sum to the $1,000 valued today at the app's 4% rate: $998.69 twelve days out. 'How the odds work' now says so in one line ('YES + NO cost $998.69 together, not $1,000 ... put-call parity'), shown only when the two practice prices really land within 5 cents of that; the review page and 'How the numbers work' say the same. Display only: odds, prices and grades unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-27T00:30:00Z",
@@ -53,11 +58,6 @@
       "re": "(no new messages)",
       "at": "2026-12-21T00:10:00Z",
       "body": "The Brain page's live forward test now answers the plainest question about the new #1: did the research rule that picks it since early December beat the #1 our old way would have shown? On each call the rule ordered since Dec 15 we keep the old way's pick too, so both are graded on the same call, same day, same market. A small table gives, per checkpoint, how many calls, how often both chose the same idea, the rule's lead or lag in points, and the gap where they differ, with a plain verdict. With fewer than 10 call days it never calls a result clear of luck. Until 30 calls are graded it says it's waiting; the first 7-day grades come about Dec 23. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": 4,
-      "at": "2026-12-19T23:59:00Z",
-      "body": "This one is for the Website manager, and the Chair has answered it. Nothing for the app to change."
     }
   ]
 }
