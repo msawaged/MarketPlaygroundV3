@@ -7066,13 +7066,17 @@ def test_yesno_after_hours_odds_read_the_smile_saved_in_market_hours(monkeypatch
     # A smile from before the last session (nobody asked in it): says which day, not "the last session".
     # (the last minute of the day before the last session: within SMILE_MAX_AGE_DAYS whatever the weekday; a full day
     # earlier fell outside it on Monday afternoons and the quote fell back to line_iv)
+    # On a Monday after a Friday holiday (Dec 28, 2026: last session Thu Dec 24) even that minute is more than
+    # SMILE_MAX_AGE_DAYS before now, so no "before the last session" smile can still be fresh: that part is skipped.
     lc = market.last_close_dt()
-    sv_old = dict(sv, at=(lc.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(minutes=1)).astimezone(timezone.utc).isoformat())
-    db.execute("UPDATE kv_cache SET v = ? WHERE k = ?", (json.dumps(sv_old), yesno._smile_key("WINR", exp)))
-    q = yesno.quote("WINR", lvl, exp.isoformat())
-    assert q["price_source"] == "smile" and "saved in the last session" not in q["odds_source"]
-    assert "the option smile last saved" in q["odds_source"]
-    assert f"none was saved in {market.last_close_dt().strftime('%A')}'s session" in q["odds_source"]
+    old_at = (lc.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(minutes=1)).astimezone(timezone.utc)
+    if datetime.now(timezone.utc) - old_at < timedelta(days=yesno.SMILE_MAX_AGE_DAYS, minutes=-5):
+        sv_old = dict(sv, at=old_at.isoformat())
+        db.execute("UPDATE kv_cache SET v = ? WHERE k = ?", (json.dumps(sv_old), yesno._smile_key("WINR", exp)))
+        q = yesno.quote("WINR", lvl, exp.isoformat())
+        assert q["price_source"] == "smile" and "saved in the last session" not in q["odds_source"]
+        assert "the option smile last saved" in q["odds_source"]
+        assert f"none was saved in {market.last_close_dt().strftime('%A')}'s session" in q["odds_source"]
 
     # No saved smile (a stock nobody asked about in market hours): the old reading, not the saved one.
     db.execute("DELETE FROM kv_cache WHERE k LIKE 'yesno:smile:%'")

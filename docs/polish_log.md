@@ -4343,3 +4343,29 @@ month|year" from when it was made). Lenient: a month without a year is its next 
 skips a belief once that date is before today (New York). Today nothing changes (SLS until Dec 31, pet food until Dec 31);
 from Jan 1 those two drop. Display only: no pick, grade or research change.
 Files: backend/v4/engine.py, backend/v4/tests/test_v4.py.
+
+## 2026-12-28 (~17:25-19:00 UTC = Mon 12:25-2:00 PM ET, market open; fifty-sixth run for Dec 10-28)
+
+Walked /welcome, /trending, /live, /story (all 6 slides), /account, /close-call, /brain, /methods, /review, /hot-trades,
+/my, /terms, /privacy, /basket on the live site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every
+page in about 17 s or less (/trending slowest). No new HQ messages (latest #4). /live "Next market grading 11h 48m, Tue
+12:13 AM ET, once Monday's close is final" ✓. Close Call's brain questions today (NVDA $140 Jan 4, JPM $310 Jan 8, AVGO
+$400 Jan 4) match yesno_calls (spot 140.04 / 311.25 / 397.99, market_p 0.478 / 0.538 / 0.460) ✓; "265 graded questions
+over 22 closing days" = 263 brain + 2 user rows ✓. Story "vs S&P": FLNC -1.3 - 3.3 x -0.4 = 0.0 ✓, ENLT -3.5 - 1.8 x -0.4
+= -2.8 ✓. Locally (offline server, throwaway SQLite, local-only account) at 375: NVDA Bull Call Spread $185/$212.50 Apr 16,
+2027 (109 days ✓): $17.58 - $7.91 = $967 ✓, max gain $1,783 ✓, breakeven $194.67 ✓; NVDA Bear Call Spread $200/$227.50
+Jul 16, 2027 (200 days ✓): credit $18.09 - $10.24 = $785 ✓, max loss $2,750 - $785 = $1,965 ✓, breakeven $207.85 ✓;
+local Close Call SPY $675 Jan 8: YES $1,630.81 + NO $1,365.57 = $2,996.38 = $3,000 x e^(-0.04 x 11/365) ✓.
+Found 1 (misleading wording on credit trades): the bear call spread card said "You collect about $1,570 today" yet its
+tiles and sizing read like a price paid: "Fits your $5,000: 2 contracts for $3,930", tile "Per contract $1,965",
+"$5,000 fits 2 contracts ($3,930), leaving $1,070 unspent", "$3,930 total". The $3,930 is the collateral set aside (the
+most it can lose), not money spent. Same on bull put spreads, cash-secured puts and iron condors.
+Changed 1: StrategyCard, for credit trades without shares only (netPremium < 0): "Fits your $5,000: 2 contracts, $3,930
+set aside", tile "Set aside $1,965 / per contract", box title "Set aside up to", "$5,000 covers 2 contracts: $3,930 set
+aside (the most they can lose), leaving $1,070 free.", "$3,930 set aside". Debit trades and covered calls read as
+before. Display only: sizing, prices and the practice fill are unchanged.
+Found 2 (test only): test_yesno_after_hours_odds_read_the_smile_saved_in_market_hours failed today on a clean tree: on a
+Monday after a Friday holiday the "day before the last session" minute (Wed Dec 23) is over SMILE_MAX_AGE_DAYS old, so no
+"older than the last session yet fresh" smile can exist. The test now skips that one sub-check when that is so (the
+product's 4-day window is unchanged; production pre-open Monday still finds Thursday's smile).
+Files: frontend/src/components/chat/StrategyCard.jsx, backend/v4/tests/test_v4.py.

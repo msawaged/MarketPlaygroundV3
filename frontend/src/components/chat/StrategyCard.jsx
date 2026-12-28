@@ -268,6 +268,10 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
   const sizing = useMemo(() => (model ? sizePosition(model, optAmount) : null), [model, optAmount]);
   const sum = useMemo(() => (model ? summarize(model) : null), [model]);
   const tk = optionTicket(contracts, model?.capitalPerUnit || 0, sum?.maxLoss || 0, acct?.value || 0);
+  // A credit trade (bear call spread, bull put spread, cash-secured put, iron condor) pays you at the open; the money
+  // per contract is set aside as its most it can lose, not spent. "Per contract $1,965" and "fits 2 contracts
+  // ($3,930), leaving $1,070 unspent" beside "You collect about $1,570" read as a price paid.
+  const setAside = !!(model?.kind === 'options' && !model.stockShares && model.netPremium < 0);
   const scen = useMemo(() => (model ? scenarios(model, optAmount) : []), [model, optAmount]);
   const plain = useMemo(
     () => (model && sum ? plainEnglish(model, sum, sizing?.units || 1, pick?.ticker, optAmount) : []),
@@ -510,7 +514,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
             {pick.budget && !avoid && !useAlt[basePick.pick_id] && (
               <p className={`text-xs mt-1.5 font-semibold ${pick.budget.fits ? 'text-emerald-300' : 'text-amber-200'}`}>
                 {pick.budget.fits
-                  ? `Fits your $${Number(pick.budget.budget).toLocaleString()}${pick.budget.unit === 'contracts' ? `: ${pick.budget.units} contract${pick.budget.units === 1 ? '' : 's'} for $${Number(pick.budget.cost).toLocaleString()}` : pick.budget.unit === 'shares' ? `: about ${Number(pick.budget.units).toFixed(2)} shares` : ''}${data.prefs?.horizon_days && !lateExpiry ? ` · ${({ 30: '1 month', 90: '3 months', 180: '6 months', 365: '1 year' })[data.prefs.horizon_days] || `${data.prefs.horizon_days} days`}` : ''}`
+                  ? `Fits your $${Number(pick.budget.budget).toLocaleString()}${pick.budget.unit === 'contracts' ? `: ${pick.budget.units} contract${pick.budget.units === 1 ? '' : 's'}${setAside ? ', ' : ' for '}$${Number(pick.budget.cost).toLocaleString()}${setAside ? ' set aside' : ''}` : pick.budget.unit === 'shares' ? `: about ${Number(pick.budget.units).toFixed(2)} shares` : ''}${data.prefs?.horizon_days && !lateExpiry ? ` · ${({ 30: '1 month', 90: '3 months', 180: '6 months', 365: '1 year' })[data.prefs.horizon_days] || `${data.prefs.horizon_days} days`}` : ''}`
                   : /^(Protective Put|Collar)$/.test(pick.structure)
                     ? `With the 100 shares included, 1 contract costs more than your $${Number(pick.budget.budget).toLocaleString()}`
                     : `Doesn't fit $${Number(pick.budget.budget).toLocaleString()} even at 1 contract`}
@@ -551,7 +555,8 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
           {!avoid && sum && (
             <>
               {isOptions && <div className="grid grid-cols-3 gap-2">
-                <Stat label={isOptions ? 'Per contract' : 'Price'} value={isOptions ? money(model.capitalPerUnit) : `$${Number(pick.price).toFixed(2)}`} />
+                <Stat label={setAside ? 'Set aside' : isOptions ? 'Per contract' : 'Price'} value={isOptions ? money(model.capitalPerUnit) : `$${Number(pick.price).toFixed(2)}`}
+                  sub={setAside ? 'per contract' : null} />
                 {/* Total for the contracts chosen, like "Best case" in The deal above (per contract alone read $662 beside
                     "Best case: +$1,324" on a 2-contract card); the per-contract figure stays underneath. */}
                 <Stat label="Max gain" value={money(sum.maxProfit === Infinity ? Infinity : sum.maxProfit * contracts)} tone="good"
@@ -561,11 +566,13 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
 
               {isOptions ? (<>
               {/* Options: how many contracts */}
-              <SizeInput title="Spend" mode={optMode} onMode={onOptMode} raw={optRaw} onRaw={onOptRaw}
+              <SizeInput title={setAside ? 'Set aside up to' : 'Spend'} mode={optMode} onMode={onOptMode} raw={optRaw} onRaw={onOptRaw}
                 picks={contractPicks(model.capitalPerUnit, { accountValue: acct?.value || 0, cash: acct ? acct.cash : null, fallback: { usd: AMOUNTS, pct: PCTS } })}>
                 {!optRaw ? 'Type dollars or a % of your account and we fit whole contracts to it, or set the count below.'
-                  : optFit < 1 ? `One contract needs ${money(model.capitalPerUnit)}, more than ${money(optBudget)}. The smallest trade is 1 contract.`
-                  : `${money(optBudget)} fits ${optFit} contract${optFit > 1 ? 's' : ''} (${money(optFit * model.capitalPerUnit)}), leaving ${money(optBudget - optFit * model.capitalPerUnit)} unspent.`}
+                  : optFit < 1 ? `One contract ${setAside ? 'sets aside' : 'needs'} ${money(model.capitalPerUnit)}, more than ${money(optBudget)}. The smallest trade is 1 contract.`
+                  : setAside
+                    ? `${money(optBudget)} covers ${optFit} contract${optFit > 1 ? 's' : ''}: ${money(optFit * model.capitalPerUnit)} set aside (the most ${optFit > 1 ? 'they' : 'it'} can lose), leaving ${money(optBudget - optFit * model.capitalPerUnit)} free.`
+                    : `${money(optBudget)} fits ${optFit} contract${optFit > 1 ? 's' : ''} (${money(optFit * model.capitalPerUnit)}), leaving ${money(optBudget - optFit * model.capitalPerUnit)} unspent.`}
               </SizeInput>
               <div>
                 <div className="text-xs text-slate-400 mb-1.5">How many contracts?</div>
@@ -578,7 +585,7 @@ export default function StrategyCard({ data, belief, riskProfile = 'moderate', o
                       className="w-11 h-11 text-xl font-bold text-slate-200">+</button>
                   </div>
                   <div className="min-w-0">
-                    <div className="text-lg font-extrabold">{money(tk.total)} <span className="text-xs font-semibold text-slate-400">total</span></div>
+                    <div className="text-lg font-extrabold">{money(tk.total)} <span className="text-xs font-semibold text-slate-400">{setAside ? 'set aside' : 'total'}</span></div>
                     <div className="text-[11px] text-slate-400">{[tk.totalPct && `${tk.totalPct} of account`, contracts > 1 && `${money(model.capitalPerUnit)} each`].filter(Boolean).join(' · ')}</div>
                     <div className="text-[11px] text-slate-400">Worst case {money(tk.worst)}{tk.worstPct ? ` (${tk.worstPct})` : ''}</div>
                   </div>

@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-27T17:54:00Z",
- "last_run": "Sunday walk: every public page works on a phone, and the option card and portfolio numbers add up. Fixed one thing before it shows: the 'What people believe' list on the News page would, from Jan 1, still offer 'SLS will fall to $5 before the end of December' as a belief to try. Beliefs whose own deadline has passed now drop off that list.",
+ "updated_at": "2026-12-28T19:00:00Z",
+ "last_run": "Monday walk: every public page works on a phone, and the option card, Close Call and portfolio numbers add up. Fixed one wording problem: on trades that pay you up front (like a bear call spread), the card said '2 contracts for $3,930' and '$1,070 unspent', which reads like a price paid. It now says that money is set aside as the most you can lose. Also fixed a test that failed only on Mondays after a Friday holiday.",
  "working_on": "Nothing open.",
- "next": "Monday: check the first session after the holiday weekend (Close Call questions for Dec 30, the Live page grading times) and the New Year's Day holiday.",
+ "next": "Tuesday: check Monday's grading landed (Live page), and that New Year's Day (Fri Jan 1) is skipped everywhere dates are shown.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []

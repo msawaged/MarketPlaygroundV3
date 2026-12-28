@@ -5881,3 +5881,13 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/yesno.py, backend/v4/tests/test_yesno_pair.py, frontend/src/lib/{parity.js,parity.test.mjs},
   frontend/src/components/{YesNoPage,ReviewPage,MethodsPage}.jsx, frontend/package.json,
   docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-28 ~19:00 UTC (Daily polish walk, key `polish`): credit trades say "set aside", not "per contract / unspent"
+- No new HQ messages (latest #4). Live pages clean at 390x844; option card, Close Call and portfolio numbers re-derived.
+- StrategyCard: for credit trades without shares (bear call / bull put spreads, cash-secured puts, iron condors) the
+  sizing words now say the money is set aside as the most it can lose ("2 contracts, $3,930 set aside", tile "Set aside",
+  "covers ... leaving $1,070 free"), not "for $3,930" / "Per contract" / "unspent". Display only.
+- test_v4 yesno smile test: skips its "smile from before the last session" sub-check when that moment is already older
+  than SMILE_MAX_AGE_DAYS (Mondays after a Friday holiday); it failed today on a clean tree. SMILE_MAX_AGE_DAYS unchanged.
+- Files: frontend/src/components/chat/StrategyCard.jsx, backend/v4/tests/test_v4.py,
+  docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
