@@ -9163,6 +9163,74 @@ def test_aggregate_volatility_risk_rule_and_enrich_backfill(monkeypatch):
     assert "vxb" not in db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-vxx'")["features"])["num"]
 
 
+def test_short_term_residual_reversal_rule_and_enrich_backfill(monkeypatch):
+    # Blitz, Huij, Lansdorp & Verbeek (2013): last month's return beyond what the market explains tends to reverse
+    from backend.v4 import market, nn, research
+    import datetime as _dt, random as _r
+    rng = _r.Random(1229)
+    n = 300
+    dates = [(_dt.date(2024, 1, 1) + _dt.timedelta(days=k)).isoformat() for k in range(n)]
+    m = [rng.gauss(0, 0.01) for _ in range(n)]
+    e = [rng.gauss(0, 0.02) for _ in range(n)]
+    def path(rets):
+        out = [100.0]
+        for r in rets[1:]:
+            out.append(out[-1] * (1.0 + r))
+        return out
+    spy = path(m)
+    i = 280
+    f0 = i - 21 + 1
+    # a +1% a day residual shock in the formation month only, on top of beta 1.3
+    shocked = path([1.3 * a + b + (0.01 if f0 <= k <= i else 0.0) for k, (a, b) in enumerate(zip(m, e))])
+    calm = path([1.3 * a + b for a, b in zip(m, e)])
+    s_up, s_calm = market.srev(dates, shocked, dates, spy, i), market.srev(dates, calm, dates, spy, i)
+    assert s_up > s_calm + 2.0                                    # ~21% beyond the market over ~2%*sqrt(21) noise
+    # pure market moves leave no residual: beta 1.3 with no idiosyncratic part reads ~0 even in a big SPY month
+    pure = path([1.3 * a + (1e-4 * b) for a, b in zip(m, e)])
+    assert abs(market.srev(dates, pure, dates, spy, i)) < 3.0
+    later = shocked[:i + 1] + [x * 5 for x in shocked[i + 1:]]
+    assert market.srev(dates, later, dates, spy, i) == s_up       # no look-ahead
+    assert market.srev(dates, shocked, dates, spy, 100) == 0.0    # under 120 estimation days
+    assert market.srev(dates, shocked, [], [], i) == 0.0 and market.srev(dates, shocked, dates, spy, -1) == 0.0
+    huge = path([1.3 * a + b + (0.2 if f0 <= k <= i else 0.0) for k, (a, b) in enumerate(zip(m, e))])
+    assert market.srev(dates, huge, dates, spy, i) == 10.0       # clipped
+    assert "srev" in research.FEATS and "srev" in research.DIRECTIONAL and "srev" not in nn.MODEL_NUMERIC
+    rule = research.fixed_rules()["short-term residual reversal (-z_srev)"]
+    assert research.rule_inputs(rule) == ["srev"]
+    assert rule({"z_srev": -1.0}) > rule({"z_srev": 1.0})
+    # planted: residual winners lag (and, for bearish calls, shorting them pays); the rule finds it
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-sr-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            sv = rng.gauss(0, 1.0)
+            ex = -0.015 * sv * (-1 if bear else 1)
+            pid = f"p-sr-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0,
+                        db.dumps({"num": {"srev": sv}}), q))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, ex + rng.gauss(0, 0.003), asof))
+    r = research.run(data=research.load())["results"]["short-term residual reversal (-z_srev)"]
+    assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3
+    # enrich backfills srev as of each pick's own date only, leaving the other features alone
+    series = {"XYZ": (dates, later), "SPY": (dates, spy)}
+    monkeypatch.setattr(market, "daily_closes", lambda s: series[s])
+    have = {k: 0.5 for k in research.FEATS + research.REG_KEYS if k != "srev"}
+    asof = dates[i]
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-srx", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-srx", "b-srx", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-srx", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-srx'")["features"])["num"]
+    assert abs(num["srev"] - s_up) < 1e-9 and {k: num[k] for k in have} == have
+
+
 def test_move_timing_does_not_say_before_when_the_news_is_older_than_the_post(monkeypatch):
     # live Sun 2026-12-13: fiscal.ai posted "Birkenstock Shares Decline Following Annual Results" at 4 AM ET Sunday and
     # BIRK's Friday drop read "before this news", though the results (and the drop) were Friday's

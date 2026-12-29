@@ -103,13 +103,16 @@ FEATS = ("mom20", "mom60", "mom250", "rs60", "dist_high", "vol20", "vol60", "log
          # aggregate volatility risk (Ang, Hodrick, Xing & Zhang 2006): 1-month daily beta to VIXY returns (a dVIX
          # stand-in) beside SPY (high = rises when market volatility jumps, a hedge the paper finds earns less)
          "vxb",
+         # short-term residual reversal (Blitz, Huij, Lansdorp & Verbeek 2013): last month's return beyond what SPY explains
+         # (alpha, beta and noise fitted on the year before that month), per unit of usual residual noise (high = beat it)
+         "srev",
          # MuLine (MuLabs' trend line): which way it points, how far price is from it, how long since it turned, how choppy
          "mu_dist", "mu_slope", "mu_up", "mu_age", "mu_flips")
 # beta is directional: in a bearish call the low-alpha side is the high-beta stock (short it), so -z_beta reads
 # "low beta for longs, high beta for shorts", the betting-against-beta trade in either direction. max5 likewise:
 # lottery stocks tend to lag, so -z_max5 avoids them for longs and shorts them for bearish calls
 DIRECTIONAL = {"mom20", "mom60", "mom250", "rs60", "dist_high", "mom_12_1", "resid_mom", "beta", "max5", "mom_12_7", "mad",
-               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "cgo", "list_age", "dvol", "vxb", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
+               "amihud", "co", "seas", "dbeta", "ivol", "ltr", "delay", "rskew", "coskew", "cvvol", "hi_age", "ldvol", "vov", "rmom", "eslope", "ear", "acc", "corr", "st", "ltail", "cgo", "list_age", "dvol", "vxb", "srev", "vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value",
                "mu_dist", "mu_slope", "mu_up"}
 VP_KEYS = ("vp_poc_dist", "vp_vah_dist", "vp_val_dist", "vp_above_value", "vp_below_value", "rvol")
 # market regime (same for every idea of a belief, so it only matters through interactions with the styles)
@@ -202,7 +205,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                   OR p.features NOT LIKE '%"atv"%' OR p.features NOT LIKE '%"ltail"%'
                   OR p.features NOT LIKE '%"cgo"%'
                   OR p.features NOT LIKE '%"list_age"%' OR p.features NOT LIKE '%"dvol"%'
-                  OR p.features NOT LIKE '%"vxb"%')""" +
+                  OR p.features NOT LIKE '%"vxb"%' OR p.features NOT LIKE '%"srev"%')""" +
         # real-time: whole calls together (a call counts in live_check only once every idea has the input)
         (" ORDER BY p.belief_id, p.id" if realtime else "") + """
            LIMIT ?""", (*params, max(1, limit) * 2))
@@ -216,7 +219,7 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
             or "hi_age" not in num or "ldvol" not in num or "vov" not in num or "rmom" not in num \
             or "eslope" not in num or "ear" not in num or "acc" not in num or "corr" not in num \
             or "st" not in num or "atv" not in num or "ltail" not in num or "cgo" not in num \
-            or "list_age" not in num or "dvol" not in num or "vxb" not in num
+            or "list_age" not in num or "dvol" not in num or "vxb" not in num or "srev" not in num
     missing = [r for r in rows if _need(r)]
     todo = missing[:limit]
     done = 0
@@ -290,6 +293,8 @@ def _enrich_rows(cond: str, params: tuple, limit: int, realtime: bool = False) -
                 vp.update(market.dvol_features(r["ticker"], d0))
             if "vxb" not in have:
                 vp.update(market.vxb_features(r["ticker"], d0))
+            if "srev" not in have:
+                vp.update(market.srev_features(r["ticker"], d0))
         except Exception:
             continue
         f.setdefault("num", {}).update(vp)
@@ -1426,6 +1431,10 @@ def fixed_rules() -> dict:
         # market volatility jumps are a hedge investors overpay for, so they earn less. The stock with the lowest 1-month
         # beta to VIXY (beside SPY) for a long; vxb is directional, so a bearish call shorts the highest one
         "aggregate volatility risk (-z_vxb)": lambda f: -f["z_vxb"],
+        # idea log, added 2026-12-29: short-term residual reversal (Blitz, Huij, Lansdorp & Verbeek 2013) — last month's
+        # return shock beyond what the market explains tends to reverse. The stock whose residual month was weakest for a
+        # long; srev is directional, so a bearish call shorts the residual winner
+        "short-term residual reversal (-z_srev)": lambda f: -f["z_srev"],
         "near highs (z_dist_high)": lambda f: f["z_dist_high"],
         "high vol (z_vol60)": lambda f: f["z_vol60"],
         "low vol (-z_vol60)": lambda f: -f["z_vol60"],

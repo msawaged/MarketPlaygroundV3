@@ -1,9 +1,9 @@
 {
  "key": "scout",
- "updated_at": "2026-12-25T19:30:00Z",
- "last_run": "Idea 34 got its result, and it surprised: in our calls the cheapest-priced share of a belief did better, not worse, the opposite of the study. It stays out of the live picks (turning an idea around after seeing the answer would be cheating the test). Added idea 35: avoid stocks that tend to rise when market fear jumps, because a well-known study found investors overpay for that kind of 'insurance'. Proposed a one-line 'Why it's #1' note on each pick card: about 3 in 4 recent calls had their #1 chosen by the brain's rule rather than by the AI's story shown on the card, and the card doesn't say so.",
- "working_on": "Waiting for the research runs to fill in idea 35's numbers for older calls, then to score it.",
- "next": "Next run: record idea 35's result once its data is complete, plus one new idea and one feature proposal.",
+ "updated_at": "2026-12-29T19:05:00Z",
+ "last_run": "Idea 35 got its result and it held up: in our past calls, picking the stock that does NOT rise when market fear jumps beat the belief's other ideas by about 1.4% over 90 days, in all four time stretches, and still about 1% after allowing for risk. It now competes for the live picks under the same strict rules as everything else (nothing was loosened). Added idea 36: last month's stock-specific move (the part the market doesn't explain) tends to reverse, from a well-known 2013 study. Proposed a check that compares each new idea with the rule that actually picks today's #1, not only with the old ranking.",
+ "working_on": "Waiting for the research runs to fill in idea 36's numbers for older calls, then to score it.",
+ "next": "Next run: record idea 36's result once its data is complete, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []

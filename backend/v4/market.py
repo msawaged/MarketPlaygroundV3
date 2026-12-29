@@ -2021,6 +2021,65 @@ def vxb_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"vxb": vxb(dates, closes, sdates, scloses, vdates, vcloses, i) if i >= 0 else 0.0}
 
 
+def srev(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int,
+         window: int = 21, est: int = 252, min_est: int = 120, min_n: int = 15) -> float:
+    """Short-term residual reversal (Blitz, Huij, Lansdorp & Verbeek 2013, "Short-term residual reversal", Journal of
+    Financial Markets 16(3), 477-504): last month's return shock beyond what the market explains, scaled by the stock's
+    usual residual noise. The paper fits a 36-month Fama-French regression, takes the formation month's residual over the
+    residual's std, buys the losers and shorts the winners: 1.34% a month (t 11.2) vs 0.97% for plain reversal, about
+    twice the risk-adjusted return, and still ~1.00% (t 3.55) after 1990 among large caps, where plain reversal was gone.
+    Our version, daily and market model only (no size/value factors in our data): alpha, beta and residual std from the
+    `est` sessions that END before the formation month (at least `min_est` matched days), then the summed residual
+    r - alpha - beta * SPY over the last `window` sessions up to index i (at least `min_n` matched days), divided by
+    std * sqrt(days). High = last month beat what its market exposure explains, by more than its usual noise.
+    Uses only closes up to index i. Clipped to [-10, 10]; 0.0 (neutral) without enough history."""
+    if i < 2 or i >= len(closes) or not sdates:
+        return 0.0
+    spx = {d: c for d, c in zip(sdates, scloses)}
+
+    def _pairs(lo: int, hi: int) -> tuple[list[float], list[float]]:
+        rs: list[float] = []
+        ms: list[float] = []
+        for k in range(max(1, lo), hi + 1):
+            a, b = closes[k - 1], closes[k]
+            sa, sb = spx.get(dates[k - 1]), spx.get(dates[k])
+            if a <= 0 or b <= 0 or not sa or not sb or sa <= 0:
+                continue
+            rs.append(b / a - 1.0)
+            ms.append(sb / sa - 1.0)
+        return rs, ms
+
+    f0 = i - window + 1                       # first day of the formation month
+    ers, ems = _pairs(f0 - est, f0 - 1)       # estimation: strictly before the formation month
+    n = len(ers)
+    if n < min_est:
+        return 0.0
+    mr, mm = sum(ers) / n, sum(ems) / n
+    var_m = sum((y - mm) ** 2 for y in ems) / n
+    if var_m <= 1e-12:
+        return 0.0
+    beta = sum((x - mr) * (y - mm) for x, y in zip(ers, ems)) / n / var_m
+    alpha = mr - beta * mm
+    resid = [x - alpha - beta * y for x, y in zip(ers, ems)]
+    sd = math.sqrt(sum(e * e for e in resid) / max(1, n - 2))
+    if sd <= 1e-12:
+        return 0.0
+    frs, fms = _pairs(f0, i)
+    m = len(frs)
+    if m < min_n:
+        return 0.0
+    shock = sum(x - alpha - beta * y for x, y in zip(frs, fms))
+    return max(-10.0, min(10.0, shock / (sd * math.sqrt(m))))
+
+
+def srev_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"srev": ...} using closes (stock and SPY) up to as_of only."""
+    dates, closes = daily_closes(symbol)
+    sdates, scloses = daily_closes("SPY")
+    i = _index_on_or_before(dates, (as_of or today()).isoformat())
+    return {"srev": srev(dates, closes, sdates, scloses, i) if i >= 0 else 0.0}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -2152,6 +2211,7 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         "cgo": cgo(closes, daily_volumes(symbol), i),
         "list_age": list_age(dates, i),
         "dvol": dvol(daily_volumes(symbol), i),
+        "srev": srev(dates, closes, sdates, scloses, i),
         **extra,
         "vol20": realized_vol(closes, i, 20),
         "vol60": vol60,

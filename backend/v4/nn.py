@@ -164,6 +164,8 @@ def make_features(
         "dvol": market.get("dvol", 0.0),
         # aggregate volatility risk: 1-month beta to VIXY (dVIX stand-in) beside SPY (research + ranker v2 only; not MODEL_NUMERIC)
         "vxb": market.get("vxb", 0.0),
+        # short-term residual reversal: last month's return beyond what SPY explains, per unit of residual noise (research + ranker v2 only; not MODEL_NUMERIC)
+        "srev": market.get("srev", 0.0),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),

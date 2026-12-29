@@ -5915,3 +5915,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
   dates it covers and that it trails the box, only when the counts differ. Display only.
 - Files: frontend/src/lib/{luck.js,luck.test.mjs}, frontend/src/components/BrainPage.jsx,
   docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-29 ~19:05 UTC (CTO scout, key `scout`): idea 35 result, idea 36 (residual reversal), "adds to the live rule?" proposal
+- No new HQ messages (latest #4).
+- Idea 35 (VIX beta, `-z_vxb`) recorded: works in our calls: raw +1.39% (t 4.45, t_nw 2.58), risk-matched +1.05%
+  (block t 2.50), ahead 4 of 4 stretches, most PBO wins of any fixed rule. In clear/clear_adj/steady, not clear_nw.
+  Linear, so it competes through the existing `rule_candidates` like any rule; gate untouched.
+- Idea 36 added: short-term residual reversal (Blitz, Huij, Lansdorp & Verbeek 2013), rule
+  "short-term residual reversal (-z_srev)". New directional feature `srev` (last 21 sessions' residual vs SPY, alpha/beta/
+  std fitted on the 252 sessions before them, over std*sqrt(days)). Stored for new picks via `market.features` and
+  `nn.make_features` (not MODEL_NUMERIC); `research.enrich` SQL filter gained `"srev"`, so it backfills every graded
+  pick once (SPY + the stock's closes, already cached). Label in frontend/src/lib/luck.js INPUT_LABEL.
+- Proposed in docs/feature_ideas.md: score each research rule against ranker v2's live rule (same #1 share, lift on
+  disagreements, 50/50 blend), reporting only.
+- Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
+  docs/{research_ideas.md,feature_ideas.md,agent_handoff.md,hq/status/scout.json}.

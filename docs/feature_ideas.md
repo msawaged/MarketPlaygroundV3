@@ -1423,3 +1423,45 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   model (`research.MIX_WEIGHT`), and the user's direction always leads, so "moved" must be computed from the stored
   scores, not assumed. Explaining can raise trust in a #1 that is still often wrong: the line always carries the record and the
   "often wrong on a single call" clause. No gate, grade, ranking or real-money behaviour changes.
+
+## 2026-12-29 — "Does it add to the live rule?": score each research rule against ranker v2's own #1, not only the old app's
+- **Area:** brain (research honesty). Reporting only.
+- **Status:** proposed.
+- **Problem:** since ranker v2 went live, the #1 users see is chosen by "avoid right-skewed stocks (-z_rskew)", but every
+  research row still measures novelty against "app (current #1)", the old ranking's stored #1 (`same_as_app`,
+  `lift_diff`, `is_new`). That answers "is it different from what we used to do", not "would it improve what we do
+  now". Today's run (2026-12-28 23:09 UTC, n = 2,703) makes the gap concrete: "aggregate volatility risk (-z_vxb)"
+  (idea 35) is +1.39% raw (t 4.45), +1.05% risk-matched (block t 2.50), ahead in 4 of 4 stretches and the top fixed rule
+  in PBO splits (20 of 70, rskew 11); it agrees with the old app's #1 on only 22.9% of calls and is +1.12% ahead where
+  they differ. Nobody can tell from the stored results whether it mostly picks the same stock as rskew (then it adds
+  little) or a different one (then a blend might beat either). The same question hangs over amihud (+1.21%) and
+  "high vol" (+1.05%), the other rules in `clear` / `steady`. The composite (`beats_singles` 30) does not answer it
+  either: it is chosen in-fold from many rules, not "live rule plus one".
+- **Source:**
+  - Harvey, Leybourne & Newbold (1998), "Tests for Forecast Encompassing", Journal of Business & Economic Statistics
+    16(2), 254-259: https://econpapers.repec.org/RePEc:bes:jnlbes:v:16:y:1998:i:2:p:254-59 . Standard forecasting
+    practice: forecast A *encompasses* B when the best combination puts no weight on B, i.e. B adds nothing given A.
+    The paper's point is to test it robustly (the plain regression test over-rejects with fat-tailed errors, which ours
+    are), e.g. with a mean-of-products statistic and HAC errors, which we already have (`_se_overlap`, block t).
+  - Feng, Giglio & Xiu (2020), "Taming the Factor Zoo", Journal of Finance 75(3), 1327-1370 (already behind "Is it new?",
+    2026-11-18): judge a new signal by what it adds *given* the ones already in use.
+- **Build sketch (S):**
+  - `backend/v4/research.py`: in `run`, with `LIVE_RULE` = the rule ranker v2 currently uses (read from the stored
+    production pick, falling back to none), for every other fixed rule record per test call whether its #1 equals the
+    live rule's #1. Report beside the existing fields: `same_as_live`, `n_diff_live`, `lift_diff_live` with `_t`,
+    `_t_nw` and block t (the rule's #1 excess minus the live rule's #1 excess on disagreements only, same code path as
+    `lift_diff`), and one encompassing number: `enc_live` = lift of the 50/50 z-score blend (live + rule) minus the live
+    rule's lift, with its t_nw. Rules still `provisional` are skipped, like `shrink_lifts`.
+  - `backend/v4/tests/test_v4.py`: a rule that copies the live rule shows `same_as_live` 1 and no `n_diff_live`; a rule
+    planted to win on disagreements shows `lift_diff_live_t` > 3 and a positive `enc_live`.
+  - docs/research_ideas.md header: quote `same_as_live` / `lift_diff_live` in each result from then on. Optional: one
+    "agrees with today's #1 N% of the time" note on the Brain page's rule rows.
+  - Data: none new (each rule's #1 per call is already computed). Memory: one bool and one float per rule per call.
+- **How we'd know it worked:** the next run says, e.g., "vxb agrees with the live rule on X% of calls; where they differ
+  it is +Y% (t_nw Z); the 50/50 blend adds W%". High agreement with near-zero difference = the live rule restated;
+  a clear difference or a positive `enc_live` across stretches = the first evidence a second rule adds to what users see,
+  which the weekly brain upgrade can then weigh through the *existing* gate.
+- **Risks:** reporting only: `_passes`, `fit_production`, the luck bar and `live_check` stay untouched, and a blend
+  that looks good here is one more try for the luck bar (count it in `tries_ever` if it is ever scored as a method).
+  The live rule changes over time, so store which rule the numbers are against. The test calls end 2026-07-24, before
+  ranker v2 went live: these are hindsight comparisons of rules, not of what users saw (say so wherever shown).

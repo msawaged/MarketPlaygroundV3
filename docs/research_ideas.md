@@ -1387,4 +1387,49 @@ the app's (52.9%).
   (gate untouched).
 - **Note:** until enrich backfills older picks they read 0.0; trust the result once `vxb` is out of `provisional`
   (needs SPY and VIXY closes only, cheap).
+- **Result (run 2026-12-28 23:09 UTC, n=2,703, `vxb` coverage 100% (0.2% zeros), not provisional):** works in our calls,
+  the right way round. Raw lift **+1.39%** (beat 52.5% vs 50.7% for the belief's average idea, t 4.45, t_nw 2.58 with
+  the overlap floor off, block t 2.25 on 7 stretches, needs 2.45); risk-matched **+1.05%** (beat 52.7%, t 3.49, t_nw
+  2.77, block t **2.50**, clears its 2.45). lift_w +1.07% (t 4.12, t_nw 3.18), median call +0.81%, top-10 share 29%:
+  broad. Ahead in **all 4 stretches** (+3.21%, +1.08%, +0.47%, latest +0.81%), CUSUM quiet, decay not clear. Same #1
+  as the app 22.9% of the time and +1.12% ahead of it where they differ (n_diff 2,084, t 2.01, t_nw 1.74). It is in
+  `clear`, `clear_adj`, `clear_w` and `steady` (raw t and risk-matched t both above the luck bar of 3.36 over 65 tests,
+  67 tries ever), not in `clear_nw` / `clear_adj_nw` (overlap-honest t 2.58 / 2.77 under the bar; only rskew clears
+  those). It won the most PBO splits of any fixed rule (20 of 70; rskew 11). Empirical-Bayes shrunk lift +0.75%, level
+  with amihud and behind rskew (+0.83%). Not market beta again: "betting against beta (-z_beta)" is -1.81% while this
+  is +1.39%, and its risk-matched lift stays +1.05%. Not volatility: "high vol (z_vol60)" is +1.05% raw / +0.74%
+  risk-matched. So Ang, Hodrick, Xing & Zhang's volatility-risk premium shows in our 2024-26 calls even at a 90-day
+  hold. **A candidate in the ordinary way** (linear, so `rule_candidates` already scores it); whether ranker v2 ever
+  uses it is for the unchanged gate. Open question for whoever reads next: how often it picks the same #1 as the live
+  rule (rskew), which research does not report yet (see docs/feature_ideas.md, 2026-12-29).
+
+### 36. Short-term residual reversal: last month's stock-specific move tends to reverse (Blitz, Huij, Lansdorp & Verbeek)
+- **Added:** 2026-12-29
+- **Source:** Blitz, Huij, Lansdorp & Verbeek (2013), "Short-term residual reversal", Journal of Financial Markets
+  16(3), 477-504: https://econpapers.repec.org/RePEc:eee:finmar:v:16:y:2013:i:3:p:477-504 (working paper:
+  https://www.efmaefm.org/0EFMSYMPOSIUM/2012/papers/017_update.pdf ; Robeco summary:
+  https://robeco.com/en-int/insights/2011/11/short-term-residual-reversal). Plain short-term reversal (idea 12) carries
+  dynamic factor exposures; ranking instead on last month's *residual* return (from a 36-month Fama-French regression,
+  scaled by the residual's std) and buying losers / shorting winners earned 1.34% a month (t 11.2, Sharpe 1.28) vs
+  0.97% (t 5.7) for plain reversal over 1929-2008, positive in every decade, and ~1.00% (t 3.55) among large caps after
+  1990, where plain reversal had faded to 0.18% (t 0.42).
+- **Why:** idea 12 ("short-term reversal (-z_mom20)", +0.60% raw) reads last month's whole return, which mixes in the
+  market's month times the stock's beta. The paper's point is that the stock-specific part is the one that reverses;
+  nothing in FEATS isolates it (resid_mom is the 12-1 window, the other way round).
+- **Computed as:** rule `short-term residual reversal (-z_srev)`, equal weights. New feature `srev`: alpha, beta and
+  residual std from a market model fitted on the 252 sessions that end before the last 21 (at least 120 matched days),
+  then the summed residual r - alpha - beta x SPY over the last 21 sessions up to the pick's own date (at least 15),
+  divided by std x sqrt(days); clipped to [-10, 10], 0.0 neutral. `market.srev` / `srev_features`; stored for new picks
+  via `market.features` and `nn.make_features` (not MODEL_NUMERIC); backfilled by `research.enrich` as of each pick's own
+  date. Directional: a bearish call shorts the residual winner. Needs SPY and the stock's closes only (already cached):
+  no extra fetch, no memory cost. Label in frontend/src/lib/luck.js INPUT_LABEL.
+- **Differences from the paper:** market model on SPY instead of Fama-French 3 factors (no size/value data); daily
+  returns over ~a year for the fit instead of 36 monthly ones; a belief's few ideas instead of whole-market deciles. The
+  paper rebalances monthly; we hold ~90 days, three times its horizon, so a weaker result is the honest expectation
+  (reversal effects fade within weeks). Not tested in the paper at our horizon.
+- **What to look at:** raw and risk-matched lift, t, t_nw, block t, lift_w, same_as_app / lift_diff, pos_blocks, and the
+  luck bar (now 68 tries). Read next to "short-term reversal (-z_mom20)" (+0.60%): if the residual version beats it,
+  the stock-specific part is what reverses here too; if both fade, reversal doesn't survive a 90-day hold.
+- **Note:** until enrich backfills older picks they read 0.0; trust the result once `srev` is out of `provisional`
+  (SPY + the stock's closes, cheap; every graded pick gets it once).
 - **Result:** pending.
