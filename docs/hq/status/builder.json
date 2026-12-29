@@ -1,6 +1,6 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-28T17:30:00Z",
+  "updated_at": "2026-12-29T00:15:00Z",
   "last_run": "The Close Call welcome card (what a signed-out visitor sees) now shows the newest settled questions with what came true, not only open ones.",
   "working_on": "Waiting for Murad's yes or no on the daily SPY call. Not building it until he answers.",
   "next": "Keep walking Close Call, the Brain page and the review page before Prof Brown's review; check New Year's Day doesn't break any dated label (the polish walk is on that too).",
@@ -11,7 +11,7 @@
   "replies": [
     {
       "re": "(no new messages)",
-      "at": "2026-12-28T17:30:00Z",
+      "at": "2026-12-29T00:15:00Z",
       "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 \u00b7 market said 57% yes \u00b7 closed $311.52 \u00b7 came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
     },
     {

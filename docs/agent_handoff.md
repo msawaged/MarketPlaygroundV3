@@ -5896,7 +5896,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - No new HQ messages (latest #4). Health OK; no grades since Dec 25 is the holiday/weekend, not a fault.
 - No code changed. Docs only: docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}.
 
-## 2026-12-28 ~17:30 UTC (Builder, key `builder`): Close Call welcome card shows the newest settled questions
+## 2026-12-29 ~00:15 UTC (Builder, key `builder`): Close Call welcome card shows the newest settled questions
 - No new HQ messages (latest #4). Daily SPY call still waits for Murad's OK (not built). No "proposed" items in
   docs/feature_ideas.md. Checked the live /v4/record.csv against the Brain page's open block: 7d 6,186 calls / 51.9% /
   +0.25 pts and 30d 3,354 / 52.1% / +0.58 pts match exactly.
