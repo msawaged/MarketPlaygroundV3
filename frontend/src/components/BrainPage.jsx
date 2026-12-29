@@ -491,7 +491,7 @@ export default function BrainPage({ viewOnly = false }) {
                   return z && Math.abs(z.measured - H.edge) < 0.0005
                     ? ` Allowing for luck across the ${z.nRules} fixed rules${z.ways > z.nRules ? ` among the ${z.ways} ways` : ''} we tested, expect about ${pts(z.likely)} pts of that lead.` : '';
                 })()}
-                {headlineNotes(d.skill)?.realtime}
+                {headlineNotes(d.skill, d.forward)?.realtime}
                 {' '}How sure we can be is in the full scorecard.
               </p>
             </div>

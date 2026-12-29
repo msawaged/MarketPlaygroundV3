@@ -4369,3 +4369,26 @@ Monday after a Friday holiday the "day before the last session" minute (Wed Dec 
 "older than the last session yet fresh" smile can exist. The test now skips that one sub-check when that is so (the
 product's 4-day window is unchanged; production pre-open Monday still finds Thursday's smile).
 Files: frontend/src/components/chat/StrategyCard.jsx, backend/v4/tests/test_v4.py.
+
+## 2026-12-29 (~17:25-19:00 UTC = Tue 12:25-2:00 PM ET, market open; fifty-seventh run for Dec 10-29)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 13 s or less. No new HQ messages
+(latest #4). Monday's grading landed: /live "The market graded 4,781 picks, 2,409 called right" at 05:39 UTC and "Next
+market grading Wed 12:13 AM ET, once Tuesday's close is final" ✓; "Learned 36 beliefs · 7 rounds" = 4+5+4+6+6+5+6 ✓.
+Close Call welcome card's settled pair matches yesno_calls (NVDA $135 asked Dec 22, market_p 0.508, close 141.855; AMD
+$480 asked Dec 23, 0.5159, close 484.23) ✓. Moving now "vs S&P" = move - beta x S&P from /v4/movers (VRT -1.6 - 2.7 x
+-0.3 = -0.8 ✓, TSLA 0.0 - 2.0 x -0.3 = +0.6 ✓). New Year: Close Call's day list (local) runs Wed Dec 30, Thu Dec 31, Fri
+Jan 8, so Fri Jan 1 is skipped ✓. Locally (offline server, throwaway SQLite, local-only account) at 375: Close Call SPY
+$675 Fri Jan 8: YES $1,638.56 + NO $1,358.15 = $2,996.71 = $3,000 x e^(-0.04 x 10/365) ✓, 55% = 1,638.56 / 2,996.71 ✓.
+Found (contradictory numbers on one screen): the Brain page's "How good is it?" box said "52% of the #1 picks shown then
+beat the S&P 500 (3,884 calls)", and the small print right under it said the same #1 "led its average idea by +0.6 pts
+on 3,391 calls made on 28 days" (/review: 3,884 on 32 days). The box reads /v4/brain `forward` (refreshed after each
+close's grading, calls to Nov 28); the small print reads the research live check `skill.realtime` (rerun with the evening
+training, last at 23:11 UTC Dec 28, calls Oct 28 to Nov 24). After every grading day they disagree until the evening.
+Changed: luck.headlineNotes(sk, forward): when the box's count at that checkpoint differs from the as-shown count, the
+small print says which calls it covers and why: "... on 3,391 calls made on 28 days, Oct 28 to Nov 24 (this check is
+rerun each evening, so it can trail the boxes above, which count 3,884 so far)". Same count or no forward: unchanged.
+Display only; no number, grade, gate or ranking changed.
+Files: frontend/src/lib/{luck.js,luck.test.mjs}, frontend/src/components/BrainPage.jsx.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (628 passed).

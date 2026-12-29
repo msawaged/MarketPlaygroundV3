@@ -5907,3 +5907,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
   out). Data is scorecard.graded_recent, already public. Display only.
 - Files: frontend/src/lib/{closeCallTeaser.js,closeCallTeaser.test.mjs}, frontend/src/components/WelcomePage.jsx,
   docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-29 ~19:00 UTC (Daily polish walk, key `polish`): Brain small print says when its real-time count trails the box
+- No new HQ messages (latest #4). Live pages clean at 390x844; Monday's grading landed; Fri Jan 1 skipped in Close Call days.
+- Brain "How good is it?": the real-time box (forward, after each close) read 3,884 calls while the small print under it
+  (skill.realtime, rerun each evening) read 3,391 for the same as-shown #1. headlineNotes(sk, forward) now adds the call
+  dates it covers and that it trails the box, only when the counts differ. Display only.
+- Files: frontend/src/lib/{luck.js,luck.test.mjs}, frontend/src/components/BrainPage.jsx,
+  docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

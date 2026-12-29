@@ -301,7 +301,7 @@ export function ruleRealtime(sk) {
  * real time beside it (a fixed rule's own row, or our #1 as shown when the tiles grade the old way), at the longest
  * checkpoint scored, with how many call days back it and when 90-day real-time grades start. Reporting only.
  */
-export function headlineNotes(sk) {
+export function headlineNotes(sk, forward = null) {
   const H = scoreHeadline(sk);
   if (!H) return null;
   const n = Number(H.n).toLocaleString('en-US');
@@ -339,13 +339,24 @@ export function headlineNotes(sk) {
   }
   const daysOf = (y) => (y.dates ? ` made on ${y.dates} ${y.dates === 1 ? 'day' : 'days'}` : '');
   const earlyOf = (y) => (y.dates != null && y.dates < need ? `, too few days to judge yet (we wait for ${need})` : '');
-  const calls = (y) => `${Number(y.n).toLocaleString('en-US')} calls${daysOf(y)}${earlyOf(y)}`;
+  // The boxes above (realtimeHeadline, from `forward`) are refreshed after each close's grading; this check is rerun with
+  // the evening training run. Live Tue 2026-12-29 the box read "3,884 calls" over "+0.6 pts on 3,391 calls made on 28
+  // days" for most of the day, two counts for the same measure with nothing saying why. When the counts differ, say
+  // which calls this one covers and that it trails. Only for the #1 as shown (the same measure as the boxes).
+  const fwd = num(forward?.by_days?.[String(d)]?.beliefs);
+  const md = (s) => new Date(`${String(s).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const lagOf = (y) => {
+    const f = by[String(d)]?.from, t = by[String(d)]?.to;
+    if (!fwd || fwd === Number(y.n) || !f || !t) return '';
+    return `, ${md(f)} to ${md(t)} (this check is rerun each evening, so it can trail the boxes above, which count ${fwd.toLocaleString('en-US')} so far)`;
+  };
+  const calls = (y, asShown = false) => `${Number(y.n).toLocaleString('en-US')} calls${daysOf(y)}${asShown ? lagOf(y) : ''}${earlyOf(y)}`;
   // Today's rule is kept on only while it leads the old way on these same real-time calls (research.live_check), so
   // its score there is after the fact. The no-hindsight number is the #1 each call showed when it was made (as /review).
   const realtime = H.basis !== 'ranker'
-    ? ` On calls made in real time (no hindsight), ${d} days on: ${pts(x.lift)} pts vs its average idea on ${calls(x)}${first90 ? `; the first 90-day grades arrive ${first90}` : ''}.`
+    ? ` On calls made in real time (no hindsight), ${d} days on: ${pts(x.lift)} pts vs its average idea on ${calls(x, true)}${first90 ? `; the first 90-day grades arrive ${first90}` : ''}.`
     : (shown
-      ? ` On calls made in real time (no hindsight), ${d} days on, the #1 each call showed then led its average idea by ${pts(shown.lift)} pts on ${calls(shown)}. Today's rule scores ${pts(x.lift)} pts on the same calls, but it is kept on partly by how it does on them, so that has hindsight in it.`
+      ? ` On calls made in real time (no hindsight), ${d} days on, the #1 each call showed then led its average idea by ${pts(shown.lift)} pts on ${calls(shown, true)}. Today's rule scores ${pts(x.lift)} pts on the same calls, but it is kept on partly by how it does on them, so that has hindsight in it.`
       : ` On calls made in real time, ${d} days on, today's rule scores ${pts(x.lift)} pts vs its average idea on ${calls(x)}, but it is kept on partly by how it does on them, so that has hindsight in it.`)
       + (first90 ? ` The first 90-day grades arrive ${first90}.` : '');
   return { basis, realtime };

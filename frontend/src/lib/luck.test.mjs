@@ -543,6 +543,13 @@ console.log('stretch view ok');
   // no real-time rows yet: practice sentence only
   const none = JSON.parse(JSON.stringify(live)); none.realtime = {};
   assert.equal(headlineNotes(none).realtime, '');
+  // the boxes above (forward, refreshed after each close) can be ahead of this evening check: say which calls it covers
+  const fwd = { by_days: { '30': { beliefs: 1900, days: 17 } } };
+  const lagged = JSON.parse(JSON.stringify(live)); lagged.realtime.by_days['30'].to = '2026-11-11';
+  assert.match(headlineNotes(lagged, fwd).realtime, /on 1,696 calls made on 15 days, Oct 28 to Nov 11 \(this check is rerun each evening, so it can trail the boxes above, which count 1,900 so far\), too few days/);
+  // same count, or no forward: unchanged
+  assert.equal(headlineNotes(lagged, { by_days: { '30': { beliefs: 1696 } } }).realtime, N.realtime);
+  assert.equal(headlineNotes(lagged).realtime, N.realtime);
   assert.equal(headlineNotes({}), null);
 }
 console.log('headline notes ok');
