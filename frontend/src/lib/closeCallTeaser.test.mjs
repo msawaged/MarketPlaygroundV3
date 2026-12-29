@@ -1,6 +1,6 @@
 // Run: node frontend/src/lib/closeCallTeaser.test.mjs
 import assert from 'node:assert/strict';
-import { wantsCloseCall, pickQuestions, recordLine, teaser } from './closeCallTeaser.js';
+import { wantsCloseCall, pickQuestions, recordLine, teaser, settledQuestions } from './closeCallTeaser.js';
 
 assert.equal(wantsCloseCall('/close-call'), true);
 assert.equal(wantsCloseCall('/close-call?ref=tt'), true);
@@ -53,4 +53,34 @@ assert.equal(t.rows.length, 2);
 assert.match(t.record, /^On 160 graded/);
 assert.equal(t.title, 'Open questions the brain asked today');
 assert.equal(teaser({ graded: 0, recent }, '2026-12-11').title, 'Open questions the brain asked on Thu, Dec 10');
+// Dec 28 (Builder): the newest closing day's settled questions (live graded_recent, Dec 28).
+const g = (ticker, level, market_p, close_price, extra = {}) => ({ ticker, level, market_p, close_price, expiration: '2026-12-24',
+  asked: '2026-12-15', side: 'yes', result: 'right', ...extra });
+const graded = [
+  g('COST', 1000, 0.585, 1052.13, { asked: '2026-12-16' }),
+  g('COST', 1025, 0.604, 1052.13),                          // older asking, same ticker and day: the Dec 16 one stands
+  g('NFLX', 57.5, 0.602, 65.6),
+  g('XOM', 150, 0.516, 160.16, { side: 'no', result: 'wrong' }),
+  g('JPM', 300, 0.564, 300, { asked: '2026-12-14', result: 'wrong' }), // closed exactly on the line: graded NO
+  g('SPLT', 50, 0.5, 30, { split_note: 'Line is $25 after a 2-for-1 split' }), // line moved: left out
+  g('AMD', 500, 0.488, 487.45, { expiration: '2026-12-23' }), // an older closing day
+  g('OPEN', 10, 0.5, null, { result: 'open' }),
+];
+const st = settledQuestions(graded, 3);
+assert.deepEqual(st.map((r) => r.question), ['XOM above $150', 'JPM above $300', 'COST above $1,000']);
+assert.equal(st[0].answer, 'YES');
+assert.equal(st[0].odds, '52% yes');
+assert.equal(st[0].closed, 'closed $160.16');
+assert.equal(st[1].answer, 'NO');                   // brain said yes and was wrong
+assert.equal(st[1].closed, 'closed $300');
+assert.equal(settledQuestions(graded, 2).length, 2);
+assert.equal(settledQuestions([g('NFLX', 60, 0.5, 65.6)])[0].closed, 'closed $65.60');
+assert.deepEqual(settledQuestions(null), []);
+assert.deepEqual(settledQuestions([g('OPEN', 10, 0.5, null, { result: 'open' })]), []);
+const t2 = teaser({ graded: 0, recent, graded_recent: graded }, '2026-12-10');
+assert.equal(t2.settled.length, 2);
+assert.equal(t2.settledTitle, 'Settled at the 1 pm close on Thu, Dec 24');  // Christmas Eve's early close
+assert.equal(st[0].asked, 'asked Dec 15');
+assert.equal(teaser({ graded: 0, recent, graded_recent: [g('AMD', 500, 0.488, 487.45, { expiration: '2026-12-23' })] }, '2026-12-10').settledTitle, 'Settled at the close on Wed, Dec 23');
+assert.equal(teaser({ graded: 0, recent }, '2026-12-10').settledTitle, null);
 console.log('closeCallTeaser tests passed');

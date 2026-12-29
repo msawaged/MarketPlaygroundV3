@@ -47,6 +47,23 @@ function CloseCallPreview({ t }) {
           </span>
         </div>
       ))}
+      {t.settled && t.settled.length > 0 && (
+        <>
+          <div className="px-4 pt-3 pb-2 border-t border-slate-800 text-xs text-slate-500">{t.settledTitle}</div>
+          {t.settled.map((r) => (
+            <div key={r.key} className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-slate-800 text-sm">
+              <span className="min-w-0">
+                <span className="block">{r.question}?</span>
+                <span className="block text-[11px] text-slate-500 tabular-nums">{r.asked && <><span className="whitespace-nowrap">{r.asked}</span>{' · '}</>}<span className="whitespace-nowrap">market said {r.odds}</span>{' · '}<span className="whitespace-nowrap">{r.closed}</span></span>
+              </span>
+              <span className="shrink-0 text-right">
+                <span className="block text-[11px] text-slate-500">came true</span>
+                <span className="block font-semibold text-slate-100">{r.answer}</span>
+              </span>
+            </div>
+          ))}
+        </>
+      )}
       <div className="px-4 py-3 border-t border-slate-800 text-xs text-slate-400">
         Odds and prices are from when the brain asked, read from real option prices. {t.record || 'Graded after each closing day.'} Practice money.
       </div>

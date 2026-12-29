@@ -5895,3 +5895,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
 ## 2026-12-28 ~21:00 UTC (Weekly brain upgrade, key `brain`): nothing built
 - No new HQ messages (latest #4). Health OK; no grades since Dec 25 is the holiday/weekend, not a fault.
 - No code changed. Docs only: docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}.
+
+## 2026-12-28 ~17:30 UTC (Builder, key `builder`): Close Call welcome card shows the newest settled questions
+- No new HQ messages (latest #4). Daily SPY call still waits for Murad's OK (not built). No "proposed" items in
+  docs/feature_ideas.md. Checked the live /v4/record.csv against the Brain page's open block: 7d 6,186 calls / 51.9% /
+  +0.25 pts and 30d 3,354 / 52.1% / +0.58 pts match exactly.
+- A signed-out visitor sent to Close Call (/welcome?next=/close-call) saw only open questions, never one being graded.
+  The card now adds "Settled at the (1 pm) close on <day>": up to 2 of the newest closing day's brain questions, one per
+  ticker (newest asking), closest to 50% first (chosen by odds, not outcome), each with when it was asked, the market's
+  odds then, the official close and what came true (from the backend grade: side + right/wrong; split-moved lines left
+  out). Data is scorecard.graded_recent, already public. Display only.
+- Files: frontend/src/lib/{closeCallTeaser.js,closeCallTeaser.test.mjs}, frontend/src/components/WelcomePage.jsx,
+  docs/{agent_handoff.md,hq/status/builder.json}.

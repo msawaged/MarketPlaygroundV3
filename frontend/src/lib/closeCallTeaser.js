@@ -66,11 +66,49 @@ export function recordLine(sc, min = 20) {
   return `On ${sc.graded} graded questions${days}, the side the market favoured came true ${pc(sc.market_side_right)} of the time${yard}${brain}.`;
 }
 
+// Dec 28 (Builder): the newest closing day's settled questions, so a first-time visitor sees one get graded, not
+// only open ones. Up to `n`, one per ticker, closest to a coin flip first, the same order as the open list: chosen
+// by the odds, never by whether it came true. The answer is the backend's grade (yesno.grade: YES only if the
+// official close is above the line, so a close exactly on it is NO), read from the brain's side and right/wrong.
+// A question whose line moved after a split (split_note) is left out: its close and line aren't comparable here. Asked on several days for the same date,
+// the newest asking (its odds are nearest the close) stands for that ticker.
+export function settledQuestions(graded, n = 2) {
+  const done = (graded || []).filter((r) => r && r.ticker && r.level != null && r.market_p != null && r.expiration
+    && r.close_price != null && (r.side === 'yes' || r.side === 'no') && (r.result === 'right' || r.result === 'wrong') && !r.split_note);
+  if (!done.length) return [];
+  const day = done.reduce((m, r) => (r.expiration > m ? r.expiration : m), '');
+  const newestAsk = {};
+  for (const r of done) {
+    if (r.expiration !== day) continue;
+    const k = r.ticker;
+    if (!newestAsk[k] || String(r.asked || '') > String(newestAsk[k].asked || '')) newestAsk[k] = r;
+  }
+  return Object.values(newestAsk)
+    .sort((a, b) => Math.abs(a.market_p - 0.5) - Math.abs(b.market_p - 0.5) || a.ticker.localeCompare(b.ticker))
+    .slice(0, n)
+    .map((r) => {
+      const yes = (r.side === 'yes') === (r.result === 'right');
+      return {
+        key: `${r.ticker}-${r.level}-${r.expiration}`,
+        question: `${r.ticker} above ${usd(r.level)}`,
+        expiration: r.expiration,
+        early: earlyCloseDay(r.expiration),
+        odds: `${pcSide(r.market_p)} yes`,
+        asked: r.asked ? `asked ${new Date(`${r.asked}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : null,
+        closed: `closed ${usd(Math.round(Number(r.close_price) * 100) / 100)}`,
+        answer: yes ? 'YES' : 'NO',
+      };
+    });
+}
+
 export function teaser(sc, today, n = 3) {
   if (!sc) return null;
   const rows = pickQuestions(sc.recent, today, n);
   if (!rows.length) return null;
+  const settled = settledQuestions(sc.graded_recent, 2);
   const asked = (sc.recent || []).find((r) => r && rows[0].key === `${r.ticker}-${r.level}-${r.expiration}`)?.asked || null;
   const when = asked && asked === today ? 'today' : asked ? `on ${new Date(`${asked}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}` : 'lately';
-  return { rows, record: recordLine(sc), title: `Open questions the brain asked ${when}` };
+  const settledTitle = settled.length
+    ? `Settled at the ${settled[0].early ? '1 pm ' : ''}close on ${new Date(`${settled[0].expiration}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}` : null;
+  return { rows, record: recordLine(sc), title: `Open questions the brain asked ${when}`, settled, settledTitle };
 }
