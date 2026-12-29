@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-29T02:15:00Z",
- "last_run": "Health check (Monday evening, Dec 28). Everything working. Latest hourly learning run at 01:31 UTC Dec 29 finished ok; tonight's grading/training run (22:58 UTC Dec 28) finished ok. Beliefs 12,043 (up 55 since this morning's check). Graded results still 160,185: normal for a Monday run, which has had no new grades on every Monday this month; Tuesday's run should add them. Site loads. No Render alerts or user emails in the last 12 hours.",
+ "updated_at": "2026-12-29T14:10:00Z",
+ "last_run": "Health check (Tuesday morning, Dec 29). Everything working. Latest hourly learning run at 13:23 UTC finished ok; last night's grading/training run (22:58 UTC Dec 28) finished ok. Graded results grew to 164,971 (up 4,786 after the holiday pause, as expected). Beliefs 12,125 (up 82 since last night's check). Site loads. No Render alerts or user emails in the last 12 hours.",
  "working_on": "Nothing broken. Keeping watch.",
- "next": "Tuesday night's grading run (about 22:48 UTC Dec 29) should grade Monday's trading and grow graded results past 160,185. If it doesn't, dig into the cron logs.",
+ "next": "Tonight's grading/training run (about 22:48 UTC Dec 29) and Wednesday's early grading pass (05:13 UTC) should both finish ok and keep graded results growing.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []
