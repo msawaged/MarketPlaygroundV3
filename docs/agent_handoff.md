@@ -5998,3 +5998,6 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Command center: new Products row 28 (MuLabs Chess); row 27 Cards note updated (binder live, per the card chat).
 - Files: site/products/chess/**, site/products/apps/index.html, site/privacy/index.html, site/sitemap.xml,
   site/assets/img/chess-board*.webp, docs/{agent_handoff.md,hq/status/web.json}.
+
+## 2026-12-30 ~21:20 UTC (Murad's Pokemon card chat): Pikachu 039/128 added to the Cards binder at $1.00 (19 cards listed)
+- Files: site/products/cards/cards.js, site/assets/img/cards/pikachu-039.webp, docs/agent_handoff.md.

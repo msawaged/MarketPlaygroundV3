@@ -19,5 +19,6 @@ window.MULABS_CARDS = [
   {img:"pikachu-050",name:"Pikachu (berries)",set:"30th Celebration",num:"050/128",rarity:"Pikachu Rare, 28 of 30",price:1.00,checked:"Dec 29, 2026"},
   {img:"veluza-043",name:"Veluza ex",set:"Journey Together",num:"043/159",rarity:"Double Rare",price:1.00,checked:"Dec 29, 2026"},
   {img:"wishiwashi-029",name:"Wishiwashi ex",set:"Delta Reign",num:"029/103",rarity:"Double Rare",price:1.00,checked:"Dec 28, 2026"},
+  {img:"pikachu-039",name:"Pikachu (red door)",set:"30th Celebration",num:"039/128",rarity:"Pikachu Rare, 17 of 30",price:1.00,checked:"Dec 30, 2026"},
   {img:"pikachu-034",name:"Pikachu (green field)",set:"30th Celebration",num:"034/128",rarity:"Pikachu Rare, 12 of 30",price:1.00,checked:"Dec 30, 2026"}
 ];
