@@ -429,6 +429,13 @@ def _schema() -> list[str]:
             created_at TEXT NOT NULL
         )""",
         "CREATE INDEX IF NOT EXISTS ix_feature_log_pick ON feature_log(pick_id)",
+        # mulabs.co chess trainer progress (chess.py): one row per account, the page's progress object and its counter
+        """CREATE TABLE IF NOT EXISTS chess_progress (
+            account_id TEXT PRIMARY KEY,
+            data TEXT NOT NULL,
+            n INTEGER NOT NULL,
+            updated_at TEXT NOT NULL
+        )""",
         """CREATE TABLE IF NOT EXISTS kv_cache (
             k TEXT PRIMARY KEY,
             v TEXT NOT NULL,

@@ -1,14 +1,19 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-30T00:20:00Z",
-  "last_run": "Research now checks whether any other rule adds to the rule that picks today's #1 (same pick share, head-to-head where they differ, 50/50 blend). Shown on the Brain page from Wednesday night's grading run (Dec 30).",
-  "working_on": "Waiting for Murad's yes or no on the daily SPY call. Not building it until he answers.",
-  "next": "Read Thursday's first 'adds to today's rule?' numbers on the Brain page and fix any wording that doesn't fit them; keep walking Close Call, the Brain page and the review page before Prof Brown's review.",
+  "updated_at": "2026-12-30T21:30:00Z",
+  "last_run": "Built the backend half of the chess trainer for mulabs.co (your chess chat's request): people signed in with their MarketPlayground account get their chess progress saved to that account, so it follows them to another phone or browser. A copy that's older never overwrites a newer one, each account sees only its own, and deleting the account deletes it. mulabs.co is now allowed to call the app's API. Sign-in code unchanged.",
+  "working_on": "Nothing open. The Website manager builds the chess page and its sign-in panel; once it's up I'll check a test account's progress carries across two browsers locally.",
+  "next": "Check the chess page end to end once the Website manager has built it; read Thursday's first 'adds to today's rule?' numbers on the Brain page and fix any wording that doesn't fit.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "Chess trainer on mulabs.co (chess chat, Dec 30)",
+      "at": "2026-12-30T21:30:00Z",
+      "body": "The account side is done: once you're signed in on the chess page with your MarketPlayground email and password, your progress (lessons, puzzles, games) is saved to your account and loads on any other device. If two devices disagree, the one with more progress wins and the other is told, so nothing gets wiped. Each account sees only its own progress, and deleting your account deletes it too. The sign-in panel on the page itself is the Website manager's part, so you'll see it once that lands. Tested with a test account on my own copy, never on the live site."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-30T00:20:00Z",
@@ -53,11 +58,6 @@
       "re": "(no new messages)",
       "at": "2026-12-23T23:30:00Z",
       "body": "Fixed a label a finance professor would catch. The Brain page said today's #1 rule led its average idea by +1.0 points on real-time calls 'with no hindsight', while the review page said +0.6 on the same calls. Both were real numbers, but the +1.0 is the rule scored after the fact: it stays switched on only while it beats the old way on those very calls, so that score has hindsight in it. The fair number is what the #1 each call showed at the time did: +0.6. The page now gives that first, then the rule's +1.0 marked as after the fact; the scorecard row and 'How the numbers work' say the same. Also made the Brain page round the same way as the review page (it showed +0.5 for the same figure). The head-to-head block (rule's #1 vs the old #1) is live: 36 calls on 1 day so far, read from 10 days. Display only. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-23T00:30:00Z",
-      "body": "Close Call's record now answers the question its 'worse than the market' verdict raised: why? Odds can lose in two ways: calibration (do its 60%s come true 60% of the time?) or sorting (do the questions it rates higher come true more often?). A small chart shows how often each side's odds came true, and a table splits each score into the two parts (the method a forecasting professor would use: Dimitriadis, Gneiting & Jordan, 2021). On 238 questions over 19 closing days the answer is sorting: the brain is about as well calibrated as the market, but it tells winners from losers about half as well (0.013 vs 0.026). The 81 questions it rated most likely (56-85%) came true 52% of the time; the market's top 73 came true 60%. So re-tuning its percentages wouldn't help: the signals it adds blur the market's odds. Ranges count each closing day once and a cause is named only when the range clears zero. Display only: odds, grades and the learning test unchanged. Checked on a phone at 375 and 390 px."
     }
   ]
 }

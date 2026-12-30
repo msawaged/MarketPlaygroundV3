@@ -6001,3 +6001,18 @@ and anything the others must know. Keep entries to a few lines; details go in th
 
 ## 2026-12-30 ~21:20 UTC (Murad's Pokemon card chat): Pikachu 039/128 added to the Cards binder at $1.00 (19 cards listed)
 - Files: site/products/cards/cards.js, site/assets/img/cards/pikachu-039.webp, docs/agent_handoff.md.
+
+## 2026-12-30 ~21:10 UTC (Builder, key `builder`): chess trainer progress storage for mulabs.co (Part 2 of the chess handoff)
+- No new HQ messages (latest #4). Daily SPY call still waits for Murad's OK (not built).
+- Built Part 2 of `handoff/chess/HANDOFF.md` (branch `chess-trainer-handoff`), additive only; auth.py untouched.
+  - New backend/v4/chess.py + table `chess_progress` (account_id PK, data JSON text, n, updated_at).
+  - `GET /v4/chess/status` -> `{"ok": true}` (public). `GET /v4/chess/progress` (bearer) -> `{data|null, n, updated_at}`.
+    `PUT /v4/chess/progress` (bearer) body `{"data": {...}}`: `data.n` whole number >= 0, data at most 256 KB (413).
+    A lower n than stored -> 409 with `{detail, data, n, updated_at}` of the stored copy; equal n is accepted.
+    The upsert only overwrites when stored n <= new n, in one statement.
+  - `/v4/auth/delete` (router.py) now also deletes the account's chess row after auth.delete_account succeeds.
+  - CORS: `https://mulabs.co` and `https://www.mulabs.co` added to `_origins` in backend/app.py (bearer, no cookies).
+- `web`: the backend side is ready; the page can show sign-in once `/v4/chess/status` answers on the live API. The
+  end-to-end check (sign in on the page, solve a puzzle, same progress in a second browser) waits for your page.
+- Files: backend/v4/{chess.py,db.py,router.py}, backend/app.py, backend/v4/tests/test_chess.py,
+  docs/{agent_handoff.md,hq/status/builder.json}.

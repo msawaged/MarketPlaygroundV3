@@ -262,8 +262,49 @@ async def auth_password(body: PasswordIn, authorization: Optional[str] = Header(
 
 @router.post("/auth/delete")
 async def auth_delete(body: DeleteIn, authorization: Optional[str] = Header(None)):
+    acc = await _auth_call(auth.require, _token(authorization))
     await _auth_call(auth.delete_account, _token(authorization), body.password)
+    # Data kept outside auth.py goes with the account (auth.py itself is unchanged).
+    from . import chess
+    await run_in_threadpool(chess.delete, acc["id"])
     return {"ok": True}
+
+
+# mulabs.co chess trainer (chess.py): progress kept per MarketPlayground account. The page shows sign-in only once
+# /chess/status answers.
+@router.get("/chess/status")
+async def chess_status():
+    return {"ok": True}
+
+
+@router.get("/chess/progress")
+async def chess_progress_get(authorization: Optional[str] = Header(None)):
+    from . import chess
+    acc = await _auth_call(auth.require, _token(authorization))
+    return await run_in_threadpool(chess.get, acc["id"])
+
+
+@router.put("/chess/progress")
+async def chess_progress_put(request: Request, authorization: Optional[str] = Header(None)):
+    import json
+    from fastapi.responses import JSONResponse
+    from . import chess
+    acc = await _auth_call(auth.require, _token(authorization))
+    raw = await request.body()
+    if len(raw) > chess.MAX_BYTES + 1024:  # the body is {"data": ...}; the data itself is checked exactly in put()
+        raise HTTPException(status_code=413, detail=f"Progress is larger than {chess.MAX_BYTES // 1024} KB.")
+    try:
+        body = json.loads(raw or b"{}")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Body must be JSON: {\"data\": {...}}.")
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Body must be JSON: {\"data\": {...}}.")
+    try:
+        return await run_in_threadpool(chess.put, acc["id"], body.get("data"))
+    except chess.ChessError as e:
+        if e.status == 409:
+            return JSONResponse(status_code=409, content={"detail": str(e), **(e.stored or {})})
+        raise HTTPException(status_code=e.status, detail=str(e))
 
 
 class PasskeyIn(BaseModel):
