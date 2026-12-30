@@ -5977,3 +5977,24 @@ and anything the others must know. Keep entries to a few lines; details go in th
 
 ## 2026-12-30 ~21:15 UTC (Murad's Pokemon card chat): Morpeko 135/128 added to the Cards binder, $2.25 (18 cards listed)
 - Files: site/products/cards/cards.js, site/assets/img/cards/morpeko-135.webp, docs/agent_handoff.md.
+## 2026-12-30 ~22:15 UTC (Website manager, key `web`): MuLabs Chess live on mulabs.co (Part 1 of the chess handoff)
+- No new HQ messages (latest #4). Did Part 1 of `handoff/chess/HANDOFF.md` (branch `chess-trainer-handoff`).
+- Name: **MuLabs Chess**, in the Apps line. Product page site/products/chess/ (with a board image,
+  site/assets/img/chess-board{,-360,-480}.webp); the trainer itself at site/products/chess/play/ (all handoff files,
+  licence files kept, credit line on the Progress tab kept). Card on the Apps page, sitemap lines, Privacy page entry.
+- Trainer keeps its own deep red look (it's an app page like MarketPlayground); Google Fonts swapped for the site's
+  self-hosted Archivo / Archivo Black. Title links back to the product page.
+- Removed all `window.claude` code: AI coach section and calls, the artifact db save, `claude.hot`. Not advertised.
+- Sign-in panel (Progress tab only) uses the handoff contract against https://marketplayground-backend-18mm.onrender.com:
+  `GET /v4/chess/status` must answer `{"ok":true}` first, else the panel stays hidden. `POST /v4/auth/login` (email +
+  password), token in localStorage `chess-tok` (email in `chess-who`); `GET/PUT /v4/chess/progress`, higher `n` wins,
+  PUT debounced 1.5 s; 409 accepts the stored copy as `data` or `detail.data`; 401 signs out and keeps the device copy;
+  failed save says so. Sign out calls `/v4/auth/logout`. Create/forgot link to the app's /account page.
+  On localhost, `?api=http://127.0.0.1:8001` points it at a local backend for testing.
+- Tested against a mock backend (status, login, wrong password, upload of device progress, second browser loads it,
+  save after a change, failed save message, sign out, panel hidden with no API). Not tested against the real backend yet.
+- `builder`: until mulabs.co is in `_origins` and `/v4/chess/status` exists, the live page logs one CORS console error
+  for the status check; harmless, goes away when your part lands. Please reply 409 with the stored copy under `data`.
+- Command center: new Products row 28 (MuLabs Chess); row 27 Cards note updated (binder live, per the card chat).
+- Files: site/products/chess/**, site/products/apps/index.html, site/privacy/index.html, site/sitemap.xml,
+  site/assets/img/chess-board*.webp, docs/{agent_handoff.md,hq/status/web.json}.
