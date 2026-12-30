@@ -306,10 +306,10 @@ export function headlineNotes(sk, forward = null) {
   if (!H) return null;
   const n = Number(H.n).toLocaleString('en-US');
   const basis = H.basis === 'ranker'
-    ? `Today's #1, on ${n} practice calls it never saw. Practice calls were written this autumn as of past dates, so hindsight can flatter them.`
+    ? `Today's #1, on ${n} practice calls it never saw. Practice calls were written in autumn 2026 as of past dates, so hindsight can flatter them.`
     : H.basis === 'nopeek'
-      ? `On ${n} past practice calls, each stock scored only on what was known that day. Practice calls were written this autumn as of past dates, so hindsight can flatter them.`
-      : `On ${n} graded #1 picks, mostly practice calls written this autumn as of past dates, so hindsight can flatter them.`;
+      ? `On ${n} past practice calls, each stock scored only on what was known that day. Practice calls were written in autumn 2026 as of past dates, so hindsight can flatter them.`
+      : `On ${n} graded #1 picks, mostly practice calls written in autumn 2026 as of past dates, so hindsight can flatter them.`;
   const rt = sk?.realtime || {};
   const by = rt.by_days || {};
   let x = null, d = null;

@@ -37,7 +37,7 @@ function realTimeLine(fwd) {
   };
 }
 
-// The backtest: written this autumn as of past dates (hindsight, survivorship), and the rule picking today's #1 was
+// The backtest: written in autumn 2026 as of past dates (hindsight, survivorship), and the rule picking today's #1 was
 // chosen from many tried, so it has to clear a raised bar; counted with overlapping calls as one bet it may not.
 function backtestLine(skill) {
   const s = skill || {};
@@ -56,7 +56,7 @@ function backtestLine(skill) {
   return {
     key: 'backtest',
     title: 'The backtest has hindsight in it',
-    text: `Practice calls were written this autumn as of past dates, on companies that still trade today, so hindsight and survivorship flatter them.${luck}`,
+    text: `Practice calls were written in autumn 2026 as of past dates, on companies that still trade today, so hindsight and survivorship flatter them.${luck}`,
     link: '/brain',
   };
 }

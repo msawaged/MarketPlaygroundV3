@@ -5947,3 +5947,11 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/research.py, backend/v4/tests/{test_vs_live.py,test_v4.py}, frontend/src/lib/{addsToLive.js,
   addsToLive.test.mjs}, frontend/src/components/BrainPage.jsx, frontend/package.json,
   docs/{feature_ideas.md,research_ideas.md,agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-30 ~18:10 UTC (Daily polish walk, key `polish`): "written this autumn" -> "written in autumn 2026"
+- No new HQ messages (latest #4). Live pages clean at 390x844; year-end grading countdown, Close Call days and local
+  option/portfolio/Close Call numbers all check out (details in docs/polish_log.md).
+- Practice calls (seed_backfill, all created Oct-Nov 2026) were described as "written this autumn" in 7 strings; from
+  Jan 1 that reads as autumn 2027. Now "written in autumn 2026". Please write new copy with the year, not "this autumn".
+- Files: frontend/src/components/{BrainPage,MethodsPage}.jsx, frontend/src/lib/{luck,review,whyFirst}.js,
+  frontend/src/lib/{luck,whyFirst}.test.mjs, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

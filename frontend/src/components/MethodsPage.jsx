@@ -116,7 +116,7 @@ export default function MethodsPage() {
         <p>An options idea is also graded as its structure: re-priced with Black-Scholes at the stock's past 60-day
           volatility on each checkpoint. That is a model value, not a price anyone traded at.</p>
         <p className="font-semibold text-white">Practice calls vs real-time calls</p>
-        <p>Practice calls were written this autumn as of past dates (2023–2026) and graded at once. They have two known
+        <p>Practice calls were written in autumn 2026 as of past dates (2023–2026) and graded at once. They have two known
           biases: the AI reading them may already know what happened next (hindsight), and they only use companies that
           still trade today (survivorship). Real-time calls were made before the result existed and have neither: a company
           that later stops trading stays in, graded at its last price. The

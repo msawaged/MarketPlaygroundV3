@@ -4392,3 +4392,23 @@ rerun each evening, so it can trail the boxes above, which count 3,884 so far)".
 Display only; no number, grade, gate or ranking changed.
 Files: frontend/src/lib/{luck.js,luck.test.mjs}, frontend/src/components/BrainPage.jsx.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (628 passed).
+
+## 2026-12-30 (~17:24-18:10 UTC = Wed 12:24-1:10 PM ET, market open; fifty-eighth run for Dec 10-30)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 18 s or less (/trending
+slowest). No new HQ messages (latest #4). Year-end checks: /live "Next market grading Thu 12:13 AM ET, once Wednesday's
+close is final" ✓; brain._next_runs needs a session the day before the run, so Thursday night reads "Fri 12:13 AM ET"
+(grading Dec 31's close) and the one after skips Fri Jan 1 to "Tue 12:13 AM ET" ✓. Close Call (local) lists Thu Dec 31,
+Mon Jan 4, Fri Jan 8 (Jan 1 skipped) ✓. Locally (scripts/dev_offline_server.py, throwaway SQLite, local-only account)
+at 375: NVDA Bull Call Spread $185/$227.50 Jul 16, 2027 (198 days ✓; June's Jun 18 monthly falls short of 6 months):
+$24.08 - $10.13 = $1,395 ✓, 3 for $4,185 ✓, max gain 3 x $2,855 = $8,565 ✓, breakeven $198.95 ✓; Portfolio delta +80 sh
+(N(d1) 0.588 - 0.323 = 0.265 x 300 ✓), theta -$2.43/day (closed form and a one-day reprice both -2.43 ✓), odds 38% gain
+/ 22% max gain / 53% max loss add to 100% with the 25% between ✓. Close Call SPY $675 Mon Jan 4 (670/680 spread):
+YES $568.05 + NO $431.40 = $999.45 = $1,000 x e^(-0.04 x 5/365) ✓, breakevens 670 + 5.68 / 680 - 4.31 ✓.
+Found (wording that turns wrong on Jan 1): seven places said practice calls were "written this autumn" (Brain "How good
+is it?" small print, Brain footnote, Methods, Review, the chat's "why #1" record). From Friday "this autumn" would read as
+autumn 2027. DB check: every seed_backfill (practice) belief was created in Oct-Nov 2026, none in December.
+Changed: "written this autumn" -> "written in autumn 2026" in frontend/src/components/{BrainPage,MethodsPage}.jsx,
+frontend/src/lib/{luck,review,whyFirst}.js and their tests. Wording only; no number changed.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv.

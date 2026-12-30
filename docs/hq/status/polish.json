@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-29T19:00:00Z",
- "last_run": "Tuesday walk: every public page works on a phone, Monday's grading landed, New Year's Day is skipped in Close Call's dates, and the Close Call and option numbers add up. Fixed one confusing spot: the Brain page showed 3,884 real-time calls in a box and 3,391 for the same thing right under it (one updates after each close, the other each evening). The small print now says which calls it covers and that it can trail the box.",
+ "updated_at": "2026-12-30T18:10:00Z",
+ "last_run": "Wednesday walk: every public page works on a phone, the grading countdown handles New Year's Day, and the option, portfolio and Close Call numbers add up. Fixed one thing that would go wrong on Friday: seven places said the practice calls were 'written this autumn', which from Jan 1 would mean autumn 2027. They now say 'written in autumn 2026'.",
  "working_on": "Nothing open.",
- "next": "Wednesday: check the last trading days of the year (Dec 31 close, Jan 1 holiday) read right on Live, Close Call and the portfolio.",
+ "next": "Thursday: check New Year's Eve close and that Friday's holiday reads right on Live and Close Call; look for other dates that read wrong in the new year.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []

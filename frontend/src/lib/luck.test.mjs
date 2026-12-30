@@ -526,7 +526,7 @@ console.log('stretch view ok');
   const live = {"ranker": {"active": true, "mix": false, "kind": "rule", "rule": "avoid right-skewed stocks (-z_rskew)", "oos": {"n": 2703, "beat": 0.5342, "avg": 0.0239, "lift": 0.0145, "lift_t": 4.96, "lift_t_nw": 2.9}}, "luck": {"bar_ever": 3.35}, "rest": {"n": 18881, "beat_rate": 0.513, "avg_excess": 0.011}, "top": {"n": 4398, "beat_rate": 0.534, "avg_excess": 0.0229}, "realtime": {"verdict_dates": 20, "by_days": {"7": {"from": "2026-10-28", "dates": 38, "rules": {"avoid right-skewed stocks (-z_rskew)": {"n": 4715, "dates": 38, "lift": 0.005, "lift_t": 6.64, "t": 4.67}}}, "30": {"from": "2026-10-28", "dates": 15, "rules": {"avoid right-skewed stocks (-z_rskew)": {"n": 1709, "dates": 15, "lift": 0.0172, "lift_t": 7.7, "t": 7.7, "overlap_floor": true}, "app (current #1)": {"n": 1696, "dates": 15, "lift": 0.006, "t": 2.59}}}}}};
   live.realtime.by_days['90'] = { n: 0, status: 'too_few', rules: {} }; // as stored before any 90-day real-time grade
   const N = headlineNotes(live);
-  assert.match(N.basis, /^Today's #1, on 2,703 practice calls it never saw\. Practice calls were written this autumn as of past dates, so hindsight can flatter them\.$/);
+  assert.match(N.basis, /^Today's #1, on 2,703 practice calls it never saw\. Practice calls were written in autumn 2026 as of past dates, so hindsight can flatter them\.$/);
   // with a rule on, the no-hindsight number is the #1 each call showed then; the rule's own score is after the fact
   assert.equal(N.realtime, ' On calls made in real time (no hindsight), 30 days on, the #1 each call showed then led its average idea by +0.6 pts on 1,696 calls made on 15 days, too few days to judge yet (we wait for 20). Today\'s rule scores +1.7 pts on the same calls, but it is kept on partly by how it does on them, so that has hindsight in it. The first 90-day grades arrive Jan 27.');
   // enough call days: no "too few" clause; a 90-day row: no "arrive" date
@@ -538,7 +538,7 @@ console.log('stretch view ok');
   const off = JSON.parse(JSON.stringify(live));
   off.ranker.active = false;
   const O = headlineNotes(off);
-  assert.match(O.basis, /^On 4,398 graded #1 picks, mostly practice calls written this autumn/);
+  assert.match(O.basis, /^On 4,398 graded #1 picks, mostly practice calls written in autumn 2026/);
   assert.match(O.realtime, /30 days on: \+0\.6 pts vs its average idea on 1,696 calls made on 15 days/);
   // no real-time rows yet: practice sentence only
   const none = JSON.parse(JSON.stringify(live)); none.realtime = {};

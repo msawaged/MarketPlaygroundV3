@@ -852,7 +852,7 @@ export default function BrainPage({ viewOnly = false }) {
                   <div className="mt-3 rounded-xl border border-slate-700/70 bg-slate-800/50 p-3">
                     <div className="text-[11px] font-medium text-slate-300">Does it hold up in real time?</div>
                     <p className="mt-1 text-xs text-slate-300">
-                      Every number above comes from practice calls, written this autumn with hindsight and dated back to 2023–2026, on companies that still trade today.
+                      Every number above comes from practice calls, written in autumn 2026 with hindsight and dated back to 2023–2026, on companies that still trade today.
                       {V.survivor ? ` ${V.survivor}` : ''}
                       {' '}Companies that fail tend to be small, risky or thinly traded, so ways that favour those stocks look better here than they would have.
                     </p>
