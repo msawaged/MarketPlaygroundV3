@@ -1,6 +1,9 @@
 import { Chess } from './chess.js';
 import { LESSONS } from './lessons.js';
 import { STAGES, DRILLS } from './course.js';
+// Any crash is shown on the page and stored, so it can be found and fixed.
+let logErr = null; const VERSION = 5, crash = (m) => { const e = document.getElementById('err'); e.hidden = false; e.querySelector('span').textContent = String(m).slice(0, 160); logErr?.(m); };
+addEventListener('error', (e) => { if (e.message) crash(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); }); addEventListener('unhandledrejection', (e) => crash(e.reason?.message || e.reason));
 const $ = (i) => document.getElementById(i), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -104,7 +107,12 @@ let tab = 'learn', three = null, flat = ls.get('chess-flat') === true;
 const cur = () => B[tab] || B.play;
 const flatEl = $('flat'), host = $('b3');
 flatEl.innerHTML = Array.from({ length: 64 }, () => '<button type="button"></button>').join('');
-flatEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.s, b.dataset.s); });
+flatEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !e.pointerType) pick(b.dataset.s); }); // keyboard
+{ let dn = null; const sq = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest('#flat button')?.dataset.s, end = () => { if (dn?.svg) dn.svg.style.transform = ''; dn = null; };
+  flatEl.addEventListener('pointerdown', (e) => { const b = e.target.closest('button'); if (!b || dn) return; dn = { id: e.pointerId, s: b.dataset.s, x: e.clientX, y: e.clientY, far: false, svg: canGrab(b.dataset.s) ? b.querySelector('svg') : null }; try { flatEl.setPointerCapture(e.pointerId); } catch {} });
+  flatEl.addEventListener('pointermove', (e) => { if (!dn || e.pointerId !== dn.id) return; const x = e.clientX - dn.x, y = e.clientY - dn.y; if (Math.hypot(x, y) > 12 && !dn.far) { dn.far = true; if (dn.svg) { const s = dn.s; lift(s); dn.svg = flatEl.querySelector(`[data-s=${s}] svg`); dn.svg.style.zIndex = 4; } } if (dn.far && dn.svg) dn.svg.style.transform = `translate(${x}px,${y}px) scale(1.25)`; });
+  flatEl.addEventListener('pointerup', (e) => { if (!dn || e.pointerId !== dn.id) return; const d = dn, to = sq(e); end(); if (d.far && d.svg) drop(d.s, to); else pick(d.s); });
+  flatEl.addEventListener('pointercancel', end); }
 const NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 function show() {
   const b = cur(), pieces = {}, dots = [];
@@ -119,16 +127,23 @@ function show() {
     el.setAttribute('aria-label', s + (p ? ', ' + (p[0] === 'w' ? 'white ' : 'black ') + NAME[p[1]] : ''));
   });
 }
-async function pick(piece, ground) {
-  const b = cur(); if (!b.can || b.g.turn() !== b.can) return;
-  const own = (s) => s && b.g.get(s)?.color === b.can, legal = (s) => b.sel && s && b.g.moves({ square: b.sel, verbose: true }).find((m) => m.to === s);
-  const s = own(piece) || legal(piece) ? piece : ground; if (!s) return;
-  const m = legal(s);
+const canGrab = (s) => { const b = cur(); return !!b.can && b.g.turn() === b.can && b.g.get(s)?.color === b.can; };
+const targets = () => { const b = cur(); return b.sel ? b.g.moves({ square: b.sel, verbose: true }).map((m) => m.to) : []; };
+function lift(s) { cur().sel = s; show(); }
+function drop(from, to) { const b = cur(); b.sel = from; if (to && to !== from && targets().includes(to)) return pick(to); show(); if (to && to !== from) cannot(from); }
+// A tap that cannot work always gets an answer.
+function cannot(s) { const p = cur().g.get(s); tip(p ? `That ${NAME[p.type]} cannot go there. Marked squares are allowed.` : 'Tap one of your pieces first.'); }
+let tipT = 0; function tip(t) { const e = $('tip'); e.textContent = t; e.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { e.hidden = true; }, 2200); }
+function notNow() { if (tab === 'learn' && F) { tip(`Tap “${F.scr[F.at].label}” to go on.`); const e = $('goN'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); } else if (tab === 'learn') tip('Tap “Continue” below to start.'); }
+async function pick(s) {
+  const b = cur(); if (!b.can || b.g.turn() !== b.can) return notNow(); if (!s) return;
+  const m = b.sel && b.g.moves({ square: b.sel, verbose: true }).find((q) => q.to === s);
   if (m) {
-    let promotion; if (m.promotion) { promotion = await promo(b.can); if (!promotion) return; }
-    const from = b.sel; b.sel = null; const fen = b.g.fen(), mv = b.g.move({ from, to: s, promotion });
+    const from = b.sel; let promotion; if (m.promotion) { promotion = await promo(b.can); if (!promotion) return; }
+    b.sel = null; const fen = b.g.fen(), mv = b.g.move({ from, to: s, promotion });
     b.last = [mv.from, mv.to]; b.good = []; b.bad = []; show(); b.on?.(mv, fen);
-  } else { b.sel = own(s) && b.sel !== s ? s : null; show(); }
+  } else if (b.g.get(s)?.color === b.can) { b.sel = b.sel === s ? null : s; show(); if (b.sel && !targets().length) tip(`That ${NAME[b.g.get(s).type]} has no move right now.`); }
+  else if (b.sel) cannot(b.sel); else tip('Tap one of your own pieces first.');
 }
 function promo(c) {
   const p = $('promo'); p.innerHTML = [...'qrbn'].map((t) => `<button type="button" data-t="${t}" aria-label="${NAME[t]}"><svg aria-hidden="true"><use href="#${c + t}"/></svg></button>`).join(''); p.hidden = false;
@@ -231,7 +246,7 @@ function lessonScreens(L) {
   F.scr.push({ ph: 'Try', enter(tk) { attempt(0, tk); } });
   async function attempt(k, tk, note = '') {
     const [want, why, rep] = L.steps[k], w = P0[k].mv; let wrong = 0;
-    const ask = (t) => say('ls', `<span class="mut">Move ${k + 1} of ${n}.</span> ${t}<b>Your turn.</b> ${want.startsWith('O-') ? 'Castle: move your king two squares.' : `Move your ${NAME[w.piece]}.`} Tap it, then a marked square.`);
+    const ask = (t) => say('ls', `<span class="mut">Move ${k + 1} of ${n}.</span> ${t}<b>Your turn.</b> ${want.startsWith('O-') ? 'Castle: move your king two squares.' : `Move your ${NAME[w.piece]}.`} Tap it, then a marked square, or drag it.`);
     const reveal = () => { F.helped = true; b.sel = null; b.good = [w.from, w.to]; show(); say('ls', `Play <b>${esc(w.san)}</b>: from ${w.from} to ${w.to}, both marked. ${why}`); };
     bn('Show me', reveal); say('ls', note + lead(P0[k])); if (!await setup(k, tk)) return; b.can = me; show(); ask(note + lead(P0[k]));
     b.on = async (mv, fen) => {
@@ -271,7 +286,7 @@ function drillScreens(dr) {
     { ph: 'Watch', text: `The marked squares are everywhere this ${name} can go right now. A ring means it can capture there.`, enter() { b.g = lone(pl0); b.sel = home; } },
     { ph: 'Watch', text: `To capture, the ${name} lands on the enemy piece and takes its place. Watch it take a pawn.`, async enter(tk) { b.g = lone(pl0); for (let i = 0; i <= step2; i++) { await wait(900); if (tk !== ftok) return; b.g = lone(b.g.fen().split(' ')[0]); put(b, path[i].lan); b.good = [path[i].to]; show(); } } },
     { ph: 'Try', enter(tk) {
-      n = 0; b.g = lone(pl0); b.can = 'w'; say('ls', `<b>Your turn.</b> Capture all ${total} black pawns. They do not move. Tap your ${name}, then a marked square.`);
+      n = 0; b.g = lone(pl0); b.can = 'w'; say('ls', `<b>Your turn.</b> Capture all ${total} black pawns. They do not move. Tap your ${name}, then a marked square, or drag it.`);
       const help = () => { const w = solve(b.g.fen().split(' ')[0]); if (!w) return screen(F.at); b.sel = null; b.good = [w[0].from, w[0].to]; show(); say('ls', `Move from <b>${w[0].from}</b> to <b>${w[0].to}</b>. Both squares are marked.`); };
       bn('Show me', help); extra('lo', 'Start over', () => screen(F.at));
       b.on = (mv) => {
@@ -461,7 +476,7 @@ function progress() {
   $('s-progress').innerHTML = `<h2>Your progress</h2><div class="fig"><p><b>${S.rating}</b>puzzle rating</p><p><b>${run}</b>day streak</p><p><b>${Object.keys(S.lessons).length}/${LESSONS.length}</b>lessons</p><p><b>${stageAt() < 0 ? 'Hero' : stageAt() + 1 + '/' + STAGES.length}</b>Zero to Hero stage</p><p><b>${w}/${S.games.length}</b>games won</p></div>` +
     (h.length > 1 ? `<svg class="graph" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Puzzle rating from ${h[0]} to ${h.at(-1)}"><polyline points="${h.map((v, i) => (i / (h.length - 1) * 300).toFixed(1) + ',' + (100 - (v - lo) / (hi - lo) * 100).toFixed(1)).join(' ')}"/></svg>` : '<p>Solve a few puzzles and your rating line starts here.</p>') +
     `<h3>By pattern, weakest first</h3>` + (t.length ? t.map(([k, p, n]) => `<button type="button" class="tb" data-t="${k}"><span>${THEME[k]}</span><i><u style="width:${p}%"></u></i><em>${p}%</em></button>`).join('') + '<p class="mut">Tap a pattern to drill it. The adaptive mix already leans towards the weak ones.</p>' : '<p class="mut">This fills in as you solve puzzles.</p>') +
-    '<p class="mut credit">This rating is for this trainer only and will differ from other sites. Puzzles: Lichess open database (CC0). Engine: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (GPL v3). Flat pieces: Colin M.L. Burnett.</p>';
+    '<p class="mut credit">Version ${VERSION}. This rating is for this trainer only and will differ from other sites. Puzzles: Lichess open database (CC0). Engine: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (GPL v3). Flat pieces: Colin M.L. Burnett.</p>';
   $('s-progress').querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { $('pt').value = b.dataset.t; go('puzzles'); nextPuzzle(); }; });
 }
 
@@ -487,4 +502,4 @@ const want = flat; flat = true; view(); const saved = ls.get('chess-game');
 const begin = () => { if (saved?.side && saved.level) { try { newGame(saved); } catch { G = null; } } go(location.hash.slice(1) || 'learn'); };
 begin();
 connect().catch(() => {}); loadPuzzles();
-import('./board3d.js').then((m) => { three = m.board3d(host, pick); flat = want; view(); }).catch(() => { $('v1').hidden = true; }).finally(() => setTimeout(engine.boot, 1200));
+import('./board3d.js').then((m) => { three = m.board3d(host, { canGrab, targets, lift, drop, tap: pick }); window.chessBoard = three; window.chessState = () => ({ tab, sel: cur().sel, can: cur().can, good: cur().good, fen: cur().g.fen() }); flat = want; view(); }).catch(() => { $('v1').hidden = true; }).finally(() => setTimeout(engine.boot, 1200));

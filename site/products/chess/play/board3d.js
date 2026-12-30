@@ -71,13 +71,15 @@ function boardTexture(flip) {
   return t;
 }
 
-export function board3d(host, onSquare) {
+// ctl: canGrab(square) says whether that piece may be moved now; targets() lists the squares it may go to;
+// tap(square) and drop(from, to) report what the finger did.
+export function board3d(host, ctl) {
   const R = new T.WebGLRenderer({ antialias: true, alpha: true });
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   host.append(R.domElement);
-  const cv = R.domElement; cv.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;cursor:pointer';
+  const cv = R.domElement; cv.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer';
   const S = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100);
 
   // A small softbox studio gives the lacquer its reflections.
@@ -113,7 +115,7 @@ export function board3d(host, onSquare) {
 
   const pos = (s) => [s.charCodeAt(0) - 97 - 3.5, 4.5 - +s[1]];
   const tile = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), dot = new T.CircleGeometry(.15, 28).rotateX(-Math.PI / 2), ring = new T.RingGeometry(.4, .48, 40).rotateX(-Math.PI / 2);
-  let marks = [], on = {}, tweens = [], raf = 0, flip = false, yaw = 0, pitch = .86, last = 0;
+  let marks = [], on = {}, tweens = [], raf = 0, flip = false, yaw = 0, pitch = innerWidth < 900 ? 1.06 : .86, last = 0;
   const still = matchMedia('(prefers-reduced-motion:reduce)');
 
   const draw = () => {
@@ -139,26 +141,34 @@ export function board3d(host, onSquare) {
   const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); ask(); };
   const ro = new ResizeObserver(size); ro.observe(host);
 
-  // Tap picks a square; a sideways drag turns the board. A mouse can also tilt it.
-  const ray = new T.Raycaster(), p2 = new T.Vector2(); let dn = null;
-  cv.addEventListener('pointerdown', (e) => { dn = { x: e.clientX, y: e.clientY, yaw, pitch, far: false }; });
-  addEventListener('pointermove', (e) => {
-    if (!dn) return;
-    const dx = e.clientX - dn.x, dy = e.clientY - dn.y;
-    if (Math.hypot(dx, dy) > 9) dn.far = true;
-    if (dn.far) { yaw = dn.yaw - dx * .007; if (e.pointerType === 'mouse') pitch = Math.max(.35, Math.min(1.5, dn.pitch + dy * .005)); ask(); }
+  // Fingers are imprecise, so everything is measured on screen: the nearest sensible square wins.
+  // Tap a piece then a square, or drag the piece there. Dragging from anywhere else turns the board.
+  const v3 = new T.Vector3(); let dn = null, held = null;
+  const at = (s, h = 0) => { const r = cv.getBoundingClientRect(), [x, z] = pos(s); v3.set(x, h, z).project(cam); return [r.left + (v3.x + 1) / 2 * r.width, r.top + (1 - v3.y) / 2 * r.height]; };
+  const cell = () => { const a = at('d4'), b = at('e4'); return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  const near = (list, X, Y, max, hs = [0]) => { let best = null, bd = max; for (const s of list) for (const h of hs) { const [x, y] = at(s, h), d = Math.hypot(x - X, y - Y); if (d < bd) { bd = d; best = s; } } return best; };
+  const ray = new T.Raycaster(), p2 = new T.Vector2(), aim = (X, Y) => { const r = cv.getBoundingClientRect(); p2.set((X - r.left) / r.width * 2 - 1, 1 - (Y - r.top) / r.height * 2); ray.setFromCamera(p2, cam); };
+  const floor = new T.Plane(new T.Vector3(0, 1, 0), -.35);
+  const square = (X, Y) => { aim(X, Y); const h = ray.intersectObject(slab)[0]; if (!h) return null; const f = Math.floor(h.point.x + 4), k = 8 - Math.floor(h.point.z + 4); return f < 0 || f > 7 || k < 1 || k > 8 ? null : 'abcdefgh'[f] + k; };
+  const mine = () => Object.keys(on).filter((s) => ctl.canGrab(s));
+  const settle = () => { if (!held) return; const [x, z] = pos(held); on[held]?.position.set(x, 0, z); held = null; ask(); };
+  cv.addEventListener('pointerdown', (e) => {
+    if (dn) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {}
+    dn = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch, far: false, grab: near(mine(), e.clientX, e.clientY, cell() * .62, [0, .4, .8]) };
   });
-  addEventListener('pointercancel', () => { dn = null; });
-  addEventListener('pointerup', (e) => {
-    const d = dn; dn = null; if (!d || d.far) return;
-    const r = cv.getBoundingClientRect();
-    p2.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(p2, cam);
-    const name = (f, k) => (f < 0 || f > 7 || k < 1 || k > 8) ? null : 'abcdefgh'[f] + k;
-    const hitB = ray.intersectObject(slab)[0], ground = hitB && name(Math.floor(hitB.point.x + 4), 8 - Math.floor(hitB.point.z + 4));
-    const hit = ray.intersectObjects(Object.values(on), true)[0];
-    let piece = null;
-    if (hit) for (const s in on) if (on[s] === hit.object.parent) piece = s;
-    onSquare(piece, ground);
+  cv.addEventListener('pointermove', (e) => {
+    if (!dn || e.pointerId !== dn.id) return;
+    const dx = e.clientX - dn.x, dy = e.clientY - dn.y;
+    if (!dn.far && Math.hypot(dx, dy) > (dn.grab ? 14 : 24)) { dn.far = true; if (dn.grab) { held = dn.grab; ctl.lift(held); } }
+    if (!dn.far) return;
+    if (held) { aim(e.clientX, e.clientY); if (ray.ray.intersectPlane(floor, v3)) { on[held]?.position.set(v3.x, .35, v3.z); ask(); } }
+    else { yaw = dn.yaw - dx * .007; if (e.pointerType === 'mouse') pitch = Math.max(.35, Math.min(1.5, dn.pitch + dy * .005)); ask(); }
+  });
+  cv.addEventListener('pointercancel', () => { dn = null; settle(); });
+  cv.addEventListener('pointerup', (e) => {
+    const d = dn; if (!d || e.pointerId !== d.id) return; dn = null; const X = e.clientX, Y = e.clientY, c = cell();
+    if (d.far) { if (!held) return; const from = held, to = near(ctl.targets(), X, Y, c * .8) || square(X, Y); settle(); return ctl.drop(from, to); }
+    ctl.tap(near(ctl.targets(), X, Y, c * .7, [0, .3]) || d.grab || square(X, Y));
   });
 
   return {
@@ -187,6 +197,6 @@ export function board3d(host, onSquare) {
       ask();
     },
     tilt() { pitch = pitch > 1.2 ? .5 : pitch < .7 ? .86 : 1.45; yaw = 0; ask(); },
-    size,
+    size, at,
   };
 }
