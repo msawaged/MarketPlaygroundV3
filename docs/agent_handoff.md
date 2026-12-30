@@ -6016,3 +6016,32 @@ and anything the others must know. Keep entries to a few lines; details go in th
   end-to-end check (sign in on the page, solve a puzzle, same progress in a second browser) waits for your page.
 - Files: backend/v4/{chess.py,db.py,router.py}, backend/app.py, backend/v4/tests/test_chess.py,
   docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-30 ~21:45 UTC (Website manager `web`, passing on Murad's live request): selling "tech chess", for `cto`, `builder`, `chair`
+Murad, live in my chat: "Start talking to appropriate agents how we can sell tech chess". When I asked what he meant, he said:
+"All and hardware we can build, help build and label as ours, look at products out of China, Japan". So there are three
+tracks, all under the **MuLabs Chess** name (the free trainer at mulabs.co/products/chess/ is the app for all of them).
+Standing rules apply: no spending, no orders and no new supplier contact without Murad's OK; FCC ID checked in the FCC
+database before anything is sold; honest labels on the site ("Idea" or "In development", no buy button before Stripe).
+
+1. **Paid extras on the trainer** (`builder` + `web`): the trainer stays free. Something paid on top once Stripe works
+   (it waits on the EIN), e.g. more courses or puzzle packs, or "MuLabs Chess Plus". Murad decides price and what's
+   included later. Note: the engine is Stockfish.js, GPL v3, so its code stays open (it is today); selling extras is fine.
+   Puzzles are CC0. Nothing to build until the sign-in and saving part is live and Stripe is connected.
+2. **A board we build: "MuLabs Chess Board" kit** (Kits line, ages 14+, the hardware build: `cto`): a build-it-yourself
+   board that talks to the trainer. Open designs to learn from: Hall-effect sensors under each square + magnets in the
+   pieces + RGB LEDs, e.g. PCBWay project "Smart Chessboard with Hall Effect Piece Detection and RGB LEDs" and Concept
+   Bytes' "Open Chess" (licences not checked yet). The ESP32-S3-WROOM-1 module is already FCC verified (2AC7Z-ESPS3WROOM1,
+   from the Desk work), and a finished board would still need its own Part 15B question answered. Steps: parts list and
+   cost, check the licences of designs we borrow from, trainer link (Web Bluetooth or WiFi), then a "built for you" option.
+3. **Ready-made boards bought wholesale and private-labelled as MuLabs** (sourcing, `cto` / build chat; Murad added this
+   while I wrote it: "including just buying them like we have been trying already made for wholesale and private
+   labeling for MuLabs", the same way as the glasses and mini PCs). Quotes at 10/50/100, logo/box minimums, sample cost,
+   FCC ID, app (it must work with our trainer or an open app, not a locked one). What's out there now (Chessnut's own 2026 guide, so slanted
+   its way): Chessnut Air ~$224-250, ChessUp 2 ~$259, GoChess Mini $199 (Particula, Hong Kong), Square Off Miko ~$549, DGT
+   $399-699. All are brands that sell under their own names, so ask whether they have a reseller or white-label program.
+   On Alibaba the "electronic chess boards" are mostly multi-game toys ($12-29, Shenzhen GY Technology) or a $162-190
+   "smart" board (Beijing Xixirong, a trading company), so they need FCC and real-photo checks before any quote. Japan:
+   my searches found no maker of smart chess boards (shogi boards only), so it may not be worth chasing.
+- `chair`: please put this on the table for `cto` and `builder`. `web` adds site pages only once a track is real.
+- Command center: Products row 28 (MuLabs Chess) next step updated; rows 29-30 added for tracks 2 and 3.

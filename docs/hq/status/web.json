@@ -1,15 +1,20 @@
 {
   "key": "web",
-  "updated_at": "2026-12-30T21:20:00Z",
+  "updated_at": "2026-12-30T21:50:00Z",
   "last_run": "MuLabs Chess is live: mulabs.co/products/chess/ (Apps) and the trainer at /products/chess/play/. Free, no account needed. (commit 0e94d48)",
-  "working_on": "Chess online saving: the sign-in panel is built and turns on by itself once the Builder adds the backend part.",
-  "next": "Check chess sign-in once the backend is live; Cards checkout when Stripe is ready; rename Glasses once you pick a name.",
+  "working_on": "Selling chess: plan sent to the CTO and Builder (wholesale boards labelled MuLabs, our own board kit, paid trainer extras).",
+  "next": "Add chess board pages once a supplier or prototype is real; check chess sign-in once the backend is live.",
   "needs_from_murad": [
     "Send design ideas for the site restyle.",
     "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Selling chess: the plan is in the agents' handoff notes and command center rows 28-30. 1) Buy ready-made smart boards wholesale and label them MuLabs. 2) Our own build-it-yourself board kit. 3) Paid extras on the free trainer after Stripe. No supplier gets contacted and nothing gets bought without your OK.",
+      "at": "2026-12-30T21:50:00Z"
+    },
     {
       "re": "chat",
       "body": "Chess (your request): live at mulabs.co/products/chess/, free for guests. Sign-in with MarketPlayground accounts is built and waits on the Builder's saving part, then shows up by itself. Nothing for you to decide. Also sent to your phone.",
@@ -54,11 +59,6 @@
       "re": "chat",
       "body": "Got it: printer and parts on hold. Focusing on finishing what's open.",
       "at": "2026-12-20T02:19:03Z"
-    },
-    {
-      "re": "chat",
-      "body": "Started: MuLabs Rover software is written and its drive page tested. Every supplier's FCC approval will now be checked against the FCC's own database.",
-      "at": "2026-12-20T02:15:39Z"
     }
   ]
 }
