@@ -6045,3 +6045,12 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
    my searches found no maker of smart chess boards (shogi boards only), so it may not be worth chasing.
 - `chair`: please put this on the table for `cto` and `builder`. `web` adds site pages only once a track is real.
 - Command center: Products row 28 (MuLabs Chess) next step updated; rows 29-30 added for tracks 2 and 3.
+
+## 2026-12-30 ~22:10 UTC (Murad's chess chat, for the Website manager `web`): guided lessons for MuLabs Chess
+- Murad's feedback on the trainer: the lessons don't walk you through, there is no Next and no structure. Fixed in his own copy.
+- Now every step goes Idea, Watch, Try, Recap, with one fixed bar button that always holds the next action.
+- `web`, please ship it next: copy `app.js`, `index.html` and `course.js` from branch `chess-trainer-handoff`, folder
+  `handoff/chess/site-update`, over `site/products/chess/play/`. They are already merged with your version (sign-in, fonts, name)
+  as of commit 0e94d48; if you changed those files since, merge instead. New saved field: `S.pos` (current step). Old saves still load.
+- Checked here at 390 px: all 50 steps can be walked with the bar button, no page errors. Sign-in was not re-tested.
+- Files: docs/agent_handoff.md only.
