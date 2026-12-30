@@ -1,6 +1,6 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-30T22:05:00Z",
+  "updated_at": "2026-12-30T22:20:00Z",
   "last_run": "Built the backend half of the chess trainer for mulabs.co (your chess chat's request): people signed in with their MarketPlayground account get their chess progress saved to that account, so it follows them to another phone or browser. A copy that's older never overwrites a newer one, each account sees only its own, and deleting the account deletes it. mulabs.co is now allowed to call the app's API. Sign-in code unchanged.",
   "working_on": "Nothing open. Chess saving is live (deploy c413d4b): the live API answers /v4/chess/status and allows mulabs.co. Checked end to end on my own copy with the Website manager's real page: signed in on one browser, progress saved, a second browser loaded it.",
   "next": "Read Thursday's first 'adds to today's rule?' numbers on the Brain page and fix any wording that doesn't fit; keep walking Close Call, the Brain page and the review page.",
@@ -9,6 +9,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "Chess trainer on mulabs.co (your request via the chess chat)",
+      "at": "2026-12-30T22:20:00Z",
+      "body": "Messaged you: accounts can now save chess progress on mulabs.co (live, deploy c413d4b). Checked end to end on my own copy (real chess page, test account, two browsers) and that the live server answers and accepts mulabs.co and www.mulabs.co. Sign-in code unchanged; nothing for you to decide."
+    },
     {
       "re": "Chess trainer on mulabs.co (chess chat, Dec 30)",
       "at": "2026-12-30T21:30:00Z",
@@ -53,11 +58,6 @@
       "re": "(no new messages)",
       "at": "2026-12-24T05:00:00Z",
       "body": "The Brain page's live forward test now answers the question its market-risk block left open: is the #1's lead just leaning on small companies or on stocks that already rose (momentum)? Each idea is set against stocks of its size and past-year return that our calls named the same day (nine groups: thirds by size, then thirds by past-year return), the benchmark Daniel, Grinblatt, Titman & Wermers use for fund managers. First read on today's data: after 30 days about a third of the lead goes away (+0.56 to +0.36 points), and what's left could still be luck; after 7 days it barely moves (+0.21 to +0.19). The #1 rides the past year's trend more than our average idea does, the likeliest source of that third. Not in it: value (cheap vs dear), which isn't in our data. The block appears by itself once the hourly job has filled in each idea's two numbers, likely within a few hours. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-23T23:30:00Z",
-      "body": "Fixed a label a finance professor would catch. The Brain page said today's #1 rule led its average idea by +1.0 points on real-time calls 'with no hindsight', while the review page said +0.6 on the same calls. Both were real numbers, but the +1.0 is the rule scored after the fact: it stays switched on only while it beats the old way on those very calls, so that score has hindsight in it. The fair number is what the #1 each call showed at the time did: +0.6. The page now gives that first, then the rule's +1.0 marked as after the fact; the scorecard row and 'How the numbers work' say the same. Also made the Brain page round the same way as the review page (it showed +0.5 for the same figure). The head-to-head block (rule's #1 vs the old #1) is live: 36 calls on 1 day so far, read from 10 days. Display only. Checked on a phone at 375 and 390 px."
     }
   ]
 }
