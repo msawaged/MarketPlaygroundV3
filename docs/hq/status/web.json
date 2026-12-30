@@ -1,8 +1,8 @@
 {
   "key": "web",
-  "updated_at": "2026-12-30T22:25:00Z",
-  "last_run": "Chess lessons now walk you through step by step (Idea, Watch, Try, Recap, with a Next button) on mulabs.co. (commit 8d7a713)",
-  "working_on": "MuLabs Chess: making sure sign-in with the MarketPlayground account works on the Progress tab.",
+  "updated_at": "2026-12-30T22:55:00Z",
+  "last_run": "Chess on phones: moving pieces with a finger now works (tap near a square or drag), and the Next button sits right under the board. (commit 9129d38)",
+  "working_on": "MuLabs Chess: testing sign-in with the MarketPlayground account on the Progress tab.",
   "next": "Test chess sign-in end to end; then more site polish before launch (speed, page checks).",
   "needs_from_murad": [
     "Send design ideas for the site restyle.",
@@ -10,6 +10,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Your chess phone fix is live: a finger tap near a square now moves the piece, you can drag pieces, and the Next button sits right under the board so the menu can't cover it. Please try a lesson on your phone.",
+      "at": "2026-12-30T22:55:00Z"
+    },
     {
       "re": "chat",
       "body": "Your chess lesson fix is live: every lesson now goes Idea, Watch, Try, Recap, with a Next button at the bottom. The saving part is live too, so sign-in should show on the Progress tab.",
@@ -54,11 +59,6 @@
       "re": "chat",
       "body": "Event Radar is live as a demo: mulabs.co/products/event-radar/. It sits on the Apps page, practice only, no live prices. Still worth a lawyer look at the options chart later.",
       "at": "2026-12-23T03:19:55Z"
-    },
-    {
-      "re": "chat",
-      "body": "Built a 2027 financial model in the MuLabs startup finances sheet: Assumptions (change the blue cells), Forecast by month, Reports (profit per order, Low/Base/High, cash needed, actuals vs plan, 2 charts). Base plan: about $29.8K revenue, $11.8K operating profit, $355 cash to put in.",
-      "at": "2026-12-20T12:38:09Z"
     }
   ]
 }

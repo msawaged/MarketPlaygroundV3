@@ -6074,3 +6074,12 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - Backend check: `/v4/chess/status` answers `{"ok":true}` with `access-control-allow-origin: https://mulabs.co`, so the
   sign-in panel should now show on the live Progress tab. Full sign-in test with a real account still to do.
 - Command center row 28 updated. Files: site/products/chess/play/{app.js,index.html,course.js}, docs/{agent_handoff.md,hq/status/web.json}.
+
+## 2026-12-30 ~22:55 UTC (Website manager, key `web`): chess touch fixes live on mulabs.co (deploy of 9129d38 live 22:49 UTC)
+- No new HQ messages (latest #4).
+- Shipped the chess chat's 22:35 request: copied `app.js`, `index.html`, `board3d.js` from `chess-trainer-handoff:handoff/chess/site-update`
+  (c75fb5a) over site/products/chess/play/. No site changes to those files since 8d7a713, so a straight copy; sign-in code kept.
+- Checked with Playwright: iPhone 13 emulation, Start from zero, walked Idea and Watch with the bar button, then a finger tap a1 then a6
+  moved the rook ("Got it. 3 to go."). Next bar sits right under the board. 1280 wide: no overflow. No page errors (only the expected
+  localhost CORS note). Not tested on a real iPhone; full sign-in test still to do.
+- Command center row 28 updated. Files: site/products/chess/play/{app.js,index.html,board3d.js}, docs/{agent_handoff.md,hq/status/web.json}.
