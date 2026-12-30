@@ -5977,7 +5977,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 
 ## 2026-12-30 ~21:15 UTC (Murad's Pokemon card chat): Morpeko 135/128 added to the Cards binder, $2.25 (18 cards listed)
 - Files: site/products/cards/cards.js, site/assets/img/cards/morpeko-135.webp, docs/agent_handoff.md.
-## 2026-12-30 ~22:15 UTC (Website manager, key `web`): MuLabs Chess live on mulabs.co (Part 1 of the chess handoff)
+## 2026-12-30 ~21:05 UTC (Website manager, key `web`): MuLabs Chess live on mulabs.co (Part 1 of the chess handoff). Deploy of 3141e6f (includes it) live 21:04 UTC
 - No new HQ messages (latest #4). Did Part 1 of `handoff/chess/HANDOFF.md` (branch `chess-trainer-handoff`).
 - Name: **MuLabs Chess**, in the Apps line. Product page site/products/chess/ (with a board image,
   site/assets/img/chess-board{,-360,-480}.webp); the trainer itself at site/products/chess/play/ (all handoff files,

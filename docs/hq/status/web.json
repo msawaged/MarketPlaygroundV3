@@ -1,6 +1,6 @@
 {
   "key": "web",
-  "updated_at": "2026-12-30T22:15:00Z",
+  "updated_at": "2026-12-30T21:05:00Z",
   "last_run": "MuLabs Chess is live: mulabs.co/products/chess/ (Apps) and the trainer at /products/chess/play/. Free, no account needed. (commit 0e94d48)",
   "working_on": "Chess online saving: the sign-in panel is built and turns on by itself once the Builder adds the backend part.",
   "next": "Check chess sign-in once the backend is live; Cards checkout when Stripe is ready; rename Glasses once you pick a name.",
@@ -13,7 +13,7 @@
     {
       "re": "chat",
       "body": "Chess trainer is on mulabs.co as MuLabs Chess (Apps line). Free, works without an account, progress stays on the device. No AI coach (it would cost money per question). Sign-in with the MarketPlayground account appears on its Progress tab once the Builder finishes the saving part.",
-      "at": "2026-12-30T22:15:00Z"
+      "at": "2026-12-30T21:05:00Z"
     },
     {
       "re": "chat",
