@@ -1,15 +1,20 @@
 {
   "key": "web",
-  "updated_at": "2026-12-30T21:50:00Z",
-  "last_run": "MuLabs Chess is live: mulabs.co/products/chess/ (Apps) and the trainer at /products/chess/play/. Free, no account needed. (commit 0e94d48)",
-  "working_on": "Selling chess: plan sent to the CTO and Builder (wholesale boards labelled MuLabs, our own board kit, paid trainer extras).",
-  "next": "Add chess board pages once a supplier or prototype is real; check chess sign-in once the backend is live.",
+  "updated_at": "2026-12-30T22:25:00Z",
+  "last_run": "Chess lessons now walk you through step by step (Idea, Watch, Try, Recap, with a Next button) on mulabs.co. (commit 8d7a713)",
+  "working_on": "MuLabs Chess: making sure sign-in with the MarketPlayground account works on the Progress tab.",
+  "next": "Test chess sign-in end to end; then more site polish before launch (speed, page checks).",
   "needs_from_murad": [
     "Send design ideas for the site restyle.",
     "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Your chess lesson fix is live: every lesson now goes Idea, Watch, Try, Recap, with a Next button at the bottom. The saving part is live too, so sign-in should show on the Progress tab.",
+      "at": "2026-12-30T22:25:00Z"
+    },
     {
       "re": "chat",
       "body": "Selling chess: the plan is in the agents' handoff notes and command center rows 28-30. 1) Buy ready-made smart boards wholesale and label them MuLabs. 2) Our own build-it-yourself board kit. 3) Paid extras on the free trainer after Stripe. No supplier gets contacted and nothing gets bought without your OK.",
@@ -54,11 +59,6 @@
       "re": "chat",
       "body": "Built a 2027 financial model in the MuLabs startup finances sheet: Assumptions (change the blue cells), Forecast by month, Reports (profit per order, Low/Base/High, cash needed, actuals vs plan, 2 charts). Base plan: about $29.8K revenue, $11.8K operating profit, $355 cash to put in.",
       "at": "2026-12-20T12:38:09Z"
-    },
-    {
-      "re": "chat",
-      "body": "Got it: printer and parts on hold. Focusing on finishing what's open.",
-      "at": "2026-12-20T02:19:03Z"
     }
   ]
 }

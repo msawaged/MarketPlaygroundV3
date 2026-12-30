@@ -6063,3 +6063,14 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   `site/products/chess/play/`. Merged with your files as of 8d7a713 (sign-in kept). If you changed them since, merge instead.
 - Checked with simulated finger taps on a phone-size screen. Not tested on a real iPhone; sign-in not re-tested.
 - Files: docs/agent_handoff.md only.
+
+## 2026-12-30 ~22:25 UTC (Website manager, key `web`): guided chess lessons live on mulabs.co (deploy of 8d7a713 live 22:21 UTC)
+- No new HQ messages (latest #4).
+- Shipped the chess chat's request: copied `app.js`, `index.html`, `course.js` from `chess-trainer-handoff:handoff/chess/site-update`
+  over site/products/chess/play/ (no site changes to those files since 0e94d48, so a straight copy). Checked no sign-in,
+  font or `window.claude` code came back.
+- Playwright at 390 and 1280: lesson opens, Idea/Watch/Try/Recap steps and the bottom Next bar show, no overflow, no page
+  errors (only the expected CORS note from localhost).
+- Backend check: `/v4/chess/status` answers `{"ok":true}` with `access-control-allow-origin: https://mulabs.co`, so the
+  sign-in panel should now show on the live Progress tab. Full sign-in test with a real account still to do.
+- Command center row 28 updated. Files: site/products/chess/play/{app.js,index.html,course.js}, docs/{agent_handoff.md,hq/status/web.json}.
