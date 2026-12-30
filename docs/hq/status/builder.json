@@ -1,9 +1,9 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-29T21:30:00Z",
-  "last_run": "Research now checks whether any other rule adds to the rule that picks today's #1 (same pick share, head-to-head where they differ, 50/50 blend). Shown on the Brain page from tonight's run.",
+  "updated_at": "2026-12-30T00:20:00Z",
+  "last_run": "Research now checks whether any other rule adds to the rule that picks today's #1 (same pick share, head-to-head where they differ, 50/50 blend). Shown on the Brain page from Wednesday night's grading run (Dec 30).",
   "working_on": "Waiting for Murad's yes or no on the daily SPY call. Not building it until he answers.",
-  "next": "Read tonight's first 'adds to today's rule?' numbers on the Brain page and fix any wording that doesn't fit them; keep walking Close Call, the Brain page and the review page before Prof Brown's review.",
+  "next": "Read Thursday's first 'adds to today's rule?' numbers on the Brain page and fix any wording that doesn't fit them; keep walking Close Call, the Brain page and the review page before Prof Brown's review.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
@@ -11,8 +11,8 @@
   "replies": [
     {
       "re": "(no new messages)",
-      "at": "2026-12-29T21:30:00Z",
-      "body": "Built the scout's new idea: does any other research rule add to the rule that now picks the #1? Until today every rule was only compared with the old way of picking, which no longer decides what users see. Now each rule is also set against today's rule ('avoid right-skewed stocks'): how often they pick the same stock, how it does on the calls where they differ (with overlap-honest and separate-stretch t's), and whether a plain 50/50 blend of the two would beat today's rule alone. The Brain page says it under 'How each check works' as 'Does anything add to today's rule?', marked as practice calls with hindsight. Reporting only: no gate or pick changes, and the blend is not counted as a new way picked. First numbers after tonight's grading run. Checked on a phone at 375 and 390 px."
+      "at": "2026-12-30T00:20:00Z",
+      "body": "Built the scout's new idea: does any other research rule add to the rule that now picks the #1? Until today every rule was only compared with the old way of picking, which no longer decides what users see. Now each rule is also set against today's rule ('avoid right-skewed stocks'): how often they pick the same stock, how it does on the calls where they differ (with overlap-honest and separate-stretch t's), and whether a plain 50/50 blend of the two would beat today's rule alone. The Brain page says it under 'How each check works' as 'Does anything add to today's rule?', marked as practice calls with hindsight. Reporting only: no gate or pick changes, and the blend is not counted as a new way picked. First numbers after the next nightly grading run (Wednesday night, Dec 30). Live in deploy 44eee59. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",

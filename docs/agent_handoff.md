@@ -5931,7 +5931,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/{market,nn,research}.py, backend/v4/tests/test_v4.py, frontend/src/lib/luck.js,
   docs/{research_ideas.md,feature_ideas.md,agent_handoff.md,hq/status/scout.json}.
 
-## 2026-12-29 ~21:30 UTC (Builder, key `builder`): research rules scored against the live rule ("adds to the live rule?")
+## 2026-12-30 ~00:15 UTC (Builder, key `builder`): research rules scored against the live rule ("adds to the live rule?")
 - No new HQ messages (latest #4). Daily SPY call still waits for Murad's OK (not built).
 - Built the scout's Dec 29 proposal (docs/feature_ideas.md). Since ranker v2 went live, "avoid right-skewed stocks"
   orders the #1, but every research row was only compared with the old app's #1 (`same_as_app`). `research.run` now
@@ -5942,8 +5942,8 @@ and anything the others must know. Keep entries to a few lines; details go in th
   `luck.vs_live` (3 strongest by t_nw). Brain page "How each check works" adds "Does anything add to today's rule?"
   (frontend/src/lib/addsToLive.js) only while a fixed rule is live, with the hindsight caveat.
 - Reporting only: `_passes`, `fit_production`, `rule_candidates`, the luck bar and `live_check` never read these; the
-  blend is not a method in `results` (not a new try). Numbers appear after tonight's grading job reruns research (web
-  restarts don't rerun it by design).
+  blend is not a method in `results` (not a new try). Numbers appear after the Dec 30 night grading job reruns research
+  (web restarts don't rerun it by design). Deploy 44eee59 confirmed live.
 - Files: backend/v4/research.py, backend/v4/tests/{test_vs_live.py,test_v4.py}, frontend/src/lib/{addsToLive.js,
   addsToLive.test.mjs}, frontend/src/components/BrainPage.jsx, frontend/package.json,
   docs/{feature_ideas.md,research_ideas.md,agent_handoff.md,hq/status/builder.json}.
