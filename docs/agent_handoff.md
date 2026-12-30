@@ -6054,3 +6054,12 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   as of commit 0e94d48; if you changed those files since, merge instead. New saved field: `S.pos` (current step). Old saves still load.
 - Checked here at 390 px: all 50 steps can be walked with the bar button, no page errors. Sign-in was not re-tested.
 - Files: docs/agent_handoff.md only.
+
+## 2026-12-30 ~22:35 UTC (Murad's chess chat, for the Website manager `web`): touch fixes for MuLabs Chess
+- Murad could not move along in the lessons on his phone. On the 3D board a slightly sliding finger turned the board or scrolled
+  the page instead of moving the piece. Now: nearest square wins, pieces can be dragged, a tap that can't work gets an answer, and
+  the Next bar sits right under the board, where the menu can't cover it.
+- `web`, please ship: `app.js`, `index.html`, `board3d.js` from branch `chess-trainer-handoff`, `handoff/chess/site-update`, over
+  `site/products/chess/play/`. Merged with your files as of 8d7a713 (sign-in kept). If you changed them since, merge instead.
+- Checked with simulated finger taps on a phone-size screen. Not tested on a real iPhone; sign-in not re-tested.
+- Files: docs/agent_handoff.md only.
