@@ -920,8 +920,91 @@ def is_new(results: dict, k: int = 3) -> list[dict]:
     return [{"name": n, **{q: m.get(q) for q in keys}} for n, m in rows[:k]]
 
 
+# "Does it add to the live rule?" (docs/feature_ideas.md 2026-12-29). Since ranker v2 went live a fixed rule, not the
+# old app score, picks the #1 users see, so "is it new?" (_vs_app) answers the wrong question for today. Each other
+# fixed rule is also set against the live rule: how often the two pick the same #1, the head-to-head where they differ,
+# and an encompassing check (Harvey, Leybourne & Newbold 1998; Feng, Giglio & Xiu 2020): does a plain 50/50 blend of
+# the two (each z-scored within the belief, no fitted weight) beat the live rule alone? Strictly reporting only:
+# _passes, fit_production, rule_candidates, the luck bar and live_check never read these, and the blend is not a method
+# in `results` (so it is not one more try for the luck bar). Hindsight comparisons of rules on practice calls, not of
+# what users saw.
+VS_LIVE_SHOW = 3  # rules quoted on the Brain page (strongest by overlap-honest t first)
+
+
+def live_rule_name() -> str | None:
+    """The fixed rule ranker v2 currently puts the #1 first with (its stored production pick), or None when the live
+    ranker isn't an active fixed rule."""
+    try:
+        r = ranker()
+    except Exception:
+        return None
+    m = str((r or {}).get("model") or "")
+    if not r or not r.get("active") or r.get("kind") != "rule" or not m.startswith(RULE_PREFIX):
+        return None
+    name = m[len(RULE_PREFIX):]
+    return name if fixed_rules().get(name) is not None else None
+
+
+def _diff_stats(diff: list[tuple], key: str) -> dict:
+    """diff: [(difference, call date)]. {key, key_t, key_t_nw, key_t_im} as _vs_app reports them, plus the block t."""
+    out: dict = {}
+    if len(diff) < 2:
+        return out
+    x = np.array([d for d, _ in diff], dtype=float)
+    se = x.std(ddof=1) / math.sqrt(len(x))
+    out[key] = round(float(x.mean()), 4)
+    out[key + "_t"] = round(float(x.mean() / se), 2) if se > 0 else 0.0
+    dts = [d for _, d in diff]
+    if all(dts):
+        se_h = max(_se_overlap(x, dts), se)  # never below the plain error (see _metrics)
+        out[key + "_t_nw"] = round(float(x.mean() / se_h), 2) if se_h > 0 else 0.0
+        bt = _block_t(x, dts)
+        if bt and bt.get("lift_t_im") is not None:
+            out[key + "_t_im"] = bt["lift_t_im"]
+            out[key + "_im_q"] = bt["im_q"]
+    return out
+
+
+def _vs_live(chosen: list[tuple], base: dict, live_fn, fn) -> dict:
+    """chosen: [(belief key, index of this rule's #1, belief)]; base: {belief key: index of the live rule's #1}.
+    same_as_live / n_diff_live / lift_diff_live (+ t, t_nw, block t) as _vs_app does against the old app's #1;
+    enc_live = the 50/50 blend's #1 excess minus the live rule's #1 excess, averaged over every call (0 where they pick
+    the same), with the same t's; enc_same = share of calls where the blend keeps the live rule's #1."""
+    rows = [(i, b, base[k]) for k, i, b in chosen if k in base]
+    if not rows:
+        return {}
+    day = lambda b: str(b.get("date") or "")[:10]
+    diff = [(float(b["cands"][i]["ex"] - b["cands"][j]["ex"]), day(b)) for i, b, j in rows if i != j]
+    out = {"same_as_live": round(1 - len(diff) / len(rows), 4), "n_diff_live": len(diff)}
+    out.update(_diff_stats(diff, "lift_diff_live"))
+    enc, same = [], 0
+    for _, b, j in rows:
+        k = _top(b, composite_scores(b, [live_fn, fn]))
+        same += k == j
+        enc.append((float(b["cands"][k]["ex"] - b["cands"][j]["ex"]), day(b)))
+    out["enc_same"] = round(same / len(rows), 4)
+    out.update(_diff_stats(enc, "enc_live"))
+    return out
+
+
+def vs_live(results: dict, live: str | None, k: int = VS_LIVE_SHOW) -> dict:
+    """The Brain page's summary: the live rule's name and the k strongest other rules (overlap-honest t, else plain t)
+    that were set against it. Reporting only."""
+    if not live:
+        return {}
+    rows = [(n, m) for n, m in (results or {}).items() if n != live and (m or {}).get("n") and m.get("same_as_live") is not None]
+    t = lambda m: float(m.get("lift_t_nw") if m.get("lift_t_nw") is not None else m.get("lift_t") or 0)
+    rows.sort(key=lambda r: -t(r[1]))
+    keys = ("lift", "lift_t", "lift_t_nw", "same_as_live", "n_diff_live", "lift_diff_live", "lift_diff_live_t",
+            "lift_diff_live_t_nw", "lift_diff_live_t_im", "lift_diff_live_im_q", "enc_live", "enc_live_t",
+            "enc_live_t_nw", "enc_live_t_im", "enc_same")
+    lm = (results or {}).get(live) or {}
+    return {"live": live, "live_lift": lm.get("lift"), "live_lift_t_nw": lm.get("lift_t_nw"), "rules": len(rows),
+            "rows": [{"name": n, **{q: m.get(q) for q in keys}} for n, m in rows[:k]]}
+
+
 COMPOSITE = "equal-weight composite (chosen in-fold)"
-COMP_MIN_T = 2.0      # a rule joins a fold's composite only with training lift > 0 and plain training t >= this
+COMP_MIN_T = 2.0     # a rule joins a fold's composite only with training lift > 0 and plain training t >= this
 COMP_MAX = 8          # at most this many rules per fold, strongest training t first
 COMP_OVERLAP = 0.70   # a rule whose training #1 matches an already-kept rule's more often than this is a near copy
 
@@ -1449,7 +1532,9 @@ def fixed_rules() -> dict:
     }
 
 
-def run(folds: int = 5, data: list[dict] | None = None) -> dict:
+def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = None) -> dict:
+    """live_rule: the fixed rule the other rules are also set against ("does it add to the live rule?"); None reads
+    ranker v2's stored pick (live_rule_name), "" skips it."""
     data = load(include_aug=True) if data is None else data
     aug = [b for b in data if b.get("aug")]
     data = [b for b in data if not b.get("aug")]  # every test, rule and baseline is on real calls only
@@ -1585,6 +1670,16 @@ def run(folds: int = 5, data: list[dict] | None = None) -> dict:
     for name, rows in chose.items():  # "is it new?": agreement with the app's #1 and the head-to-head where they differ
         if name != VS_APP_BASE and name in out["results"]:
             out["results"][name].update(_vs_app(rows, base))
+    # "does it add to the live rule?" (reporting only): every other fixed rule against the rule ranker v2 uses now
+    live_rule = live_rule_name() if live_rule is None else (live_rule or None)
+    if live_rule and fixed.get(live_rule) is not None and chose.get(live_rule):
+        lbase = {k: i for k, i, _ in chose[live_rule]}
+        for name, fn in fixed.items():
+            if fn is None or name == live_rule or name in _prov or not chose.get(name):
+                continue
+            if (out["results"].get(name) or {}).get("n"):
+                out["results"][name].update(_vs_live(chose[name], lbase, fixed[live_rule], fn))
+        out["live_rule"] = live_rule
     out["composite"] = {"members": dict(sorted(comp_kept.items(), key=lambda kv: (-kv[1], kv[0]))), "folds": comp_folds,
                         "fallback_folds": comp_fallback, "min_t": COMP_MIN_T, "max": COMP_MAX, "overlap": COMP_OVERLAP}
     if (out["results"].get(COMPOSITE) or {}).get("n"):
@@ -1593,6 +1688,7 @@ def run(folds: int = 5, data: list[dict] | None = None) -> dict:
     out["luck"]["composite"] = composite_summary(out["results"], out["composite"],
                                                  [k for k in fixed if fixed[k] is not None])
     out["luck"]["is_new"] = is_new(out["results"])
+    out["luck"]["vs_live"] = vs_live(out["results"], out.get("live_rule"))
     try:  # "would we have picked the winner?" across every way tested, and among the ranker v2 candidates (reporting only)
         out["luck"]["pbo"] = pbo(res)
         out["luck"]["pbo_learned"] = pbo(res, only=[k for k in res if k in LEARNED or (k.endswith(MIX) and k[:-len(MIX)] in LEARNED)])

@@ -2627,7 +2627,7 @@ def test_beta_and_risk_matched_scoring_catch_a_pure_risk_tilt():
     assert not research._passes({**gbm_adj, "beat": 0.51}, old, risk=True)      # raw beat may not trail by >1 pt
 
 
-def test_betting_against_beta_rule_prefers_low_beta_longs_and_high_beta_shorts():
+def test_betting_against_beta_rule_prefers_low_beta_longs_and_high_beta_shorts(monkeypatch):
     from backend.v4 import research
     assert "beta" in research.FEATS and "beta" in research.DIRECTIONAL
     rng = random.Random(11)
@@ -2654,6 +2654,19 @@ def test_betting_against_beta_rule_prefers_low_beta_longs_and_high_beta_shorts()
     r = research.run(data=data)["results"]
     assert r["betting against beta (-z_beta)"]["lift"] > 0.02 and r["betting against beta (-z_beta)"]["n"] > 100
     assert r["betting against beta (-z_beta)"]["lift_t"] > 3
+    assert all("same_as_live" not in m for m in r.values())  # no live rule stored here: nothing set against one
+    # "does it add to the live rule?" (reporting only): with BAB as the live rule, other rules are set against it.
+    # Only beta is filled here, so every other rule is provisional (skipped); treat them as filled for this check.
+    monkeypatch.setattr(research, "provisional", lambda fixed, cov, ok=None: {})
+    out = research.run(data=data, live_rule="betting against beta (-z_beta)")
+    r2, bab = out["results"], "betting against beta (-z_beta)"
+    assert out["live_rule"] == bab and "same_as_live" not in r2[bab]
+    vs = [m for n, m in r2.items() if m.get("same_as_live") is not None]
+    assert vs and all(0 <= m["same_as_live"] <= 1 for m in vs)
+    assert all(m.get("lift_diff_live", 0) <= 0.005 for m in vs if m.get("n_diff_live", 0) >= 50)  # none beats the planted rule
+    assert out["luck"]["vs_live"]["live"] == bab and out["luck"]["vs_live"]["rows"]
+    for k in ("lift", "lift_t", "beat", "n"):  # the rule's own numbers don't move
+        assert r2[bab][k] == r[bab][k]
 
 
 def test_nightly_refit_loads_graded_calls_once_and_compactly(monkeypatch):

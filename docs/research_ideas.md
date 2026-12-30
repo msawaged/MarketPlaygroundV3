@@ -19,6 +19,12 @@ Since 2026-11-17 (late) each result also has an **outlier check** (`research.win
 (`winsor` {lo, hi} in the kv), `lift_med` (median per-call lift) and `top10_share` (share of the summed lift from the
 10 best calls), plus `luck.clear_w`. Quote lift_w beside lift: a rule whose lift_w collapses is a few lottery tickets,
 not a broad edge. Reporting only: gates unchanged.
+Since 2026-12-29 each fixed rule (not provisional, not the live rule itself) also has **"adds to the live rule?"**
+(`research._vs_live`), set against the fixed rule ranker v2 uses now (`live_rule` in the kv, read from the stored
+production pick): `same_as_live`, `n_diff_live`, `lift_diff_live` (+ `_t`, `_t_nw`, `_t_im` block t) on disagreements,
+and `enc_live` (+ t's) = the 50/50 within-belief z-blend's #1 excess minus the live rule's, over every call
+(`enc_same` = share where the blend keeps the live #1). `luck.vs_live` lists the 3 strongest. Quote same_as_live and
+lift_diff_live in new results. Hindsight comparisons of rules; reporting only, the blend is not a scored method.
 Since 2026-11-21 each result (except the app's no-look-ahead row) also has **"is it new?"** (`research._vs_app`,
 Feng, Giglio & Xiu 2020): `same_as_app` = share of test calls where the rule's #1 is the app's no-look-ahead #1;
 `n_diff` = calls where they differ; `lift_diff` / `lift_diff_t` / `lift_diff_t_nw` = the rule's #1 excess minus the

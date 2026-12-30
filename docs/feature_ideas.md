@@ -1426,7 +1426,9 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 
 ## 2026-12-29 — "Does it add to the live rule?": score each research rule against ranker v2's own #1, not only the old app's
 - **Area:** brain (research honesty). Reporting only.
-- **Status:** proposed.
+- **Status:** built 2026-12-29, see git log "Research: does each rule add to the live rule?" (Builder). Built as
+  sketched, plus a block t (`_t_im`) on both differences and `enc_same`; Brain page line "Does anything add to today's rule?"
+  (frontend/src/lib/addsToLive.js), shown only while a fixed rule orders the live #1. First numbers after the next research run.
 - **Problem:** since ranker v2 went live, the #1 users see is chosen by "avoid right-skewed stocks (-z_rskew)", but every
   research row still measures novelty against "app (current #1)", the old ranking's stored #1 (`same_as_app`,
   `lift_diff`, `is_new`). That answers "is it different from what we used to do", not "would it improve what we do

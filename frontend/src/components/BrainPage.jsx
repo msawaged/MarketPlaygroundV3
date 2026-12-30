@@ -10,6 +10,7 @@ import { afterCostsView } from '../lib/afterCosts';
 import { betaMatchView } from '../lib/betaMatch';
 import { tiltMatchView } from '../lib/tiltMatch';
 import { headToHeadView } from '../lib/headToHead';
+import { addsToLiveView } from '../lib/addsToLive';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
 import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, realtimeHeadline, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
@@ -814,6 +815,18 @@ export default function BrainPage({ viewOnly = false }) {
                           : <> They pick differently on only {Number(b.n_diff || 0).toLocaleString()} calls.</>}
                         {verdict}
                         {rest.length > 0 && <> Next strongest: {rest.map((x) => `“${label(x.name)}” agrees ${Math.round(Number(x.same_as_app) * 100)}% of the time`).join('; ')}.</>}
+                      </div>
+                    );
+                  })()}
+                  {(() => {
+                    // "Does anything add to today's rule?" (research.vs_live, reporting only): the other ways set against
+                    // the rule ranker v2 uses now, not the old app's #1. Shown only while that rule orders the live #1.
+                    const A = sk.ranker?.active && sk.ranker?.kind === 'rule' ? addsToLiveView(sk.luck.vs_live) : null;
+                    if (!A) return null;
+                    return (
+                      <div className="mt-2 text-xs text-slate-300" data-testid="adds-to-live">
+                        <span className="font-semibold text-slate-200">Does anything add to today’s rule?</span>
+                        {' '}{A.lead}{A.blend}{A.verdict}{A.rest}{A.honest}
                       </div>
                     );
                   })()}
