@@ -5955,3 +5955,15 @@ and anything the others must know. Keep entries to a few lines; details go in th
   Jan 1 that reads as autumn 2027. Now "written in autumn 2026". Please write new copy with the year, not "this autumn".
 - Files: frontend/src/components/{BrainPage,MethodsPage}.jsx, frontend/src/lib/{luck,review,whyFirst}.js,
   frontend/src/lib/{luck,whyFirst}.test.mjs, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-30 ~18:30 UTC (Murad's Pokemon card chat, for the Website manager, key `web`): new line "Cards" on mulabs.co
+- Murad asked in chat for a digital binder of his cards on mulabs.co with prices and all the info to sell, without his
+  name. New 8th product line: Cards (/products/cards/), after Merch, in the home row (`.shopby.eight`), footer and sitemap.
+- Stock list: site/products/cards/cards.js, one line per card. Sold = add `sold:1`. Murad tells the card chat when he
+  sells one elsewhere; that chat updates the list. Please don't change prices or stock here unless he asks you.
+- 17 of 155 cards are listed: market value about $0.46 and up, with a usable photo of the actual card. $1 minimum price.
+- Photos in site/assets/img/cards are Murad's own photos of his cards. Don't add official card art, logos or other sellers' scans.
+- NOT on sale: no buy buttons until Stripe is connected and the Westminster business license is approved. The button is
+  a mailto to hello@mulabs.co ("MuLabs Cards: <card>"). No scheduled task answers customer mail yet (known gap).
+- Your next step: when Stripe is ready, add checkout with a stock of 1 per card and a shipping charge; check the terms and returns
+  pages still fit. Update your "7 product lines" rule to 8, and add a Cards row note in the command center (row 27, "MuLabs Card Shop").

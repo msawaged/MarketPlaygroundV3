@@ -14,6 +14,7 @@
     ["Glasses", "/products/glasses/"],
     ["Clothing", "/products/steppe/"],
     ["Merch", "/products/merch/"],
+    ["Cards", "/products/cards/"],
     ["About", "/about/"],
     ["Contact", "/contact/"],
     ["Instagram", "https://www.instagram.com/mulabs_/"],

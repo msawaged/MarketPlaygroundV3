@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuLabs Cards: Pokémon singles, opening soon</title>
+<meta name="description" content="Pokémon cards we pulled from packs ourselves. Photos of the actual card, number, rarity and price. Sales open soon.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://mulabs.co/products/cards/">
+<link rel="icon" type="image/png" href="/assets/img/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MuLabs">
+<meta property="og:title" content="MuLabs Cards: Pokémon singles, opening soon">
+<meta property="og:description" content="Pokémon cards we pulled from packs ourselves. Photos of the actual card, number, rarity and price. Sales open soon.">
+<meta property="og:url" content="https://mulabs.co/products/cards/">
+<meta property="og:image" content="https://mulabs.co/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MuLabs: ideas worth chewing on twice.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MuLabs","item":"https://mulabs.co/"},{"@type":"ListItem","position":2,"name":"Cards","item":"https://mulabs.co/products/cards/"}]}</script>
+<style>
+.binder{background:var(--ink);border-radius:var(--radius);padding:16px 12px 20px;margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;list-style:none}
+@media (min-width:640px){.binder{grid-template-columns:repeat(3,minmax(0,1fr));padding:24px;gap:26px 20px}}
+@media (min-width:1000px){.binder{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.binder button{display:block;width:100%;padding:0;border:0;background:none;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.binder button:focus-visible{outline-color:#fff}
+.binder img,.pocket img{width:100%;aspect-ratio:468/658;object-fit:cover;border-radius:10px;background:#2a2a2a}
+.binder .n{display:block;font-weight:600;line-height:1.25;margin-top:10px}
+.binder .m{display:block;font-size:14px;color:#c9ccd3}
+.binder .p{display:block;font:400 22px/1.2 var(--display);margin-top:4px}
+.binder .is-sold img{opacity:.4}
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.sets button{min-height:44px;padding:0 16px;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer}
+.sets button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pocket{border:3px solid var(--ink);border-radius:var(--radius);padding:0;width:min(820px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink)}
+.pocket::backdrop{background:#141414cc}
+.pocket .in{display:grid;gap:24px;padding:24px}
+@media (min-width:700px){.pocket .in{grid-template-columns:minmax(0,320px) minmax(0,1fr)}}
+@media (max-width:699px){.pocket img{width:min(78%,300px);margin:auto}}
+.pocket h2{font-size:30px}.pocket .price{font:400 34px/1.1 var(--display);color:var(--blue);margin:0 0 14px}
+.pocket dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}.pocket dt{color:var(--quiet)}.pocket dd{margin:0;font-weight:600}
+.pocket .actions{margin-top:22px}.pocket .btn{cursor:pointer}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="hero" style="padding-bottom:28px">
+    <div class="wrap">
+      <p class="eyebrow"><a href="/#products">Products</a> / Cards</p>
+      <h1>Flip through <em class="accent">our binder.</em></h1>
+      <p class="lede">Pokémon singles we pulled from packs ourselves. Every photo is the actual card. Sales aren't open yet, so ask about one and we'll write you when they are.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:32px" aria-labelledby="binder-h">
+    <div class="wrap">
+      <h2 id="binder-h">Cards in the binder</h2>
+      <p class="muted" id="count" aria-live="polite" style="margin:0"></p>
+      <div class="sets" id="sets" role="group" aria-label="Filter by set"></div>
+      <ul class="binder" id="binder"></ul>
+      <noscript><p>Turn on JavaScript to see the cards, or email <a href="mailto:hello@mulabs.co">hello@mulabs.co</a> for the list.</p></noscript>
+    </div>
+  </section>
+  <section class="section tint">
+    <div class="wrap">
+      <h2>Good to know</h2>
+      <ul class="points">
+        <li><strong>Condition.</strong> Opened from sealed packs by us and not graded. We haven't given them a condition grade, so ask for close-ups of the front, back and corners before you decide.</li>
+        <li><strong>Price.</strong> Based on what each card was selling for on the date shown, with a $1 minimum. It can change until sales open. Shipping is extra.</li>
+        <li><strong>One of each.</strong> We have a single copy of every card here. When it's gone, it's marked sold.</li>
+      </ul>
+      <p class="fine" style="margin-top:24px;max-width:720px">MuLabs is an independent seller. We're not affiliated with, endorsed by or sponsored by Nintendo, Creatures, GAME FREAK or The Pokémon Company. Pokémon and card names are their trademarks.</p>
+    </div>
+  </section>
+</main>
+<dialog class="pocket" id="pocket" aria-labelledby="pk-name"><div class="in">
+  <img id="pk-img" alt="">
+  <div><h2 id="pk-name"></h2><p class="price" id="pk-price"></p><dl id="pk-info"></dl>
+  <div class="actions"><a class="btn" id="pk-ask">Ask about this card</a><button class="btn ghost" id="pk-close" type="button">Close</button></div></div>
+</div></dialog>
+<div id="site-footer"></div>
+<script src="/assets/layout.js"></script>
+<script src="/products/cards/cards.js"></script>
+<script>
+(function () {
+  var all = window.MULABS_CARDS || [], set = "", $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  var money = function (c) { return c.sold ? "Sold" : "$" + c.price.toFixed(2); };
+  var src = function (c) { return "/assets/img/cards/" + c.img + ".webp"; };
+  function draw() {
+    var l = all.filter(function (c) { return !set || c.set === set; });
+    $("binder").innerHTML = l.map(function (c) {
+      return '<li' + (c.sold ? ' class="is-sold"' : "") + '><button type="button" data-i="' + all.indexOf(c) + '"><img src="' + src(c) + '" width="468" height="658" loading="lazy" alt=""><span class="n">' + esc(c.name) + '</span><span class="m">' + esc(c.num) + '</span><span class="p">' + money(c) + "</span></button></li>";
+    }).join("");
+    $("count").textContent = l.length + (l.length === 1 ? " card" : " cards") + ". Tap one for details.";
+  }
+  var sets = [""].concat(all.map(function (c) { return c.set; }).filter(function (s, i, a) { return a.indexOf(s) === i; }));
+  $("sets").innerHTML = sets.map(function (s) { return '<button type="button" data-s="' + esc(s) + '" aria-pressed="' + (s === "") + '">' + esc(s || "All sets") + "</button>"; }).join("");
+  $("sets").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    set = b.dataset.s;
+    [].forEach.call($("sets").children, function (x) { x.setAttribute("aria-pressed", x === b); });
+    draw();
+  });
+  $("binder").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var c = all[b.dataset.i];
+    $("pk-img").src = src(c); $("pk-img").alt = "Photo of our " + c.name + " card, " + c.num;
+    $("pk-name").textContent = c.name; $("pk-price").textContent = money(c);
+    $("pk-info").innerHTML = [["Set", c.set], ["Number", c.num], ["Rarity", c.rarity], ["Language", "English"], ["Condition", "Pulled from a pack, not graded"], ["In stock", c.sold ? "0" : "1"], ["Price checked", c.checked]].map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("");
+    $("pk-ask").hidden = !!c.sold; $("pk-ask").style.display = c.sold ? "none" : "";
+    $("pk-ask").href = "mailto:hello@mulabs.co?subject=" + encodeURIComponent("MuLabs Cards: " + c.name + " " + c.num);
+    $("pocket").showModal();
+  });
+  $("pk-close").onclick = function () { $("pocket").close(); };
+  $("pocket").addEventListener("click", function (e) { if (e.target === this) this.close(); });
+  draw();
+})();
+</script>
+</body>
+</html>
