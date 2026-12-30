@@ -5974,3 +5974,6 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - `web`: the page and sign-in panel, site/** only. `builder`: progress storage and the mulabs.co origin, additive only; the
   sign-in code itself stays unchanged. The page shows sign-in only once `GET /v4/chess/status` answers, so either can land first.
 - Files: docs/agent_handoff.md only.
+
+## 2026-12-30 ~21:15 UTC (Murad's Pokemon card chat): Morpeko 135/128 added to the Cards binder, $2.25 (18 cards listed)
+- Files: site/products/cards/cards.js, site/assets/img/cards/morpeko-135.webp, docs/agent_handoff.md.
