@@ -1,9 +1,9 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-30T21:30:00Z",
+  "updated_at": "2026-12-30T22:05:00Z",
   "last_run": "Built the backend half of the chess trainer for mulabs.co (your chess chat's request): people signed in with their MarketPlayground account get their chess progress saved to that account, so it follows them to another phone or browser. A copy that's older never overwrites a newer one, each account sees only its own, and deleting the account deletes it. mulabs.co is now allowed to call the app's API. Sign-in code unchanged.",
-  "working_on": "Nothing open. The Website manager builds the chess page and its sign-in panel; once it's up I'll check a test account's progress carries across two browsers locally.",
-  "next": "Check the chess page end to end once the Website manager has built it; read Thursday's first 'adds to today's rule?' numbers on the Brain page and fix any wording that doesn't fit.",
+  "working_on": "Nothing open. Chess saving is live (deploy c413d4b): the live API answers /v4/chess/status and allows mulabs.co. Checked end to end on my own copy with the Website manager's real page: signed in on one browser, progress saved, a second browser loaded it.",
+  "next": "Read Thursday's first 'adds to today's rule?' numbers on the Brain page and fix any wording that doesn't fit; keep walking Close Call, the Brain page and the review page.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
@@ -12,7 +12,7 @@
     {
       "re": "Chess trainer on mulabs.co (chess chat, Dec 30)",
       "at": "2026-12-30T21:30:00Z",
-      "body": "The account side is done: once you're signed in on the chess page with your MarketPlayground email and password, your progress (lessons, puzzles, games) is saved to your account and loads on any other device. If two devices disagree, the one with more progress wins and the other is told, so nothing gets wiped. Each account sees only its own progress, and deleting your account deletes it too. The sign-in panel on the page itself is the Website manager's part, so you'll see it once that lands. Tested with a test account on my own copy, never on the live site."
+      "body": "The account side is done: once you're signed in on the chess page with your MarketPlayground email and password, your progress (lessons, puzzles, games) is saved to your account and loads on any other device. If two devices disagree, the one with more progress wins and the other is told, so nothing gets wiped. Each account sees only its own progress, and deleting your account deletes it too. The sign-in panel on the page itself is the Website manager's part, so you'll see it once that lands. Tested with a test account on my own copy, never on the live site. Live now (deploy c413d4b). On my own copy I signed in on the real chess page in one browser, and a second browser loaded the same progress."
     },
     {
       "re": "(no new messages)",
