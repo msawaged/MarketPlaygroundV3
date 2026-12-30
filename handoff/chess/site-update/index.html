@@ -42,9 +42,10 @@ button,select,input,textarea{font:inherit;color:inherit;min-height:44px;border-r
 </style>
 <div id="app"><div id="stage"><div id="tools"><h1><a href="/products/chess/" class="home" aria-label="MuLabs Chess, about this trainer">MuLabs Chess</a></h1><span><button type="button" id="v2">Tilt</button><button type="button" id="v3">Flip</button><button type="button" id="v1">Flat board</button></span></div>
 <div class="pl" id="p1" hidden><span id="pt1"></span><time id="ct"></time></div>
-<div id="wood"><div id="b3" role="img" aria-label="3D chess board. Tap a piece, then a square. Swipe sideways to turn the board. The flat board works with a keyboard and screen reader."></div><div id="flat" hidden></div><div id="promo" hidden></div></div>
+<div id="wood"><div id="b3" role="img" aria-label="3D chess board. Tap a piece, then a square. Swipe sideways to turn the board. The flat board works with a keyboard and screen reader."></div><div id="flat" hidden></div><div id="promo" hidden></div><div id="tip" hidden role="status"></div></div>
 <div id="ev" hidden aria-label="Evaluation bar"><div id="evf"></div><span id="evt"></span></div>
-<div class="pl" id="p2" hidden><span id="pt2"></span><time id="cb"></time></div></div>
+<div class="pl" id="p2" hidden><span id="pt2"></span><time id="cb"></time></div>
+<div id="bar" hidden><button type="button" id="goB">Back</button><p><span id="goT"></span><span id="goS"></span></p><button type="button" id="goN" class="main">Next</button></div></div>
 <style>
 #side{padding:14px 16px 24px}.say{background:var(--deep);border-radius:12px;padding:12px 14px;margin:10px 0}.say.ok b:first-child{color:var(--ok)}.say.no b:first-child{color:var(--no)}
 .next{background:var(--brass);color:#2b0a0e;border-radius:16px;padding:16px}.next small{font-size:14px;font-weight:600}.next .main{background:#4a0f1b;color:#fff;margin-top:4px;min-width:110px}
@@ -60,9 +61,10 @@ label{display:block;font-size:14px;color:var(--mut);margin-top:10px}select,input
 nav{position:fixed;inset:auto 0 0;background:var(--deep);display:grid;grid-template-columns:repeat(5,1fr);z-index:5;box-shadow:0 -1px 0 #ffffff26}nav a{display:grid;place-items:center;height:60px;color:var(--mut);text-decoration:none;font-size:14px;font-weight:600}nav a[aria-current]{color:var(--brass);box-shadow:inset 0 3px var(--brass)}
 .noboard #stage{display:none}
 @media(min-width:900px){#app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-items:start;padding-top:12px}#stage{position:sticky;top:12px;background:none}#wood{height:min(56vw,74vh,680px)}#side{padding:12px 24px}.noboard #app{display:block;max-width:760px}}
-@media(max-height:500px) and (max-width:899px){#wood{height:86svh}}
+/* The board always leaves room for the bar and the menu, so Next can never end up underneath. */
+#stage #wood{max-height:max(170px,calc(100svh - 200px))}
 </style>
-<main id="side">
+<main id="side"><p id="err" class="say no" hidden><b>Something broke.</b> <span></span> <button type="button" class="thin" onclick="location.reload()">Reload</button></p>
 <section id="s-learn"><h2>Learn</h2><p>Setting up the board…</p></section>
 <section id="s-puzzles" hidden><div class="row" style="margin:0;justify-content:space-between"><h2>Puzzles</h2><span>Your rating <b id="pr">1000</b></span></div><div id="ps" class="say" aria-live="polite">Loading puzzles…</div><div class="row" id="pb"></div><label for="pt">Pattern</label><select id="pt"></select></section>
 <section id="s-play" hidden><div id="gsetup"><h2>Play a game</h2><label for="gl">Opponent</label><select id="gl"></select><div class="two"><div><label for="gc">Your side</label><select id="gc"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></div><div><label for="gt">Clock, each side</label><select id="gt"><option value="0">No clock</option><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select></div></div><label class="ck" for="ga"><input type="checkbox" id="ga" checked>Coach warns me before big mistakes</label><div class="row"><button type="button" id="gs" class="main">Start game</button></div></div>
@@ -81,12 +83,11 @@ nav{position:fixed;inset:auto 0 0;background:var(--deep);display:grid;grid-templ
 <p id="sync" class="mut" aria-live="polite">Your progress is kept on this device.</p>
 </main></div>
 <style>
-#bar{position:fixed;inset:auto 0 60px;z-index:5;background:#5d1524;box-shadow:0 -1px 0 #ffffff33;display:flex;align-items:center;gap:10px;padding:8px 12px}#bar p{flex:1;margin:0;line-height:1.25}#goT{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#goS{font-size:13px;color:var(--mut)}#goB{background:none;padding:0 6px;font-weight:600}#goN{min-width:112px;min-height:48px;font-size:17px;flex:none}#goN.thin{background:#ffffff2e;color:var(--ink)}
-.hasbar{padding-bottom:142px}.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px;padding:0}.steps li{border-top:4px solid #ffffff2e;padding-top:3px;font-size:13px;color:var(--mut)}.steps .was{border-color:#eec56f80}.steps [aria-current]{border-color:var(--brass);color:var(--ink);font-weight:700}#lt{font-size:21px;margin:4px 0}.say .mv{color:inherit!important}
-@media(max-width:899px){.hasbar #wood{height:min(82vw,42svh)}.hasbar #side{padding-top:6px}.hasbar .say{margin:6px 0}}
-@media(min-width:900px){#bar{left:auto;right:max(24px,calc(50vw - 576px));bottom:76px;width:min(420px,40vw);border-radius:14px}}
+#bar{position:relative;background:#5d1524;display:flex;align-items:center;gap:10px;padding:8px 12px}#tip{position:absolute;inset:auto 12px 10px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:#fff4df;color:#2b0a0e;font-weight:700;padding:8px 14px;border-radius:12px;z-index:4;pointer-events:none}.nudge{animation:nudge .5s 2}@keyframes nudge{50%{transform:scale(1.12)}}#flat{touch-action:none;-webkit-user-select:none;user-select:none}#flat svg{pointer-events:none}#bar p{flex:1;margin:0;line-height:1.25}#goT{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#goS{font-size:13px;color:var(--mut)}#goB{background:none;padding:0 6px;font-weight:600}#goN{min-width:112px;min-height:48px;font-size:17px;flex:none}#goN.thin{background:#ffffff2e;color:var(--ink)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px;padding:0}.steps li{border-top:4px solid #ffffff2e;padding-top:3px;font-size:13px;color:var(--mut)}.steps .was{border-color:#eec56f80}.steps [aria-current]{border-color:var(--brass);color:var(--ink);font-weight:700}#lt{font-size:21px;margin:4px 0}.say .mv{color:inherit!important}
+@media(max-width:899px){.hasbar #wood{height:min(88vw,44svh)}.hasbar #side{padding-top:6px}.hasbar .say{margin:6px 0}}
+@media(min-width:900px){#bar{border-radius:14px;margin-top:10px}}
 </style>
-<div id="bar" hidden><button type="button" id="goB">Back</button><p><span id="goT"></span><span id="goS"></span></p><button type="button" id="goN" class="main">Next</button></div>
 <nav aria-label="Sections"><a href="#learn">Learn</a><a href="#puzzles">Puzzles</a><a href="#play">Play</a><a href="#review">Review</a><a href="#progress">Progress</a></nav>
 <script type="module" src="./app.js"></script>
 </body></html>
