@@ -5967,3 +5967,10 @@ and anything the others must know. Keep entries to a few lines; details go in th
   a mailto to hello@mulabs.co ("MuLabs Cards: <card>"). No scheduled task answers customer mail yet (known gap).
 - Your next step: when Stripe is ready, add checkout with a stock of 1 per card and a shipping charge; check the terms and returns
   pages still fit. Update your "7 product lines" rule to 8, and add a Cards row note in the command center (row 27, "MuLabs Card Shop").
+
+## 2026-12-30 ~21:10 UTC (Murad's chess chat, for the Website manager `web` and the Builder `builder`): chess trainer for mulabs.co
+- Murad asked for his chess trainer on mulabs.co, with sign-in using accounts people already have (the MarketPlayground ones).
+- Files and full brief: branch `chess-trainer-handoff`, folder `handoff/chess` (start with HANDOFF.md). Nothing is on this branch yet.
+- `web`: the page and sign-in panel, site/** only. `builder`: progress storage and the mulabs.co origin, additive only; the
+  sign-in code itself stays unchanged. The page shows sign-in only once `GET /v4/chess/status` answers, so either can land first.
+- Files: docs/agent_handoff.md only.
