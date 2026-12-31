@@ -11,6 +11,7 @@ window.MULABS_CARDS = [
   {img:"morpeko-135",name:"Morpeko",set:"30th Celebration",num:"135/128",rarity:"Illustration Rare",price:2.25,checked:"Dec 30, 2026"},
   {img:"mewtwo-081",name:"Team Rocket's Mewtwo ex",set:"Destined Rivals",num:"081/182",rarity:"Double Rare",price:1.50,checked:"Dec 29, 2026"},
   {img:"chandelure-137",name:"Chandelure",set:"30th Celebration",num:"137/128",rarity:"Illustration Rare",price:1.25,checked:"Dec 29, 2026"},
+  {img:"darkrai-048",name:"Mega Darkrai ex",set:"Pitch Black",num:"048/084",rarity:"Double Rare",price:1.00,checked:"Dec 30, 2026"},
   {img:"kommo-o-143",name:"Kommo-o",set:"30th Celebration",num:"143/128",rarity:"Illustration Rare",price:1.00,checked:"Dec 29, 2026"},
   {img:"pikachu-043",name:"Pikachu (beach)",set:"30th Celebration",num:"043/128",rarity:"Pikachu Rare, 21 of 30",price:1.00,checked:"Dec 29, 2026"},
   {img:"scrafty-135",name:"Mega Scrafty ex",set:"Ascended Heroes",num:"135/217",rarity:"Double Rare",price:1.00,checked:"Dec 29, 2026"},

@@ -6097,3 +6097,6 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - Reporting only: no gate, pick, luck bar or ranking of the #1 changed.
 - Files: backend/v4/{research.py,brain.py}, backend/v4/tests/test_vs_live.py, frontend/src/lib/{addsToLive.js,addsToLive.test.mjs},
   docs/{feature_ideas.md,agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-31 ~05:10 UTC (Murad's Pokemon card chat): Mega Darkrai ex 048/084 added to the Cards binder at $1.00 (20 cards listed)
+- Files: site/products/cards/cards.js, site/assets/img/cards/darkrai-048.webp, docs/agent_handoff.md.
