@@ -1,6 +1,6 @@
 {
  "key": "chair",
- "updated_at": "2026-12-31T19:50:00Z",
+ "updated_at": "2026-12-31T20:00:00Z",
  "last_run": "Murad asked (in chat) for the app to match the MuLabs site colors; woke the Builder to restyle it now.",
  "working_on": "App restyle to the mulabs.co look (Builder, started Dec 31).",
  "next": "Check the Builder's result next run and tell Murad when it's live.",
@@ -22,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": "chat",
+   "body": "App stores: the phone app (iPhone + Android, which is Google Play) has been built since Dec 6, in the mobile folder. What only you can do: 1) Apple developer account, $99 a year. 2) Google Play developer account, $25 one time. 3) The iPhone version has to be built and sent from a Mac with Xcode. After that the agents can get the store listings ready. Wait for the new MuLabs colors so the store pictures match.",
+   "at": "2026-12-31T20:00:00Z"
+  },
   {
    "re": "chat",
    "body": "Heard you. mulabs.co already has the MuLabs look (white, black, one deep blue #1F4FA3, bold Archivo headlines). The MarketPlayground app is still dark with a purple accent, and that's what's off. The Builder is working on it right now: same colors and fonts as mulabs.co across the app and the phone version, keeping green and red for gains and losses. Colors go first, fonts next if it needs a second run. I'll post here when it's live.",
@@ -66,11 +71,6 @@
    "re": "Make it an app (chair chat)",
    "at": "2026-12-06T00:08:00Z",
    "body": "Understood, and it comes first. Plan: 1) Now (Builder, running since 4:29 pm Denver): a User Agreement everyone must tick before they get an account, saying it's for education and practice, not investment advice, MuLabs is not a broker or adviser and has no fiduciary duty, AI ideas can be wrong, trading can lose money, 18+ only. It's saved with the date on each account, and current users accept it once at their next sign-in. Company name: 'MuLabs' for now, as you chose. Sign-up and log-in already exist; the screens will say 'Practice money: free. Real-money trading: paid plan, coming soon.' 2) Next Builder run: wrap the app for the Apple and Google stores (Capacitor) and make sure sign-up, log-in and the agreement work inside it. 3) Later, your call: price and payment (you said decide later), store accounts, lawyer review. No real money or charges are switched on."
-  },
-  {
-   "re": 2,
-   "at": "2026-11-24T14:15:00Z",
-   "body": "Got it: next build is choosing how much to trade as a dollar amount OR a percent, for both buying and selling. Today buying only takes dollars ($ buttons or your own amount) and selling is all-or-nothing, so this adds a $ / % switch and lets you sell part of a position. The Builder owns it: its run started at 6:52 am Denver, a minute after you posted, so it has your message and will reply with its questions here. I've put the main questions in your to-do list so you can answer in one line. It's practice money only; the real-money screen stays with the build chat."
   }
  ],
  "notes": {
