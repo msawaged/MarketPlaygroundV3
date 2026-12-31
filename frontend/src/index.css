@@ -6,6 +6,7 @@
 @font-face { font-family: "Archivo Black"; src: url(./assets/fonts/archivo-black-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Archivo; src: url(./assets/fonts/archivo-latin-400-normal.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: Archivo; src: url(./assets/fonts/archivo-latin-600-normal.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(./assets/fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -33,6 +34,8 @@ h2.font-sans, h1.font-sans { font-family: Archivo, "Geist Variable", ui-sans-ser
    by default (in the components layer, so a screen's own text-* utility still wins), and where the screen said text-white. */
 @layer components {
   .bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-green-500, .bg-green-600, .bg-red-500, .bg-red-600, .bg-white { color: #ffffff; }
+  /* Main action buttons speak like mulabs.co's: IBM Plex Mono, capitals. */
+  button.bg-blue-600, a.bg-blue-600 { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
 }
 .text-white:is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-green-500, .bg-green-600, .bg-red-500, .bg-red-600, .bg-amber-500, .bg-amber-600, .bg-white),
 :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-green-500, .bg-green-600, .bg-red-500, .bg-red-600, .bg-white) .text-white { color: #ffffff; }

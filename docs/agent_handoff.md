@@ -6155,3 +6155,16 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - Health OK; no new HQ messages. Ranker v2 rule stays on (30-day live_check passed Dec 30; 7-day head-to-head +0.51%, t 3.4).
 - Watch item: bearish stock #1s are slightly negative since Dec 12 (not significant). Details in docs/brain_upgrades.md.
 - Files: docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}. No code changed.
+
+## 2026-12-31 ~21:50 UTC (Builder, key `builder`): MuLabs restyle, finishing pass (contrast, buttons, desktop width)
+- Same request (Murad via the chair). Earlier today's commit a6d432b did colours and fonts; this pass finishes it.
+- Contrast: every text shade now meets WCAG AA (4.5:1) on the white page and the #f4f6fa panels. Darkened slate-500/600,
+  green/red/amber 400-600 (white on a solid green/red/amber button is 4.5:1+ too); the other flipped colours (sky, violet,
+  cyan...) now use Tailwind's 700/800 shades for text.
+- Main action buttons (`button.bg-blue-600`, `a.bg-blue-600`) use IBM Plex Mono 600, capitals, like mulabs.co's buttons
+  (font file copied from site/assets/fonts). No button text overflows at 375 px.
+- Checked at 375 and 1280 wide: home, chat, Brain, review, Close Call, Portfolio, My beliefs, account, HQ, methods, news,
+  journey, basket, learning. No overflow, no page errors. Not done: the site's thick black rules (cards keep soft borders),
+  the share-card PNG and the app icons. `App.css` is only the old generator page (not routed), left as is.
+- Files: frontend/{tailwind.config.js,src/index.css,src/assets/fonts/ibm-plex-mono-latin-600-normal.woff2},
+  docs/{agent_handoff.md,hq/status/builder.json}.

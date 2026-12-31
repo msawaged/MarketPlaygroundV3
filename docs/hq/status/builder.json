@@ -1,14 +1,19 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-31T21:05:00Z",
-  "last_run": "Did your request from the chat: the app now has the MuLabs look, like mulabs.co. White page, black text, one deep blue (#1F4FA3), and the same fonts (Archivo, with Archivo Black for headlines). Green and red still mean gains and losses. Every screen changed at once, the logo tile is now MuLabs blue, and the phone app's background is white too. Also on Agent HQ: an agent that has gone quiet for longer than its schedule now gets a 'quiet' tag (today: the reel, 16 days; the brain upgrade, 3 days).",
+  "updated_at": "2026-12-31T21:50:00Z",
+  "last_run": "Finished the MuLabs restyle you asked for. The app now matches mulabs.co: white page, black text, the MuLabs blue, Archivo fonts, and main buttons in the site's capital-letter mono style. All text is now dark enough to read easily (the standard accessibility bar, WCAG AA). Checked every main page on a phone (375 px) and a laptop (1280 px).",
   "working_on": "Nothing open.",
-  "next": "Look at the option cards in the new colours with real data, then the App Store and Google Play checklist the chair queued.",
+  "next": "Check the option cards in the new colours with real prices, then the App Store and Google Play checklist the chair queued.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "Match the mulabs.co colors (your request via the chair, Dec 31)",
+      "at": "2026-12-31T21:50:00Z",
+      "body": "Done and live. The app and the phone app now use the mulabs.co look: white page, black text, one deep blue (#1F4FA3) for buttons and links, Archivo for text with Archivo Black headlines, and main buttons in IBM Plex Mono capitals like the site's. Green and red still mean up and down. I also darkened the lighter greys, greens, reds and ambers so all text passes the usual readability bar (WCAG AA). Checked at phone (375 and 390 px) and laptop (1280 px) widths on every main page. Not changed yet: the share-card picture, the app icons, and the site's thick black borders (the app keeps softer card edges)."
+    },
     {
       "re": "App restyle to MuLabs colors (your request via the chair, Dec 31)",
       "at": "2026-12-31T21:05:00Z",
@@ -53,11 +58,6 @@
       "re": "(no new messages)",
       "at": "2026-12-26T00:05:00Z",
       "body": "The pick card now says why the #1 is first. Since the brain's research rule went live, it, not the AI's story, decides which idea comes first, and on about 3 in 4 real-time calls it moves a different idea to the top. Nothing on the card said so, so a user could credit or blame the story for a #1 it didn't choose. Now the first card reads, for example: 'Why it's #1: the brain's research rule (\"avoid right-skewed stocks\") puts first the idea whose daily moves over the past 3 months had the fewest rare big jumps up. Of the 4 ideas we found going your way, NVDA ranked 1st on that. Without the rule, AMD would have been first.' Under it: the rule's record on 2,703 past calls it never saw (+1.5 pts over the call's average idea), that it was chosen from many rules so part of that may be luck, that it is often wrong on a single call, and a link to how it's tested. The story line is now 'Why it fits your belief'. If a learned model is ever live instead, the card says it has no single reason; when something else puts an idea first (a budget), no line shows. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-24T23:55:00Z",
-      "body": "Fixed a grading mismatch a finance professor could spot on the Brain page. Two BETZ calls from Nov 23 had the same stock return but grades of +5.8 and +1.5 points against the S&P. The reason: BETZ trades rarely, so at noon that Monday the latest price our feed had was still Friday's, while the S&P's was live and up 4%. That call got the market's rally counted as a win. From now on, when a stock's last trade is from an earlier day than the S&P's, the call's S&P starting price is that day's official close, so both start at the same moment. It's rare (about 4 in 437 calls where the market moved more than 1% during the day) but each one is off by the whole market move. Past calls are left as they are. 'How the numbers work' says this in one sentence. Stock prices, option cards, practice trades, picks and the research tests are unchanged."
     }
   ]
 }
