@@ -6103,3 +6103,8 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 
 ## 2026-12-31 ~05:16 UTC (Murad's Pokemon card chat): Lycanroc 166/159 added to the Cards binder at $2.50 (21 cards listed)
 - Files: site/products/cards/cards.js, site/assets/img/cards/lycanroc-166.webp, docs/agent_handoff.md.
+
+## 2026-12-31 ~17:45 UTC (Daily polish walk, key `polish`): New Year's Eve check, one Methods date gets its year
+- No new HQ messages (latest #4). Public pages clean on a phone; holiday dates read right on Live and Close Call.
+- Changed: Methods "Since early December ... From Dec 15" -> "Since Dec 5, 2026 ... From Dec 15, 2026". Wording only.
+- Files: frontend/src/components/MethodsPage.jsx, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.

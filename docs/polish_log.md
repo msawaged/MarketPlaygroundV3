@@ -4412,3 +4412,25 @@ autumn 2027. DB check: every seed_backfill (practice) belief was created in Oct-
 Changed: "written this autumn" -> "written in autumn 2026" in frontend/src/components/{BrainPage,MethodsPage}.jsx,
 frontend/src/lib/{luck,review,whyFirst}.js and their tests. Wording only; no number changed.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv.
+
+## 2026-12-31 (~17:24-17:45 UTC = Thu 12:24-12:45 PM ET, market open, New Year's Eve; fifty-ninth run for Dec 10-31)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 13 s or less. No new HQ messages
+(latest #4). Holiday checks: /live "Next market grading Fri 12:13 AM ET, once Thursday's close is final" ✓ (Dec 31 is a
+full session); Close Call's brain questions today are for Wed Jan 6 ✓; local Close Call day list Mon Jan 4, Tue Jan 5,
+Fri Jan 8 ... (Fri Jan 1 skipped) ✓. Close Call record (live): 293 graded over 25 closing days, market-favoured side
+61%, its average odds 58%, brain's side 56% = yesno_calls in the DB ✓. /trending already drops "SLS ... before the end of
+December" once its deadline passes (engine.belief_deadline, tested for Jan 2) ✓. Bill-rate reading (4.46% 3-month, Dec 30)
+comes from the Treasury's CSV, with a fallback to last year's file in early January ✓. Locally (offline server,
+throwaway SQLite, local-only account) at 375: NVDA Bull Call Spread $185/$227.50 Jul 16, 2027 (197 days ✓): $24.01 -
+$10.07 = $1,394 ✓, 3 for $4,182 ✓, max gain 3 x $2,856 = $8,568 ✓, breakeven $198.94 ✓; Close Call SPY $675 Tue Jan 5:
+YES $568.05 + NO $431.40 = $999.45 = $1,000 x e^(-0.04 x 5/365) ✓, breakevens $675.68 / $675.69 ✓.
+Noted, not changed: the movers feed's past-year betas for oil majors and some defensives are near zero or negative (XOM
+-0.38, COP -0.46, PG 0.01), so COP +0.1% on an S&P -1.2% day reads "-0.5 pts vs S&P". The math matches the stated method
+and the beta is one tap away; tech betas (NVDA 2.5, TSLA 2.0) look normal, so no alignment bug.
+Found (wording that turns vague in the new year): Methods "Since early December a fixed research rule decides which idea
+is #1. From Dec 15, ..." gave no year.
+Changed: "Since Dec 5, 2026 ... From Dec 15, 2026, ..." (ranker v2 took over the #1 on Dec 5). Wording only.
+Files: frontend/src/components/MethodsPage.jsx.
+Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (641 passed).

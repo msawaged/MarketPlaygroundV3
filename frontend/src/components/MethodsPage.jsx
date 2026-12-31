@@ -126,7 +126,7 @@ export default function MethodsPage() {
           call showed when it was made (the live forward test) and the rule's #1 against the old #1 on calls the rule
           ordered itself (below).</p>
         <p id="h2h" className="scroll-mt-6 font-semibold text-white">The rule's #1 against the old #1</p>
-        <p>Since early December a fixed research rule decides which idea is #1. From Dec 15, each call it orders also keeps
+        <p>Since Dec 5, 2026 a fixed research rule decides which idea is #1. From Dec 15, 2026, each call it orders also keeps
           the score our old way gave every idea, so the #1 the old way would have shown can be rebuilt exactly, among ideas
           pointing the same way as the belief. Both are graded on the same call at the same checkpoint: the rule's #1 minus
           the old #1, in points of return vs the S&amp;P (calls where both chose the same idea count as 0). Its t is the more
