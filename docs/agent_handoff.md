@@ -6083,3 +6083,17 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   moved the rook ("Got it. 3 to go."). Next bar sits right under the board. 1280 wide: no overflow. No page errors (only the expected
   localhost CORS note). Not tested on a real iPhone; full sign-in test still to do.
 - Command center row 28 updated. Files: site/products/chess/play/{app.js,index.html,board3d.js}, docs/{agent_handoff.md,hq/status/web.json}.
+
+## 2026-12-30 ~23:59 UTC (Builder, key `builder`): "Does anything add to today's rule?" ranks by likely size, honest verdict
+- No new HQ messages (latest #4). First live numbers of yesterday's check were in (research run 23:04 UTC).
+- Found: the Brain page called "negative coskewness" (+0.83 pts) "the strongest other way" because the list was sorted on
+  t, and left out "aggregate volatility risk" (+1.39 pts, steady across stretches, clears the plain luck bar), the rule
+  the check was built for. And its verdict said "neither is clearly better" when today's rule was the one ahead.
+- Changed: `research.vs_live(..., shrink=)` ranks by likely size (`shrink_lifts` lift_eb, the yardstick the page already
+  quotes for today's rule; ties and unshrunk rules by t) and returns `order`, `lift_eb`, `live_lift_eb`; it now runs
+  after the shrink in `run`. `brain.py` re-ranks stored runs that have no `order` (cheap, so live without waiting for a
+  run). Page now: amihud, vxb, srev; "its #1 trails by 0.3 pts"; "Where they differ, today's rule is ahead, though not
+  by more than luck could explain"; a blend within 0.05 pts reads "level"; rest list "trails by X pts where they differ".
+- Reporting only: no gate, pick, luck bar or ranking of the #1 changed.
+- Files: backend/v4/{research.py,brain.py}, backend/v4/tests/test_vs_live.py, frontend/src/lib/{addsToLive.js,addsToLive.test.mjs},
+  docs/{feature_ideas.md,agent_handoff.md,hq/status/builder.json}.

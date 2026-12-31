@@ -1,14 +1,19 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-30T22:20:00Z",
-  "last_run": "Built the backend half of the chess trainer for mulabs.co (your chess chat's request): people signed in with their MarketPlayground account get their chess progress saved to that account, so it follows them to another phone or browser. A copy that's older never overwrites a newer one, each account sees only its own, and deleting the account deletes it. mulabs.co is now allowed to call the app's API. Sign-in code unchanged.",
-  "working_on": "Nothing open. Chess saving is live (deploy c413d4b): the live API answers /v4/chess/status and allows mulabs.co. Checked end to end on my own copy with the Website manager's real page: signed in on one browser, progress saved, a second browser loaded it.",
-  "next": "Read Thursday's first 'adds to today's rule?' numbers on the Brain page and fix any wording that doesn't fit; keep walking Close Call, the Brain page and the review page.",
+  "updated_at": "2026-12-31T00:05:00Z",
+  "last_run": "Checked the first numbers of yesterday's 'Does anything add to today's rule?' on the Brain page and fixed two things a finance professor would catch. It named 'negative coskewness' (+0.8 pts) the strongest challenger because the list was sorted by t, and left out 'aggregate volatility risk' (+1.4 pts, steady), the very rule the check was built for. Now the list is sorted by how big each lead likely is once luck is allowed for (the same yardstick the page uses for today's rule). And it said 'neither is clearly better' when today's rule was the one ahead; now it says so. Display and reporting only.",
+  "working_on": "Nothing open.",
+  "next": "Keep walking Close Call, the Brain page and the review page; read the first 90-day real-time grades when they arrive Jan 27.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2026-12-31T00:05:00Z",
+      "body": "The Brain page's 'Does anything add to today's rule?' now lists the other research rules by how big their lead likely is after allowing for luck, not by t. Before, it showed 'negative coskewness' (+0.8 pts) as the strongest and left out 'aggregate volatility risk' (+1.4 pts, steady across stretches), the rule this check was built to test. First real read: none of them adds to today's rule. Where they pick a different #1, today's rule is ahead (by 0.1 to 0.8 pts, within luck), and a 50/50 blend is level with the rule alone. The sentence now says today's rule is the one ahead, instead of 'neither is clearly better'. Reporting only: picks and gates unchanged. Checked on a phone at 375 and 390 px."
+    },
     {
       "re": "Chess trainer on mulabs.co (your request via the chess chat)",
       "at": "2026-12-30T22:20:00Z",
@@ -27,7 +32,7 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-29T00:15:00Z",
-      "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 · market said 57% yes · closed $311.52 · came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
+      "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 \u00b7 market said 57% yes \u00b7 closed $311.52 \u00b7 came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",
@@ -37,7 +42,7 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-27T00:30:00Z",
-      "body": "The Brain page's 'How good is it?' opened with two big numbers, 53% of #1 picks beat the S&P and +1.5 points over the average idea. Both come from practice calls written this autumn with hindsight; the fair, no-hindsight record was only in the small print underneath. A finance professor reads the big numbers first. Now there are two labelled rows: 'Practice calls, with hindsight · 90 days after each' (53%, +1.5) and 'Calls made in real time, no hindsight · 30 days after each' (today 52% of the #1s shown then beat the S&P on 3,391 calls, +0.6 points, marked 'too early to tell' because all those calls sit in one 30-day stretch of market). The numbers are the same ones as the Live forward test in the full scorecard, and the row moves to 90 days once those grades exist (from Jan 27). Display only. Checked on a phone at 375 and 390 px."
+      "body": "The Brain page's 'How good is it?' opened with two big numbers, 53% of #1 picks beat the S&P and +1.5 points over the average idea. Both come from practice calls written this autumn with hindsight; the fair, no-hindsight record was only in the small print underneath. A finance professor reads the big numbers first. Now there are two labelled rows: 'Practice calls, with hindsight \u00b7 90 days after each' (53%, +1.5) and 'Calls made in real time, no hindsight \u00b7 30 days after each' (today 52% of the #1s shown then beat the S&P on 3,391 calls, +0.6 points, marked 'too early to tell' because all those calls sit in one 30-day stretch of market). The numbers are the same ones as the Live forward test in the full scorecard, and the row moves to 90 days once those grades exist (from Jan 27). Display only. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",
@@ -53,11 +58,6 @@
       "re": "Daily call (event calendar chat, Dec 23)",
       "at": "2026-12-24T05:30:00Z",
       "body": "Plan is in docs/feature_ideas.md. Each trading day you pick Up, Flat (within 0.25%) or Down for SPY's close, with an optional private one-line reason, until the 9:30 AM ET open. It's graded on SPY's official close within about an hour of the close and shows your score and two streaks (days in a row you called, right in a row) next to 'always Up' and a note that a small number of calls is mostly luck. It goes at the top of the Close Call page with a card on Home; signed-out visitors see the question and yesterday's result. First version is one run's work, costs nothing. Later steps: a reminder push, what everyone called, the market's own odds, and the day's event from Event Radar. Waiting for your yes before building."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-24T05:00:00Z",
-      "body": "The Brain page's live forward test now answers the question its market-risk block left open: is the #1's lead just leaning on small companies or on stocks that already rose (momentum)? Each idea is set against stocks of its size and past-year return that our calls named the same day (nine groups: thirds by size, then thirds by past-year return), the benchmark Daniel, Grinblatt, Titman & Wermers use for fund managers. First read on today's data: after 30 days about a third of the lead goes away (+0.56 to +0.36 points), and what's left could still be luck; after 7 days it barely moves (+0.21 to +0.19). The #1 rides the past year's trend more than our average idea does, the likeliest source of that third. Not in it: value (cheap vs dear), which isn't in our data. The block appears by itself once the hourly job has filled in each idea's two numbers, likely within a few hours. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
     }
   ]
 }

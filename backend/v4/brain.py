@@ -217,6 +217,12 @@ def _skill() -> dict:
                     out["luck"]["shrink"] = research.shrink_lifts(rr["results"], skip=rr.get("provisional") or {})
                 except Exception:
                     pass
+            # runs stored before vs_live ranked by likely size: re-rank from the stored results (cheap, reporting only)
+            if rr.get("live_rule") and rr.get("results") and (out["luck"].get("vs_live") or {}).get("order") is None:
+                try:
+                    out["luck"]["vs_live"] = research.vs_live(rr["results"], rr["live_rule"], shrink=out["luck"].get("shrink"))
+                except Exception:
+                    pass
     except Exception:
         pass
     try:  # "does it hold up in real time?": every research rule on real-time calls (research.realtime_store)

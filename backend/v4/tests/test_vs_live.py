@@ -71,6 +71,24 @@ def test_summary_orders_by_honest_t_and_skips_the_live_rule_itself():
     assert research.vs_live(res, None) == {}
 
 
+def test_summary_ranks_by_likely_size_when_shrink_is_given():
+    # Brain page Dec 30: coskew (lift +0.83, t_nw 3.0) was shown as "the strongest" over vxb (+1.39, t_nw 2.6) because
+    # the list sorted on t; by likely size (empirical Bayes) vxb leads. Rules the shrink left out follow, by t.
+    res = {"L": {"n": 10, "lift": 0.0145, "lift_t_nw": 2.9},
+           "coskew": {"n": 10, "lift": 0.0083, "lift_t_nw": 3.0, "same_as_live": 0.29, "n_diff_live": 1929},
+           "vxb": {"n": 10, "lift": 0.0139, "lift_t_nw": 2.57, "same_as_live": 0.3, "n_diff_live": 1900},
+           "amihud": {"n": 10, "lift": 0.0121, "lift_t_nw": 2.63, "same_as_live": 0.24, "n_diff_live": 2058},
+           "unshrunk": {"n": 10, "lift": 0.002, "lift_t_nw": 3.5, "same_as_live": 0.5, "n_diff_live": 900}}
+    shrink = {"rules": {"L": {"lift_eb": 0.0084}, "coskew": {"lift_eb": 0.0068}, "vxb": {"lift_eb": 0.0076},
+                        "amihud": {"lift_eb": 0.0075}}}
+    s = research.vs_live(res, "L", k=4, shrink=shrink)
+    assert s["order"] == "likely" and s["live_lift_eb"] == 0.0084
+    assert [r["name"] for r in s["rows"]] == ["vxb", "amihud", "coskew", "unshrunk"]
+    assert s["rows"][0]["lift_eb"] == 0.0076 and s["rows"][3]["lift_eb"] is None
+    t_only = research.vs_live(res, "L", k=4)
+    assert t_only["order"] == "t" and t_only["rows"][0]["name"] == "unshrunk"
+
+
 def test_live_rule_name_reads_only_an_active_fixed_rule(monkeypatch):
     name = next(n for n, fn in research.fixed_rules().items() if fn is not None)
     for stored, want in [({"active": True, "kind": "rule", "model": research.RULE_PREFIX + name}, name),

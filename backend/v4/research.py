@@ -928,7 +928,7 @@ def is_new(results: dict, k: int = 3) -> list[dict]:
 # _passes, fit_production, rule_candidates, the luck bar and live_check never read these, and the blend is not a method
 # in `results` (so it is not one more try for the luck bar). Hindsight comparisons of rules on practice calls, not of
 # what users saw.
-VS_LIVE_SHOW = 3  # rules quoted on the Brain page (strongest by overlap-honest t first)
+VS_LIVE_SHOW = 3  # rules quoted on the Brain page (biggest likely lead first, see vs_live)
 
 
 def live_rule_name() -> str | None:
@@ -987,20 +987,27 @@ def _vs_live(chosen: list[tuple], base: dict, live_fn, fn) -> dict:
     return out
 
 
-def vs_live(results: dict, live: str | None, k: int = VS_LIVE_SHOW) -> dict:
-    """The Brain page's summary: the live rule's name and the k strongest other rules (overlap-honest t, else plain t)
-    that were set against it. Reporting only."""
+def vs_live(results: dict, live: str | None, k: int = VS_LIVE_SHOW, shrink: dict | None = None) -> dict:
+    """The Brain page's summary: the live rule's name and the k strongest other rules that were set against it.
+    "Strongest" is the likely size of the lead once luck across the pack is allowed for (shrink_lifts' lift_eb, the
+    same measure the page quotes for today's rule), so a rule with a big, steady lead isn't pushed out by one with a
+    smaller lead and a slightly tighter t; rules shrink_lifts left out follow, by overlap-honest t (else plain t).
+    Without a usable shrink it falls back to t alone (order "t"). Reporting only."""
     if not live:
         return {}
     rows = [(n, m) for n, m in (results or {}).items() if n != live and (m or {}).get("n") and m.get("same_as_live") is not None]
     t = lambda m: float(m.get("lift_t_nw") if m.get("lift_t_nw") is not None else m.get("lift_t") or 0)
-    rows.sort(key=lambda r: -t(r[1]))
+    eb = {n: float(v["lift_eb"]) for n, v in ((shrink or {}).get("rules") or {}).items()
+          if isinstance(v, dict) and v.get("lift_eb") is not None}
+    order = "likely" if any(n in eb for n, _ in rows) else "t"
+    rows.sort(key=lambda r: (r[0] not in eb, -eb.get(r[0], 0.0), -t(r[1]), r[0]))
     keys = ("lift", "lift_t", "lift_t_nw", "same_as_live", "n_diff_live", "lift_diff_live", "lift_diff_live_t",
             "lift_diff_live_t_nw", "lift_diff_live_t_im", "lift_diff_live_im_q", "enc_live", "enc_live_t",
             "enc_live_t_nw", "enc_live_t_im", "enc_same")
     lm = (results or {}).get(live) or {}
-    return {"live": live, "live_lift": lm.get("lift"), "live_lift_t_nw": lm.get("lift_t_nw"), "rules": len(rows),
-            "rows": [{"name": n, **{q: m.get(q) for q in keys}} for n, m in rows[:k]]}
+    return {"live": live, "live_lift": lm.get("lift"), "live_lift_t_nw": lm.get("lift_t_nw"),
+            "live_lift_eb": eb.get(live), "rules": len(rows), "order": order,
+            "rows": [{"name": n, **{q: m.get(q) for q in keys}, "lift_eb": eb.get(n)} for n, m in rows[:k]]}
 
 
 COMPOSITE = "equal-weight composite (chosen in-fold)"
@@ -1688,7 +1695,6 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
     out["luck"]["composite"] = composite_summary(out["results"], out["composite"],
                                                  [k for k in fixed if fixed[k] is not None])
     out["luck"]["is_new"] = is_new(out["results"])
-    out["luck"]["vs_live"] = vs_live(out["results"], out.get("live_rule"))
     try:  # "would we have picked the winner?" across every way tested, and among the ranker v2 candidates (reporting only)
         out["luck"]["pbo"] = pbo(res)
         out["luck"]["pbo_learned"] = pbo(res, only=[k for k in res if k in LEARNED or (k.endswith(MIX) and k[:-len(MIX)] in LEARNED)])
@@ -1705,6 +1711,8 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
         out["luck"]["shrink"] = shrink_lifts(out["results"], skip=out["provisional"])
     except Exception as e:
         out["luck"]["shrink"] = {"error": str(e)[:200]}
+    # "does anything add to today's rule?": ranked by likely size, so it reads the shrink just above
+    out["luck"]["vs_live"] = vs_live(out["results"], out.get("live_rule"), shrink=out["luck"].get("shrink"))
     db.execute("DELETE FROM kv_cache WHERE k = ?", (KEY,))
     db.execute("INSERT INTO kv_cache (k, v, created_at) VALUES (?,?,?)", (KEY, json.dumps(out), out["at"]))
     return out
