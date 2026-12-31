@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-30T14:15:00Z",
- "last_run": "Health check (Wednesday morning, Dec 30). Everything working. Latest hourly learning run at 13:24 UTC finished ok; last night's grading/training run (22:48 UTC Dec 29, cron ended ok 23:03) finished ok. Graded results 166,094 (up from 164,971). Beliefs 12,252 (up 73 since last night's check, 61 so far today). Site loads (200). No Render alerts or user emails in the last 12 hours.",
+ "updated_at": "2026-12-31T02:15:00Z",
+ "last_run": "Health check (Wednesday evening Denver time, 02:10 UTC Dec 31). Everything working. Latest hourly learning run at 01:22 UTC finished ok; tonight's training/research run at 22:48 UTC finished ok (model stays in shadow, same data). Graded results 166,094 (the next grading pass is the early-morning one at ~05:13 UTC). Beliefs 12,310 (up 58 since this morning's check). Site loads (200). No Render alerts or user emails in the last 12 hours.",
  "working_on": "Nothing broken. Keeping watch.",
- "next": "Tonight's grading/training run (~22:48 UTC Dec 30) should finish ok and rerun research, which fills in the new 'adds to the live rule?' numbers; hourly learning should keep adding beliefs.",
+ "next": "The early-morning grading pass (~05:13 UTC Dec 31) should grade the Dec 23 picks and add to graded results; hourly learning should keep adding beliefs.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []
