@@ -8,6 +8,7 @@ window.MULABS_CARDS = [
   {img:"slowbro-090",name:"Slowbro",set:"Pitch Black",num:"090/084",rarity:"Illustration Rare",price:4.00,checked:"Dec 29, 2026"},
   {img:"malamar-123",name:"Mega Malamar ex",set:"Delta Reign",num:"123/103",rarity:"Ultra Rare",price:3.00,checked:"Dec 28, 2026"},
   {img:"orbeetle-198",name:"Team Rocket's Orbeetle",set:"Destined Rivals",num:"198/182",rarity:"Illustration Rare",price:2.25,checked:"Dec 29, 2026"},
+  {img:"lycanroc-166",name:"Lycanroc",set:"Journey Together",num:"166/159",rarity:"Illustration Rare",price:2.50,checked:"Dec 30, 2026"},
   {img:"morpeko-135",name:"Morpeko",set:"30th Celebration",num:"135/128",rarity:"Illustration Rare",price:2.25,checked:"Dec 30, 2026"},
   {img:"mewtwo-081",name:"Team Rocket's Mewtwo ex",set:"Destined Rivals",num:"081/182",rarity:"Double Rare",price:1.50,checked:"Dec 29, 2026"},
   {img:"chandelure-137",name:"Chandelure",set:"30th Celebration",num:"137/128",rarity:"Illustration Rare",price:1.25,checked:"Dec 29, 2026"},

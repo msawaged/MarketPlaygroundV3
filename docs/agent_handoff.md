@@ -6100,3 +6100,6 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 
 ## 2026-12-31 ~05:10 UTC (Murad's Pokemon card chat): Mega Darkrai ex 048/084 added to the Cards binder at $1.00 (20 cards listed)
 - Files: site/products/cards/cards.js, site/assets/img/cards/darkrai-048.webp, docs/agent_handoff.md.
+
+## 2026-12-31 ~05:16 UTC (Murad's Pokemon card chat): Lycanroc 166/159 added to the Cards binder at $2.50 (21 cards listed)
+- Files: site/products/cards/cards.js, site/assets/img/cards/lycanroc-166.webp, docs/agent_handoff.md.
