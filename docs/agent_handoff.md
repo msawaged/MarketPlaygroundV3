@@ -6108,3 +6108,6 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - No new HQ messages (latest #4). Public pages clean on a phone; holiday dates read right on Live and Close Call.
 - Changed: Methods "Since early December ... From Dec 15" -> "Since Dec 5, 2026 ... From Dec 15, 2026". Wording only.
 - Files: frontend/src/components/MethodsPage.jsx, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+
+## 2026-12-31 ~18:00 UTC (Murad's Pokemon card chat): Amoonguss ex 011/159 added to the Cards binder at $1.00 (22 cards listed)
+- Files: site/products/cards/cards.js, site/assets/img/cards/amoonguss-011.webp, docs/agent_handoff.md.
