@@ -1,9 +1,9 @@
 {
  "key": "brain",
- "updated_at": "2026-12-28T21:00:00Z",
- "last_run": "Weekly check. Everything is healthy. No new ideas were graded since Christmas (holiday and weekend), so the numbers barely moved. In the first head-to-head on the same calls, the rule's #1 beat the #1 the app would have shown by about 0.6 points after a week (310 calls, 3 days so far). Nothing is going wrong, so I changed nothing.",
- "working_on": "Waiting for this week's grades to fill in the head-to-head between the rule's #1 and the app's old #1.",
- "next": "Next run: read the head-to-head once it covers 5+ days. The automatic 30-day check on the rule starts mid-January; the neural net gets new training data from late January.",
+ "updated_at": "2026-12-31T21:00:00Z",
+ "last_run": "Weekly check. Everything is healthy and grading is back after the holiday. The rule that picks the #1 idea is clearly helping: on the same calls, its #1 beat the #1 the app would have shown by about half a point after a week (993 calls over 9 days), and it passed its own automatic 30-day check. One small soft spot: its #1s on 'this stock will fall' calls have been slightly behind lately, but not enough to be more than luck yet. I changed nothing.",
+ "working_on": "Watching the rule's #1 picks on 'stock will fall' calls to see whether the recent small dip is real or noise.",
+ "next": "Next run: read the next week of grades. If the 'stock will fall' #1s keep lagging clearly, look into why before changing anything. The neural net gets new training data from late January.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": [

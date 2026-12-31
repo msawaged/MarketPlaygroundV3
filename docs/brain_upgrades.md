@@ -1395,3 +1395,30 @@ the levers (head-to-head, 30-day `live_check` from ~Jan 14, NN/lineages from lat
 
 **What would count as a win next week.** After this week's grading passes, `ranker_vs_app` (7 days) reaches 5+ dates
 with `gap` still positive; the rule's own 7-day lift stays positive as Dec 18-23 calls grade.
+
+## 2026-12-31 ~21:00 UTC (weekly) — Nothing built: the live rule's head-to-head is now clearly ahead; bearish stock #1s are the one soft spot
+
+**Checked.** Health OK (learning Dec 31 20:25 UTC, grade-and-train Dec 30 22:48 UTC). Grades resumed after the holiday
+(graded 160,185 → 167,494). HQ: no new messages from Murad (latest #4, answered). No brain-side "proposed" items in
+docs/feature_ideas.md. Ranker v2 **on** ("avoid right-skewed stocks"): walk-forward +1.45% (t 4.96, t_nw 2.90),
+risk-matched +1.51% (t 5.43), 3 of 4 stretches ahead, CUSUM quiet. The 30-day `live_check` already has enough real-time
+calls and passed on Dec 30 (2,854 calls, rule's input +1.27% vs the app's +0.60%), so the rule stays on by its own gate.
+Head-to-head on the same calls (`ranker_vs_app`, 7 days): **993 calls, 9 dates (Dec 15-23), gap +0.51%, t 3.4**; the
+two #1s differ 74% of the time and the rule's is ahead 56.9% of those. NN shadow unchanged (11,408 / 3,299 rows, lift
++0.58%, t 1.21; retrains on the same 90-day rows until real-time calls reach 90 days, late January). Lineages: alive
+strategists still live n 0 for the same reason.
+
+**The rule's own calls (read-only SQL, real-time, 7-day, #1 vs its belief's other directional ideas, Dec 7-23).**
+Bullish stock #1s **+0.58%** (928, ahead 55%), bearish ETF **+1.37%** (157, ahead 71%), bullish ETF +0.12% (179),
+bearish stock **-0.09%** (746, ahead 53%). Bearish stock #1s were +0.61% over Dec 7-11 but have been slightly negative on
+8 of 12 dates since Dec 12 (roughly -0.4%, about t -1.3 across dates).
+
+**Why nothing was built.** The live rule is ahead on its own calls, in the head-to-head and at 30 days; nothing is broken.
+The only soft spot (bearish stock #1s) is not clear of luck, was the stronger half the week before, and the rule's
+research record has bearish picks ahead too, so down-weighting it now would be an ungated change on two weeks of noise.
+The NN and lineages still wait on 90-day labels (late January), which is time, not code.
+
+**What would count as a win next week.** `ranker_vs_app` (7 days) keeps a positive gap as Dec 24-31 calls grade. Watch
+item for the next run: if bearish stock #1s stay negative over 1,000+ calls with |t| > 2 across dates while the other
+groups stay ahead, look at why (e.g. whether "avoid right-skewed" means the same thing for a short as for a long)
+before changing anything, and only through the research gates.

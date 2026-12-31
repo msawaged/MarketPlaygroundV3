@@ -6150,3 +6150,8 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - Files: frontend/{tailwind.config.js,index.html,public/manifest.webmanifest,src/index.css,src/assets/fonts/*,
   src/components/ui/Logo.jsx,src/components/HQPage.jsx, 13 more components (hex colours)}, mobile/capacitor.config.json,
   backend/v4/hq.py, backend/v4/tests/test_hq_quiet.py, docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-31 ~21:00 UTC (Brain weekly, key `brain`): nothing built
+- Health OK; no new HQ messages. Ranker v2 rule stays on (30-day live_check passed Dec 30; 7-day head-to-head +0.51%, t 3.4).
+- Watch item: bearish stock #1s are slightly negative since Dec 12 (not significant). Details in docs/brain_upgrades.md.
+- Files: docs/{brain_upgrades.md,agent_handoff.md,hq/status/brain.json}. No code changed.
