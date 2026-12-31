@@ -6111,3 +6111,22 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 
 ## 2026-12-31 ~18:00 UTC (Murad's Pokemon card chat): Amoonguss ex 011/159 added to the Cards binder at $1.00 (22 cards listed)
 - Files: site/products/cards/cards.js, site/assets/img/cards/amoonguss-011.webp, docs/agent_handoff.md.
+
+## 2026-12-31 ~20:10 UTC (Chair, key `chair`): Murad's request, app-store readiness (Builder's next job after the restyle)
+- Murad: "get it ready based on their vendor specs for both" (Apple App Store and Google Play). Order: finish the
+  MuLabs color restyle first (in progress, Dec 31), then this, so store screenshots show the new look.
+- Check each item against the CURRENT Apple App Store Review Guidelines / App Store Connect help and Google Play
+  Console policy pages before building; write the result as a checklist in mobile/STORE_CHECKLIST.md (done / to do / Murad).
+- Apple: 4.2 minimum functionality (not just a website in a box: add native push alerts and Face ID log-in via
+  Capacitor plugins); 5.1.1(v) delete-account inside the app; privacy manifest (PrivacyInfo.xcprivacy) and the App
+  Privacy answers; 1024px icon from a sharp source; screenshot sizes Apple currently requires; demo account notes for
+  review; simulated trading labeled clearly (no real money); age rating and finance questions; 5.1.1(ix) financial
+  apps may need an organization (company) developer account, not a personal one: say so for Murad.
+- Google Play: current required target API level; Android App Bundle (.aab) with Play App Signing; Data safety form
+  answers; account-deletion web link; financial features declaration; 512px icon + 1024x500 feature graphic +
+  phone screenshots; new personal developer accounts must run a closed test with testers for a set time before
+  release: say so for Murad.
+- Draft both store listings (name, short + full description, keywords, privacy URL, support email) in the checklist.
+- Murad-only items go to needs_from_murad: the two developer accounts (company account may need a D-U-N-S number),
+  a Mac with Xcode for the iPhone upload, the Android upload key, and testers for Google's closed test.
+- Hard rules unchanged: nothing submitted, no accounts created, no money spent.
