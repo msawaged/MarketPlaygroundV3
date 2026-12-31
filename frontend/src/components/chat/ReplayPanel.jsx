@@ -20,14 +20,14 @@ function Lines({ r }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Your picks versus the S&P 500 over the past year">
       {ticks.map((v) => (
         <g key={v}>
-          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={Math.abs(v) < 1e-9 ? '#56534c' : '#282724'} strokeDasharray={Math.abs(v) < 1e-9 ? '3 3' : ''} />
-          <text x={L - 4} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#78756c">{pct(v)}</text>
+          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={Math.abs(v) < 1e-9 ? '#9a9ea7' : '#e3e6ec'} strokeDasharray={Math.abs(v) < 1e-9 ? '3 3' : ''} />
+          <text x={L - 4} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#65686f">{pct(v)}</text>
         </g>
       ))}
-      <motion.path d={path(r.spy)} fill="none" stroke="#9e9a8f" strokeWidth="1.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
-      <motion.path d={path(r.basket)} fill="none" stroke="#7f92f8" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2 }} />
-      <text x={L} y={H - 6} fontSize="9" fill="#78756c">{month(r.start)}</text>
-      <text x={W - R} y={H - 6} fontSize="9" fill="#78756c" textAnchor="end">{month(r.end)}</text>
+      <motion.path d={path(r.spy)} fill="none" stroke="#4a4b50" strokeWidth="1.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
+      <motion.path d={path(r.basket)} fill="none" stroke="#1f4fa3" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2 }} />
+      <text x={L} y={H - 6} fontSize="9" fill="#65686f">{month(r.start)}</text>
+      <text x={W - R} y={H - 6} fontSize="9" fill="#65686f" textAnchor="end">{month(r.end)}</text>
     </svg>
   );
 }
@@ -70,7 +70,7 @@ export default function ReplayPanel({ picks, onResult }) {
       </p>
       <div className="mt-2"><Lines r={r} /></div>
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400 mt-1">
-        <span><span className="inline-block w-3 h-0.5 bg-[#7f92f8] align-middle mr-1" />Your picks (equal amounts)</span>
+        <span><span className="inline-block w-3 h-0.5 bg-[#1f4fa3] align-middle mr-1" />Your picks (equal amounts)</span>
         <span><span className="inline-block w-3 h-0.5 bg-slate-400 align-middle mr-1" />S&amp;P 500</span>
       </div>
       <div className="mt-2 grid grid-cols-3 gap-2">

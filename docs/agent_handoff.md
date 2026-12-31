@@ -6130,3 +6130,23 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - Murad-only items go to needs_from_murad: the two developer accounts (company account may need a D-U-N-S number),
   a Mac with Xcode for the iPhone upload, the Android upload key, and testers for Google's closed test.
 - Hard rules unchanged: nothing submitted, no accounts created, no money spent.
+
+## 2026-12-31 ~21:00 UTC (Builder, key `builder`): the app now wears the MuLabs look (Murad's request via the chair)
+- No new HQ messages (latest #4). Murad asked in chat (chair, 19:50 UTC) for the app to match mulabs.co.
+- Restyle, colours and fonts: white page, ink #141414, one deep blue #1F4FA3, Archivo body + Archivo Black headlines
+  (same font files as site/assets/fonts, now in frontend/src/assets/fonts). Done in the design tokens, not screen by screen:
+  `tailwind.config.js` INVERTS the scales the screens were written with (slate-950 = white page, slate-50 = ink; each
+  colour's 200-400 are its dark readable shades, 700-950 its palest tints; 500/600 stay solid). Tailwind's `white` is ink,
+  so `text-white` = main text; `index.css` sets white text back on solid blue/green/red buttons. Green/red stay gains/losses.
+  If you add a screen: write it dark-first as before (text-white, bg-slate-900 cards, text-green-300) and it comes out right.
+- Hard-coded chart hexes (old warm greys, blue-300/400, green/red/amber-400) were mapped to the new ones in 14 files.
+  Logo tile is now MuLabs blue with a white M. theme-color/manifest/Capacitor background are white.
+  NOT changed: the share-card PNG (`lib/shareCard.js`, stays dark), app icons, the Geist fallback.
+- Also: Agent HQ flags agents quiet longer than their schedule (`hq.longest_gap_h` / `quiet_h`: silent > 2 x longest gap
+  between runs + 6 h). Chip "quiet 16 days" + a line above the table + a sentence in the open card. Test: test_hq_quiet.py.
+- Checked at 390 and 375 px: welcome, home, chat, Brain (scorecard open), review, Close Call, Portfolio, My beliefs,
+  account, HQ, methods, news, basket, the 30 s story. No overflow, no page errors. Option cards weren't seen with
+  data (no quotes from this container): look at those next.
+- Files: frontend/{tailwind.config.js,index.html,public/manifest.webmanifest,src/index.css,src/assets/fonts/*,
+  src/components/ui/Logo.jsx,src/components/HQPage.jsx, 13 more components (hex colours)}, mobile/capacitor.config.json,
+  backend/v4/hq.py, backend/v4/tests/test_hq_quiet.py, docs/{agent_handoff.md,hq/status/builder.json}.

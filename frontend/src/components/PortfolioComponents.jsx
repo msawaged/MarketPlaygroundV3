@@ -69,7 +69,7 @@ const PortfolioSummary = ({ refreshNonce = 0 }) => {
       </div>
 
       <div className="grid grid-cols-2 gap-4 mb-4">
-        <motion.div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600" whileHover={{ scale: 1.02, borderColor: "#5f75f2" }}>
+        <motion.div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600" whileHover={{ scale: 1.02, borderColor: "#1f4fa3" }}>
           <div className="text-xs text-slate-400 font-semibold">Total Value</div>
           <div className="text-xl font-bold text-white">
             ${(account?.total_value ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
@@ -86,7 +86,7 @@ const PortfolioSummary = ({ refreshNonce = 0 }) => {
           </div>
         </motion.div>
 
-        <motion.div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600" whileHover={{ scale: 1.02, borderColor: "#5f75f2" }}>
+        <motion.div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600" whileHover={{ scale: 1.02, borderColor: "#1f4fa3" }}>
           <div className="text-xs text-slate-400 font-semibold">Cash Balance</div>
           <div className="text-lg font-bold text-green-400">
             ${(account?.cash_balance ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}

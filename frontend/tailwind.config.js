@@ -1,22 +1,44 @@
-// MarketPlayground design tokens (Dec 2026 facelift). The whole app uses Tailwind's `slate` and `blue` names, so
-// retuning them here restyles every screen: slate = warm neutral greys (was cold navy), blue = one ink-blue accent.
+// MarketPlayground design tokens. Dec 31, 2026: the MuLabs look (mulabs.co): white page, ink #141414, one deep blue
+// #1F4FA3, Archivo / Archivo Black. Every screen was written dark-first with Tailwind's names, so the scales below are
+// INVERTED: slate-950 (the page) is white and slate-50 is ink; a colour's 200-400 (text on the page) are its dark,
+// readable shades and its 700-950 (tinted panels) its palest. 500/600 stay solid for buttons and bars.
+// `white` is ink here (text-white = main text); white text on a solid button is set back to white in index.css.
 const neutral = {
-  50: '#f6f5f1', 100: '#ecebe5', 200: '#dcd9d0', 300: '#c2beb3', 400: '#9e9a8f', 500: '#78756c',
-  600: '#56534c', 700: '#3b3934', 800: '#282724', 900: '#1b1a18', 950: '#111110',
+  50: '#141414', 100: '#1c1c1d', 200: '#262628', 300: '#36373a', 400: '#4a4b50', 500: '#65686f',
+  600: '#9a9ea7', 700: '#d0d4dc', 800: '#e3e6ec', 900: '#f4f6fa', 950: '#ffffff',
 };
 const ink = {
-  50: '#eef1ff', 100: '#dfe5ff', 200: '#c4cffe', 300: '#a1b1fc', 400: '#7f92f8', 500: '#5f75f2',
-  600: '#4459e6', 700: '#3646c7', 800: '#2e3b9e', 900: '#29357c', 950: '#1a2049',
+  50: '#0b1f45', 100: '#0f295a', 200: '#173d80', 300: '#1f4fa3', 400: '#1f4fa3', 500: '#173d80',
+  600: '#1f4fa3', 700: '#a9bfe6', 800: '#cbd8f0', 900: '#e2eaf7', 950: '#eef3fb',
 };
+const green = {
+  50: '#052e16', 100: '#0b3d20', 200: '#14532d', 300: '#166534', 400: '#15803d', 500: '#16a34a',
+  600: '#15803d', 700: '#a7e3bd', 800: '#d3f3df', 900: '#e9f9ef', 950: '#f3fcf6',
+};
+const red = {
+  50: '#450a0a', 100: '#6b1414', 200: '#911c1c', 300: '#b42318', 400: '#d92d20', 500: '#e5483d',
+  600: '#d92d20', 700: '#f7c1bc', 800: '#fbdcd9', 900: '#fdeeec', 950: '#fff6f5',
+};
+const amber = {
+  50: '#3d1a03', 100: '#5e2c07', 200: '#7a3d0a', 300: '#93510b', 400: '#b45309', 500: '#e08a0b',
+  600: '#c2690a', 700: '#f6d58f', 800: '#fae6b8', 900: '#fdf3dc', 950: '#fffaee',
+};
+
+// The few other colours (avatars, tags, chart series) get the same flip from Tailwind's own scales.
+const tw = require('tailwindcss/colors');
+const MIRROR = { 50: 950, 100: 900, 200: 800, 300: 700, 400: 600, 500: 500, 600: 600, 700: 300, 800: 200, 900: 100, 950: 50 };
+const flip = (c) => Object.fromEntries(Object.entries(MIRROR).map(([k, m]) => [k, c[m]]));
+const others = Object.fromEntries(['sky', 'violet', 'purple', 'emerald', 'teal', 'cyan', 'rose', 'pink', 'orange', 'lime', 'yellow', 'indigo', 'fuchsia']
+  .map((n) => [n, flip(tw[n])]));
 
 module.exports = {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
-      colors: { slate: neutral, gray: neutral, blue: ink, white: '#f7f5f0' },
+      colors: { ...others, slate: neutral, gray: neutral, blue: ink, green, red, amber, white: '#141414' },
       fontFamily: {
-        sans: ['"Geist Variable"', 'ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
-        display: ['"Instrument Serif"', 'ui-serif', 'Georgia', 'serif'],
+        sans: ['Archivo', '"Geist Variable"', 'ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
+        display: ['"Archivo Black"', 'Archivo', 'Arial', 'sans-serif'],
         mono: ['"Geist Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       // Calmer weights: the old screens leaned on extrabold everywhere.

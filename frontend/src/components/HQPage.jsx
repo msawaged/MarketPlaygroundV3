@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Page, { Card } from './ui/Page';
 import { hqBoard, hqPost } from '../lib/api';
 
-const COLORS = { cto: 'bg-blue-500', chair: 'bg-white', builder: 'bg-orange-500', health: 'bg-emerald-500', reel: 'bg-pink-500', scout: 'bg-amber-500', brain: 'bg-violet-500', polish: 'bg-cyan-500', growth: 'bg-lime-500' };
+const COLORS = { cto: 'bg-blue-500', chair: 'bg-white', builder: 'bg-orange-500', health: 'bg-emerald-500', reel: 'bg-pink-500', scout: 'bg-amber-500', brain: 'bg-violet-500', polish: 'bg-cyan-500', growth: 'bg-lime-500', web: 'bg-sky-300' };
 const ago = (iso) => {
   if (!iso) return 'not yet';
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -36,6 +36,8 @@ const until = (iso) => {
 const reLabel = (t) => (t.re_id != null ? (t.re_body ? `re your “${t.re_body}”` : `re your message #${t.re_id}`)
   : t.re ? `re: ${t.re}` : 'update');
 const NEEDS_SHOWN = 4;
+// Hours as a span: "20 h", "3 days".
+const span = (h) => (h < 36 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`);
 const initials = (n) => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 function Avatar({ k, name, size = 'w-10 h-10' }) {
@@ -76,6 +78,7 @@ export default function HQPage() {
   // The message box sits under the table and the thread; on a phone that's several screens down.
   const toComposer = () => { const el = document.getElementById('hq-input'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.focus({ preventScroll: true }); };
   const needs = allNeeds ? b.needs : b.needs.slice(0, NEEDS_SHOWN);
+  const quiet = b.agents.filter((a) => a.quiet_h != null);
   const readNote = to === 'cto'
     ? 'The CTO only reads HQ when you chat with it in the build chat.'
     : [chair?.next_run && `The meeting chair checks for messages ${until(chair.next_run)}${to === 'all' ? ' and wakes whoever needs to act.' : '.'}`,
@@ -151,6 +154,12 @@ export default function HQPage() {
       )}
 
       <div className="mt-6 text-xs text-slate-400 font-semibold">The table</div>
+      {quiet.length > 0 && (
+        <p className="mt-2 rounded-2xl border border-amber-400/40 bg-amber-500/[0.07] px-3 py-2 text-xs text-amber-100">
+          <b>Quiet longer than their schedule:</b> {quiet.map((a) => `${a.name} (${span(a.quiet_h)})`).join(', ')}.
+          {' '}Each is asked to write a status every run, so it either had nothing to report or isn't running. Tap one for details.
+        </p>
+      )}
       <div className="mt-2 grid grid-cols-1 gap-3">
         {b.agents.map((a) => {
           const s = a.status || {};
@@ -170,6 +179,7 @@ export default function HQPage() {
               <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
                 <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">{a.schedule}</span>
                 {a.next_run && <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">next run {until(a.next_run)}</span>}
+                {a.quiet_h != null && <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200">quiet {span(a.quiet_h)}</span>}
                 {a.unread > 0 && <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200">{a.unread} unread from you</span>}
                 {(s.needs_from_murad || []).length > 0 && <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200">needs you</span>}
               </div>
@@ -177,6 +187,12 @@ export default function HQPage() {
                 <div className="mt-3 space-y-1.5 text-sm text-slate-300 border-t border-slate-800 pt-3">
                   <div><span className="text-slate-500">Job: </span>{a.role}</div>
                   <div><span className="text-slate-500">Last run: </span>{s.last_run || 'Hasn\'t checked in yet.'}</div>
+                  {a.quiet_h != null && (
+                    <div className="text-amber-200">
+                      Its schedule is “{a.schedule}”, but its last report was {when(s.updated_at)}, {span(a.quiet_h)} ago. It may have
+                      had nothing to report, or it may have stopped: its scheduled task shows whether its runs went through.
+                    </div>
+                  )}
                   {s.next && <div><span className="text-slate-500">Next: </span>{s.next}</div>}
                   <div className="pt-1"><span onClick={(e) => { e.stopPropagation(); setTo(a.key); document.getElementById('hq-input')?.focus(); }} className="text-blue-300 font-semibold">Message {a.name} →</span></div>
                 </div>

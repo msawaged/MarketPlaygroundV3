@@ -12,14 +12,14 @@ const EXAMPLES = [
 ];
 
 // Neighbouring slices need hues that tell apart (two blues side by side read as one fund).
-const COLORS = ['#5f75f2', '#22c55e', '#f59e0b', '#a78bfa', '#f472b6', '#2dd4bf'];
+const COLORS = ['#1f4fa3', '#22c55e', '#f59e0b', '#a78bfa', '#f472b6', '#2dd4bf'];
 
 function Donut({ items }) {
   const R = 52, C = 2 * Math.PI * R;
   let offset = 0;
   return (
     <svg viewBox="0 0 140 140" className="w-32 h-32 shrink-0" role="img" aria-label="Allocation chart">
-      <circle cx="70" cy="70" r={R} fill="none" stroke="#282724" strokeWidth="20" />
+      <circle cx="70" cy="70" r={R} fill="none" stroke="#e3e6ec" strokeWidth="20" />
       {items.map((it, i) => {
         const pct = parseFloat(it.allocation) || 0;
         const len = (pct / 100) * C;
@@ -34,7 +34,7 @@ function Donut({ items }) {
   );
 }
 
-const MIX = '#7f92f8', SPX = '#9e9a8f';
+const MIX = '#1f4fa3', SPX = '#4a4b50';
 const mon = (d) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
 const pct = (v) => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`);
@@ -67,18 +67,18 @@ function GrowthChart({ points }) {
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full touch-pan-y select-none" role="img"
         aria-label={`$10,000 in this mix grew to ${usd(points[n - 1][1])}, in the S&P 500 to ${usd(points[n - 1][2])}`}
         onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setHi(null)}>
-        <line x1={L} x2={W - R} y1={y(10000)} y2={y(10000)} stroke="#56534c" strokeDasharray="3 3" />
+        <line x1={L} x2={W - R} y1={y(10000)} y2={y(10000)} stroke="#9a9ea7" strokeDasharray="3 3" />
         <path d={path(2)} fill="none" stroke={SPX} strokeWidth="1.5" strokeLinejoin="round" />
         <path d={path(1)} fill="none" stroke={MIX} strokeWidth="2" strokeLinejoin="round" />
         {hi != null && (
           <>
-            <line x1={x(hi)} x2={x(hi)} y1={T} y2={H - B} stroke="#78756c" />
-            <circle cx={x(hi)} cy={y(p[2])} r="3.5" fill={SPX} stroke="#1b1a18" strokeWidth="2" />
-            <circle cx={x(hi)} cy={y(p[1])} r="4" fill={MIX} stroke="#1b1a18" strokeWidth="2" />
+            <line x1={x(hi)} x2={x(hi)} y1={T} y2={H - B} stroke="#65686f" />
+            <circle cx={x(hi)} cy={y(p[2])} r="3.5" fill={SPX} stroke="#f4f6fa" strokeWidth="2" />
+            <circle cx={x(hi)} cy={y(p[1])} r="4" fill={MIX} stroke="#f4f6fa" strokeWidth="2" />
           </>
         )}
-        <text x={L} y={H - 4} fontSize="9" fill="#78756c">{mon(points[0][0])}</text>
-        <text x={W - R} y={H - 4} fontSize="9" fill="#78756c" textAnchor="end">{mon(points[n - 1][0])}</text>
+        <text x={L} y={H - 4} fontSize="9" fill="#65686f">{mon(points[0][0])}</text>
+        <text x={W - R} y={H - 4} fontSize="9" fill="#65686f" textAnchor="end">{mon(points[n - 1][0])}</text>
       </svg>
     </div>
   );

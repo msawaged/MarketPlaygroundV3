@@ -131,11 +131,11 @@ export default function GeneratorPage() {
   console.log("🔁 Render block A");
 
   return (
-    <div className="mp-classic" style={{ backgroundColor: '#1b1a18', color: '#f6f5f1', minHeight: '100vh', padding: '2rem', paddingBottom: '6rem' }}>
+    <div className="mp-classic" style={{ backgroundColor: '#f4f6fa', color: '#141414', minHeight: '100vh', padding: '2rem', paddingBottom: '6rem' }}>
   <h1 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '1rem' }}>
     MarketPlayground · Classic view
   </h1>
-  <p style={{ marginBottom: '2rem', color: '#9e9a8f' }}>
+  <p style={{ marginBottom: '2rem', color: '#4a4b50' }}>
     Enter your belief and watch the strategy unfold
   </p>
 
@@ -187,10 +187,10 @@ export default function GeneratorPage() {
           {/* ✅ AI Loop Box */}
           <div style={{
             flex: '1 1 300px',
-            backgroundColor: '#282724',
+            backgroundColor: '#e3e6ec',
             padding: '1rem',
             borderRadius: '8px',
-            boxShadow: '0 0 10px #3b3934',
+            boxShadow: '0 0 10px #d0d4dc',
             minWidth: '280px'
           }}>
             <h3 style={{ fontWeight: 'bold' }}>🧠 AI Loop Status Dashboard</h3>
@@ -204,12 +204,12 @@ export default function GeneratorPage() {
           {/* ✅ Live Strategy Leaderboard */}
           <div style={{
             flex: '1 1 300px',
-            backgroundColor: '#1b1a18',
+            backgroundColor: '#f4f6fa',
             padding: '1rem',
             borderRadius: '8px',
             boxShadow: '0 0 10px #22d3ee',
             minWidth: '280px',
-            color: '#f6f5f1'
+            color: '#141414'
           }}>
             <h3 style={{ fontWeight: 'bold' }}>📈 Strategy Leaderboard</h3>
             <p>Top trending strategies based on frequency:</p>
@@ -256,9 +256,9 @@ export default function GeneratorPage() {
               width: '100%',
               maxWidth: '400px',
               fontSize: '1rem',
-              backgroundColor: '#282724',
-              color: '#f6f5f1',
-              border: '1px solid #56534c',
+              backgroundColor: '#e3e6ec',
+              color: '#141414',
+              border: '1px solid #9a9ea7',
               borderRadius: '4px'
             }}
           />
@@ -303,9 +303,9 @@ export default function GeneratorPage() {
               width: '100%',
               maxWidth: '400px',
               fontSize: '1rem',
-              backgroundColor: '#282724',
-              color: '#f6f5f1',
-              border: '1px solid #56534c',
+              backgroundColor: '#e3e6ec',
+              color: '#141414',
+              border: '1px solid #9a9ea7',
               borderRadius: '4px'
             }}
           />
@@ -317,7 +317,7 @@ export default function GeneratorPage() {
           style={{
             padding: '0.5rem 1rem',
             fontSize: '1rem',
-            backgroundColor: '#5f75f2',
+            backgroundColor: '#1f4fa3',
             color: '#fff',
             border: 'none',
             borderRadius: '4px',
@@ -337,18 +337,18 @@ export default function GeneratorPage() {
             <p style={{ color: 'red' }}>{response.error}</p>
           ) : (
             <div style={{
-              backgroundColor: '#282724',
-              color: '#f6f5f1',
+              backgroundColor: '#e3e6ec',
+              color: '#141414',
               padding: '1.5rem',
               borderRadius: '12px',
               lineHeight: '1.6',
               marginTop: '1rem',
-              boxShadow: '0 0 20px rgba(95,117,242,0.5)'
+              boxShadow: '0 0 20px rgba(31,79,163,0.5)'
             }}>
               <p>
                <strong>🧠 Strategy:</strong> {response.strategy[currentIndex].type}{' '}
                 <span style={{
-                  backgroundColor: response.strategy[currentIndex].source === 'ml_model' ? '#f87171' : '#34d399',
+                  backgroundColor: response.strategy[currentIndex].source === 'ml_model' ? '#d92d20' : '#34d399',
                   color: '#000',
                   padding: '0.2rem 0.5rem',
                   marginLeft: '0.5rem',
@@ -379,7 +379,7 @@ export default function GeneratorPage() {
                     response.asset_class === 'equity' ? '#10b981' :
                     response.asset_class === 'bonds' ? '#6366f1' :
                     response.asset_class === 'crypto' ? '#ec4899' :
-                    '#9e9a8f',
+                    '#4a4b50',
                   color: 'white',
                   padding: '0.25rem 0.5rem',
                   borderRadius: '0.5rem',
@@ -394,7 +394,7 @@ export default function GeneratorPage() {
                       {/* ✅ Extra breakdown for option strategies */}
         {response.asset_class === "options" && response.strategy?.trade_legs && (
           <div style={{
-            backgroundColor: '#3b3934',
+            backgroundColor: '#d0d4dc',
             padding: '1rem',
             marginTop: '1.5rem',
             borderRadius: '10px',
@@ -410,7 +410,7 @@ export default function GeneratorPage() {
             <p>
               <strong>🧠 Confidence:</strong>{' '}
               <span style={{
-                color: response.confidence > 0.7 ? '#22c55e' : response.confidence > 0.4 ? '#facc15' : '#f87171',
+                color: response.confidence > 0.7 ? '#22c55e' : response.confidence > 0.4 ? '#facc15' : '#d92d20',
                 fontWeight: 'bold'
               }}>
                 {(response.confidence * 100).toFixed(1)}%
@@ -440,7 +440,7 @@ export default function GeneratorPage() {
         <div
           key={idx}
           style={{
-            backgroundColor: '#1b1a18',
+            backgroundColor: '#f4f6fa',
             padding: '0.75rem',
             marginBottom: '1rem',
             borderRadius: '8px',
@@ -588,7 +588,7 @@ export default function GeneratorPage() {
 
           <button
             onClick={() => setShowSimulation(false)}
-            style={{ marginTop: '2rem', backgroundColor: '#f87171', padding: '0.5rem 1rem', borderRadius: '4px' }}
+            style={{ marginTop: '2rem', backgroundColor: '#d92d20', padding: '0.5rem 1rem', borderRadius: '4px' }}
           >
             ❌ Close Simulation
           </button>

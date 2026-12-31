@@ -107,12 +107,50 @@ def next_run(cron: Optional[str], now: Optional[datetime] = None) -> Optional[st
     return None
 
 
+def longest_gap_h(cron: Optional[str], now: Optional[datetime] = None, runs: int = 12) -> Optional[float]:
+    """The longest wait between two scheduled runs, in hours, over the next `runs` runs (a weekday-only agent's weekend
+    gap counts, so it isn't called quiet on a Monday morning). None if there's no schedule or it can't be read."""
+    t = now or datetime.now(timezone.utc)
+    times = []
+    for _ in range(runs):
+        nxt = next_run(cron, t)
+        if not nxt:
+            break
+        t = datetime.fromisoformat(nxt.replace("Z", "+00:00"))
+        times.append(t)
+    if len(times) < 2:
+        return None
+    return round(max((b - a).total_seconds() for a, b in zip(times, times[1:])) / 3600, 2)
+
+
+def quiet_h(cron: Optional[str], updated_at: Optional[str], now: Optional[datetime] = None) -> Optional[float]:
+    """Hours since an agent's last report, when that's well past its schedule: more than two of its longest gaps
+    between runs plus 6 hours of slack (an hourly agent after 8 h, a daily one after 2 days 6 h). None otherwise,
+    and for agents with no schedule (the build chat). Every scheduled agent is asked to write its status each run,
+    so a long silence means it found nothing worth writing, or it isn't running; the page says both."""
+    gap = longest_gap_h(cron, now)
+    if gap is None:
+        return None
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    try:
+        last = datetime.fromisoformat(str(updated_at).replace("Z", "+00:00")) if updated_at else None
+        if last is not None and last.tzinfo is None:
+            last = last.replace(tzinfo=timezone.utc)
+    except ValueError:
+        last = None
+    if last is None:
+        return None          # never checked in: the page already says "not yet"
+    since = (now - last).total_seconds() / 3600
+    return round(since, 1) if since > 2 * gap + 6 else None
+
+
 def roster() -> list[dict]:
     agents = _json("agents.json", [])
     out = []
     for a in agents:
         st = _json(f"status/{a['key']}.json", None) or {}
-        out.append({**a, "status": st, "next_run": next_run(a.get("cron"))})
+        out.append({**a, "status": st, "next_run": next_run(a.get("cron")),
+                    "every_h": longest_gap_h(a.get("cron")), "quiet_h": quiet_h(a.get("cron"), st.get("updated_at"))})
     return out
 
 

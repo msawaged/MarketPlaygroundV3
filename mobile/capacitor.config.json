@@ -2,12 +2,12 @@
   "appId": "com.mulabs.marketplayground",
   "appName": "MarketPlayground",
   "webDir": "../frontend/dist",
-  "backgroundColor": "#020617",
+  "backgroundColor": "#ffffff",
   "android": {
-    "backgroundColor": "#020617"
+    "backgroundColor": "#ffffff"
   },
   "ios": {
-    "backgroundColor": "#020617",
+    "backgroundColor": "#ffffff",
     "contentInset": "never"
   }
 }

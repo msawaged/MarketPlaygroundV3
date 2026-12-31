@@ -5,14 +5,14 @@ import { motion } from 'framer-motion';
 import { rankerWho } from '../lib/luck';
 
 export const STYLE = {
-  Momentum: { color: '#7f92f8', blurb: 'buys what is already moving the right way' },
-  Value: { color: '#fbbf24', blurb: 'buys what has been beaten down' },
-  Steady: { color: '#4ade80', blurb: 'buys the calmest companies' },
+  Momentum: { color: '#1f4fa3', blurb: 'buys what is already moving the right way' },
+  Value: { color: '#b45309', blurb: 'buys what has been beaten down' },
+  Steady: { color: '#15803d', blurb: 'buys the calmest companies' },
   'Follow-the-AI': { color: '#a78bfa', blurb: "trusts the AI's first choice" },
   'Big-picture': { color: '#f472b6', blurb: 'prefers broad funds' },
   'Trend-rider': { color: '#22d3ee', blurb: 'rides the trend line when it points your way and skips choppy names' },
 };
-const col = (s) => STYLE[s]?.color || '#9e9a8f';
+const col = (s) => STYLE[s]?.color || '#4a4b50';
 const pct = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}`;
 
 // Fits every generation into the card's width (a phone shows the newest ones, where the leaders are, not just
@@ -66,12 +66,12 @@ function Tree({ tree }) {
         {nodes.map((n) => (
           <g key={n.id}>
             {n.status === 'alive' && <circle cx={n.x} cy={n.y} r="9" fill={col(n.style)} opacity="0.18" />}
-            <circle cx={n.x} cy={n.y} r="5" fill={n.status === 'alive' ? col(n.style) : '#1b1a18'} stroke={col(n.style)}
+            <circle cx={n.x} cy={n.y} r="5" fill={n.status === 'alive' ? col(n.style) : '#f4f6fa'} stroke={col(n.style)}
               strokeOpacity={n.status === 'alive' ? 1 : 0.35} strokeWidth="1.5" />
           </g>
         ))}
         {labels.filter((l) => l.show).map((l) => (
-          <text key={l.g} x={l.x} y={h - 4} textAnchor="middle" fontSize="9" fill="#78756c">Gen {l.g}</text>
+          <text key={l.g} x={l.x} y={h - 4} textAnchor="middle" fontSize="9" fill="#65686f">Gen {l.g}</text>
         ))}
       </svg>
     </div>

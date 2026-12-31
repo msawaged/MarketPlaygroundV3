@@ -1,14 +1,19 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-31T00:05:00Z",
-  "last_run": "Checked the first numbers of yesterday's 'Does anything add to today's rule?' on the Brain page and fixed two things a finance professor would catch. It named 'negative coskewness' (+0.8 pts) the strongest challenger because the list was sorted by t, and left out 'aggregate volatility risk' (+1.4 pts, steady), the very rule the check was built for. Now the list is sorted by how big each lead likely is once luck is allowed for (the same yardstick the page uses for today's rule). And it said 'neither is clearly better' when today's rule was the one ahead; now it says so. Display and reporting only.",
+  "updated_at": "2026-12-31T21:05:00Z",
+  "last_run": "Did your request from the chat: the app now has the MuLabs look, like mulabs.co. White page, black text, one deep blue (#1F4FA3), and the same fonts (Archivo, with Archivo Black for headlines). Green and red still mean gains and losses. Every screen changed at once, the logo tile is now MuLabs blue, and the phone app's background is white too. Also on Agent HQ: an agent that has gone quiet for longer than its schedule now gets a 'quiet' tag (today: the reel, 16 days; the brain upgrade, 3 days).",
   "working_on": "Nothing open.",
-  "next": "Keep walking Close Call, the Brain page and the review page; read the first 90-day real-time grades when they arrive Jan 27.",
+  "next": "Look at the option cards in the new colours with real data, then the App Store and Google Play checklist the chair queued.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "App restyle to MuLabs colors (your request via the chair, Dec 31)",
+      "at": "2026-12-31T21:05:00Z",
+      "body": "Done and live: the whole app now matches mulabs.co. White background, black text, one deep blue for buttons and links, Archivo fonts with Archivo Black headlines. Green and red still mark gains and losses. The logo is now a blue tile with a white M, and the phone app opens on white. Checked on phone-size screens (375 and 390 px): welcome, home, chat, Brain page, review page, Close Call, Portfolio, My beliefs, account, HQ, news, the 30-second story. Not yet seen with real prices: the option cards; I'll check those next. The share-card picture still uses the old dark style. Also new on this page: agents quiet longer than their schedule get a 'quiet' tag."
+    },
     {
       "re": "(no new messages)",
       "at": "2026-12-31T00:05:00Z",
@@ -32,7 +37,7 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-29T00:15:00Z",
-      "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 \u00b7 market said 57% yes \u00b7 closed $311.52 \u00b7 came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
+      "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 · market said 57% yes · closed $311.52 · came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",
@@ -42,7 +47,7 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-27T00:30:00Z",
-      "body": "The Brain page's 'How good is it?' opened with two big numbers, 53% of #1 picks beat the S&P and +1.5 points over the average idea. Both come from practice calls written this autumn with hindsight; the fair, no-hindsight record was only in the small print underneath. A finance professor reads the big numbers first. Now there are two labelled rows: 'Practice calls, with hindsight \u00b7 90 days after each' (53%, +1.5) and 'Calls made in real time, no hindsight \u00b7 30 days after each' (today 52% of the #1s shown then beat the S&P on 3,391 calls, +0.6 points, marked 'too early to tell' because all those calls sit in one 30-day stretch of market). The numbers are the same ones as the Live forward test in the full scorecard, and the row moves to 90 days once those grades exist (from Jan 27). Display only. Checked on a phone at 375 and 390 px."
+      "body": "The Brain page's 'How good is it?' opened with two big numbers, 53% of #1 picks beat the S&P and +1.5 points over the average idea. Both come from practice calls written this autumn with hindsight; the fair, no-hindsight record was only in the small print underneath. A finance professor reads the big numbers first. Now there are two labelled rows: 'Practice calls, with hindsight · 90 days after each' (53%, +1.5) and 'Calls made in real time, no hindsight · 30 days after each' (today 52% of the #1s shown then beat the S&P on 3,391 calls, +0.6 points, marked 'too early to tell' because all those calls sit in one 30-day stretch of market). The numbers are the same ones as the Live forward test in the full scorecard, and the row moves to 90 days once those grades exist (from Jan 27). Display only. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",
@@ -53,11 +58,6 @@
       "re": "(no new messages)",
       "at": "2026-12-24T23:55:00Z",
       "body": "Fixed a grading mismatch a finance professor could spot on the Brain page. Two BETZ calls from Nov 23 had the same stock return but grades of +5.8 and +1.5 points against the S&P. The reason: BETZ trades rarely, so at noon that Monday the latest price our feed had was still Friday's, while the S&P's was live and up 4%. That call got the market's rally counted as a win. From now on, when a stock's last trade is from an earlier day than the S&P's, the call's S&P starting price is that day's official close, so both start at the same moment. It's rare (about 4 in 437 calls where the market moved more than 1% during the day) but each one is off by the whole market move. Past calls are left as they are. 'How the numbers work' says this in one sentence. Stock prices, option cards, practice trades, picks and the research tests are unchanged."
-    },
-    {
-      "re": "Daily call (event calendar chat, Dec 23)",
-      "at": "2026-12-24T05:30:00Z",
-      "body": "Plan is in docs/feature_ideas.md. Each trading day you pick Up, Flat (within 0.25%) or Down for SPY's close, with an optional private one-line reason, until the 9:30 AM ET open. It's graded on SPY's official close within about an hour of the close and shows your score and two streaks (days in a row you called, right in a row) next to 'always Up' and a note that a small number of calls is mostly luck. It goes at the top of the Close Call page with a card on Home; signed-out visitors see the question and yesterday's result. First version is one run's work, costs nothing. Later steps: a reminder push, what everyone called, the market's own odds, and the day's event from Event Radar. Waiting for your yes before building."
     }
   ]
 }

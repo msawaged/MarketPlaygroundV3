@@ -173,17 +173,17 @@ function Reliability({ rel }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full max-w-sm" role="img" aria-label="Reliability chart: the odds given against how often the question came true, for the brain and the market">
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={sx(0)} x2={sx(1)} y1={sy(v)} y2={sy(v)} stroke="#1e293b" />
-            <text x={L - 4} y={sy(v) + 3} textAnchor="end" fontSize="9" fill="#64748b">{Math.round(v * 100)}%</text>
-            <text x={sx(v)} y={H - B + 12} textAnchor="middle" fontSize="9" fill="#64748b">{Math.round(v * 100)}%</text>
+            <line x1={sx(0)} x2={sx(1)} y1={sy(v)} y2={sy(v)} stroke="#e3e6ec" />
+            <text x={L - 4} y={sy(v) + 3} textAnchor="end" fontSize="9" fill="#65686f">{Math.round(v * 100)}%</text>
+            <text x={sx(v)} y={H - B + 12} textAnchor="middle" fontSize="9" fill="#65686f">{Math.round(v * 100)}%</text>
           </g>
         ))}
-        <text x={(sx(0) + sx(1)) / 2} y={H - 4} textAnchor="middle" fontSize="9" fill="#94a3b8">Odds of ending above the line</text>
-        <text x={10} y={(sy(0) + sy(1)) / 2} textAnchor="middle" fontSize="9" fill="#94a3b8" transform={`rotate(-90 10 ${(sy(0) + sy(1)) / 2})`}>How often it did</text>
-        <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="#475569" strokeDasharray="3 3" />
-        {band && <polygon points={band} fill="rgba(59,130,246,0.15)" />}
-        <path d={stepPath(rel.market.curve, sx, sy)} fill="none" stroke="#cbd5e1" strokeWidth="2" />
-        <path d={stepPath(rel.brain.curve, sx, sy)} fill="none" stroke="#3b82f6" strokeWidth="2" />
+        <text x={(sx(0) + sx(1)) / 2} y={H - 4} textAnchor="middle" fontSize="9" fill="#4a4b50">Odds of ending above the line</text>
+        <text x={10} y={(sy(0) + sy(1)) / 2} textAnchor="middle" fontSize="9" fill="#4a4b50" transform={`rotate(-90 10 ${(sy(0) + sy(1)) / 2})`}>How often it did</text>
+        <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="#9a9ea7" strokeDasharray="3 3" />
+        {band && <polygon points={band} fill="rgba(31,79,163,0.12)" />}
+        <path d={stepPath(rel.market.curve, sx, sy)} fill="none" stroke="#36373a" strokeWidth="2" />
+        <path d={stepPath(rel.brain.curve, sx, sy)} fill="none" stroke="#1f4fa3" strokeWidth="2" />
       </svg>
       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-400">
         <span><span className="inline-block w-3 h-0.5 bg-blue-500 align-middle mr-1" />Brain</span>

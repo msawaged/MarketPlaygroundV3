@@ -236,8 +236,8 @@ function Ring({ ahead, total }) {
   const r = 34, c = 2 * Math.PI * r, f = total ? ahead / total : 0;
   return (
     <svg viewBox="0 0 80 80" className="w-20 h-20 -rotate-90" aria-hidden>
-      <circle cx="40" cy="40" r={r} fill="none" stroke="#282724" strokeWidth="8" />
-      <motion.circle cx="40" cy="40" r={r} fill="none" stroke="#7f92f8" strokeWidth="8" strokeLinecap="round"
+      <circle cx="40" cy="40" r={r} fill="none" stroke="#e3e6ec" strokeWidth="8" />
+      <motion.circle cx="40" cy="40" r={r} fill="none" stroke="#1f4fa3" strokeWidth="8" strokeLinecap="round"
         strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - f) }} transition={{ duration: 0.9 }} />
     </svg>
   );

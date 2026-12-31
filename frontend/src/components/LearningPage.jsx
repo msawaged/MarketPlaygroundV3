@@ -51,7 +51,7 @@ export default function LearningPage() {
             {d.layers.map((l, i) => (
               <motion.div key={l.name} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}>
                 <Card className="flex gap-3 items-start">
-                  <span className={`mt-1 w-3 h-3 rounded-full shrink-0 ${l.on ? 'bg-green-400 shadow-[0_0_12px_rgba(74,222,128,0.7)]' : l.status === 'shadow' ? 'bg-amber-300' : 'bg-slate-600'}`} aria-hidden />
+                  <span className={`mt-1 w-3 h-3 rounded-full shrink-0 ${l.on ? 'bg-green-400 shadow-[0_0_12px_rgba(21,128,61,0.7)]' : l.status === 'shadow' ? 'bg-amber-300' : 'bg-slate-600'}`} aria-hidden />
                   <div className="min-w-0">
                     <div className="font-bold">{l.name} <span className={`ml-1 text-[11px] font-semibold ${l.on ? 'text-green-300' : l.status === 'shadow' ? 'text-amber-200' : 'text-slate-400'}`}>
                       {l.on ? 'ON' : l.status === 'shadow' ? 'PRACTICING' : 'WAITING'}

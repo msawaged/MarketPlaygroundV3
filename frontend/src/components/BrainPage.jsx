@@ -18,10 +18,10 @@ import BottomNavigation from './BottomNavigation';
 import BrainLineages from './BrainLineages';
 
 const STATUS = {
-  active: { label: 'Trusted', color: '#4ade80', note: 'Beat the baseline on beliefs it had never seen, so it gets a vote.' },
-  shadow: { label: 'On probation', color: '#fbbf24', note: 'Promising, but not clear of luck yet. Watching, no vote.' },
-  rejected: { label: 'Rejected', color: '#f87171', note: 'Did not beat the baseline. Thrown out.' },
-  retired: { label: 'Replaced', color: '#78756c', note: 'Was trusted until a better version passed the test.' },
+  active: { label: 'Trusted', color: '#15803d', note: 'Beat the baseline on beliefs it had never seen, so it gets a vote.' },
+  shadow: { label: 'On probation', color: '#b45309', note: 'Promising, but not clear of luck yet. Watching, no vote.' },
+  rejected: { label: 'Rejected', color: '#d92d20', note: 'Did not beat the baseline. Thrown out.' },
+  retired: { label: 'Replaced', color: '#65686f', note: 'Was trusted until a better version passed the test.' },
 };
 
 // How many of the newest training runs (versions oldest -> newest) used exactly the newest run's graded calls.
@@ -101,28 +101,28 @@ function Network({ themes, firing }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="The learning network firing">
       <defs>
-        <radialGradient id="glow"><stop offset="0%" stopColor="#7f92f8" stopOpacity="0.9" /><stop offset="100%" stopColor="#7f92f8" stopOpacity="0" /></radialGradient>
+        <radialGradient id="glow"><stop offset="0%" stopColor="#1f4fa3" stopOpacity="0.9" /><stop offset="100%" stopColor="#1f4fa3" stopOpacity="0" /></radialGradient>
       </defs>
       {edges.map(([a, b], i) => (
-        <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hot.has(i) ? '#7f92f8' : '#282724'} strokeWidth={hot.has(i) ? 1.4 : 0.6}
+        <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hot.has(i) ? '#1f4fa3' : '#e3e6ec'} strokeWidth={hot.has(i) ? 1.4 : 0.6}
           strokeOpacity={hot.has(i) ? 0.9 : 0.8} className={hot.has(i) ? 'mp-fire' : ''} />
       ))}
       {pos.flat().map((n, i) => (
         <g key={i}>
           <circle cx={n.x} cy={n.y} r="11" fill="url(#glow)" className="mp-pulse" style={{ animationDelay: `${(i % 7) * 0.23}s` }} />
-          <circle cx={n.x} cy={n.y} r="4.5" fill={n.label === 'Playing out' ? '#4ade80' : n.label === 'Not yet' ? '#f87171' : '#a1b1fc'} />
+          <circle cx={n.x} cy={n.y} r="4.5" fill={n.label === 'Playing out' ? '#15803d' : n.label === 'Not yet' ? '#d92d20' : '#1f4fa3'} />
         </g>
       ))}
       {pos[0].map((n, i) => {
         const lines = wrapLabel(n.label);
         const fs = Math.max(...lines.map((l) => l.length)) > 13 ? 8.5 : 9.5;
         return (
-          <text key={`i${i}`} x={n.x - 10} y={n.y + 3.5 - (lines.length - 1) * fs * 0.55} textAnchor="end" fontSize={fs} fill="#c2beb3">
+          <text key={`i${i}`} x={n.x - 10} y={n.y + 3.5 - (lines.length - 1) * fs * 0.55} textAnchor="end" fontSize={fs} fill="#36373a">
             {lines.map((l, j) => <tspan key={j} x={n.x - 10} dy={j ? fs * 1.1 : 0}>{l}</tspan>)}
           </text>
         );
       })}
-      {pos[pos.length - 1].map((n, i) => <text key={`o${i}`} x={n.x + 10} y={n.y + 3.5} fontSize="9.5" fill="#c2beb3">{n.label}</text>)}
+      {pos[pos.length - 1].map((n, i) => <text key={`o${i}`} x={n.x + 10} y={n.y + 3.5} fontSize="9.5" fill="#36373a">{n.label}</text>)}
     </svg>
   );
 }
@@ -155,10 +155,10 @@ function Growth({ data }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        <Spark data={data} k="beliefs" color="#7f92f8" label="Beliefs learned" />
+        <Spark data={data} k="beliefs" color="#1f4fa3" label="Beliefs learned" />
         {hasLive
-          ? <Spark data={data} k="live" color="#4ade80" label="Graded in real time" dashed />
-          : <Spark data={data} k="graded" color="#4ade80" label="Picks graded" dashed />}
+          ? <Spark data={data} k="live" color="#15803d" label="Graded in real time" dashed />
+          : <Spark data={data} k="graded" color="#15803d" label="Picks graded" dashed />}
       </div>
       <div className="mt-1 flex justify-between text-[10px] text-slate-500"><span>30 days ago</span><span>today</span></div>
     </>

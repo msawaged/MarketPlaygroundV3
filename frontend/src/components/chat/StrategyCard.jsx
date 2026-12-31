@@ -176,9 +176,9 @@ function MuLine({ t, direction }) {
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full h-[72px]" preserveAspectRatio="none" role="img"
         aria-label={`Price and MuLine over the last ${n} trading days`}>
-        <path d={path(c.close)} fill="none" stroke="#78756c" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <path d={path(c.close)} fill="none" stroke="#65686f" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         {segments(c).map((sg, i) => (
-          <path key={i} d={path(sg.pts, sg.from)} fill="none" stroke={sg.d > 0 ? '#4ade80' : sg.d < 0 ? '#f87171' : '#9e9a8f'}
+          <path key={i} d={path(sg.pts, sg.from)} fill="none" stroke={sg.d > 0 ? '#15803d' : sg.d < 0 ? '#d92d20' : '#4a4b50'}
             strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
