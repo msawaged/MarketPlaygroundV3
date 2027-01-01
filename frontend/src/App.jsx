@@ -17,7 +17,7 @@ import JourneyPage from './components/JourneyPage';
 import YesNoPage from './components/YesNoPage';
 import HQPage from './components/HQPage';
 import AgreementGate from './components/AgreementGate';
-import { TermsPage, PrivacyPage } from './components/LegalPages';
+import { TermsPage, PrivacyPage, DeleteAccountPage } from './components/LegalPages';
 import MethodsPage from './components/MethodsPage';
 import ReviewPage from './components/ReviewPage';
 import { useAccount } from './lib/auth';
@@ -64,6 +64,7 @@ export default function App() {
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/basket-builder" element={g(<BasketBuilderPage />)} />
           <Route path="/portfolio" element={g(<PracticePage />)} />
           <Route path="/yes-no" element={g(<YesNoPage />)} />

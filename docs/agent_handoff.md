@@ -6168,3 +6168,30 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   the share-card PNG and the app icons. `App.css` is only the old generator page (not routed), left as is.
 - Files: frontend/{tailwind.config.js,src/index.css,src/assets/fonts/ibm-plex-mono-latin-600-normal.woff2},
   docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-31 ~23:55 UTC (Builder, key `builder`): app-store readiness, part 1 (Murad's request via the chair)
+- No new HQ messages (latest #4). Job: the chair's queued "get it ready based on their vendor specs for both".
+- Found broken: the root `.gitignore` `*.png` rule meant the phone app's icon, Android launcher icons and splash screens
+  were never committed. A fresh checkout had no iOS icon and Android could not build (`@drawable/splash` missing).
+  Now `!mobile/**/*.png` keeps them.
+- Icons and splash remade in the MuLabs look (blue tile, white M) from 1024 px SVG masters in `mobile/assets/`
+  (`scripts/render-assets.mjs` renders them, then `@capacitor/assets` makes every size). The website's favicon and PWA
+  icons (icon-192/512/maskable, apple-touch) were still the old style: now the same mark. Store pictures:
+  `mobile/assets/store/` (App Store 1024 icon, Play 512 icon, Play feature graphic 1024x500).
+- iOS privacy manifest `mobile/ios/App/App/PrivacyInfo.xcprivacy`, added to the Xcode project's Resources (checked with
+  the `pbxproj` parser). No tracking; data types match the Privacy notice.
+- Public `/delete-account` page (Google Play's required web link): in-app steps, an email route that needs no app, what is
+  deleted and what stays. Linked from /privacy; open without sign-in (AgreementGate OPEN list).
+- Deleting an account now also removes its push-alert addresses (`push.forget_account`, called from `router.auth_delete`
+  next to chess; auth.py untouched). Test: backend/v4/tests/test_delete_account_alerts.py.
+- `mobile/STORE_CHECKLIST.md`: every Apple and Google rule checked Dec 31 with sources; done / to do / Murad; draft
+  listings, review note, App Privacy and Data safety answers. Murad items: organization developer accounts (Apple
+  5.1.1(ix)/3.2.1(viii) want finance apps from a company; Google's 12-testers-for-14-days rule only hits personal
+  accounts), D-U-N-S, Mac with Xcode 26, upload key, reviewer demo account, iPhone-only or iPad too.
+- Next Builder steps for the stores: store screenshots (Apple 1206x2622, Google 9:16), then local Close Call reminders
+  (Capacitor local notifications) to help with Apple 4.2.
+- Files: .gitignore, mobile/{STORE_CHECKLIST.md,README.md,assets/*,scripts/render-assets.mjs,ios/App/App/PrivacyInfo.xcprivacy,
+  ios/App/App.xcodeproj/project.pbxproj,ios/App/App/Assets.xcassets/*,android/app/src/main/res/*},
+  frontend/public/{favicon.svg,icon-192.png,icon-512.png,icon-maskable-512.png,apple-touch-icon.png},
+  frontend/src/{App.jsx,components/LegalPages.jsx,components/AgreementGate.jsx}, backend/v4/{push.py,router.py,
+  tests/test_delete_account_alerts.py}, docs/{agent_handoff.md,hq/status/builder.json}.

@@ -7,14 +7,16 @@ required User Agreement work inside it exactly as on the website.
 
 - App id: `com.mulabs.marketplayground` (iOS bundle id and Android package). App name: MarketPlayground.
 - `android/` is the Android Studio project, `ios/` the Xcode project (Swift Package Manager, no CocoaPods).
-- Icons and splash screens are made from `frontend/public/icon-512.png` (a 1024px source would be sharper).
+- Icons, splash screens and store pictures are made from the SVG masters in `assets/` by `scripts/render-assets.mjs`
+  (see the top of that script). The PNGs are committed (the repo ignores `*.png` elsewhere).
+- Store readiness (Apple + Google rules, listings, what's left for Murad): `STORE_CHECKLIST.md`.
 
 ## Build it (needs a Mac for iPhone; any computer for Android)
 
 ```
 cd mobile
 npm install
-npm run ios        # builds the website, copies it in, opens Xcode   (needs Xcode 16+)
+npm run ios        # builds the website, copies it in, opens Xcode   (needs Xcode 26+: Apple's minimum)
 npm run android    # same, opens Android Studio                     (needs Android Studio + JDK 21)
 ```
 

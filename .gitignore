@@ -49,6 +49,8 @@ build/
 *.log
 *.tmp
 *.png
+# ...but the phone app's icons, splash screens and store pictures must be committed (a fresh checkout has to build)
+!mobile/**/*.png
 
 # =======================
 # ✅ RETRAINING LOGS (allowed for Render visibility)

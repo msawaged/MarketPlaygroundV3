@@ -267,6 +267,7 @@ async def auth_delete(body: DeleteIn, authorization: Optional[str] = Header(None
     # Data kept outside auth.py goes with the account (auth.py itself is unchanged).
     from . import chess
     await run_in_threadpool(chess.delete, acc["id"])
+    await run_in_threadpool(push.forget_account, acc["id"])   # no more alerts to a deleted account
     return {"ok": True}
 
 

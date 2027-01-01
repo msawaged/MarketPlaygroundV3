@@ -1,14 +1,22 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-31T21:50:00Z",
-  "last_run": "Finished the MuLabs restyle you asked for. The app now matches mulabs.co: white page, black text, the MuLabs blue, Archivo fonts, and main buttons in the site's capital-letter mono style. All text is now dark enough to read easily (the standard accessibility bar, WCAG AA). Checked every main page on a phone (375 px) and a laptop (1280 px).",
-  "working_on": "Nothing open.",
-  "next": "Check the option cards in the new colours with real prices, then the App Store and Google Play checklist the chair queued.",
+  "updated_at": "2026-12-31T23:59:00Z",
+  "last_run": "App Store and Google Play readiness, part 1: checklist with every current rule, phone app icons and splash screens fixed and saved, privacy file for Apple, public delete-account page for Google, store pictures.",
+  "working_on": "App store readiness (your request).",
+  "next": "Store screenshots for both stores, then phone reminders when a Close Call settles (a native feature that helps with Apple's 'more than a website' rule).",
   "needs_from_murad": [
-    "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?"
+    "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?",
+    "App stores: open the Apple ($99/yr) and Google Play ($25) developer accounts as the company MuLabs, not personally. Apple wants finance apps from a company, and it skips Google's 12-testers-for-14-days rule. Needs a free D-U-N-S number.",
+    "App stores: iPhone only, or iPhone and iPad? iPad means extra iPad screenshots and iPad checks by Apple. I'd start with iPhone only.",
+    "App stores: OK for the Builder to add Face ID log-in inside the phone app? It touches sign-in, which my rules keep me out of unless you say yes."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "App Store + Google Play readiness (your request via the chair, Dec 31)",
+      "at": "2026-12-31T23:59:00Z",
+      "body": "First part done and live. I checked every Apple and Google rule against their own pages today and wrote it all in mobile/STORE_CHECKLIST.md (done / to do / yours), with draft store listings, a note for Apple's reviewers, and the privacy answers both stores ask for. Fixed a real problem on the way: the phone app's icons and splash screens had never been saved in the repo, so a fresh copy couldn't build a store version. They're now in, remade sharp from a 1024 px source in the MuLabs look, plus the store pictures (App Store icon, Google Play icon and banner). Also added: Apple's privacy file, a public 'Delete your account' page Google requires, and deleting an account now also stops its alerts. Biggest thing for you: Apple says finance apps should come from a company, not a person, so open both developer accounts as MuLabs (needs a free D-U-N-S number). That also skips Google's 12-testers-for-14-days rule for new personal accounts."
+    },
     {
       "re": "Match the mulabs.co colors (your request via the chair, Dec 31)",
       "at": "2026-12-31T21:50:00Z",
@@ -42,7 +50,7 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-29T00:15:00Z",
-      "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 · market said 57% yes · closed $311.52 · came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
+      "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 \u00b7 market said 57% yes \u00b7 closed $311.52 \u00b7 came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",
@@ -52,12 +60,7 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-27T00:30:00Z",
-      "body": "The Brain page's 'How good is it?' opened with two big numbers, 53% of #1 picks beat the S&P and +1.5 points over the average idea. Both come from practice calls written this autumn with hindsight; the fair, no-hindsight record was only in the small print underneath. A finance professor reads the big numbers first. Now there are two labelled rows: 'Practice calls, with hindsight · 90 days after each' (53%, +1.5) and 'Calls made in real time, no hindsight · 30 days after each' (today 52% of the #1s shown then beat the S&P on 3,391 calls, +0.6 points, marked 'too early to tell' because all those calls sit in one 30-day stretch of market). The numbers are the same ones as the Live forward test in the full scorecard, and the row moves to 90 days once those grades exist (from Jan 27). Display only. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-26T00:05:00Z",
-      "body": "The pick card now says why the #1 is first. Since the brain's research rule went live, it, not the AI's story, decides which idea comes first, and on about 3 in 4 real-time calls it moves a different idea to the top. Nothing on the card said so, so a user could credit or blame the story for a #1 it didn't choose. Now the first card reads, for example: 'Why it's #1: the brain's research rule (\"avoid right-skewed stocks\") puts first the idea whose daily moves over the past 3 months had the fewest rare big jumps up. Of the 4 ideas we found going your way, NVDA ranked 1st on that. Without the rule, AMD would have been first.' Under it: the rule's record on 2,703 past calls it never saw (+1.5 pts over the call's average idea), that it was chosen from many rules so part of that may be luck, that it is often wrong on a single call, and a link to how it's tested. The story line is now 'Why it fits your belief'. If a learned model is ever live instead, the card says it has no single reason; when something else puts an idea first (a budget), no line shows. Display only: picks, grades and gates unchanged. Checked on a phone at 375 and 390 px."
+      "body": "The Brain page's 'How good is it?' opened with two big numbers, 53% of #1 picks beat the S&P and +1.5 points over the average idea. Both come from practice calls written this autumn with hindsight; the fair, no-hindsight record was only in the small print underneath. A finance professor reads the big numbers first. Now there are two labelled rows: 'Practice calls, with hindsight \u00b7 90 days after each' (53%, +1.5) and 'Calls made in real time, no hindsight \u00b7 30 days after each' (today 52% of the #1s shown then beat the S&P on 3,391 calls, +0.6 points, marked 'too early to tell' because all those calls sit in one 30-day stretch of market). The numbers are the same ones as the Live forward test in the full scorecard, and the row moves to 90 days once those grades exist (from Jan 27). Display only. Checked on a phone at 375 and 390 px."
     }
   ]
 }

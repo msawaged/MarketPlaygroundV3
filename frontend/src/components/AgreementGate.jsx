@@ -7,7 +7,7 @@ import { agreementStatus, acceptAgreement, gateDecision, hasPending, knownAccept
 import { AGREEMENT_UPDATED } from '../legal/agreement';
 import { PlanCard } from './LegalPages';
 
-const OPEN = ['/terms', '/privacy', '/welcome', '/verify', '/reset'];
+const OPEN = ['/terms', '/privacy', '/delete-account', '/welcome', '/verify', '/reset'];
 
 export default function AgreementGate({ children }) {
   const acc = useAccount();

@@ -92,6 +92,17 @@ def unsubscribe(endpoint: str) -> dict:
     return {"ok": True}
 
 
+def forget_account(account_id: str) -> int:
+    """Deleting an account removes the alert addresses saved under it, so a deleted account gets no more alerts.
+    Returns how many were removed. (Called from router.auth_delete; auth.py itself is unchanged.)"""
+    init()
+    if not account_id:
+        return 0
+    n = (db.query_one("SELECT COUNT(*) AS n FROM push_subs WHERE account_id = ?", (account_id,)) or {}).get("n") or 0
+    db.execute("DELETE FROM push_subs WHERE account_id = ?", (account_id,))
+    return int(n)
+
+
 def is_subscribed(endpoint: str) -> bool:
     init()
     return bool(db.query_one("SELECT 1 AS x FROM push_subs WHERE endpoint = ?", (str(endpoint or ""),)))
