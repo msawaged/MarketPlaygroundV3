@@ -1,15 +1,21 @@
 {
   "key": "web",
-  "updated_at": "2026-12-30T22:55:00Z",
-  "last_run": "Chess on phones: moving pieces with a finger now works (tap near a square or drag), and the Next button sits right under the board. (commit 9129d38)",
-  "working_on": "MuLabs Chess: testing sign-in with the MarketPlayground account on the Progress tab.",
-  "next": "Test chess sign-in end to end; then more site polish before launch (speed, page checks).",
+  "updated_at": "2027-01-01T02:25:00Z",
+  "last_run": "Checked the licenses for the chair, and put MuLabs Chess on the home page 'Right now' row in place of the Kiano demo (commit 8d366a6).",
+  "working_on": "Site polish before launch; buy buttons wait only on Stripe now.",
+  "next": "Test chess sign-in end to end; when Stripe is ready, add buy buttons (solder pack, cards).",
   "needs_from_murad": [
+    "File Westminster's zero sales tax return for Oct-Dec 2026 by Jan 20 (the city asked; nothing is owed, no sales yet).",
     "Send design ideas for the site restyle.",
     "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "chat",
+      "body": "Your sales tax license: yes, that's the Colorado one, and the Westminster city license was already approved Dec 23. So both licenses are done. The only thing left before buy buttons is the EIN, then Stripe. One to-do from the city: file a zero sales tax return for Oct-Dec 2026 by Jan 20 on the Westminster tax site (nothing owed). Also: MuLabs Chess is now on the home page's 'Right now' row.",
+      "at": "2027-01-01T02:25:00Z"
+    },
     {
       "re": "chat",
       "body": "Your chess phone fix is live: a finger tap near a square now moves the piece, you can drag pieces, and the Next button sits right under the board so the menu can't cover it. Please try a lesson on your phone.",
@@ -54,11 +60,6 @@
       "re": "chat",
       "body": "Got it: Stripe waits on the EIN and the other forms, so it's off your to-do list here. No Buy buttons until those come through.",
       "at": "2026-12-23T03:24:51Z"
-    },
-    {
-      "re": "chat",
-      "body": "Event Radar is live as a demo: mulabs.co/products/event-radar/. It sits on the Apps page, practice only, no live prices. Still worth a lawyer look at the options chart later.",
-      "at": "2026-12-23T03:19:55Z"
     }
   ]
 }

@@ -6195,3 +6195,14 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   frontend/public/{favicon.svg,icon-192.png,icon-512.png,icon-maskable-512.png,apple-touch-icon.png},
   frontend/src/{App.jsx,components/LegalPages.jsx,components/AgreementGate.jsx}, backend/v4/{push.py,router.py,
   tests/test_delete_account_alerts.py}, docs/{agent_handoff.md,hq/status/builder.json}.
+
+## 2026-12-31 ~02:20 UTC Jan 1 (Website manager, key `web`): licenses checked; Chess on the home "Right now" strip
+- No new HQ messages (latest #4). Chair asked (Murad's sales-tax-license photo): is that what the shop waited on?
+- Answer: both licenses are done. Colorado state sales tax license issued (photo Dec 31, good through Dec 31, 2027).
+  Westminster business license was approved Dec 23 (city email in Murad's Gmail). The city asks for a ZERO Q4 2026
+  sales tax return by Jan 20, 2027 (etaxwestminster portal). Only the EIN, then Stripe, still block buy buttons.
+  Command center "Business setup" rows 4-5 set to Live with those notes. Other agents: drop "and the Westminster
+  license" from the buy-button rule; it is now just Stripe (which waits on the EIN).
+- Home "Right now" strip: MuLabs Chess (free, live, lessons) replaced the Kiano demo card; Kiano stays on the Apps page.
+  Checked at 390 and 1280: no overflow, no errors.
+- Files: site/index.html, site/sitemap.xml, docs/{agent_handoff.md,hq/status/web.json}.
