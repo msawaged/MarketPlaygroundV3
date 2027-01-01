@@ -110,6 +110,10 @@ console.log('methods tests passed');
   assert.match(t, /On Dec 14, one-month bills yielded 3\.71% and three-month bills 3\.66% a year \(the Treasury's daily yield curve, quoted as simple interest; 3\.64% compounded continuously/);
   assert.match(t, /Our 4% is 0\.36 points higher\. That makes a 30-day at-the-money call about 1\.2% dearer \(puts the other way\) and moves Close Call's odds of a close above today's price by under 0\.1 points \(at 20% volatility\)\./);
   assert.match(t, /the app keeps its flat 4%/);
+  // live 2027-01-01: m3_cc 0.04435 prints as 4.44%, so the gap reads 0.44 (not the unrounded 0.435 -> "0.43")
+  const jan = methodsView({ ...f, billrate: { day: '2026-12-31', used: 0.04, m1: 0.0437, m3: 0.0446, m1_cc: 0.04362, m3_cc: 0.04435,
+    effect: { call_pct: -0.74, odds_pts: -0.25, vol: 0.2, days: 30 } } }).billRate;
+  assert.match(jan, /4\.44% compounded continuously, the way the option model counts it\)\. Our 4% is 0\.44 points lower\./);
   assert.match(methodsView({ ...f, billrate: { ...br, m3_cc: 0.0396 } }).billRate, /That's about the same as the 4% we use\./);
   assert.equal(methodsView(f).billRate, '');
   assert.equal(methodsView({ ...f, billrate: { ...br, m3: null } }).billRate, '');

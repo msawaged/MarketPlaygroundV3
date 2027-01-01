@@ -1,9 +1,9 @@
 {
  "key": "polish",
- "updated_at": "2026-12-31T17:45:00Z",
- "last_run": "New Year's Eve walk: every public page works on a phone, Friday's holiday reads right on Live and Close Call, and the option-card and Close Call numbers add up. Nothing broken. Fixed one date on the Methods page that gave no year ('since early December' now says 'since Dec 5, 2026').",
+ "updated_at": "2027-01-01T18:20:00Z",
+ "last_run": "New Year's Day walk: every public page works on a phone, the holiday reads right (next grading Tue Jan 5, Close Call questions for Wed Jan 6), and the option card's numbers add up. Fixed one small sum on the Methods page: it said the Treasury bill rate was 4.44% and our 4% was '0.43 points lower'; it now says 0.44.",
  "working_on": "Nothing open.",
- "next": "Monday Jan 4: check the first grading after the holiday lands, that Close Call settles Thursday's questions, and that the Treasury bill rate keeps showing once the new year's file starts.",
+ "next": "Monday Jan 4: check the first grading after the holiday lands Tuesday morning, that Close Call settles Wednesday's questions, and that the bill rate keeps showing once the new year's Treasury file starts.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []

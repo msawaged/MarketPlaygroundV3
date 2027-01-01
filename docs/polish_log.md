@@ -4434,3 +4434,24 @@ is #1. From Dec 15, ..." gave no year.
 Changed: "Since Dec 5, 2026 ... From Dec 15, 2026, ..." (ranker v2 took over the #1 on Dec 5). Wording only.
 Files: frontend/src/components/MethodsPage.jsx.
 Checks: vite build passes, frontend lib tests pass, backend tests pass in a fresh venv (641 passed).
+
+## 2027-01-01 (~17:24-18:20 UTC = Fri 12:24-1:20 PM ET, New Year's Day, market closed; sixtieth run for Dec 10-Jan 1)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 13 s or less. No new HQ messages
+(latest #4). Holiday checks: /live "Next market grading Tue, Jan 5, 12:13 AM ET, once Monday's close is final" ✓ (Jan 1
+closed, Mon Jan 4 the next session); Close Call's open questions (asked Thu Dec 31) are for Wed Jan 6 ✓; real-time calls
+now print their year ("Dec 24, 2026") since they're no longer this year ✓; NYSE 2027 holidays/early closes in
+market.py and marketHours.js match the 2027 calendar ✓. Story hook "$665 million bet" is in the article's summary ✓.
+Locally (offline server, throwaway SQLite, local-only account) at 375: NVDA Bull Call Spread $185/$205 for "1 month":
+Jan 15 monthly is under a month, so Feb 19, 2027, 49 days ✓; $11.59 - $4.58 = $701 ✓, max gain $1,299 ✓, breakeven
+$192.01 ✓; chances 39% gain / 24% max gain / 52% max loss (9% between) ✓.
+Found (subtraction that doesn't check on the page): Methods' bill yardstick read "4.44% compounded continuously ... Our
+4% is 0.43 points lower" (/v4/methods billrate m3_cc 0.04435: printed 4.44, unrounded gap 0.435 printed 0.43).
+Changed: methods.js shownGap() takes the gap from the figures as printed, for both the bill and the options-implied
+rate sentences; now "0.44 points lower". Test added. Display only; the 4% and every price are unchanged.
+Noted, not changed: the movers' past-year betas for oil, fertilizer and some defensives are near zero or negative
+(CF -0.8, USO -1.16, XOM/COP negative, ACN -0.02, PG 0.01), so CF -0.1% on an S&P -0.9% day reads "-0.8 pts vs S&P".
+The pattern is consistent across energy names (an oil-shock year would do it) and the beta is one tap away; can't check
+the bars from here (Alpaca not reachable from this session).
+Files: frontend/src/lib/{methods.js,methods.test.mjs}.

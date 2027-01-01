@@ -68,6 +68,10 @@ export function feedCheckText(fc, feed) {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pct2 = (r) => `${(r * 100).toFixed(2)}%`;
+// The gap between two rates in points, from the figures as printed (to 0.01), so the sentence's subtraction checks out:
+// live 2027-01-01 read "4.44% compounded continuously ... Our 4% is 0.43 points lower" (4.435 printed as 4.44, the
+// unrounded 0.435 gap as 0.43).
+const shownGap = (a, b) => Math.round((a * 100) * 100) / 100 - Number((b * 100).toFixed(2));
 
 // The daily check of the flat risk-free rate against the one SPY's and QQQ's own options imply
 // (backend/v4/ratecheck.py), as one paragraph, or '' until there's a report.
@@ -91,7 +95,7 @@ export function rateCheckText(rc, hasBills = false) {
   if (num(c.rate) == null || num(c.used) == null || !per.length) return '';
   const names = per.map((p) => p.underlying).join(per.length === 2 ? "'s and " : "'s, ") + "'s";
   const each = per.map((p) => `${p.underlying} ${pct2(p.rate)} on ${p.n} expiration${p.n === 1 ? '' : 's'} ${p.min_days === p.max_days ? `${p.min_days}` : `${p.min_days}–${p.max_days}`} days out`).join(', ');
-  const gap = (c.used - c.rate) * 100;
+  const gap = shownGap(c.used, c.rate);
   const usedTxt = `${+(c.used * 100).toFixed(2)}%`;
   const out = [`How close is that to the market's rate? ${when}, ${names} own listed options implied ${pct2(c.rate)} a year (put-call parity across strikes near the money, at the middle of bid and ask: the rate a box spread locks in; ${each}).`];
   const e = c.effect || {};
@@ -116,7 +120,7 @@ export function billRateText(br) {
   const when = m ? `On ${MONTHS[+m[2] - 1]} ${+m[3]}` : 'On the latest trading day';
   const usedTxt = `${+(b.used * 100).toFixed(2)}%`;
   const out = [`The plainer yardstick is the Treasury's own bills. ${when}, one-month bills yielded ${pct2(b.m1)} and three-month bills ${pct2(b.m3)} a year (the Treasury's daily yield curve, quoted as simple interest; ${pct2(b.m3_cc)} compounded continuously, the way the option model counts it).`];
-  const gap = (b.used - b.m3_cc) * 100;
+  const gap = shownGap(b.used, b.m3_cc);
   const e = b.effect || {};
   if (Math.abs(gap) < 0.1) {
     out.push(`That's about the same as the ${usedTxt} we use.`);

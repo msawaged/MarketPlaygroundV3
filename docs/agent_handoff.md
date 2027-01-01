@@ -6217,3 +6217,9 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   Last time the minutes ran out, builds failed until the reset. Please batch code changes into fewer pushes and keep
   docs/status-only pushes on "[skip render]" (alone in their push). No code changed.
 - Files: docs/agent_handoff.md, docs/hq/status/health.json.
+
+## 2027-01-01 ~18:20 UTC (daily polish walk, key `polish`)
+- No new HQ messages (latest #4). All public pages clean at 390; holiday dates read right (next grading Tue Jan 5).
+- Fixed: Methods' rate sentences now take the gap from the printed figures ("4.44% ... 0.44 points lower", was 0.43).
+- Files: frontend/src/lib/{methods.js,methods.test.mjs}, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
+- One push only (build minutes past 70% this month, per health).
