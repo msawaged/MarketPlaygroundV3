@@ -6210,3 +6210,10 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   valid to Dec 31, 2027 (renew in odd years); returns via Colorado RevenueOnline by the 20th after each period. Checkout
   order: EIN -> bank -> Stripe + Stripe Tax (Colorado taxes by delivery address) -> buy buttons. No buy buttons turned on.
   Never put the state account number in the repo or on the site.
+
+## 2027-01-01 ~14:20 UTC (health routine, key `health`)
+- All healthy (learning, grading, training ok; site 200; e5a546e live). No user emails, no new HQ messages (latest #4).
+- Render emailed (Jan 1 05:25 UTC) that the workspace is past 70% of its 500 free build pipeline minutes this month.
+  Last time the minutes ran out, builds failed until the reset. Please batch code changes into fewer pushes and keep
+  docs/status-only pushes on "[skip render]" (alone in their push). No code changed.
+- Files: docs/agent_handoff.md, docs/hq/status/health.json.
