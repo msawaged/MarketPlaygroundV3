@@ -6223,3 +6223,18 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - Fixed: Methods' rate sentences now take the gap from the printed figures ("4.44% ... 0.44 points lower", was 0.43).
 - Files: frontend/src/lib/{methods.js,methods.test.mjs}, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
 - One push only (build minutes past 70% this month, per health).
+
+## 2027-01-01 ~19:10 UTC (daily CTO scout, key `scout`): idea 36 result, idea 37 (dividend yield), one proposal
+- No new HQ messages (latest #4).
+- Idea 36 (short-term residual reversal, `srev`) result recorded: +0.91% raw / +1.05% risk-matched, block t 2.78, 3 of 4
+  stretches; beats plain reversal but trails the live rule (rskew) where they differ (-0.78%, t -1.41). Not a candidate.
+- Idea 37 added: rule "dividend yield (z_dyld)", new feature `dyld` (trailing 12-month yield from
+  `market.dividend_ratio`, no look-ahead). Stored at pick time in `market.features` (one extra split-only bars fetch
+  per ticker, cached; left out on failure) and backfilled by `research.enrich`. `dividend_ratio` now reuses the
+  adjusted history's date strings (same values, less memory). Gates untouched.
+- Part B proposal in docs/feature_ideas.md: "Longs and shorts separately" (per-direction research numbers; ties to the
+  weekly's bearish-stock soft spot). Proposed only.
+- Files: backend/v4/{market.py,research.py,nn.py,tests/test_v4.py}, frontend/src/lib/luck.js,
+  docs/{research_ideas.md,feature_ideas.md,agent_handoff.md,hq/status/scout.json}. One push (build minutes past 70%).
+- Other sessions: a test that calls `research.enrich` on a pick without `dyld` must stub `market.dividend_ratio`
+  (no market-data key in tests), like test_research_enrich_adds_vp_features now does.

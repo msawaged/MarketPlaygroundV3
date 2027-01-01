@@ -63,6 +63,8 @@ def env(tmp_path, monkeypatch):
         {"symbol": s, "name": NAMES[s], "is_etf": market._looks_like_etf(NAMES[s]), "tradable": True}
         if s in NAMES and s != "SPY" else None))
     monkeypatch.setattr(market, "cash_dividends", lambda s: None)  # no data: cards keep the generic dividend sentence
+    # no dividends in the test histories: ratio 1.0 on each date of whatever daily_closes a test sets (dyld reads 0)
+    monkeypatch.setattr(market, "dividend_ratio", lambda s: (market.daily_closes(s)[0], [1.0] * len(market.daily_closes(s)[0])))
     yield
 
 
@@ -9385,3 +9387,74 @@ def test_realtime_reports_the_live_rankers_1_against_the_apps_own_1_on_the_same_
     rt = research.realtime_scores({}, days_list=(7,), min_n=20, min_dates=5)
     assert rt["by_days"]["7"]["ranker_vs_app"]["n"] == 50
     assert "ranker_vs_app" not in rt["by_days"]["7"]["rules"]
+
+
+def test_dividend_yield_rule_and_backfill(monkeypatch):
+    # idea 37 (2027-01-01): trailing 12-month dividend yield from the dividend-adjusted vs split-only histories
+    from backend.v4 import market, nn, research
+    import datetime as _dt, random as _r
+    from array import array
+    rng = _r.Random(101)
+    n = 800
+    dates = [(_dt.date(2023, 1, 2) + _dt.timedelta(days=k)).isoformat() for k in range(n)]
+    # quarterly 1% dividends: ratio(d) = product of 0.99 over the ex-dates after d
+    ex = [k for k in range(45, n, 91)]
+    def ratio_for(exs):
+        return array("d", [0.99 ** sum(1 for e in exs if e > k) for k in range(n)])
+    rv = ratio_for(ex)
+    i = 600
+    y = market.dyld(dates, rv, dates[i])
+    assert abs(y - (1 - 0.99 ** 4)) < 1e-9                       # four ex-dates in the past year: ~3.94%
+    # no look-ahead: a big dividend after as_of changes the ratio's scale on every earlier date, not the yield
+    rv2 = ratio_for(ex + [700])
+    assert abs(market.dyld(dates, rv2, dates[i]) - y) < 1e-12
+    assert market.dyld(dates, array("d", [1.0] * n), dates[i]) == 0.0   # a non-payer
+    assert market.dyld(dates, rv, dates[200]) == 0.0              # under a year of history: neutral
+    assert market.dyld([], array("d"), dates[i]) == 0.0
+    assert market.dyld(dates, ratio_for(list(range(10, n, 2))), dates[i]) == 0.20   # clipped
+    assert "dyld" in research.FEATS and "dyld" in research.DIRECTIONAL and "dyld" not in nn.MODEL_NUMERIC
+    rule = research.fixed_rules()["dividend yield (z_dyld)"]
+    assert research.rule_inputs(rule) == ["dyld"]
+    assert rule({"z_dyld": 1.0}) > rule({"z_dyld": -1.0})
+    # planted: high yielders do better (and, for bearish calls, shorting the lowest yielder pays); the rule finds it
+    b0 = _dt.date(2024, 1, 1)
+    for k in range(400):
+        bid, asof, bear = f"b-dy-{k}", (b0 + _dt.timedelta(days=k * 2)).isoformat(), k % 2 == 1
+        db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+                   (bid, "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+        for q in range(4):
+            dv = max(0.0, rng.gauss(0.02, 0.015))
+            exr = 0.8 * (dv - 0.02) * (-1 if bear else 1)
+            pid = f"p-dy-{k}-{q}"
+            db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features, final_rank) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, bid, f"T{q}", "bearish" if bear else "bullish", asof, 10.0,
+                        db.dumps({"num": {"dyld": dv}}), q))
+            db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+                       (pid, 90, asof, 10.0, 0.0, 0.0, exr + rng.gauss(0, 0.003), asof))
+    r = research.run(data=research.load())["results"]["dividend yield (z_dyld)"]
+    assert r["n"] > 100 and r["lift"] > 0.005 and r["lift_t"] > 3
+    # enrich backfills dyld as of each pick's own date only, leaving the other features alone
+    closes = [100.0 + 0.01 * k for k in range(n)]
+    monkeypatch.setattr(market, "daily_closes", lambda s: (dates, closes))
+    monkeypatch.setattr(market, "dividend_ratio", lambda s: (dates, rv2))
+    have = {k: 0.5 for k in research.FEATS + research.REG_KEYS if k != "dyld"}
+    asof = dates[i]
+    db.execute("INSERT INTO beliefs (id, user_id, text, norm_text, created_at, as_of_date, source) VALUES (?,?,?,?,?,?,?)",
+               ("b-dyx", "seed", "x", "x", asof + "T00:00:00", asof, "seed_backfill"))
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-dyx", "b-dyx", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-dyx", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    num = db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-dyx'")["features"])["num"]
+    assert abs(num["dyld"] - y) < 1e-9 and {k: num[k] for k in have} == have
+    # a dividend-data outage skips the pick (retried next hour), never stores a placeholder
+    def _down(s):
+        raise market.MarketDataError("down")
+    monkeypatch.setattr(market, "dividend_ratio", _down)
+    db.execute("INSERT INTO picks (id, belief_id, ticker, direction, entry_date, entry_price, features) VALUES (?,?,?,?,?,?,?)",
+               ("p-dyz", "b-dyx", "XYZ", "bullish", asof, 10.0, db.dumps({"num": have})))
+    db.execute("INSERT INTO outcomes (pick_id, checkpoint_days, eval_date, price, ret, spy_ret, dir_excess, graded_at) VALUES (?,?,?,?,?,?,?,?)",
+               ("p-dyz", 90, asof, 10.0, 0.0, 0.0, 0.01, asof))
+    research.enrich(10000)
+    assert "dyld" not in db.loads(db.query_one("SELECT features FROM picks WHERE id = 'p-dyz'")["features"])["num"]

@@ -683,6 +683,7 @@ const INPUT_LABEL = {
   dvol: 'how much its trading has picked up in ~2 years',
   vxb: 'how it moves when market fear jumps',
   srev: 'last month\'s move beyond the market\'s',
+  dyld: 'its dividend yield',
   // Same names as the market-mood box on this page (backend "trending" / "crisis" / "calm").
   reg_trend: 'the market mood (steady climb)', reg_crisis: 'the market mood (turbulent)',
   reg_calm: 'the market mood (in between)',

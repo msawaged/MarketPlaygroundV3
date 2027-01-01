@@ -1438,4 +1438,55 @@ the app's (52.9%).
   the stock-specific part is what reverses here too; if both fade, reversal doesn't survive a 90-day hold.
 - **Note:** until enrich backfills older picks they read 0.0; trust the result once `srev` is out of `provisional`
   (SPY + the stock's closes, cheap; every graded pick gets it once).
+- **Result (run 2026-12-31 23:00 UTC, n=2,703, `srev` coverage 100% (0.2% zeros), not provisional):** works in our
+  calls, the paper's way round, and more cleanly than plain reversal. Raw lift **+0.91%** (beat 51.5% vs 50.7%, t 2.82,
+  t_nw 2.82 with the overlap floor on, block t **2.78** on 7 stretches, needs 2.45); risk-matched **+1.05%** (beat 53.7%,
+  t 3.41, t_nw 3.20, block t 3.10). lift_w +0.66% (t 2.73), median call +0.68%, top-10 share 50%. Ahead in **3 of 4
+  stretches** (+2.04%, -0.08%, +1.24%, latest +0.43%), CUSUM quiet, no decay (slope t_nw -0.34). Plain "short-term
+  reversal (-z_mom20)" is +0.60% (t 1.96, t_nw 1.32, risk-matched +0.66%): taking out the market's part adds about
+  +0.3% and makes it far steadier, as Blitz et al. found. Same #1 as the app 23.9% of the time, +0.50% ahead where they
+  differ (n_diff 2,056, t 0.88). **Against the live rule (rskew):** same #1 on 30.9% of calls, **-0.78%** behind it
+  where they differ (n 1,867, t -1.41, t_nw -1.41, block t -1.20), and the 50/50 blend is -0.56% vs rskew alone
+  (t -2.24, t_nw -1.82): it does not add to today's rule. In `clear_adj` (risk-matched t 3.41 over the luck bar of 3.37,
+  66 tests, 68 tries ever) but not `clear` (raw t 2.82), `clear_nw` or `steady`, so not a `rule_candidates` entrant
+  (needs all three). Empirical-Bayes shrunk lift +0.71% (vs rskew +0.85%, vxb +0.77%). PBO 0.31 over 65 methods; it won
+  no splits. Verdict: a real but smaller edge than the live rule's, mostly not the same stock, and it loses to rskew
+  where they disagree. Nothing changes; the gate stays untouched.
+
+### 37. Dividend yield: payers and higher yielders (Litzenberger & Ramaswamy; Conover, Jensen & Simpson)
+- **Added:** 2027-01-01
+- **Source:** Litzenberger & Ramaswamy (1979), "The effect of personal taxes and dividends on capital asset prices",
+  Journal of Financial Economics 7(2), 163-195 (the classic yield-return relation). Conover, Jensen & Simpson (2016),
+  "What Difference Do Dividends Make?", Financial Analysts Journal 72(6), 28-40: over 1941-2011 US dividend payers beat
+  non-payers, with lower risk. Counter-evidence to read the result against: Boudoukh, Michaely, Richardson & Roberts
+  (2007), "On the Importance of Measuring Payout Yield", Journal of Finance 62(2), 877-915
+  (https://finance.wharton.upenn.edu/~mrrobert/resources/Publications/PayoutPredJF2007.pdf): 1984-2003 deciles on
+  dividend yield earned 1.15% / 1.28% / 1.33% a month (low / middle / high), "little cross-sectional variation", Fama-
+  MacBeth t 0.38; total payout yield (with buybacks) was the real predictor (t 2.24-4.14). And Ahn, Ham, Milbourn &
+  Kaplan (2025), "Dividend Yield, Dividend Payers and Cross-Sectional Return Prediction"
+  (https://scholar.smu.edu/business_finance_research/319): among payers, yield predicts returns better than other
+  factors, more so from the latest declared dividend than the trailing one.
+- **Why:** every one of the 36 earlier rules reads price and volume paths. This is the first reading of what the company
+  pays its holders, a crude "mature, profitable" proxy (we have no fundamentals) and a new dimension for the luck bar's
+  family. It also asks the practical question users ask: should a long lean to the payer?
+- **Computed as:** rule `dividend yield (z_dyld)`, equal weights. New feature `dyld` = trailing 12-month dividend yield
+  from `market.dividend_ratio` (dividend-adjusted close / split-only close, already used by the grader): ratio(d) is the
+  product of (1 - dividend / prior close) over the ex-dates after d, so 1 - ratio(a year before the pick) / ratio(pick
+  date) is the yield over the past year alone; dividends after the pick scale both ends alike and cancel (no look-ahead,
+  tested). Clipped to [0, 20%]; 0.0 for a non-payer and for under a year of history. `market.dyld` / `dyld_features`;
+  stored for new picks via `market.features` (left out, not zeroed, if the split-only history can't be read, so enrich
+  fills it later) and `nn.make_features` (not MODEL_NUMERIC); backfilled by `research.enrich` (an outage skips the pick
+  for the hour, never stores a placeholder). Directional: a bearish call shorts the lowest yielder. One extra daily
+  history per ticker (split-only bars), cached per process; its dates now share the adjusted history's strings.
+- **Differences from the papers:** trailing yield including specials (the papers use regular dividends; Ahn et al.
+  prefer the latest declaration), no buybacks (Boudoukh et al.'s point, so the weak version of the signal), yearly
+  sorts of the whole market vs a belief's few ideas held ~90 days. Our outcomes are total returns (dividends folded in),
+  so the yield itself counts toward the lift, as it should for a holder. Many ideas are non-payers (0.0), so expect a
+  high `coverage.zero_share` for `dyld`: that is data, not missing values.
+- **What to look at:** raw and risk-matched lift (high yielders tend to be low-beta, so the risk-matched one matters
+  most), t, t_nw, block t, lift_w, same_as_app / lift_diff, same_as_live / lift_diff_live, pos_blocks, the luck bar (now
+  69 tries). Read next to "low vol (-z_vol60)" (about -1%) and "betting against beta (-z_beta)" (about -1.8%): if dyld
+  mirrors them with a near-zero risk-matched lift, it is low risk again, not income. Linear, so if it ever cleared the
+  existing bar it could compete through `rule_candidates` like any linear rule (gate untouched).
+- **Note:** until enrich backfills older picks they read 0.0; trust the result once `dyld` is out of `provisional`.
 - **Result:** pending.

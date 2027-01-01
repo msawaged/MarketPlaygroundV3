@@ -1,9 +1,9 @@
 {
  "key": "scout",
- "updated_at": "2026-12-29T19:05:00Z",
- "last_run": "Idea 35 got its result and it held up: in our past calls, picking the stock that does NOT rise when market fear jumps beat the belief's other ideas by about 1.4% over 90 days, in all four time stretches, and still about 1% after allowing for risk. It now competes for the live picks under the same strict rules as everything else (nothing was loosened). Added idea 36: last month's stock-specific move (the part the market doesn't explain) tends to reverse, from a well-known 2013 study. Proposed a check that compares each new idea with the rule that actually picks today's #1, not only with the old ranking.",
- "working_on": "Waiting for the research runs to fill in idea 36's numbers for older calls, then to score it.",
- "next": "Next run: record idea 36's result once its data is complete, plus one new idea and one feature proposal.",
+ "updated_at": "2027-01-01T19:10:00Z",
+ "last_run": "Idea 36 got its result: picking the stock whose last month was weak beyond what the market explains does beat the belief's other ideas (about +0.9% over 90 days, +1% after allowing for risk), and more steadily than the plain version, but it loses to the rule that picks today's #1 where the two disagree, so nothing changes. Added idea 37: dividend yield (does the stock that pays its holders more do better?), the first idea that looks at something other than price and volume. Proposed scoring every rule separately for buy calls and sell calls, since the live rule's sell calls have been the weak spot lately.",
+ "working_on": "Waiting for the research runs to fill in dividend yield for older calls, then to score it.",
+ "next": "Next run: record idea 37's result once its data is complete, plus one new idea and one feature proposal.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []

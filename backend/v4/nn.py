@@ -166,6 +166,8 @@ def make_features(
         "vxb": market.get("vxb", 0.0),
         # short-term residual reversal: last month's return beyond what SPY explains, per unit of residual noise (research + ranker v2 only; not MODEL_NUMERIC)
         "srev": market.get("srev", 0.0),
+        # trailing 12-month dividend yield, 0 for a non-payer (research + ranker v2 only; not MODEL_NUMERIC)
+        "dyld": market.get("dyld", 0.0),
         "vol20": market.get("vol20", 0.35),
         "vol60": market.get("vol60", 0.35),
         "rs60": market.get("rs60", 0.0),

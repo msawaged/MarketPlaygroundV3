@@ -1470,3 +1470,45 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
   that looks good here is one more try for the luck bar (count it in `tries_ever` if it is ever scored as a method).
   The live rule changes over time, so store which rule the numbers are against. The test calls end 2026-07-24, before
   ranker v2 went live: these are hindsight comparisons of rules, not of what users saw (say so wherever shown).
+
+## 2027-01-01 — "Longs and shorts separately": every research rule scored on bullish and bearish calls apart
+- **Area:** brain (research honesty). Reporting only.
+- **Status:** proposed.
+- **Problem:** every fixed rule is applied the same way to both sides of a call (directional inputs flip sign on a
+  bearish call, so "avoid right-skewed stocks" means "long the least skewed, short the most skewed"), and every research
+  number (`lift`, `t_nw`, block t, `lift_diff_live`, ...) pools the two. Nobody can tell whether a rule's edge lives on
+  the long side, the short side, or both. The question is already open in the app: the weekly brain upgrade
+  (docs/brain_upgrades.md, 2026-12-31) found the live rule's real-time bearish stock #1s at **-0.09%** (746 calls;
+  slightly negative on 8 of 12 dates since Dec 12) while bullish stock #1s are **+0.58%** (928) and bearish ETF #1s
+  +1.37% (157), and wrote "look at whether 'avoid right-skewed' means the same thing for a short as for a long". The
+  research run can't answer that today: the kv (run 2026-12-31 23:00 UTC, 2,703 test calls) has no per-direction field
+  on any row.
+- **Source:**
+  - Stambaugh, Yu & Yuan (2012), "The short of it: Investor sentiment and anomalies", Journal of Financial Economics
+    104(2), 288-302: https://econpapers.repec.org/RePEc:eee:jfinec:v:104:y:2012:i:2:p:288-302 (NBER w16898). Across 11
+    anomalies the short leg earns more after high sentiment and the long leg doesn't vary with it; short-sale limits
+    make overpricing more common than underpricing, so long and short sides need not behave alike.
+  - Israel & Moskowitz (2013), "The role of shorting, firm size, and time on market anomalies", Journal of Financial
+    Economics 108(2), 275-301: https://econpapers.repec.org/RePEc:eee:jfinec:v:108:y:2013:i:2:p:275-301 . Long
+    positions give almost all of size's profits, ~60% of value's and ~half of momentum's: the split differs by anomaly,
+    which is why it should be measured per rule rather than assumed.
+- **Build sketch (S):**
+  - `backend/v4/research.py`: in `run`, where each method's per-call excess is already collected, also record the call's
+    direction (the `bearish` flag is in each candidate row). For each result add `by_dir` = {bull: {n, lift, t, t_nw,
+    lift_adj}, bear: {...}} using the existing `_se_overlap` / block-t helpers on each subset, plus `dir_gap` (bull minus
+    bear lift) with a t from the two subsets' standard errors. Neutral / non-directional calls stay out of both. Same for
+    `lift_diff_live` if cheap (the weekly question is exactly "live rule vs app on bearish calls").
+  - `luck.by_dir`: the 3 rules with the largest |dir_gap t_nw|, for the weekly upgrade and this log to quote.
+  - `backend/v4/tests/test_v4.py`: a rule planted to win only on bullish calls shows bull lift_t > 3, bear lift ~0 and a
+    positive dir_gap; a symmetric plant shows dir_gap ~0.
+  - docs/research_ideas.md header: quote `by_dir` beside `lift` from then on. Optional later: one line on the Brain page
+    ("works for longs / shorts / both").
+  - Data: none new. Memory: one bool per call (direction), reused across rules.
+- **How we'd know it worked:** the next run says, e.g., "rskew: longs +X% (t_nw), shorts +Y% (t_nw), gap Z". If a rule's
+  short side is flat across stretches while its long side carries the edge, the weekly upgrade has evidence to weigh
+  (through the existing gates, e.g. as a separately tested long-only variant counted in the luck bar) instead of two weeks
+  of real-time noise.
+- **Risks:** reporting only: `_passes`, `fit_production`, the luck bar and `live_check` stay untouched. Each side has
+  about half the calls (bearish calls are the smaller share), so per-side t's are weaker: say so wherever shown and
+  don't act on a single side under ~500 calls. Splitting invites cherry-picking (a "long-only rskew" is a new rule and
+  must be counted as a try if ever scored). Test calls end 2026-07-24, so these are hindsight comparisons of rules.

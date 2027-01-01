@@ -966,7 +966,7 @@ def dividend_ratio(symbol: str) -> tuple[list[str], "array"]:
         for d, c in zip(sd, sc):
             i = pos.get(d)
             if i is not None and c > 0 and ac[i] > 0:
-                dates.append(d)
+                dates.append(ad[i])  # the adjusted history's own string (same value): no second copy per cached symbol
                 ratio.append(ac[i] / c)
         if dates and abs(ratio[-1] - 1.0) <= DIV_SAME and dates[-1] == ad[-1]:
             break
@@ -2080,6 +2080,37 @@ def srev_features(symbol: str, as_of: Optional[date] = None) -> dict:
     return {"srev": srev(dates, closes, sdates, scloses, i) if i >= 0 else 0.0}
 
 
+def dyld(rdates: list[str], ratio, as_of: str, days: int = 365, cap: float = 0.20) -> float:
+    """Trailing 12-month dividend yield (Litzenberger & Ramaswamy 1979; dividend payers vs non-payers: Conover, Jensen &
+    Simpson 2016; Boudoukh, Michaely, Richardson & Roberts 2007 find dividend yield alone a weak cross-sectional
+    predictor), read from dividend_ratio's (dates, ratio) with ratio = dividend-adjusted / split-only close.
+    ratio(d) is the product of (1 - dividend / prior close) over every ex-date AFTER d, so
+    ratio(a year ago) / ratio(as_of) is that product over the ex-dates in the past year alone: dividends after as_of
+    scale both ends alike and cancel (no look-ahead). Yield = 1 - that quotient, clipped to [0, cap]. 0.0 for a
+    non-payer and (neutral) without a year of history before as_of."""
+    if not rdates:
+        return 0.0
+    j = _index_on_or_before(rdates, str(as_of)[:10])
+    try:
+        start = (date.fromisoformat(str(as_of)[:10]) - timedelta(days=days)).isoformat()
+    except ValueError:
+        return 0.0
+    j0 = _index_on_or_before(rdates, start)
+    if j < 0 or j0 < 0 or j0 >= j:
+        return 0.0
+    a, b = float(ratio[j0]), float(ratio[j])
+    if not (a > 0 and b > 0):
+        return 0.0
+    return max(0.0, min(cap, 1.0 - a / b))
+
+
+def dyld_features(symbol: str, as_of: Optional[date] = None) -> dict:
+    """{"dyld": ...} as of as_of only. Raises MarketDataError when the dividend ratio can't be read (no key, an outage,
+    histories that disagree this morning): research.enrich then skips the pick for the hour, never stores a 0."""
+    rd, rv = dividend_ratio(symbol)
+    return {"dyld": dyld(rd, rv, (as_of or today()).isoformat())}
+
+
 def resid_mom(dates: list[str], closes: list[float], sdates: list[str], scloses: list[float], i: int) -> float:
     """Residual momentum (Blitz, Huij & Martens 2011), market-model version over the 12-1 window: take the stock's
     daily returns from ~12 months ago to ~1 month ago, remove the part explained by SPY (beta fitted on that same
@@ -2176,6 +2207,10 @@ def features(symbol: str, as_of: Optional[date] = None) -> dict:
         extra = {"vxb": vxb(dates, closes, sdates, scloses, vdates, vcloses, i)}
     except Exception:
         extra = {}
+    try:  # dividend yield needs the split-only history too; on an outage leave it out (research.enrich fills it later)
+        extra.update(dyld_features(symbol, as_of))
+    except Exception:
+        pass
     return {
         "mom20": _ret(closes, i, 20),
         "mom60": _ret(closes, i, 60),
