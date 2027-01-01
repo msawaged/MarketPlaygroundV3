@@ -1,7 +1,7 @@
 {
   "key": "web",
   "updated_at": "2027-01-01T02:25:00Z",
-  "last_run": "Checked the licenses for the chair, and put MuLabs Chess on the home page 'Right now' row in place of the Kiano demo (commit 8d366a6).",
+  "last_run": "Checked the licenses for the chair, and put MuLabs Chess on the home page 'Right now' row in place of the Kiano demo (commit 7a95362).",
   "working_on": "Site polish before launch; buy buttons wait only on Stripe now.",
   "next": "Test chess sign-in end to end; when Stripe is ready, add buy buttons (solder pack, cards).",
   "needs_from_murad": [
