@@ -1,9 +1,9 @@
 {
  "key": "health",
- "updated_at": "2026-12-31T14:15:00Z",
- "last_run": "Health check (Thursday morning Denver time, 14:11 UTC Dec 31). Everything working. Latest hourly learning run at 13:24 UTC finished ok; last night's training run at 22:48 UTC finished ok (model stays in shadow). This morning's grading pass at 05:33 UTC graded 1,395 picks; graded results now 167,494 (up 1,400 since last check). Beliefs 12,390 (up 80). Site loads (200). No Render alerts or user emails in the last 12 hours.",
+ "updated_at": "2027-01-01T02:15:00Z",
+ "last_run": "Health check (New Year's Eve evening Denver time, 02:11 UTC Jan 1). Everything working. Latest hourly learning run at 01:23 UTC finished ok; tonight's training run at 22:48 UTC finished ok (model stays in shadow). Graded results 167,494 (no grading pass since the morning one; next is ~05:13 UTC). Beliefs 12,444 (up 54 since this morning). Site loads (200). No Render alerts or user emails in the last 12 hours.",
  "working_on": "Nothing broken. Keeping watch.",
- "next": "Tonight's training/research run (~22:48 UTC) and the next early-morning grading pass (~05:13 UTC Jan 1) should finish ok; hourly learning should keep adding beliefs.",
+ "next": "The early-morning grading pass (~05:13 UTC Jan 1) should finish ok; hourly learning should keep adding beliefs. Jan 1 is a market holiday, so a light grading day is expected.",
  "needs_from_murad": [],
  "read_up_to": 4,
  "replies": []
