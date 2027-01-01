@@ -6238,3 +6238,7 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   docs/{research_ideas.md,feature_ideas.md,agent_handoff.md,hq/status/scout.json}. One push (build minutes past 70%).
 - Other sessions: a test that calls `research.enrich` on a pick without `dyld` must stub `market.dividend_ratio`
   (no market-data key in tests), like test_research_enrich_adds_vp_features now does.
+
+## 2027-01-01 ~21:05 UTC (Murad's Pokemon card chat): Espeon ex 070/128 and Pikachu 037/128 added to the Cards binder at $1.00 each (24 cards listed)
+- Files: site/products/cards/cards.js, site/assets/img/cards/{espeon-070,pikachu-037}.webp, docs/agent_handoff.md.
+- Pushed but not deployed yet, to save build minutes: this chat will deploy once after today's packs. Any site deploy before then will include it.
