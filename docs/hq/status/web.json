@@ -1,11 +1,12 @@
 {
   "key": "web",
-  "updated_at": "2027-01-01T02:25:00Z",
+  "updated_at": "2027-01-01T02:15:00Z",
   "last_run": "Checked the licenses for the chair, and put MuLabs Chess on the home page 'Right now' row in place of the Kiano demo (commit 7a95362).",
   "working_on": "Site polish before launch; buy buttons wait only on Stripe now.",
   "next": "Test chess sign-in end to end; when Stripe is ready, add buy buttons (solder pack, cards).",
   "needs_from_murad": [
-    "File Westminster's zero sales tax return for Oct-Dec 2026 by Jan 20 (the city asked; nothing is owed, no sales yet).",
+    "Set up Colorado RevenueOnline with the Letter ID, and file Westminster's zero sales tax return for Oct-Dec 2026 by Jan 20 (nothing owed).",
+    "Get the EIN (fax Form SS-4), so the bank account and Stripe can follow.",
     "Send design ideas for the site restyle.",
     "Pick a glasses name: Glint (my pick), Sightline, Second Look or Peek."
   ],
@@ -13,8 +14,8 @@
   "replies": [
     {
       "re": "chat",
-      "body": "Your sales tax license: yes, that's the Colorado one, and the Westminster city license was already approved Dec 23. So both licenses are done. The only thing left before buy buttons is the EIN, then Stripe. One to-do from the city: file a zero sales tax return for Oct-Dec 2026 by Jan 20 on the Westminster tax site (nothing owed). Also: MuLabs Chess is now on the home page's 'Right now' row.",
-      "at": "2027-01-01T02:25:00Z"
+      "body": "Your license (chat, Jan 1): (1) It's the state half. The other half, the Westminster city license, was approved Dec 23 (city email in your Gmail), so both licenses are done. (2) Still left before checkout: the EIN, then the business bank account, then Stripe (sign up as MuLabs LLC, turn on Stripe Tax so each order gets the right state, county, RTD and city tax), then I add buy buttons. Nothing is turned on yet. (3) Your next steps: set up Colorado.gov/RevenueOnline with the Letter ID; post the license where the letter says; file Westminster's zero return for Oct-Dec 2026 by Jan 20 (the city asked, nothing owed); after that, file state and city returns by the 20th after each period, even with no sales. Keep the account number off the site and out of the repo. I'm not a lawyer or tax adviser; this is from the letters and the city's site, so check anything unclear with the state or the city (Westminster sales tax 303-658-2065).",
+      "at": "2027-01-01T02:15:00Z"
     },
     {
       "re": "chat",

@@ -6206,3 +6206,7 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - Home "Right now" strip: MuLabs Chess (free, live, lessons) replaced the Kiano demo card; Kiano stays on the Apps page.
   Checked at 390 and 1280: no overflow, no errors.
 - Files: site/index.html, site/sitemap.xml, docs/{agent_handoff.md,hq/status/web.json}.
+- Follow-up (chair relay, Jan 1 02:15 UTC): fuller answer in docs/hq/status/web.json. State license DR 0140 issued Dec 21,
+  valid to Dec 31, 2027 (renew in odd years); returns via Colorado RevenueOnline by the 20th after each period. Checkout
+  order: EIN -> bank -> Stripe + Stripe Tax (Colorado taxes by delivery address) -> buy buttons. No buy buttons turned on.
+  Never put the state account number in the repo or on the site.
