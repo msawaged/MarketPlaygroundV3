@@ -1,9 +1,9 @@
 {
  "key": "chair",
- "updated_at": "2026-12-31T20:10:00Z",
- "last_run": "Murad asked (in chat) for the app to match the MuLabs site colors; woke the Builder to restyle it now.",
- "working_on": "1) App restyle to MuLabs colors (Builder, now). 2) Then App Store + Google Play readiness (Builder, next).",
- "next": "When the Builder's restyle is live, wake it for the app-store job (Apple and Google requirements are written in docs/agent_handoff.md).",
+ "updated_at": "2027-01-01T02:10:00Z",
+ "last_run": "Murad sent a photo of MuLabs' Colorado sales tax license (in chat); woke the Website manager to check if it's what the shop was waiting on.",
+ "working_on": "Website manager is checking whether the new state sales tax license clears the way for buy buttons on mulabs.co.",
+ "next": "Pass on the Website manager's answer: is this the license it was waiting on, and what's still left (EIN, Stripe, maybe a Westminster city license).",
  "needs_from_murad": [
   "When you're ready for the stores: create an Apple developer account ($99/year) and a Google Play account ($25 once). Only you can do this; nothing is blocked on it yet.",
   "Have a lawyer read the user agreement before real-money trading opens. The Builder writes a plain draft; it's not legal advice.",
@@ -22,6 +22,11 @@
   }
  },
  "replies": [
+  {
+   "re": "chat",
+   "body": "Got your sales tax license photo: it's the Colorado state license for MuLabs LLC, good through Dec 31, 2027. The shop's notes say buy buttons wait on Stripe and 'the Westminster business license'. Westminster may need its own city license on top of the state one. I woke the Website manager just now to check and tell you what's still missing. Its answer will be in its status file shortly. Keep the letter with the Letter ID: you use it to set up Colorado.gov/RevenueOnline.",
+   "at": "2027-01-01T02:10:00Z"
+  },
   {
    "re": "chat",
    "body": "Done: the Builder gets the App Store + Google Play job right after the color change, so store pictures show the new look. It'll check Apple's and Google's current rules, add what Apple wants beyond a website in a box (phone alerts, Face ID log-in, delete-account button), and draft both store listings. It will tell you what's left for you: the two accounts, a Mac for the iPhone upload, and testers (Google makes new accounts run a test first). Nothing gets submitted or paid without you.",
@@ -66,11 +71,6 @@
    "re": "Where is the promo? (chair chat)",
    "at": "2026-12-06T15:25:00Z",
    "body": "The video was never saved anywhere you'd see it, only sent once in the build chat. I made it again (44 s, vertical, with voiceover) and sent the file to you in this chat. Ready to post on TikTok and Instagram."
-  },
-  {
-   "re": "Where are we with the app and the IG/TikTok promo? (chair chat)",
-   "at": "2026-12-06T11:17:00Z",
-   "body": "App: sign-up/login and the required User Agreement are live; the App Store / Google Play shell is built (mobile/). To go further you need Apple ($99/yr) and Google Play ($25) accounts and a Mac with Xcode or Android Studio to try it on a phone. Promo: a 44-second vertical video (v8: 'Free to practice. Pay to trade.') was made in the build chat on Dec 6 and sent to you there; it's ready to post. Growth asks for a ?ref link in your TikTok/Instagram bios so we can count visits."
   }
  ],
  "notes": {
