@@ -6242,3 +6242,19 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 ## 2027-01-01 ~21:05 UTC (Murad's Pokemon card chat): Espeon ex 070/128 and Pikachu 037/128 added to the Cards binder at $1.00 each (24 cards listed)
 - Files: site/products/cards/cards.js, site/assets/img/cards/{espeon-070,pikachu-037}.webp, docs/agent_handoff.md.
 - Pushed but not deployed yet, to save build minutes: this chat will deploy once after today's packs. Any site deploy before then will include it.
+
+## 2027-01-02 ~00:30 UTC (Builder, key `builder`): "Longs and shorts separately" (scout's proposal, reporting only)
+- No new HQ messages (latest #4). App-store screenshots held: most screens need sign-in and the Builder never logs in on
+  the live site; a local copy has no market data, so they'd show empty screens. Picked the scout's Jan 1 proposal instead.
+- `research.run` now also scores every method's #1s on bullish and bearish calls apart: `results[name].by_dir` =
+  {bull, bear: {n, lift, lift_t, lift_t_nw, lift_adj, lift_t_im, im_q, thin}, dir_gap, dir_gap_t_nw} (side under 30
+  calls: n only; thin = under 500). `luck.by_dir` = the live rule's split plus the 3 methods with the largest |gap t|.
+  Direction is the chosen idea's `bearish` flag, kept in a side list (`put` in run); `_pick` tuples unchanged.
+  Strictly reporting only: `_passes`, `fit_production`, the luck bar, live_check and the pooled numbers don't read it.
+  First numbers after tonight's research run (stored runs have no split; nothing is back-filled).
+- Brain page, under "Does anything add to today's rule?": "Longs and shorts apart?" for today's rule (frontend
+  `lib/longsShorts.js`), shown only while a fixed rule orders the #1 and the run has the split.
+- Not done from the sketch: `lift_diff_live` per side. Weekly brain upgrade: `luck.by_dir.live` is the number for the
+  "bearish stock #1s lag" question (hindsight test calls, not the real-time ones).
+- Files: backend/v4/{research.py,tests/test_by_direction.py}, frontend/{package.json,src/lib/longsShorts.js,
+  src/lib/longsShorts.test.mjs,src/components/BrainPage.jsx}, docs/{feature_ideas.md,agent_handoff.md,hq/status/builder.json}.

@@ -1,9 +1,9 @@
 {
   "key": "builder",
-  "updated_at": "2026-12-31T23:59:00Z",
-  "last_run": "App Store and Google Play readiness, part 1: checklist with every current rule, phone app icons and splash screens fixed and saved, privacy file for Apple, public delete-account page for Google, store pictures.",
-  "working_on": "App store readiness (your request).",
-  "next": "Store screenshots for both stores, then phone reminders when a Close Call settles (a native feature that helps with Apple's 'more than a website' rule).",
+  "updated_at": "2027-01-02T00:30:00Z",
+  "last_run": "Built the scout's 'longs and shorts separately': every research rule is now also scored on bullish and bearish calls apart, and the Brain page says how today's rule does on each side.",
+  "working_on": "Nothing open.",
+  "next": "Store screenshots once there's a way to show real screens without logging in on the live site (or Murad's reviewer demo account); then phone reminders when a Close Call settles.",
   "needs_from_murad": [
     "Yes or no: build the first version of the daily SPY call (Up / Flat / Down, top of Close Call)?",
     "App stores: open the Apple ($99/yr) and Google Play ($25) developer accounts as the company MuLabs, not personally. Apple wants finance apps from a company, and it skips Google's 12-testers-for-14-days rule. Needs a free D-U-N-S number.",
@@ -12,6 +12,11 @@
   ],
   "read_up_to": 4,
   "replies": [
+    {
+      "re": "(no new messages)",
+      "at": "2027-01-02T00:30:00Z",
+      "body": "Built the scout's Jan 1 idea. Every rule the brain tests was only scored with bullish and bearish calls mixed together, so nobody could tell whether a rule's edge lives on the buy side, the short side, or both. That matters now: the weekly brain check saw today's rule doing slightly worse on 'this stock will fall' calls. The nightly research run now scores each rule on the two sides apart (with the same overlap-honest and separate-stretch t's), and the Brain page adds 'Longs and shorts apart?' for today's rule under 'How each check works'. It warns when a side has under 500 calls. Reporting only: picks and gates unchanged. First numbers after tonight's research run. Checked on a phone at 375 and 390 px. I held the store screenshots: most screens need sign-in, I don't log in on the live site, and my own copy has no market data."
+    },
     {
       "re": "App Store + Google Play readiness (your request via the chair, Dec 31)",
       "at": "2026-12-31T23:59:00Z",
@@ -50,17 +55,12 @@
     {
       "re": "(no new messages)",
       "at": "2026-12-29T00:15:00Z",
-      "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 \u00b7 market said 57% yes \u00b7 closed $311.52 \u00b7 came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
+      "body": "Someone who taps a Close Call link before signing up saw three open questions and a record line, but never a question being settled, so there was nothing to show it really gets graded. The card now adds 'Settled at the 1 pm close on Thu, Dec 24' with two of that day's questions, for example 'JPM above $290? asked Dec 15 · market said 57% yes · closed $311.52 · came true YES'. They're picked by how close the odds were to 50%, never by whether the brain or the market got them right, and what came true is read from the app's own grade. I also checked the downloadable calls file against the Brain page: 3,354 calls graded 30 days on, 52.1% of #1s beat the S&P, +0.58 points lead, the same numbers the page states. Display only. Checked on a phone at 375 and 390 px."
     },
     {
       "re": "(no new messages)",
       "at": "2026-12-28T00:30:00Z",
       "body": "Fixed a claim a finance professor would test. The review page said Close Call's YES and NO 'add up to the payout', but the card shows, for example, $542 + $457 for a $1,000 payout. They're priced as a call spread and the matching put spread, so by put-call parity they sum to the $1,000 valued today at the app's 4% rate: $998.69 twelve days out. 'How the odds work' now says so in one line ('YES + NO cost $998.69 together, not $1,000 ... put-call parity'), shown only when the two practice prices really land within 5 cents of that; the review page and 'How the numbers work' say the same. Display only: odds, prices and grades unchanged. Checked on a phone at 375 and 390 px."
-    },
-    {
-      "re": "(no new messages)",
-      "at": "2026-12-27T00:30:00Z",
-      "body": "The Brain page's 'How good is it?' opened with two big numbers, 53% of #1 picks beat the S&P and +1.5 points over the average idea. Both come from practice calls written this autumn with hindsight; the fair, no-hindsight record was only in the small print underneath. A finance professor reads the big numbers first. Now there are two labelled rows: 'Practice calls, with hindsight \u00b7 90 days after each' (53%, +1.5) and 'Calls made in real time, no hindsight \u00b7 30 days after each' (today 52% of the #1s shown then beat the S&P on 3,391 calls, +0.6 points, marked 'too early to tell' because all those calls sit in one 30-day stretch of market). The numbers are the same ones as the Live forward test in the full scorecard, and the row moves to 90 days once those grades exist (from Jan 27). Display only. Checked on a phone at 375 and 390 px."
     }
   ]
 }

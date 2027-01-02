@@ -11,6 +11,7 @@ import { betaMatchView } from '../lib/betaMatch';
 import { tiltMatchView } from '../lib/tiltMatch';
 import { headToHeadView } from '../lib/headToHead';
 import { addsToLiveView } from '../lib/addsToLive';
+import { longsShortsView } from '../lib/longsShorts';
 import { useAccount } from '../lib/auth';
 import { themeLabel } from '../lib/text';
 import { beatBase, fadeView, fmtBar, fmtT, forwardWho, headlineNotes, luckGlance, realtimeHeadline, luckSize, rankerWho, realtimeView, ruleGateText, stretchView, scoreHeadline, scorecardNote, skewView, yardstickView } from '../lib/luck';
@@ -827,6 +828,18 @@ export default function BrainPage({ viewOnly = false }) {
                       <div className="mt-2 text-xs text-slate-300" data-testid="adds-to-live">
                         <span className="font-semibold text-slate-200">Does anything add to today’s rule?</span>
                         {' '}{A.lead}{A.blend}{A.verdict}{A.rest}{A.honest}
+                      </div>
+                    );
+                  })()}
+                  {(() => {
+                    // "Longs and shorts separately" (research.by_direction, reporting only): today's rule on bullish and
+                    // bearish calls apart. Shown only while a fixed rule orders the live #1 and the run has the split.
+                    const D = sk.ranker?.active && sk.ranker?.kind === 'rule' ? longsShortsView(sk.luck.by_dir) : null;
+                    if (!D) return null;
+                    return (
+                      <div className="mt-2 text-xs text-slate-300" data-testid="longs-shorts">
+                        <span className="font-semibold text-slate-200">Longs and shorts apart?</span>
+                        {' '}{D.text}
                       </div>
                     );
                   })()}

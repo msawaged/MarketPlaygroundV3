@@ -994,6 +994,68 @@ def _vs_live(chosen: list[tuple], base: dict, live_fn, fn) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# "Longs and shorts separately" (docs/feature_ideas.md, 2027-01-01). Every fixed rule is applied to both sides of a call
+# (directional inputs flip sign on a bearish call) and every number above pools the two. Stambaugh, Yu & Yuan (2012) and
+# Israel & Moskowitz (2013) find anomaly profits split unevenly between the long and short legs, differently per anomaly,
+# so each method's #1s are also scored on bullish and bearish calls apart. Strictly reporting only: _passes,
+# fit_production, the luck bar and live_check never read it, and a "long-only" version of a rule would be a new rule
+# that has to be counted as a try if it is ever scored.
+
+BY_DIR_MIN = 30     # a side with fewer #1s than this gets n only (its t would be mostly noise)
+BY_DIR_TRUST = 500  # per-side reads under this many calls are flagged thin ("don't act on a single side")
+BY_DIR_SHOW = 3     # luck.by_dir: the methods with the largest |dir_gap_t_nw|
+
+
+def _side(picks: list[tuple], window: int = DAYS) -> tuple[dict, float]:
+    """One side's lift of the #1 over the belief's average idea: n, lift, plain t, overlap-honest t (never below the
+    plain error, as _metrics), the risk-matched lift and the separate-stretch t. Returns (row, overlap-honest se)."""
+    n = len(picks)
+    if n < BY_DIR_MIN:
+        return {"n": n}, 0.0
+    lift = np.array([p[0] - p[1] for p in picks], dtype=float)
+    se_p = float(lift.std(ddof=1) / math.sqrt(n))
+    dts = [str(p[4])[:10] for p in picks] if len(picks[0]) >= 5 and all(p[4] for p in picks) else None
+    se = max(_se_overlap(lift, dts, window), se_p) if dts else se_p
+    row = {"n": n, "lift": round(float(lift.mean()), 4), "lift_t": round(float(lift.mean() / se_p), 2) if se_p > 0 else 0.0,
+           "lift_t_nw": round(float(lift.mean() / se), 2) if se > 0 else 0.0, "thin": n < BY_DIR_TRUST}
+    if len(picks[0]) >= 4:
+        row["lift_adj"] = round(float(np.mean([p[2] - p[3] for p in picks])), 4)
+    if dts:
+        im = _block_t(lift, dts, window)
+        if im and im.get("lift_t_im") is not None:
+            row.update({"lift_t_im": im["lift_t_im"], "im_q": im["im_q"]})
+    return row, se
+
+
+def by_direction(picks: list[tuple], bearish: list[bool], window: int = DAYS) -> dict | None:
+    """A method's #1s split by the chosen idea's direction: {bull, bear, dir_gap, dir_gap_t_nw}. dir_gap = bullish lift
+    minus bearish lift; its t uses the two sides' overlap-honest errors as independent (they are different calls, but
+    share market days, so read it as a guide, not a test). None when the lists don't line up."""
+    if not picks or len(picks) != len(bearish):
+        return None
+    bull = [p for p, s in zip(picks, bearish) if not s]
+    bear = [p for p, s in zip(picks, bearish) if s]
+    (rb, sb), (rs, ss) = _side(bull, window), _side(bear, window)
+    out = {"bull": rb, "bear": rs}
+    if "lift" in rb and "lift" in rs:
+        gap = rb["lift"] - rs["lift"]
+        se = math.sqrt(sb * sb + ss * ss)
+        out.update({"dir_gap": round(gap, 4), "dir_gap_t_nw": round(gap / se, 2) if se > 0 else 0.0})
+    return out
+
+
+def by_dir_summary(results: dict, live: str | None = None, k: int = BY_DIR_SHOW) -> dict:
+    """luck.by_dir: the live rule first (when it has a split), then the k methods whose long and short sides differ
+    most (largest |dir_gap_t_nw|). Reporting only."""
+    rows = {n: r["by_dir"] for n, r in (results or {}).items() if (r or {}).get("by_dir", {}).get("dir_gap") is not None}
+    top = sorted(rows, key=lambda n: -abs(rows[n]["dir_gap_t_nw"]))[:k]
+    slim = lambda d: {s: {q: d[s].get(q) for q in ("n", "lift", "lift_t_nw", "lift_t_im", "thin")} for s in ("bull", "bear")}
+    row = lambda n: {"name": n, **slim(rows[n]), "dir_gap": rows[n]["dir_gap"], "dir_gap_t_nw": rows[n]["dir_gap_t_nw"]}
+    return {"live": row(live) if live in rows else None, "top": [row(n) for n in top],
+            "min_calls": BY_DIR_TRUST, "note": "reporting only; hindsight test calls; each side has about half the calls"}
+
+
 def vs_live(results: dict, live: str | None, k: int = VS_LIVE_SHOW, shrink: dict | None = None) -> dict:
     """The Brain page's summary: the live rule's name and the k strongest other rules that were set against it.
     "Strongest" is the likely size of the lead once luck across the pack is allowed for (shrink_lifts' lift_eb, the
@@ -1588,6 +1650,11 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
     # "is it new?" (reporting only): each method's #1 per test belief, and the app's no-look-ahead #1 to compare with
     chose: dict[str, list[tuple]] = {}
     base: dict[int, int] = {}
+    dirs: dict[str, list[bool]] = {}  # "longs and shorts separately": was each #1 a bearish idea? (reporting only)
+
+    def put(name: str, b: dict, c: dict) -> None:
+        res.setdefault(name, []).append(_pick(b, c))
+        dirs.setdefault(name, []).append(bool(c["f"].get("bearish", 0.0) > 0.5))
 
     def learned(name: str, fn, test: list[dict]) -> None:
         """Pick each test belief's top idea and remember how far it stood out (top score minus the belief's mean):
@@ -1596,7 +1663,7 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
             sc = [fn(c["f"]) for c in b["cands"]]
             i = _top(b, sc)  # within the belief's own direction, as the engine shows it
             off.setdefault(name, []).append(int(np.argmax(sc)) != i)
-            res[name].append(_pick(b, b["cands"][i]))
+            put(name, b, b["cands"][i])
             chose.setdefault(name, []).append((id(b), i, b))
             spreads.setdefault(name, []).append(float(sc[i] - np.mean(sc)))
             # what would go live: the model mixed into the app's score as it stood on the call's date. The stored score
@@ -1604,7 +1671,7 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
             # inherit that edge and clear the gate offline (2026-11-14 brain upgrade).
             mx = mix_scores([c.get("pit_app", c.get("app", 0.0)) for c in b["cands"]], sc, MIX_WEIGHT)
             j = _top(b, mx)
-            res.setdefault(name + MIX, []).append(_pick(b, b["cands"][j]))
+            put(name + MIX, b, b["cands"][j])
             chose.setdefault(name + MIX, []).append((id(b), j, b))
             spreads.setdefault(name + MIX, []).append(float(mx[j] - mx.mean()))
 
@@ -1619,7 +1686,7 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
             if fn is None and name == "app, no look-ahead":
                 for b in test:
                     j = _top(b, [c.get("pit", 0.0) for c in b["cands"]])
-                    res[name].append(_pick(b, b["cands"][j]))
+                    put(name, b, b["cands"][j])
                     base[id(b)] = j
                     # confidence on the same point-in-time score the live engine computes (Claude + track record so
                     # far): how far the #1 stood out. The stored score's thirds carry look-ahead (2026-11-09).
@@ -1629,13 +1696,13 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
                 for b in test:
                     ti = next((q for q, c in enumerate(b["cands"]) if c["top"]), 0)
                     top = b["cands"][ti]
-                    res[name].append(_pick(b, top))
+                    put(name, b, top)
                     chose.setdefault(name, []).append((id(b), ti, b))
                     spreads.setdefault(name, []).append(top.get("app", 0.0) - float(np.mean([c.get("app", 0.0) for c in b["cands"]])))
             else:
                 for b in test:
                     i = _top(b, [fn(c["f"]) for c in b["cands"]])
-                    res[name].append(_pick(b, b["cands"][i]))
+                    put(name, b, b["cands"][i])
                     chose.setdefault(name, []).append((id(b), i, b))
         # the composite: rules chosen on this fold's training calls only, then an equal-weight vote on its test calls;
         # with nothing qualifying it falls back to the app's no-look-ahead #1
@@ -1648,7 +1715,7 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
         for b in test:
             sc = composite_scores(b, fns) if fns else [c.get("pit", 0.0) for c in b["cands"]]
             i = _top(b, sc)
-            res[COMPOSITE].append(_pick(b, b["cands"][i]))
+            put(COMPOSITE, b, b["cands"][i])
             chose.setdefault(COMPOSITE, []).append((id(b), i, b))
         ridge, weights = _fit_ridge(train, zkeys)
         learned("ridge (learned)", ridge, test)
@@ -1685,6 +1752,12 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
            "off_lead": {k: round(float(np.mean(v)), 4) for k, v in off.items() if v},
            "beta_coverage": round(float(np.mean([c["has_beta"] for b in data for c in b["cands"]])), 3),
            "random_beat": round(float(np.mean([np.mean([c["ex"] > 0 for c in b["cands"]]) for b in data[start:]])), 4)}
+    for name, r in out["results"].items():  # longs and shorts separately (reporting only)
+        if r.get("n") and len(dirs.get(name, [])) == len(res[name]):
+            bd = by_direction(res[name], dirs[name])
+            if bd:
+                r["by_dir"] = bd
+    del dirs
     for name, rows in chose.items():  # "is it new?": agreement with the app's #1 and the head-to-head where they differ
         if name != VS_APP_BASE and name in out["results"]:
             out["results"][name].update(_vs_app(rows, base))
@@ -1706,6 +1779,7 @@ def run(folds: int = 5, data: list[dict] | None = None, live_rule: str | None = 
     out["luck"]["composite"] = composite_summary(out["results"], out["composite"],
                                                  [k for k in fixed if fixed[k] is not None])
     out["luck"]["is_new"] = is_new(out["results"])
+    out["luck"]["by_dir"] = by_dir_summary(out["results"], out.get("live_rule"))
     try:  # "would we have picked the winner?" across every way tested, and among the ranker v2 candidates (reporting only)
         out["luck"]["pbo"] = pbo(res)
         out["luck"]["pbo_learned"] = pbo(res, only=[k for k in res if k in LEARNED or (k.endswith(MIX) and k[:-len(MIX)] in LEARNED)])

@@ -1473,7 +1473,9 @@ look-ahead, change real-money behaviour or claim more than the data shows are ne
 
 ## 2027-01-01 — "Longs and shorts separately": every research rule scored on bullish and bearish calls apart
 - **Area:** brain (research honesty). Reporting only.
-- **Status:** proposed.
+- **Status:** built 2027-01-02 (Builder, commit "Research: score every rule on longs and shorts separately"): `research.by_direction` on every method (`results[*].by_dir`:
+  bull / bear n, lift, t, t_nw, block t, thin under 500; `dir_gap` + `dir_gap_t_nw`), `luck.by_dir` (live rule + top 3 by
+  |gap t|), Brain page line "Longs and shorts apart?" for today's rule. `lift_diff_live` per side not done yet.
 - **Problem:** every fixed rule is applied the same way to both sides of a call (directional inputs flip sign on a
   bearish call, so "avoid right-skewed stocks" means "long the least skewed, short the most skewed"), and every research
   number (`lift`, `t_nw`, block t, `lift_diff_live`, ...) pools the two. Nobody can tell whether a rule's edge lives on
