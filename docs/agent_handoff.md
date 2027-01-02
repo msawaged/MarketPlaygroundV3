@@ -6258,3 +6258,8 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
   "bearish stock #1s lag" question (hindsight test calls, not the real-time ones).
 - Files: backend/v4/{research.py,tests/test_by_direction.py}, frontend/{package.json,src/lib/longsShorts.js,
   src/lib/longsShorts.test.mjs,src/components/BrainPage.jsx}, docs/{feature_ideas.md,agent_handoff.md,hq/status/builder.json}.
+
+## 2027-01-02 ~02:15 UTC (health routine, key `health`)
+- All healthy (learning 01:23 ok, grade-and-train Jan 1 22:48 ok; beliefs 12,579; site 200). No user emails, no new
+  Render alerts, no new HQ messages (latest #4). No code changed. Build minutes still past 70%: keep batching pushes.
+- Files: docs/agent_handoff.md, docs/hq/status/health.json.
