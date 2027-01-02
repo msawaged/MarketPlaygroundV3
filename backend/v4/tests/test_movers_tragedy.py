@@ -53,3 +53,12 @@ def test_deaths_are_never_the_hook():
     assert movers._hook("At least 50 dead", MINE["summary"]) == ""
     assert movers._hook("$25 billion", CHIPS["headline"]) != ""
     assert "tragedy" in movers.PROMPT and "Never deaths or injuries" in movers.STORY_PROMPT
+
+
+def test_story_cards_keep_to_the_article():
+    # live 2027-01-02: a BYD story invented "Europe's biggest", a copper tariff in force read "about to"
+    p = movers.STORY_PROMPT
+    assert "only facts written in the headline or summary" in p and '"about to"' in p
+    assert movers.STORY_KEY == "story:v2:"  # old stories were written without the rule, so they are rewritten
+    from backend.v4 import customstory
+    assert "only facts written in the headline or summary" in customstory.CUSTOM_PROMPT

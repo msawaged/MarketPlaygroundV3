@@ -4455,3 +4455,23 @@ Noted, not changed: the movers' past-year betas for oil, fertilizer and some def
 The pattern is consistent across energy names (an oil-shock year would do it) and the beta is one tap away; can't check
 the bars from here (Alpaca not reachable from this session).
 Files: frontend/src/lib/{methods.js,methods.test.mjs}.
+
+## 2027-01-02 (~17:24-18:30 UTC = Sat 12:24-1:30 PM ET, market closed; sixty-first run for Dec 10-Jan 2)
+
+Walked /welcome, /trending, /live, /story, /account, /close-call, /brain, /methods, /review, /hot-trades, /my on the live
+site at 390x844: no page errors, no 4xx/5xx, no horizontal overflow, every page in about 12 s or less. No new HQ messages
+(latest #4). /live "Next market grading Tue, Jan 5, 12:13 AM ET, once Monday's close is final" ✓. Movers prices match
+the picks table (FCX 56.27, TSLA ~390, NVDA ~135-142 on Dec 28-Jan 2) ✓. Locally (offline server, throwaway SQLite,
+local-only account) at 375: NVDA Bull Call Spread $185/$212.50 Apr 16, 2027 (104 days, third Friday ✓): $17.16 - $7.53
+= $963 ✓, max gain $2,750 - $963 = $1,787 ✓, breakeven $194.63 ✓, 1.0% of $100,000 ✓; portfolio, My beliefs, Close
+Call: no errors, no overflow.
+Found (story cards stating things the article doesn't): read every story in today's feed against its summary.
+BYD "Slowest growth in six years" story opened "Europe's biggest Chinese EV seller just hit a wall" (the summary is about
+global sales, nothing on Europe); the copper tariff story, "effective January 1, 2027", said importing copper "is about
+to get more expensive" and its skeptic card said imports may rush in "before the tariff starts"; Cisco's acquisitions
+"in 2026" read "just bought". The story prompt grounded figures but not facts or timing.
+Changed: STORY_PROMPT gets two rules (only facts written in the headline or summary: no added place, rank, superlative,
+name or number; keep the article's timing: nothing that has taken effect is "about to", "just" only for recent news).
+Custom stories inherit them. STORY_KEY story:v1 -> story:v2 so cached stories are rewritten on next view (244 old v1 rows
+stay in kv_cache, unused). Test added.
+Files: backend/v4/{movers.py,tests/test_movers_tragedy.py}.

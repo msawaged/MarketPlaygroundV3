@@ -941,7 +941,7 @@ def _with_timing(c: dict, created_at: Any, url: Any = "", text: Any = "") -> dic
 # your call). Written once per headline by Claude and shared by everyone (kv_cache), so it costs one small call per
 # story no matter how many people open it. Numbers on the cards only ever come from the article itself.
 
-STORY_KEY = "story:v1:"
+STORY_KEY = "story:v2:"  # v2 (2027-01-02): the facts-and-timing rule below; v1 stories are rewritten on next view
 
 STORY_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -986,6 +986,10 @@ finance explainer reel. Plain English, no jargon, no tickers in the text, no hyp
 - why: why it matters for companies and investors, as a short chain of cause and effect, at most 30 words, in
   whole sentences.
 - twist: the best honest reason this might NOT play out the way people expect (the skeptic's view), at most 25 words.
+- Every card states only facts written in the headline or summary: never add a place, rank, superlative, name or
+  number that isn't there (live 2027-01-02 a story on BYD's global sales called it "Europe's biggest Chinese EV seller").
+- Keep the article's timing: if something has already happened or taken effect, never write that it is "about to" or
+  "before it starts"; "just" only for news from the last few days, not a whole year's deals.
 """
 
 

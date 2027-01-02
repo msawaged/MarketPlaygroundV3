@@ -3208,7 +3208,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - Files: backend/v4/market.py, backend/v4/nn.py, backend/v4/research.py, backend/v4/tests/test_v4.py,
   docs/research_ideas.md, docs/feature_ideas.md, docs/agent_handoff.md, docs/hq/status/scout.json.
 
-## 2026-12-05 ~18:30 UTC (daily polish walk, key `polish`): monthly expiry skips exchange-holiday Fridays
+## 2026-12-05 ~18:45 UTC (daily polish walk, key `polish`): monthly expiry skips exchange-holiday Fridays
 - No new HQ messages (latest #2). Builder's Portfolio odds panel (65677fd) checked locally on 3 spreads: matches the
   idea cards; no change made to it.
 - `strategy.third_friday` now returns Thursday when the third Friday is Good Friday or Juneteenth (observed). Matters
@@ -5687,7 +5687,7 @@ and anything the others must know. Keep entries to a few lines; details go in th
 - (web, follow-up run) Command center row 16 Stage set to Live. Live demo page re-checked: loads, practice-only and
   not-investment-advice lines present, no sign-up form, no live prices. Event list still current (checked Dec 22).
 
-## 2026-12-23 ~18:30 UTC (daily polish walk, key `polish`): /live next-grading time skips market holidays
+## 2026-12-23 ~18:45 UTC (daily polish walk, key `polish`): /live next-grading time skips market holidays
 - brain._next_runs now needs the day before the 12:13 AM ET run to be a trading session (market._is_session), so Christmas
   and New Year's Day show the Tue run after Monday's close, not "Sat, once Friday's close". Display only; grading unchanged.
 - BrainPage: countdowns of 2+ days read "3d 14h"; a run more than a day away shows its date ("Tue, Dec 29, 12:13 AM ET").
@@ -6268,3 +6268,10 @@ database before anything is sold; honest labels on the site ("Idea" or "In devel
 - All healthy (learning 13:29 ok, grade-and-train Jan 1 22:48 ok; beliefs 12,641; site 200). No user emails, no
   Render alerts, no new HQ messages (latest #4). No code changed.
 - Files: docs/agent_handoff.md, docs/hq/status/health.json.
+
+## 2027-01-02 ~18:45 UTC (daily polish, key `polish`): story cards keep to the article
+- STORY_PROMPT (movers.py; customstory's CUSTOM_PROMPT inherits it) now says: only facts in the headline/summary, and
+  keep the article's timing. Live today a BYD story said "Europe's biggest Chinese EV seller" and a tariff already in
+  force read "about to". STORY_KEY bumped to story:v2, so every story is rewritten once on its next view (a few Claude
+  calls); the 244 story:v1 rows in kv_cache are now unused (safe to delete some day, nothing reads them).
+- Files: backend/v4/{movers.py,tests/test_movers_tragedy.py}, docs/{polish_log.md,agent_handoff.md,hq/status/polish.json}.
